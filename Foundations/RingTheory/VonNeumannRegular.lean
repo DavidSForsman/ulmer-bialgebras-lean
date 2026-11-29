@@ -16,20 +16,22 @@ at prime ideals are fields.
 
 ## Main results
 
-* `IsVonNeumannRegular`: a commutative ring `R` is von Neumann regular if every `a : R`
-  has some `b : R` with `a * b * a = a`.
-* `IsVonNeumannRegular.isLocalization`: every localization of a commutative von Neumann
-  regular ring is von Neumann regular.
-* `IsVonNeumannRegular.isField_of_isLocalRing`: a von Neumann regular local ring is a
-  field.
-* `IsVonNeumannRegular.isField_localizationAtPrime`: the localization of a commutative von
-  Neumann regular ring at a prime ideal is a field (the field part of the paper's Lemma 6.10).
-* `IsVonNeumannRegular.iff_exists_pseudoInverse`: equivalently, every element has a
-  pseudo-inverse `s` (`r * s * r = r` and `s * r * s = s`), the paper's definition.
-* `IsVonNeumannRegular.iff_isReduced_and_krullDimLE_zero`: a commutative ring is von
-  Neumann regular if and only if it is reduced and of Krull dimension at most zero.
-* `IsVonNeumannRegular.isReduced`, `IsVonNeumannRegular.krullDimLE_zero` and
-  `IsVonNeumannRegular.of_isReduced_of_krullDimLE_zero`: the two directions.
+* `UlmerBialgebras.IsVonNeumannRegular`: a commutative ring `R` is von Neumann regular if every
+  `a : R` has some `b : R` with `a * b * a = a`.
+* `UlmerBialgebras.IsVonNeumannRegular.isLocalization`: every localization of a commutative von
+  Neumann regular ring is von Neumann regular.
+* `UlmerBialgebras.IsVonNeumannRegular.isField_of_isLocalRing`: a von Neumann regular local ring
+  is a field.
+* `UlmerBialgebras.IsVonNeumannRegular.isField_localizationAtPrime`: the localization of a
+  commutative von Neumann regular ring at a prime ideal is a field (the field part of the paper's
+  Lemma 6.10).
+* `UlmerBialgebras.IsVonNeumannRegular.iff_exists_pseudoInverse`: equivalently, every element has
+  a pseudo-inverse `s` (`r * s * r = r` and `s * r * s = s`), the paper's definition.
+* `UlmerBialgebras.IsVonNeumannRegular.iff_isReduced_and_krullDimLE_zero`: a commutative ring is
+  von Neumann regular if and only if it is reduced and of Krull dimension at most zero.
+* `UlmerBialgebras.IsVonNeumannRegular.isReduced`,
+  `UlmerBialgebras.IsVonNeumannRegular.krullDimLE_zero` and
+  `UlmerBialgebras.IsVonNeumannRegular.of_isReduced_of_krullDimLE_zero`: the two directions.
 
 ## References
 
@@ -43,6 +45,8 @@ at prime ideals are fields.
 
 @[expose] public section
 
+namespace UlmerBialgebras
+
 section
 
 universe u
@@ -50,7 +54,9 @@ universe u
 variable {R : Type*} [CommRing R]
 
 /-- A commutative ring `R` is *von Neumann regular* if every element `a` admits a
-"weak inverse" `b`, i.e. an element with `a * b * a = a`. -/
+"weak inverse" `b`, i.e. an element with `a * b * a = a`. Equivalent to being reduced of Krull
+dimension at most zero
+(`UlmerBialgebras.IsVonNeumannRegular.iff_isReduced_and_krullDimLE_zero`). -/
 def IsVonNeumannRegular (R : Type*) [CommRing R] : Prop :=
   ∀ a : R, ∃ b : R, a * b * a = a
 
@@ -167,3 +173,5 @@ theorem IsVonNeumannRegular.iff_exists_pseudoInverse :
     exact ⟨s, hs⟩
 
 end
+
+end UlmerBialgebras

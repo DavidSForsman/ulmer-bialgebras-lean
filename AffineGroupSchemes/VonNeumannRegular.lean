@@ -15,7 +15,7 @@ regular rings" (Section 6.3): a commutative ring `R` is **von Neumann regular** 
 satisfies `a * b * a = a` for some `b : R`, and these are exactly the commutative rings all of whose
 localizations at prime (equivalently, maximal) ideals are fields. Such a characterisation is what
 makes local–global arguments along the jointly conservative family of localization functors
-(`CategoryTheory.isBarrExact_of_jointlyConservative`) available over these rings (Lemma 6.10,
+(`CategoryTheory.isBarrExact_of_jointlyReflectIsomorphisms`) available over these rings (Lemma 6.10,
 Corollary 6.11).
 
 The converse (a ring all of whose localizations at primes are fields is von Neumann regular)
@@ -26,15 +26,18 @@ category `CommComon (ModuleCat k)` of cocommutative coalgebras over a field, the
 the category of cocommutative Hopf algebras over a commutative von Neumann regular ring.  That
 route has been removed: the category of cocommutative comonoids is in general not regular, so
 it is not exact, and the correspondence between subobjects and quotients has to be obtained by
-*descent* instead, through the effective coset relations of `InternalGroups/CosetKernel.lean`.
-This file is used by `UlmerBialgebras/Paper/Sec3DefsLoc.lean` and
-`UlmerBialgebras/Proofs/Sec6/AffGrpLoc.lean`.
+*descent* instead, through the effective coset relations of
+`InternalGroups/GrpObjSubgroupCorrespondence.lean`.
+This file is used by `UlmerBialgebras/Paper/Sec3DefsLoc.lean`,
+`UlmerBialgebras/Paper/Sec6DefsLoc.lean`.
 
 ## Main results
 
 * `UlmerBialgebras.IsVonNeumannRegularRing`: every `a : R` satisfies `a * b * a = a` for some
-  `b : R`.
-* its localizations at primes are fields: `IsVonNeumannRegular.isField_localizationAtPrime`
+  `b : R` (equivalent to `IsReduced R ∧ Ring.KrullDimLE 0 R`, by
+  `UlmerBialgebras.IsVonNeumannRegular.iff_isReduced_and_krullDimLE_zero`).
+* its localizations at primes are fields:
+  `UlmerBialgebras.IsVonNeumannRegular.isField_localizationAtPrime`
   (`Foundations/RingTheory/VonNeumannRegular.lean`), which applies to it as it stands.
 * `UlmerBialgebras.IsVonNeumannRegularRing.of_isField`: fields are von Neumann regular.
 
@@ -55,8 +58,9 @@ namespace UlmerBialgebras
 open CategoryTheory Limits
 
 /-- A commutative ring `R` is **von Neumann regular** if for every `a : R` there is a `b : R`
-with `a * b * a = a`. This is an alias of `IsVonNeumannRegular`, the definition used in
-`Foundations`. -/
+with `a * b * a = a`. This is an alias of `UlmerBialgebras.IsVonNeumannRegular`, the definition
+used in `Foundations`, and is bridged to Mathlib's `IsReduced R ∧ Ring.KrullDimLE 0 R` by
+`UlmerBialgebras.IsVonNeumannRegular.iff_isReduced_and_krullDimLE_zero`. -/
 abbrev IsVonNeumannRegularRing (R : Type*) [CommRing R] : Prop :=
   IsVonNeumannRegular R
 

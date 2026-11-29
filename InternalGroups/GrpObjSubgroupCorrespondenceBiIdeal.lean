@@ -67,6 +67,8 @@ uses that tensoring preserves monomorphisms.
 
 @[expose] public section
 
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
+
 universe v u
 
 open CategoryTheory MonoidalCategory Limits MonObj CartesianMonoidalCategory
@@ -296,7 +298,7 @@ variable (h) in
 cocommutative Hopf monoid of `A`): a subobject of `h` in `A` which is the kernel, in `A`, of a
 morphism `h ⟶ M` of `h`-modules in `CommComon A`. -/
 def IsBiIdeal (I : Subobject h.X) : Prop :=
-  ∃ (M : Mod (CommComon A) h) (f : selfMod h ⟶ M), kernelSubobject (modHomA f) = I
+  ∃ (M : Mod (CommComon A) h) (f : Mod.regular h ⟶ M), kernelSubobject (modHomA f) = I
 
 variable (h) in
 /-- The **bi-ideals** of `h`, ordered by inclusion. -/
@@ -308,7 +310,7 @@ namespace BiIdeal
 noncomputable def mod (I : BiIdeal h) : Mod (CommComon A) h := I.2.choose
 
 /-- A chosen module map out of `h` whose kernel in `A` is the bi-ideal. -/
-noncomputable def map (I : BiIdeal h) : selfMod h ⟶ I.mod := I.2.choose_spec.choose
+noncomputable def map (I : BiIdeal h) : Mod.regular h ⟶ I.mod := I.2.choose_spec.choose
 
 /-- A bi-ideal is the kernel in `A` of its chosen witnessing module map `I.map`. -/
 lemma kernelSubobject_map (I : BiIdeal h) : kernelSubobject (modHomA I.map) = I.1 :=
@@ -433,8 +435,7 @@ theorem forall_grpIsStabilizer_iff :
   · intro H s
     exact stab_quot_le_of_grpIsStabilizer s (H s)
   · intro H s
-    exact (isGrpStabilizer_stab (G := Grp.mk h) s.quot).of_iso
-      (SubGrp.isoOfLe (le_stab_quot s) (H s)) (SubGrp.isoOfLe_hom_inclGrp _ _)
+    exact grpIsStabilizer_of_stab_quot_le s (H s)
 
 /-- **Injectivity of Newman's bi-ideal correspondence is the property that every subgroup
 object (sub-Hopf monoid) of `h` is a stabilizer.** -/

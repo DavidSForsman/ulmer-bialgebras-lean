@@ -10,7 +10,7 @@ public import Foundations.CategoryTheory.Grp.GrpObjPullback
 /-!
 # Detecting homomorphisms of internal groups through a monomorphism
 
-`InternalGroups.Internal.isMonHom_of_comp_mono`: in a cartesian monoidal category, a morphism
+`InternalGroups.isMonHom_of_comp_mono`: in a cartesian monoidal category, a morphism
 `h : T ⟶ W` between internal groups is a homomorphism of internal monoids as soon as its
 composite `h ≫ m` with a monomorphism `m : W ⟶ V` that is a homomorphism is one.
 
@@ -19,9 +19,7 @@ the exactness criterion uses it.
 
 ## Main results
 
-* `InternalGroups.Internal.isMonHom_of_comp_mono`: if `m : W ⟶ V` is a monomorphism and a
-  homomorphism of internal monoids and `h ≫ m` is a homomorphism, then `h : T ⟶ W` is a
-  homomorphism.
+* `InternalGroups.isMonHom_of_comp_mono`: cancellation of a monomorphic monoid morphism.
 
 ## References
 
@@ -36,29 +34,26 @@ universe v u
 open CategoryTheory MonoidalCategory MonoidalClosed Limits CartesianMonoidalCategory MonObj
 
 namespace InternalGroups
-namespace Internal
 
-variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
+variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
-section Separator
+/-- A morphism whose composite with a monomorphism of monoid objects is a monoid morphism is a
+monoid morphism. -/
+lemma isMonHom_of_comp_mono {M N P : C} [MonObj M] [MonObj N] [MonObj P]
+    (f : M ⟶ N) (g : N ⟶ P) (hm : Mono g) (hg : IsMonHom g) (hfg : IsMonHom (f ≫ g)) :
+    IsMonHom f :=
+  letI := hm
+  letI := hg
+  letI := hfg
+  { one_hom := by
+      refine (cancel_mono g).1 ?_
+      rw [Category.assoc, IsMonHom.one_hom (f := f ≫ g), IsMonHom.one_hom (f := g)]
+    mul_hom := by
+      refine (cancel_mono g).1 ?_
+      have hL : (μ[M] ≫ f) ≫ g = ((f ≫ g) ⊗ₘ (f ≫ g)) ≫ μ[P] := by
+        rw [Category.assoc, IsMonHom.mul_hom (f := f ≫ g)]
+      have hR : ((f ⊗ₘ f) ≫ μ[N]) ≫ g = (f ⊗ₘ f) ≫ ((g ⊗ₘ g) ≫ μ[P]) := by
+        rw [Category.assoc, IsMonHom.mul_hom (f := g)]
+      rw [hL, hR, ← tensorHom_comp_tensorHom, Category.assoc] }
 
-variable {G H A : C} [GrpObj G] [Closed G]
-
-variable [GrpObj A]
-
-end Separator
-
-section Main
-
-/-- A morphism which becomes a homomorphism of internal groups after composition with a
-monomorphism of internal groups is itself a homomorphism. -/
-lemma isMonHom_of_comp_mono {T W V : C} [GrpObj T] [GrpObj W] [GrpObj V] (h : T ⟶ W) (m : W ⟶ V)
-    [Mono m] [IsMonHom m] [IsMonHom (h ≫ m)] : IsMonHom h := by
-  refine isMonHom_of_mul' _ fun S a b => ?_
-  rw [← cancel_mono m, Category.assoc, MonObj.mul_comp _ _ (h ≫ m), MonObj.mul_comp _ _ m]
-  simp
-
-end Main
-
-end Internal
 end InternalGroups

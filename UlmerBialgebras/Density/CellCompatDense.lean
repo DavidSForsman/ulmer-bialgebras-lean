@@ -58,7 +58,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## Cell-compatibility -/
 
@@ -86,24 +86,17 @@ variable {a d : Obj} (R : Retract a d)
 /-- The isomorphism `(k ≫ r) ≫ s ≅ k` is natural in `k`. -/
 lemma factorIso_naturality {x : Obj} {k k' : x ⟶ d} (α : k ⟶ k') :
     ((α ▷ R.ret) ▷ R.sec) ≫ (R.factorIso k').hom = (R.factorIso k).hom ≫ α := by
-  rw [factorIso, factorIso]
-  simp only [Iso.trans_hom, eqToIso.hom, keyIso_hom, Category.assoc]
-  rw [Bicategory.Strict.whiskerRight_comp' α R.ret R.sec]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [← Category.assoc (α ▷ (R.ret ≫ R.sec)), ← Bicategory.whisker_exchange,
-    Bicategory.Strict.whiskerRight_id α]
-  simp
+  simp only [factorIso, keyIso_hom, Iso.trans_hom, Category.assoc,
+    Bicategory.associator_naturality_left_assoc, ← Bicategory.whisker_exchange_assoc]
+  simp only [Bicategory.whiskerRight_id, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 /-- The isomorphism `(k ≫ r) ≫ s ≅ k` is compatible with pre-composition. -/
 lemma factorIso_comp {x y : Obj} (u : x ⟶ y) (k : y ⟶ d) :
     (R.factorIso (u ≫ k)).hom
-      = eqToHom (by rw [Category.assoc u k R.ret, Category.assoc u (k ≫ R.ret) R.sec]) ≫
+      = ((α_ u k R.ret).hom ▷ R.sec) ≫ (α_ u (k ≫ R.ret) R.sec).hom ≫
           (u ◁ (R.factorIso k).hom) := by
-  rw [factorIso, factorIso]
-  simp only [Iso.trans_hom, eqToIso.hom, keyIso_hom, Bicategory.whiskerLeft_comp,
-    Bicategory.whiskerLeft_eqToHom]
-  rw [Bicategory.Strict.comp_whiskerLeft u k R.iso.hom]
-  simp
+  simp only [factorIso, keyIso_hom, Iso.trans_hom]
+  bicategory
 
 end Retract
 
@@ -118,7 +111,7 @@ variable {A : ObjectProperty Obj} {d c : Obj} (G : AHomFamily A d c) {a : Obj} (
 from a retract and the value of the family, at a 1-cell `k : x ⟶ d`. -/
 def retractIsoApp {x : Obj} (hx : A x) (k : x ⟶ d) :
     (postcomp x (G.retractOneCell ha R)).obj k ≅ (G.fn hx).obj k :=
-  eqToIso (Category.assoc k R.ret ((G.fn ha).obj R.sec)).symm ≪≫
+  (α_ k R.ret ((G.fn ha).obj R.sec)).symm ≪≫
     ((G.nat hx ha (k ≫ R.ret)).app R.sec).symm ≪≫ (G.fn hx).mapIso (R.factorIso k)
 
 /-- The comparison isomorphism is natural in `k`; this is where cell-compatibility is used. -/
@@ -134,50 +127,51 @@ lemma retractIsoApp_naturality (hcc : G.IsCellCompatible) {x : Obj} (hx : A x)
     simp
   rw [retractIsoApp, retractIsoApp]
   unfold retractOneCell
-  simp only [Iso.trans_hom, eqToIso.hom, Iso.symm_hom, Iso.app_inv, Functor.mapIso_hom,
-    postcomp_map, Category.assoc]
-  rw [Bicategory.Strict.whiskerRight_comp α R.ret ((G.fn ha).obj R.sec)]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [← Category.assoc ((α ▷ R.ret) ▷ (G.fn ha).obj R.sec), key,
-    Category.assoc (obj := _ ⟶ _),
-    ← Functor.map_comp, ← Functor.map_comp, R.factorIso_naturality α]
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_inv, Functor.mapIso_hom,
+    postcomp_map, Category.assoc, Bicategory.whiskerRight_comp, Iso.hom_inv_id_assoc]
+  rw [reassoc_of% key, ← Functor.map_comp, ← Functor.map_comp, R.factorIso_naturality α]
 
 /-- The comparison isomorphism is compatible with the pseudonaturality isomorphisms of the
 family. -/
-lemma retractIsoApp_nat {x y : Obj} (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ d) :
+lemma retractIsoApp_nat (hcc : G.IsCellCompatible) {x y : Obj} (hx : A x) (hy : A y)
+    (u : x ⟶ y) (k : y ⟶ d) :
     (G.retractIsoApp ha R hx (u ≫ k)).hom ≫ (G.nat hx hy u).hom.app k
-      = eqToHom (Category.assoc u k (G.retractOneCell ha R)) ≫
-        (u ◁ (G.retractIsoApp ha R hy k).hom) := by
-  have hcong := G.nat_congr hx ha (Category.assoc u k R.ret) R.sec
-  have hcomp := G.nat_comp hx hy ha u (k ≫ R.ret) R.sec
-  have hnatu := (G.nat hx hy u).hom.naturality (R.factorIso k).hom
-  simp only [Functor.comp_map, precomp_map] at hnatu
-  have core : (G.nat hx ha ((u ≫ k) ≫ R.ret)).inv.app R.sec ≫
-      (G.fn hx).map (R.factorIso (u ≫ k)).hom ≫ (G.nat hx hy u).hom.app k
-        = eqToHom (by simp only [Functor.comp_obj, precomp_obj, Category.assoc]) ≫
+      = (α_ u k (G.retractOneCell ha R)).hom ≫ (u ◁ (G.retractIsoApp ha R hy k).hom) := by
+  -- Move the comparison at `(u ≫ k) ≫ r` to the one at `u ≫ (k ≫ r)` (cell-compatibility at the
+  -- associator), and split the latter by the cocycle condition.
+  have hcc' : (G.nat hx ha ((u ≫ k) ≫ R.ret)).inv.app R.sec
+      = ((α_ u k R.ret).hom ▷ (G.fn ha).obj R.sec) ≫
+          (G.nat hx ha (u ≫ k ≫ R.ret)).inv.app R.sec ≫
+            (G.fn hx).map ((α_ u k R.ret).inv ▷ R.sec) := by
+    rw [← cancel_epi ((G.nat hx ha ((u ≫ k) ≫ R.ret)).hom.app R.sec), Iso.hom_inv_id_app,
+      ← reassoc_of% (hcc hx ha (α_ u k R.ret).hom R.sec)]
+    simp [← Functor.map_comp]
+  have hcomp : (G.nat hx ha (u ≫ k ≫ R.ret)).inv.app R.sec
+      = (α_ u (k ≫ R.ret) ((G.fn ha).obj R.sec)).hom ≫
           (u ◁ (G.nat hy ha (k ≫ R.ret)).inv.app R.sec) ≫
-          (u ◁ (G.fn hy).map (R.factorIso k).hom) := by
-    rw [← cancel_epi ((G.nat hx ha ((u ≫ k) ≫ R.ret)).hom.app R.sec)]
-    rw [← Category.assoc (obj := _ ⟶ _), Iso.hom_inv_id_app,
-      Category.id_comp, R.factorIso_comp u k, Functor.map_comp, eqToHom_map,
-      ]
-    simp only [Category.assoc, hnatu, hcong, hcomp]
-    simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-      ← Bicategory.whiskerLeft_comp]
-    simp
+            (G.nat hx hy u).inv.app ((k ≫ R.ret) ≫ R.sec) ≫
+              (G.fn hx).map (α_ u (k ≫ R.ret) R.sec).inv := by
+    rw [← cancel_epi ((G.nat hx ha (u ≫ k ≫ R.ret)).hom.app R.sec), Iso.hom_inv_id_app,
+      G.nat_comp hx hy ha]
+    simp [← Bicategory.whiskerLeft_comp_assoc, ← Functor.map_comp]
+  have hnatu := (G.nat hx hy u).inv.naturality (R.factorIso k).hom
+  simp only [Functor.comp_map, precomp_map] at hnatu
   rw [retractIsoApp, retractIsoApp]
   unfold retractOneCell
-  simp only [Iso.trans_hom, eqToIso.hom, Iso.symm_hom, Iso.app_inv, Functor.mapIso_hom,
-    Category.assoc, Bicategory.whiskerLeft_comp, Bicategory.whiskerLeft_eqToHom]
-  rw [core]
-  simp
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_inv, Functor.mapIso_hom, Category.assoc,
+    Bicategory.whiskerLeft_comp, hcc', hcomp, R.factorIso_comp u k]
+  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_assoc, ← Bicategory.comp_whiskerRight_assoc,
+    Iso.inv_hom_id, Bicategory.id_whiskerRight, Category.id_comp]
+  rw [← reassoc_of% hnatu]
+  simp only [Functor.comp_obj, precomp_obj, Iso.inv_hom_id_app, Category.comp_id]
+  bicategory
 
 /-- The representation of a cell-compatible family by the 1-cell built from a retract. -/
 def retractRepresentation (hcc : G.IsCellCompatible) : G.Representation where
   g := G.retractOneCell ha R
   iso := fun _ hx => NatIso.ofComponents (fun k => G.retractIsoApp ha R hx k)
     (fun α => G.retractIsoApp_naturality ha R hcc hx α)
-  iso_nat := fun _ _ hx hy u k => G.retractIsoApp_nat ha R hx hy u k
+  iso_nat := fun _ _ hx hy u k => G.retractIsoApp_nat ha R hcc hx hy u k
 
 end AHomFamily
 

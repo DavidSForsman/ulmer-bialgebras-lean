@@ -6,7 +6,6 @@
     "UlmerBialgebras.twoCategoryData_eq_of_heq_hom",
     "UlmerBialgebras.TwoCategoryData.toBicategory_pentagon",
     "UlmerBialgebras.TwoCategoryData.toBicategory_triangle",
-    "UlmerBialgebras.TwoCategoryData.strict",
     "UlmerBialgebras.VFunctor.id_emap_comp",
     "UlmerBialgebras.VFunctor.id_emap_hom",
     "UlmerBialgebras.VFunctor.comp_emap_comp",

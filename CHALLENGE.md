@@ -1,377 +1,340 @@
 # Challenge and solution for *A Syntactic Approach to Ulmer's Bialgebras*
 
-This file describes the "statements first" layer of the formalization: which Lean statements are
-checked, what a reviewer has to read, and how each statement compares with the paper.
+This file is for a reader who checks that the Lean statements say what the paper says: what to
+read, what remains to check, how to read the Lean, and every difference from the paper.
+
+A *checked statement* is one listed in the Comparator's configuration. Lean's
+[Comparator](https://github.com/leanprover/comparator) and the two scripts below check its proof.
+Each is written twice: with `sorry` (Lean's placeholder for "proof omitted") in place of the proof,
+the copy to read, and with the proof.
 
 | Path | Role |
 |---|---|
-| `UlmerBialgebras/Paper/Sec*.lean`, `UlmerBialgebras/Paper/Appendix.lean` | The paper's numbered results, each proved by `sorry`. **Review these.** |
-| `UlmerBialgebras/Paper/AppendixA3A5.lean`, `Companion/Statements/ExtrasAlgTheory.lean`, `Companion/Statements/ExtrasClassical.lean`, `Companion/Statements/ExtrasTheoryMorphism.lean`, `Companion/Statements/ExtrasAlgTranslations.lean`, `Companion/Statements/ExtrasDoctrinal.lean` | Checked statements that the paper uses without a number: the representable statements of Section 2.2, the probe classifications of Appendix A, and the comparison of classical equational theories with theories over `Σ_Cart`; and additions beyond the paper: the classical theories against Mathlib, morphisms of theories, and the translations of `Σ_Cart`-theories to equational theories and of single-sorted ones to first-order logic; the doctrinal adjunction for Σ-models. **Review these.** |
-| `UlmerBialgebras/Paper/*Defs*.lean` | Definitions that the statements need and that the library lacks or states differently. **Review these.** |
-| `UlmerBialgebras/Proofs/` and `Companion/Proofs/` | The same statements, with proofs. They may differ from `UlmerBialgebras/Paper/` and `Companion/Statements/` only in the proofs. |
-| `comparator.all.json` | The list of checked statements (`theorem_names`) and the allowed axioms `propext`, `Quot.sound` and `Classical.choice`. It is also a configuration file for Lean's [Comparator](https://github.com/leanprover/comparator). |
-| `scripts/check_compiled_types.lean` | Checks that each checked statement has exactly the same elaborated type in `UlmerBialgebras/Proofs/` and `Companion/Proofs/` as in `UlmerBialgebras/Paper/` and `Companion/Statements/`. |
-| `scripts/check_axioms.py` | Lists the axioms used by each checked statement. |
-| `UlmerBialgebras/`, `Foundations/` | The library. Its definitions are part of the trusted base wherever a statement uses them. |
+| `UlmerBialgebras/Paper/Sec*.lean`, `UlmerBialgebras/Paper/Appendix.lean` | The paper's numbered results, with `sorry`. **Review these.** |
+| `UlmerBialgebras/Paper/AppendixA3A5.lean` | Appendix A's auxiliary results. |
+| `UlmerBialgebras/Paper/*Defs*.lean` | The definitions the statements need that the library lacks or has in another form. **Review these.** |
+| `UlmerBialgebras/Proofs/` | The same statements with proofs. Only the proofs may differ. |
+| `comparator.all.json` | The checked statements (`theorem_names`) and the three axioms their proofs may use: `propext`, `Quot.sound`, `Classical.choice`. |
+| `scripts/check_compiled_types.lean` | Checks that each checked statement has exactly the same elaborated type in the proof files (`UlmerBialgebras/Proofs/`) as in the statement files (`UlmerBialgebras/Paper/`). |
+| `scripts/check_axioms.py` | Lists the axioms that the proof of each checked statement uses. |
+| `UlmerBialgebras/`, `Foundations/` | The library, whose definitions the statements use (item 3 below). |
 
 ## Status
 
-<!-- BEGIN GENERATED STATUS -->
-- There are **175 checked statements**. All 175 are proved with the permitted axioms.
-- The author reviews the statements and their definitions against the paper; approvals and known deviations are recorded in `docs/STATE.yml`.
-<!-- END GENERATED STATUS -->
+- There are **125 checked statements**. All 125 are proved with the permitted axioms.
+- The author reviewed every definition and statement against the paper; approvals and known deviations are recorded in `docs/STATE.yml`.
 
 ## What a reviewer has to check
 
-Proofs need not be read. The two checks above guarantee that `UlmerBialgebras/Proofs/` and `Companion/Proofs/` proves exactly the
-statements of `UlmerBialgebras/Paper/` and `Companion/Statements/`, with the allowed axioms only. What remains is:
+The proofs need not be read. You can review the statement files on their own: the checks above
+guarantee that the proof files prove exactly the same statements, with the three allowed axioms.
+Three things remain:
 
-1. **The statements** in `UlmerBialgebras/Paper/Sec*.lean`, `UlmerBialgebras/Paper/Appendix.lean` and
-   `Companion/Statements/Extras*.lean` say what the paper says. The section "How the statements compare with
-   the paper" below lists every difference.
-2. **The definitions in `UlmerBialgebras/Paper/*Defs*.lean`** say what the paper says. They are grouped by
-   topic:
-   - `UlmerBialgebras/Paper/Sec3Defs.lean`, `UlmerBialgebras/Paper/Sec4Defs.lean`, `UlmerBialgebras/Paper/Sec7Defs.lean`, `UlmerBialgebras/Paper/Sec3Defs2.lean`, `UlmerBialgebras/Paper/Sec4Defs2.lean`, `UlmerBialgebras/Paper/Sec5Defs2.lean`, `UlmerBialgebras/Paper/Sec6Defs2.lean`: bialgebraic data and the predicates of Sections 4–7 (for example
-     `IsMonadic2`, `HasUniqueLiftedOFS`, `IsBiDense`, the `A`-properties of Section 7);
-   - `UlmerBialgebras/Paper/Sec4DefsExt.lean`, `UlmerBialgebras/Paper/Sec5DefsKanIns.lean`, `UlmerBialgebras/Paper/Sec4DefsRelativelyAlgebraic.lean`: the extension categories
-     of Remark 4.5 and Lemmas 4.6 and 5.6, and Definition 4.9;
-   - `UlmerBialgebras/Paper/Sec3DefsTwoFun.lean`, `UlmerBialgebras/Paper/Sec3DefsMonadAlgObject.lean`, `UlmerBialgebras/Paper/Sec3DefsTransposedDatum.lean`: Examples 3.4, 3.9
-     and 3.12, Remark 3.17 and Remark 3.2;
-   - `UlmerBialgebras/Paper/Sec3DefsMonModel.lean`, `UlmerBialgebras/Paper/Sec3DefsHopfModel.lean`, `UlmerBialgebras/Paper/Sec3DefsLaxLimit.lean`, `UlmerBialgebras/Paper/Sec5DefsCart.lean`,
-     `UlmerBialgebras/Paper/Sec6DefsAlgTheory.lean`: the models of Examples 3.19 and 3.20, and classical equational theories;
-   - `Companion/Statements/DefsClassical.lean`, `UlmerBialgebras/Paper/Sec6DefsTheoryMorphism.lean`, `Companion/Statements/DefsAlgTranslations.lean`: the theories of
-     monoids, commutative monoids and groups, the language of groups with further symbols, and the
-     translation of `Σ_Cart`-theories (additions beyond the paper). The many-sorted languages,
-     their models, morphisms of theories and the translation to first-order logic are library
-     definitions in `UlmerBialgebras/UniversalAlgebra/`;
-   - `UlmerBialgebras/Paper/Sec5DefsDoctrinal.lean`: the mates of the structure 2-cells of a lax morphism, and the identity
-     lax data;
-   - `UlmerBialgebras/Paper/Sec6DefsGrp.lean`, `UlmerBialgebras/Paper/Sec6DefsHopf.lean`, `UlmerBialgebras/Paper/Sec3DefsLoc.lean`, `UlmerBialgebras/Paper/Sec6DefsLoc.lean`: Lemma 6.10 and Corollary 6.11;
-   - `UlmerBialgebras/Paper/Sec7DefsSec7Variant.lean`: the Hofstra–Karvonen form of bi-density;
-   - `DefsAppendix*.lean`: Appendix A.
-3. **The library definitions** that the statements use say what the paper says:
-   - strict 2-categories: Mathlib's `Bicategory` together with `Bicategory.Strict`; `CAT` is Mathlib's `CategoryTheory.Cat.bicategory`;
+1. **The statements** in `UlmerBialgebras/Paper/Sec*.lean` and `UlmerBialgebras/Paper/Appendix.lean` say what the paper says (differences: see below).
+2. **The definitions in `UlmerBialgebras/Paper/*Defs*.lean`** say what the paper says:
+   - bialgebraic data and the predicates of Sections 4–7 (`IsMonadic2`, `HasUniqueLiftedOFS`,
+     `IsBiDense`, the `A`-properties): `UlmerBialgebras/Paper/Sec3Defs.lean`, `UlmerBialgebras/Paper/Sec7Defs.lean`,
+     `UlmerBialgebras/Paper/Sec4Defs2.lean`, `UlmerBialgebras/Paper/Sec5Defs2.lean`, `UlmerBialgebras/Paper/Sec6Defs2.lean`;
+   - Remark 4.5, Lemmas 4.6 and 5.6, Definition 4.9: `UlmerBialgebras/Paper/Sec4DefsExt.lean`,
+     `UlmerBialgebras/Paper/Sec5DefsKanIns.lean`, `UlmerBialgebras/Paper/Sec4DefsRelativelyAlgebraic.lean`;
+   - Remarks 3.17 and 3.2: `UlmerBialgebras/Paper/Sec3DefsMonadAlgObject.lean`,
+     `UlmerBialgebras/Paper/Sec3DefsTransposedDatum.lean`;
+   - Examples 3.19 and 3.20, classical equational theories: `UlmerBialgebras/Paper/Sec3DefsMonModel.lean`,
+     `UlmerBialgebras/Paper/Sec3DefsHopfModel.lean`, `UlmerBialgebras/Paper/Sec3DefsLaxLimit.lean`, `UlmerBialgebras/Paper/Sec5DefsCart.lean`,
+     `UlmerBialgebras/Paper/Sec6DefsAlgTheory.lean`;
+   - monoids, commutative monoids and groups, the language of groups with further symbols, the
+     translation of `Σ_Cart`-theories: `UlmerBialgebras/Paper/Sec6DefsClassical.lean`,
+     `UlmerBialgebras/Paper/Sec6DefsTheoryMorphism.lean`; many-sorted
+     languages, their models, theory morphisms and the translation to first-order logic are in
+     `UlmerBialgebras/UniversalAlgebra/`;
+   - `Σ_A` of a bicategory and the model of a pseudofunctor (Examples 3.4, 3.9, 3.12):
+     `UlmerBialgebras/Paper/Sec3DefsPsFun.lean`;
+   - the mates of a lax morphism's structure 2-cells, the identity lax data:
+     `UlmerBialgebras/Paper/Sec5DefsDoctrinal.lean`;
+   - Lemma 6.10 and Corollary 6.11: `UlmerBialgebras/Paper/Sec6DefsGrp.lean`, `UlmerBialgebras/Paper/Sec6DefsHopf.lean`,
+     `UlmerBialgebras/Paper/Sec3DefsLoc.lean`, `UlmerBialgebras/Paper/Sec6DefsLoc.lean`;
+   - Hofstra–Karvonen bi-density: `UlmerBialgebras/Paper/Sec7DefsSec7Variant.lean`; Appendix A: `DefsAppendix*.lean`.
+3. **The library definitions** the statements use say what the paper says. The main ones:
+   - 2-categories: Mathlib's `Bicategory`, with `Bicategory.Strict` only where needed; `CAT` is
+     `CategoryTheory.Cat.bicategory`;
    - PIE limits: `Product`, `Inserter`, `Equifier`, `PIEComplete`, `Ins`, `Equif`;
-   - syntax and models: `TwoSig`, `OneSig`, `Theory`, `Model`, `LaxMor`, `OplaxMor`, the objects
-     `sigObj` and `thyObj` with the path evaluation `pathCell`, and the induced 1-cells
-     `LaxMor.sigMor` and `OplaxMor.sigMor` of Lemma 3.21;
-   - Kan extensions: `LeftExt`, `RightExt` and the preservation and creation predicates of
-     `UlmerBialgebras/Kan/Kan.lean`;
+   - syntax and models: `TwoSig`, `OneSig`, `Theory`, `Model`, `LaxMor`, `OplaxMor`, `sigObj` and
+     `thyObj` with the path evaluation `pathCell`, and Lemma 3.21's `LaxMor.sigMor` and
+     `OplaxMor.sigMor`;
+   - Kan extensions: `LeftExt`, `RightExt` and the predicates of `UlmerBialgebras/Kan/Kan.lean`;
    - factorization and exactness: `OFS`, `Orthogonal`, `IsEquivRel` (only in `def_6_4_exact`), and
-     the Barr-exact categories `CategoryTheory.BarrExact` (`ExactCategory.lean`; this is a
-     definition of this repository, despite its namespace);
-   - adjunctions and density: `TwoAdj` (Mathlib's adjunctions in a bicategory), `RelLeftAdjoint`,
-     `AHomFamily`, `IsACellDense`;
+     `CategoryTheory.BarrExact` (`ExactCategory.lean`), defined here despite its namespace;
+   - adjunctions and density: Mathlib's `Bicategory.Adjunction`, `RelLeftAdjoint`, `AHomFamily`,
+     `IsACellDense` (in any bicategory);
    - the example models `MonEx` and `FieldEx`.
 
 ## How to read the Lean
 
-Every file in `UlmerBialgebras/Paper/` and `Companion/Statements/` states results with `:= sorry` as a target for `UlmerBialgebras/Proofs/` and `Companion/Proofs/` and the
-Comparator. The table below translates the recurring Lean 4 / Mathlib notations back to the paper.
+Every statement in `UlmerBialgebras/Paper/` ends with `:= sorry`: it says what `UlmerBialgebras/Proofs/` must prove.
 
 | Paper | Lean |
 |---|---|
-| Composition $g \circ f$, $G \circ F$ | Diagrammatic order: `f ≫ g` (morphisms / 1-cells / 2-cells), `F ⋙ G` (functors); whiskering is `k ◁ η` and `η ▷ k`. |
-| Extension categories $\mathrm{LE}(d, k)$, $\mathrm{RE}(d, k)$ | Reversed arguments: `LeftExt k d`, `RightExt k d` (`k : I ⟶ X` first, `d : I ⟶ c` second), `abbrev`s for Mathlib's `Bicategory.LeftExtension` / `Bicategory.RightExtension`. |
-| "There exists an initial object / regular epi / ..." | `Nonempty (IsInitial L)`, `Nonempty (RegularEpi f)`, `Nonempty (CreatesLimitsOfShape J F)`, `Nonempty (MonadicRightAdjoint U)`: Mathlib defines these as data-carrying `Type`-valued structures; `Nonempty` turns them into `Prop` without weakening the claim. |
-| Ordinary $I$-indexed (co)limits in $\mathrm{CAT}$ | Kan extensions along `toOne I : I ⟶ One` (the unique functor to the terminal category): e.g., `StrictlyCreatesLeftKan (toOne I) d U`. |
-| Functor vs. 1-cell in $\mathrm{CAT}$ | In Mathlib's bicategory `Cat`, 1-cells are bundled as `Cat.Hom`; `.toFunctor` views a 1-cell as a functor `C ⥤ D`, and `.toCatHom` turns a functor into a 1-cell. |
-| Chosen PIE limits for $M^\sigma$, $M^T$ | Instance arguments `[HasChosenFinProducts Obj]`, `[HasChosenInserters Obj]`, `[HasChosenEquifiers Obj]`, and three `[HasChosenProductsOfSize.{s} Obj]` at independent universes `s₁, s₂, s₃` indexing sorts (`sg.Srt`), function symbols (`sg.Fn`), and equations (`T.Eqn`). |
-| $A$-properties vs. $\mathcal{A}$-properties (Defs. 7.2–7.3) | `IsAComplete`, `IsACocomplete`, `IsAContinuous`, `IsACocontinuous`, `IsAAccessibleObj`, `IsAAccessibleMor'` act on each hom-category $\mathcal{K}(a, -)$ ($a \in A$); `IsCalAComplete`, `IsCalACocomplete`, `IsCalAContinuous`, `IsCalACocontinuous` (`Cal` = $\mathcal{A}$) also require/preserve Kan extensions along 1-cells in $\mathcal{A}$. `IsAAccessibleMor'` is primed to mark that it bundles `IsAccessibleCategory` on domain and codomain alongside Mathlib's `Functor.IsAccessible`, matching the paper's convention. |
-| Strict 2-category adjunctions | `TwoAdj f g` is `Bicategory.Adjunction (B := AsBicat Obj) f g`. `AsBicat Obj` is a definitional identity `abbrev` for `Obj`, kept so `TwoAdj` uses Mathlib's bicategory adjunction/mate API without imposing extra instances on `Obj`. |
-| Universes | In `[Bicategory.{w, v} Obj]` (`Obj : Type u`), `u` = objects, `v` = 1-cells, `w` = 2-cells. In `Cat.{v, u}`, `u` = objects and `v` = morphisms (`Cat.{v, max u v}` keeps inserters and comma categories in the same universe). In Section 7, `w₀` (and `w₁`) is the independent diagram-size universe. In `TwoSig.{u₁, u₂, u₃}`, `u₁, u₂, u₃` index category, functor, and transformation symbols; `s₁, s₂, s₃` index sorts, function symbols, and equations. |
+| $gf$ or $g \circ f$, $G \circ F$ | Diagram order: `f ≫ g` is "first `f`, then `g`"; `F ⋙ G` for functors. Whiskering: `k ◁ η`, `η ▷ k`. |
+| $\mathrm{LE}(d, k)$, $\mathrm{RE}(d, k)$ | `LeftExt k d`, `RightExt k d`, arguments reversed (`k : I ⟶ X`, then `d : I ⟶ c`): other names (`abbrev`s) for Mathlib's `Bicategory.LeftExtension` and `Bicategory.RightExtension`. |
+| "There is an initial object", "`f` is a regular epimorphism", … | `Nonempty (IsInitial L)`, `Nonempty (RegularEpi f)`, `Nonempty (CreatesLimitsOfShape J F)`, `Nonempty (MonadicRightAdjoint U)`: these Mathlib notions hold data, and `Nonempty` says "there is one", which is the same claim. |
+| $I$-indexed (co)limits in $\mathrm{CAT}$ | Kan extensions along `toOne I : I ⟶ One`: `StrictlyCreatesLeftKan (toOne I) d U` says `U` strictly creates the colimit of `d`. |
+| Functors as 1-cells of $\mathrm{CAT}$ | A 1-cell of Mathlib's `Cat` is a `Cat.Hom`: `.toFunctor` gives its functor `C ⥤ D`, `.toCatHom` the 1-cell of a functor. |
+| Chosen PIE limits for $M^\sigma$, $M^T$ | Instance arguments: `[HasChosenFinProducts Obj]`, `[HasChosenInserters Obj]`, `[HasChosenEquifiers Obj]`, and three `[HasChosenProductsOfSize.{s} Obj]` for the independent sizes `s₁, s₂, s₃` of sorts (`sg.Srt`), function symbols (`sg.Fn`) and equations (`T.Eqn`). |
+| $A$- and $\mathcal{A}$-properties (Definitions 7.2–7.3) | `IsAComplete`, `IsACocomplete`, `IsAContinuous`, `IsACocontinuous`, `IsAAccessibleObj`, `IsAAccessibleMor'` concern each $\mathcal{K}(a, -)$, $a \in A$; `IsCalAComplete`, `IsCalACocomplete`, `IsCalAContinuous`, `IsCalACocontinuous` (`Cal` for $\mathcal{A}$) also ask for or preserve Kan extensions along 1-cells of $\mathcal{A}$. `IsAAccessibleMor'`'s prime: like the paper, it asks for accessible domain and codomain (`IsAccessibleCategory`), which Mathlib's `Functor.IsAccessible` does not. |
+| Adjunctions in a 2-category | Mathlib's `Bicategory.Adjunction f g`: unit `𝟙 a ⟶ f ≫ g`, counit `g ≫ f ⟶ 𝟙 b`, triangle laws up to associator and unitors. |
+| Universes (sizes) | Bicategories: `[Bicategory.{w, v} Obj]`, `Obj : Type u`, with objects in `u`, 1-cells in `v`, 2-cells in `w`.<br>`Cat`: `Cat.{v, u}` has objects in `u` and morphisms in `v`; in `Cat.{v, max u v}`, inserters and comma categories stay in the universe.<br>Signatures: `TwoSig.{u₁, u₂, u₃}` for the category, functor and transformation symbols; `s₁, s₂, s₃` for the sorts, function symbols and equations.<br>Section 7: `w₀` (and `w₁`) bound the sizes of diagrams. |
 
 ## Conventions
 
-- **Composition is diagrammatic:** `f ≫ g` means "first `f`, then `g`". The paper's `g f` is
-  `f ≫ g`.
-- **Isomorphism of categories** is a functor that is bijective on objects, full and faithful, as
-  in Section 2.2. "Over `X`" is an equality of functors with the forgetful functors to `X`. Some
-  statements give the inverse functor instead, with `F ⋙ G = 𝟭` and `G ⋙ F = 𝟭`.
-- **Bialgebraic data** (Definition 3.1) carry their inserter as data. Results about `Bialg(B)`
-  quantify over an arbitrary equifier `E` of the two equations, and `u_B` is `E.e ≫ ins.u`.
-- **Monadicity in `CAT`** is Mathlib's `MonadicRightAdjoint`. **Monadicity in a 2-category**
-  (Definition 5.1) is `IsMonadic2`: a left adjoint `f` such that, for every object `x`, the
-  comparison functor of the induced adjunction `K(x, f) ⊣ K(x, g)` is an equivalence. "Creates"
-  in Lemma 5.2 and Corollary 5.3 is Mathlib's `CreatesColimit` (creation up to isomorphism, as in
-  the paper).
-- **Bi-density** (Definition 7.1, `IsBiDense`) asks for pseudonatural transformations that are
-  natural in the 2-cells of `𝒜` as well.
-- **Regular and exact categories** (Definition 6.4) are Mathlib's `CategoryTheory.Regular` and the
-  repository's `CategoryTheory.BarrExact` (regular, with every equivalence relation effective).
-  The checked statements `def_6_4_regular` and `def_6_4_exact` show that they agree with the
-  paper's definitions through orthogonal factorization systems.
-- **Extremal epimorphisms** (Lemma 6.5 (1)) are Mathlib's `ExtremalEpi`.
-- **Sizes.**
-  - Statements about `CAT` itself (Section 2) use `Cat.{v, max u v}`, which contains the small
-    categories and the locally small large ones.
-  - Statements about models in `CAT` take objects and morphisms in independent universes
-    (`Cat.{v, u}` or `Cat.{v, max u v}`), so large categories such as `Set = Type v` and
-    `ModuleCat.{u} R` instantiate them directly. The copy `ModU R` of `ModuleCat.{u} R` with hom-sets
-    lifted by `ULiftHom` survives only in `modelCat_barrExact`, next to
-    `modelCat_barrExact_moduleCat`, which states Corollary 6.11 for `ModuleCat.{u} R` itself.
-  - In the syntax, signatures, sorts, symbols and equations are types in `Type`.
-  - Completeness is relative to a size: `PIEComplete.{s}` (PIE-complete_s) has chosen products of
-    `Type s`-indexed families (`HasChosenProductsOfSize.{s}`), chosen finite products, inserters and
-    equifiers. The statements for `M^σ` and `M^T` take products at three independent sizes.
-  - In Section 7, the `A`-properties (`IsAComplete`, `IsAAccessibleObj`, …) take a size universe
-    `w₀` that is independent of the universes of `K`. The paper's "small" refers to its universe of
-    sets, while `K(a, c)` is a large, locally small category. Measuring size in the universe of
-    2-cells would make every complete hom-category a preorder, by Freyd's argument.
-    A test, the development repository's `UlmerBialgebrasTest/NonVacuity/Sanity72.lean`, checks that in `CAT`, for `A = {1}`, the object
-    `Set` is `A`-complete, `A`-cocomplete and `A`-accessible.
+- **An isomorphism of categories** is bijective on objects, full and faithful (Section 2.2). "Over
+  `X`" means it commutes, as an equality of functors, with the forgetful functors to `X`. Some
+  statements give the inverse instead, with `F ⋙ G = 𝟭` and `G ⋙ F = 𝟭`.
+- **A bialgebraic datum** (Definition 3.1) contains its inserter. A result about `Bialg(B)` holds
+  for every equifier `E` of the two equations; `u_B` is `E.e ≫ ins.u`.
+- **Monadicity**: in `CAT`, Mathlib's `MonadicRightAdjoint`; in a 2-category (Definition 5.1),
+  `IsMonadic2`: a left adjoint `f` exists, and each comparison functor of `K(x, f) ⊣ K(x, g)` is an
+  equivalence. "Creates" (Lemma 5.2, Corollary 5.3) is Mathlib's `CreatesColimit`, up to
+  isomorphism as in the paper.
+- **Bi-density** (Definition 7.1, `IsBiDense`) asks for pseudonatural transformations also natural
+  in the 2-cells of `𝒜`.
+- **In any bicategory, with associators and unitors**: `PsFamily` and `IsBiDense` (Definition
+  7.1); the cone of a candidate inserter (`Inserter.candHomCell`, `Inserter.candHomFunctor`) and
+  `Inserter.phiAtId` (Definition 2.1, Section 4); Remark 3.2's transposition (`transpose`,
+  `transposedEqn`). `relOfAdj` asks for a strict bicategory.
+- **Regular and exact categories** (Definition 6.4) are Mathlib's `CategoryTheory.Regular` and this
+  repository's `CategoryTheory.BarrExact` (regular, with every equivalence relation effective). The
+  paper uses orthogonal factorization systems; the checked statements `def_6_4_regular` and
+  `def_6_4_exact` show the definitions agree. **Extremal epimorphisms** (Lemma 6.5 (1)) are
+  Mathlib's `ExtremalEpi`.
+- **Sizes:**
+  - statements about `CAT` (Section 2) use `Cat.{v, max u v}` (small and locally small large
+    categories); models in `CAT` take objects and morphisms in independent universes
+    (`Cat.{v, u}` or `Cat.{v, max u v}`), so `Set = Type v` and `ModuleCat.{u} R` are instances;
+  - in the syntax, signatures, sorts, symbols and equations are types in `Type`;
+  - `PIEComplete.{s}` (PIE-complete_s) means chosen products indexed by `Type s`
+    (`HasChosenProductsOfSize.{s}`) and chosen finite products, inserters and equifiers; `M^σ` and
+    `M^T` take products of three independent sizes;
+  - Section 7's `A`-properties (`IsAComplete`, `IsAAccessibleObj`, …) take a size `w₀` independent
+    of `K`'s universes: the paper's "small" means its universe of sets, while `K(a, c)` is large
+    and locally small, and measuring by the universe of 2-cells would make every complete
+    hom-category a preorder (Freyd).
 
 ## How the statements compare with the paper
 
-The definition audit compared every checked statement and definition with the
-paper and with Mathlib. The results are below.
+Every checked statement and definition was compared with the paper and with Mathlib. Each
+difference is below; `docs/STATE.yml` lists them per statement, citing these sections.
 
 ### Assumptions and generalizations
 
-No statement assumes more, or applies to fewer objects, than the paper. Section 3's models live in
-a 2-category `K` with chosen finite products (`[HasChosenFinProducts K]`), as in the paper, which
-fixes a 2-category with finite products before it defines models. Many statements are more
-general than the paper's; the changes since the definition audit:
-- The generalizations:
-  - **Example 3.4**: `Σ_A` is defined for any bicategory `A` and needs no chosen products.
-  - **Corollary 6.11 and Lemma 6.10**: stated for `ModuleCat.{u} R` itself
-    (now `modelCat_barrExact_moduleCat`, `lem_6_10`); the reduction step (now
-    `modelCat_barrExact_reduction`) takes objects and morphisms in independent universes.
-  - **Example 3.20 (2)**: `ex_3_20_2` takes any `[Category.{v} C]` on
-    `C : Type (max u v)`, so it applies to `ModuleCat.{u} R`.
-  - **The `cartThy` family**: the theory-category isomorphisms
-    (`modelCat_iso_cartThy_univ`, `grp_modelCat_iso`, `*_cartThy_iso`, …) are stated without
-    `AsSmall`; their old forms are tests in the development repository's `UlmerBialgebrasTest/Specializations/`.
-  - **Example 3.12**: `ex_3_12_lax` and `ex_3_12_oplax` are derived from the forms for
-    pseudofunctors out of any bicategory (`ex_3_12_lax_bicat`, `ex_3_12_oplax_bicat`).
-- Corollaries 5.8 and 5.9 no longer bound the number of equations (the proof
-  deduplicates them); Example 4.20 (2) no longer assumes `[Nontrivial K]`; Lemma 4.6 (1) and
-  Theorem 4.7 (1) allow products indexed by any universe.
-- The size migration and the universes of signatures:
-  - **Independent universes.** Corollaries 4.13–4.15 and 4.17, Theorem 4.19, Theorem 5.7,
-    Theorem 6.6 and Corollaries 6.7–6.8 are stated for categories at independent universes
-    (`Cat.{v, max u v}`).
-  - **Signatures.** The Section 3 statements (3.11, 3.15, 3.18, 3.21–3.23) take signatures in
-    any universes (`TwoSig.{u₁, u₂, u₃}`).
-  - **Products.** `ex_2_3_1` has products of any size `w`.
-  - **Example 3.20 (1) and (4)** are general.
-  - **Proposition 3.11** asks for chosen finite products, as the paper does.
-  - **Example 4.20 (1)–(3)** (`ex_4_20_1_coeq`, `ex_4_20_1_eq`, `ex_4_20_2_pushout`,
-    `ex_4_20_2_pullback`, `ex_4_20_3`) take any `[Category.{v} C]`, with the products, inserters
-    and equifiers of `Cat.{v, u}` as instance arguments. A shape of a constructed kind is any
-    `J : Cat.{v, u}` equivalent to the standard one, as in `ex_4_20_general`.
-  - **Corollary 5.8** (`cor_5_8`) is stated in `Cat.{v, u}`, for signatures in any universes
-    (`TwoSig.{t₁, t₂, t₃}`) with sorts, function symbols and equations in independent universes;
-    the size bounds are compared after `Cardinal.lift`. **Corollary 5.9** (`modelCat_monadic`,
-    `modelCat_strictlyCreates`) takes `C` with objects and morphisms in independent universes, so it
-    applies to `Set`. **Corollary 6.9** and the trusted
-    definitions `restrictFn` and `LaxLimit.ThyObj` take signatures in any universes. These
-    statements take the products, inserters and equifiers of `Cat.{v, u}` as instance arguments.
-  - **Corollary 3.24** (`cor_3_24`) holds for categories in any universes. Its proof is
-    Mathlib's `Functor.mapMon`, not the paper's route through Corollary 3.23 (1); the author
-    accepted this route.
-  - **Lemma 6.10** (`lem_6_10`) is stated for `ModuleCat.{u} R` itself (`Loc.modCatModel R`, in
-    `Cat.{u, u + 1}`); the earlier form for the copy with hom-sets lifted to `Type (u + 1)`
-    (`Loc.modModel R`) follows by change of universe and is kept in
-    the development repository's `UlmerBialgebrasTest/Specializations/Sec6Loc.lean`.
-  - **Corollary 6.11**: `modelCat_barrExact_reduction` takes `A` with objects and morphisms in
-    independent universes, and `modelCat_barrExact_moduleCat` states the corollary for
-    `ModuleCat.{u} R` itself (`modelCat_barrExact` keeps the copy `ModU R` with lifted hom-sets).
-  - Every statement whose form comes from the size migration records it as one deviation line,
-    `different (size): … (CHALLENGE.md, *Size migration*)`; `stronger` is kept for mathematical
-    strengthenings (fewer hypotheses, more general objects, more conclusions).
+No statement assumes more than the paper, or applies to fewer objects, except
+`thm_5_11_acc_cardinal` (see *Refinements checked next to the paper's statements*). Section 3's
+models live in a 2-category `K` with chosen finite products (`[HasChosenFinProducts K]`); the paper
+assumes finite products in `K` too when it defines a `Σ`-model, Examples 3.9 and 3.12 included.
+
+More general than the paper:
+- **In any bicategory**, not only a strict 2-category:
+  Lemma 3.18 (3.2) and (3.3) (`lem_3_18_1`, `lem_3_18_2`); Proposition 3.11
+  for strong morphisms (`prop_3_11_strong`); Remark 4.5 (`rem_4_5`); Lemma 4.6 (`lem_4_6_1`,
+  `lem_4_6_2`, `lem_4_6_3`); Theorem 4.7 (`thm_4_7_1_preserves`, `thm_4_7_1_creates`,
+  `thm_4_7_1_quotient`, `thm_4_7_2_left`, `thm_4_7_2_right`, `thm_4_7_3_left`, `thm_4_7_3_right`);
+  Lemma 5.2 and Corollary 5.3 (`lem_5_2`, `cor_5_3`); Lemma 5.6 (`lem_5_6`, `lem_5_6_iso`);
+  Theorem 7.4 (`thm_7_4`); Section 7.1's Yoneda lemma (`yoneda_biDense`); and the comparison with
+  Hofstra–Karvonen bi-density (`isBiDense_iff_isBiDense_fullSubBicatι`). Corollaries 4.8 and 4.10
+  require a strict 2-category: they create along `u_B = e ≫ u`, whose two halves of the lift agree
+  on the nose in a strict 2-category.
+- **Example 3.20 (2)**: `ex_3_20_2` takes any `[Category.{v} C]` on `C : Type (max u v)`, so it
+  applies to `ModuleCat.{u} R`.
+- **Corollaries 5.8 and 5.9** do not bound the number of equations (the proof removes duplicates);
+  **Example 4.20 (2)** does not assume `[Nontrivial K]`; **Lemma 4.6 (1) and Theorem 4.7 (1)**
+  allow products indexed by a type in any universe.
+
+### Size migration
+
+These statements take independent universes, so that large categories such as `Set` and
+`ModuleCat.{u} R` are instances, and signatures and products of any size. `docs/STATE.yml`
+notes each with `size: … (CHALLENGE.md, *Size migration*)`. This is information, not a deviation:
+the paper does not handle sizes, so a statement whose only difference from the paper is size has
+fidelity `exact`, and `stronger` is kept for mathematical strengthenings.
+- **Independent universes** (`Cat.{v, max u v}`): Corollaries 4.13–4.15 and 4.17, Theorems 4.19,
+  5.7 and 6.6, Corollaries 6.7–6.8.
+- **Signatures in any universes** (`TwoSig.{u₁, u₂, u₃}`): 3.11, 3.15, 3.18, 3.21–3.23.
+- **Products**: `ex_2_3_1` has products of any size `w`. Proposition 3.11 asks for chosen finite
+  products, as the paper does. Examples 3.20 (1) and (4) are stated in general.
+- **Example 4.20 (1)–(3)** (`ex_4_20_1_coeq`, `ex_4_20_1_eq`, `ex_4_20_2_pushout`,
+  `ex_4_20_2_pullback`, `ex_4_20_3`) take any `[Category.{v} C]`, with `Cat.{v, u}`'s products,
+  inserters and equifiers as instance arguments; a shape of a kind (pushout, pullback, …) is any
+  `J : Cat.{v, u}` equivalent to the standard one, as in `ex_4_20_general`.
+- **Corollary 5.8** (`cor_5_8`): in `Cat.{v, u}`, for signatures in any universes
+  (`TwoSig.{t₁, t₂, t₃}`) and sorts, symbols and equations in independent universes; size bounds
+  are compared after `Cardinal.lift`, which moves cardinals to a common universe.
+- **Corollary 5.9** (`modelCat_monadic`, `modelCat_strictlyCreates`) takes `C` in independent
+  universes, so it applies to `Set`, and no instance argument on `Cat`.
+- **Corollary 6.9**, `restrictFn` (`UlmerBialgebras/Paper/Sec6Defs2.lean`) and `LaxLimit.ThyObj`
+  (`UlmerBialgebras/Paper/Sec3DefsLaxLimit.lean`) take signatures in any universes.
+- **Instance arguments**: `cor_5_8` and `LaxLimit.ThyObj` take `Cat.{v, u}`'s products, inserters
+  and equifiers; `cor_6_9`, in `Cat.{v, max u v}`, takes only the three product instances, with
+  the library's inserters and equifiers (`catPIEComplete`).
+- **Corollary 3.24** (`cor_3_24`) holds in any universes, through Corollary 3.23 (1) as in the paper
+  (`MonEx.exists_monFunctor_of_laxMonoidal`, `UlmerBialgebras/Proofs/Sec3/MonoidalLaxInduced.lean`).
+- **Lemma 6.10** (`lem_6_10`) is stated for `ModuleCat.{u} R` (`Loc.modCatModel R`, in
+  `Cat.{u, u + 1}`).
+- **Corollary 6.11**: `modelCat_barrExact_reduction` takes `A` in independent universes, and
+  `modelCat_barrExact_moduleCat` is stated for `ModuleCat.{u} R`.
 
 ### Stronger than the paper
 
-- **Examples 3.4, 3.9 and 3.12** also hold for a bicategory `A` and pseudofunctors `A → K`
-  (`UlmerBialgebras/Paper/Sec3DefsPsFun.lean`; `UlmerBialgebras/Paper/Sec3ExBicat.lean`: `ex_3_12_lax_bicat`, `ex_3_12_oplax_bicat`); the paper takes a small
-  2-category and strict 2-functors.
-- **Example 3.20 (2)** (`ex_3_20_2`) needs only a braided monoidal category; the paper states it
-  for symmetric ones.
-- **Example 4.20** uses, in each statement, only the part of the paper's hypotheses (symmetric
-  monoidal closed, complete, cocomplete, `⊗` preserving finite limits) that it needs.
-- **Corollary 5.9** (`modelCat_strictlyCreates`): the clause that `U` strictly creates countable
-  sifted colimits bounds only the objects of the shape, with hom-sets of any size; the paper's
-  countable shapes also bound the morphisms.
-- **Lemma 3.18 (3.3)** (`lem_3_18_2`) holds for any substitution between arbitrary contexts, at
-  any environment; the paper evaluates at `M_0`.
-- **Corollary 7.5** (`cor_7_5`) holds in any strict 2-category with a bi-dense class `A`; the
-  paper's Section 7 assumes `K` PIE-complete.
-- **Corollary 5.3 (in particular)** (`cor_5_3_bialg`) holds in any strict 2-category, without
-  chosen inserters or equifiers.
-- **Theorem 6.6 (3)**: the clause that `U` strictly creates coequalizers of kernel pairs
-  (`thm_6_6_3_coeq`) omits the hypothesis that `Bialg(B)` has a terminal object, which it does not
-  use.
-- **Corollary 6.9** (`cor_6_9`) allows the maps of symbols and equations of the sub-signature to be
+- **Example 2.3 (2)**: `ex_2_3_2_prod_lift`, the functor `X ⥤ ∀ i, C i` induced by accessible
+  functors `X ⥤ C i`, is accessible without the `C i` and `X` being accessible.
+- **Examples 3.4, 3.9 and 3.12**: for a bicategory `A` and pseudofunctors `A → K`, in Mathlib's
+  notions (the paper: a small 2-category, strict 2-functors); `Σ_A` needs no chosen products.
+  Definitions in `UlmerBialgebras/Paper/Sec3DefsPsFun.lean`, statements in `UlmerBialgebras/Paper/Sec3ExBicat.lean`
+  (`ex_3_12_lax_bicat`, `ex_3_12_oplax_bicat`).
+- **Example 3.20 (2)** (`ex_3_20_2`): braided suffices (the paper: symmetric).
+- **Example 4.20**: each statement assumes only what it needs of the paper's complete and
+  cocomplete symmetric monoidal closed category whose `⊗` preserves finite limits.
+- **Corollary 5.9** (`modelCat_strictlyCreates`): in the clause that `U` strictly creates countable
+  sifted colimits, only the shape's objects must be countable (the paper's shapes also have
+  countably many morphisms).
+- **Lemma 3.18 (3.3)** (`lem_3_18_2`): any substitution between arbitrary contexts, in any
+  environment (the paper evaluates at `M_0`).
+- **Corollary 7.5** (`cor_7_5`): any bicategory with a bi-dense class `A` (the paper: a
+  PIE-complete strict 2-category).
+- **Corollary 5.3 (in particular)** (`cor_5_3_bialg`): any strict 2-category, without chosen
+  inserters or equifiers.
+- **Theorem 6.6 (3)**: `thm_6_6_3_coeq`, the clause that `U` strictly creates coequalizers of
+  kernel pairs, needs no terminal object in `Bialg(B)`.
+- **Corollary 6.9** (`cor_6_9`): the maps of the sub-signature's symbols and equations may be
   non-injective.
-- **Lemma 6.10** (`lem_6_10`) proves joint conservativity and the preservation properties for
-  every family of lifts of the localizations, not only for the induced one.
-- **Corollary 6.11** also proves the case the paper cites from Gran, Sterck and Vercruysse:
-  `Hopf_k^coc` is Barr-exact for every field `k`, and `modelCat_barrExact_reduction` takes any
-  symmetric monoidal `A`.
+- **Lemma 6.10** (`lem_6_10`): joint conservativity and preservation for every family of lifts of
+  the localizations, not only the induced one.
+- **Corollary 6.11** also proves the case the paper cites from Gran, Sterck and Vercruysse,
+  `Hopf_k^coc` Barr-exact for every field `k`, and `modelCat_barrExact_reduction` takes any
+  symmetric monoidal `A`. At the author's request, `modelCat_barrExact_moduleCat` also states local
+  presentability, of the models in `Comon^coc(Mod_R)` and of the opposite of the models in
+  `Comon^coc(Mod_R^op)` (the `T`-comodels in commutative `R`-algebras), for `u`-small sorts and
+  function symbols.
 - **Definition A.4** (`def_A_4_isForest`) also covers the linear graph with `n = 0`.
-- **Refinements checked next to the paper's statements**: `thm_5_10_2_cardinal` (the left
-  adjoint of Theorem 5.10 (2) preserves κ″-presentable objects), `thm_5_11_1_cardinal`
-  (Theorem 5.11 (1) at one fixed regular cardinal κ), `thm_5_11_acc_cardinal` (the accessibility
-  clause of Theorem 5.11 with explicit cardinals κ ⊲ κ′ ⊲ κ″), and `cor_4_12_right` (the right
-  Kan form of Corollary 4.12).
+
+### Refinements checked next to the paper's statements
+
+Each is checked next to the paper's statement, which is checked as it stands.
+- `thm_5_10_2_cardinal` (stronger): the left adjoint of Theorem 5.10 (2) preserves κ″-presentable
+  objects.
+- `thm_5_11_1_cardinal` (stronger): Theorem 5.11 (1) at one fixed regular cardinal κ.
+- `cor_4_12_right` (stronger): Corollary 4.12 for right Kan extensions.
+- `thm_5_11_acc_cardinal` (different): Theorem 5.11's accessibility clause at cardinals
+  κ ⊲ κ′ ⊲ κ″. It assumes less (`C` only κ-accessible) and more (`F`, `F′` preserve κ-presentable
+  objects, `PreservesCardinalPresentable κ`).
 
 ### Same content, different form
 
-- **Accessible functors.** The paper follows Adámek–Rosický: an accessible functor goes between
-  accessible categories by definition. Mathlib's `Functor.IsAccessible` asks only for some regular
-  `κ` with `F` `κ`-accessible. So where a statement takes an accessible functor (Example 2.3 (2),
-  Theorems 5.10 (2) and 5.11, and `IsAAccessibleMor'` of Definition 7.2), it also assumes
-  `IsAccessibleCategory` on the domain and codomain, unless the paper's hypotheses already give it
-  (a locally presentable category is accessible). This is the paper's convention made explicit,
-  not a strengthening.
-- **Remark 3.2** (`rem_3_2_adj`, `rem_3_2_rel`) quantifies over an arbitrary inserter `I'` of
-  `r, id_c`. The canonical comparison `Rem32.comparison : I' ⟶ Ins(f, g)` is an isomorphism over
-  `c` (the paper's `Ins(f, g) ≅ Ins(r, id_c)`), the transposed equations have an equifier, and
-  every such equifier is isomorphic over `c` to `Bialg(B)`. The transposed datum is
-  `Rem32.transposedDatum` (`UlmerBialgebras/Paper/Sec3DefsTransposedDatum.lean`).
-- **Examples 3.20 (1), (2) and (4)**: "`M^T` is the category of monoids (Hopf monoids, monad
-  algebras, commutative monoids)" is an isomorphism of categories over `C` with Mathlib's
-  `Mon C`, `Hopf C`, `T.Algebra` or `CommMon C`.
-- **Example 3.20 (1) for an arbitrary `Σ_Mon`-model** (`ex_3_20_1_magma`, `ex_3_20_1_iff`): the
-  objects of `M^σ` are the pointed magmas `(x, m, e)`, and such an object lies in `M^T` exactly
-  when the associativity and unit laws hold. The notation is in `UlmerBialgebras/Paper/Sec3DefsMonModel.lean`.
-  Some components are composed with `eqToHom` along equalities of objects that do not hold
-  definitionally.
-- **Proposition 3.11** for lax morphisms uses the paper's formula for the composite
-  (`LaxData.comp`).
-- **Examples 3.4, 3.9 and 3.12** (`ex_3_12_lax`, `ex_3_12_oplax`): lax (oplax) natural
-  transformations between strict 2-functors correspond bijectively to lax (oplax) morphisms of
-  their models, and modifications to 2-cells. Pseudo (strict) transformations correspond to strong
-  (strict) morphisms. The 2-category `A` is arbitrary: `Σ_A` and its model `M_F` live in `A`'s
-  universes (`Type ua`, `Bicategory.{wa, va} A`), not in universe 0.
-- **Remark 3.17** is stated by `IsThyRep` (an isomorphism of categories `K(x, E) ≅ K(x, M)^T`,
-  strictly 2-natural in `x`) with `rem_3_17_unique`, `rem_3_17_exists` and `rem_3_17_em` (the
-  Eilenberg–Moore object). It was earlier stated by rem_3_17_em_isAlg, rem_3_17_em_one
-  and rem_3_17_em_two; their old forms are tests in the development repository's `UlmerBialgebrasTest/Specializations/`.
-- **Remark 4.5 and Lemma 4.6** (`rem_4_5`, `lem_4_6_1`–`lem_4_6_3`) use the encoding of
-  isomorphisms of categories above. In Lemma 4.6 (1) the comparison is `Product.kanFunctorLeft`.
-- **Definition 4.9** is `BialgDatum.IsRelativelyAlgebraic` and `IsRelativelyCoalgebraic`
-  (`UlmerBialgebras/Paper/Sec4DefsRelativelyAlgebraic.lean`), with the checked consequences in
+- **Von Neumann regular rings**: Mathlib at our version has none, so
+  Lemma 6.10 and Corollary 6.11 use `UlmerBialgebras.IsVonNeumannRegularRing` (an alias of
+  `UlmerBialgebras.IsVonNeumannRegular`), related to Mathlib's `IsReduced R ∧ Ring.KrullDimLE 0 R`
+  by `UlmerBialgebras.Paper.isVonNeumannRegular_iff_isReduced_and_krullDimLE_zero`.
+- **Accessible functors** go between accessible categories by definition in the paper (after
+  Adámek–Rosický), not in Mathlib (`Functor.IsAccessible`). So Example 2.3 (2), Theorems
+  5.10 (2) and 5.11 and `IsAAccessibleMor'` also assume accessible domain and codomain
+  (`IsAccessibleCategory`) where the paper's hypotheses do not give it. `ex_2_3_2_prod_lift`
+  does not assume them. This makes the paper's
+  convention explicit; it is not a strengthening.
+- **Remark 3.2** (`rem_3_2_adj`, `rem_3_2_rel`), for every inserter `I'` of `r, id_c`:
+  `Rem32.comparison : I' ⟶ Ins(f, g)` is an isomorphism over `c` (the paper's
+  `Ins(f, g) ≅ Ins(r, id_c)`), the transposed equations have an equifier, and every such equifier
+  is isomorphic over `c` to `Bialg(B)`. The transposed datum is `Rem32.transposedDatum`
+  (`UlmerBialgebras/Paper/Sec3DefsTransposedDatum.lean`).
+- **Examples 3.20 (1), (2), (4)**: "`M^T` is the category of monoids (Hopf monoids, monad algebras,
+  commutative monoids)" is an isomorphism over `C` with Mathlib's `Mon C`, `Hopf C`, `T.Algebra`,
+  `CommMon C`.
+- **Example 3.20 (1) for any `Σ_Mon`-model** (`ex_3_20_1_magma`, `ex_3_20_1_iff`): `M^σ`'s objects
+  are pointed magmas `(x, m, e)`, in `M^T` exactly when associativity and the unit laws hold
+  (notation: `UlmerBialgebras/Paper/Sec3DefsMonModel.lean`). Some components use `eqToHom`, a cast along an equality
+  of objects that Lean does not see as definitional.
+- **Proposition 3.11** for lax morphisms uses the paper's composite (`LaxData.comp`).
+- **Remark 3.17**: `IsThyRep` (an isomorphism `K(x, E) ≅ K(x, M)^T`, strictly 2-natural in `x`),
+  with `rem_3_17_unique`, `rem_3_17_exists` and `rem_3_17_em` (the Eilenberg–Moore object).
+- **Remark 4.5 and Lemma 4.6** (`rem_4_5`, `lem_4_6_1`–`lem_4_6_3`) encode isomorphisms of
+  categories as above; Lemma 4.6 (1)'s comparison is `Product.kanFunctorLeft`.
+- **Definition 4.9**: `BialgDatum.IsRelativelyAlgebraic`, `IsRelativelyCoalgebraic`
+  (`UlmerBialgebras/Paper/Sec4DefsRelativelyAlgebraic.lean`); the checked consequences are in
   `UlmerBialgebras/Paper/Sec4RelativelyAlgebraic.lean`.
-- **Corollary 4.10** reads: if every left Kan extension of `u_B d` along `k` is absolute, then
-  `u_B` strictly creates the left Kan extensions of `d` along `k`. This is the paper's statement,
-  since Kan extensions are unique up to isomorphism.
-- **Lemma 5.6** is split in two: `lem_5_6_iso` states the isomorphism `LE(d, k) ≅ Ins(H, id)` over
-  `LE(ud, k)` and the preservation clause, and `lem_5_6` the "in particular" clause. `H` is
-  `LeftExt.pushoutStep`, and `Ins(H, id)` is Mathlib's category `Endofunctor.Algebra H`.
-- **Theorem 6.6 (2)** states "`U` strictly creates pullbacks" as strict creation of the limits of
-  the shape `WidePullbackShape (ULift WalkingPair)`.
-- **Section 2.2, reflection** (`rep_reflects_prod`, `rep_reflects_ins`, `rep_reflects_equif`): a
-  cone whose comparison functors `K(x, pt) → …` are isomorphisms of categories for every `x` is a
-  product, inserter or equifier.
-- **Theorems 7.6 and 7.7**: the (co)monadicity clauses are the separate statements
-  `thm_7_6_monadic` and `thm_7_7_monadic`.
-- **Theorem 7.6**, Kan extension and cocompleteness clauses (`thm_7_6`): the paper states all the
-  conclusions under shared hypotheses. Bi-density of `𝒜` and the right Kan extensions are used
-  only by the monadicity conclusion, which `thm_7_6_monadic` keeps; the paper's proof of the last
-  part cites Lemma 5.6 alone. So `thm_7_6` does not assume them (an assumption removed).
-- **Theorem 7.7**, accessibility and local presentability clauses (`thm_7_7`): bi-density is used
-  only by the (co)monadicity conclusions, which `thm_7_7_monadic` keeps, so `thm_7_7` does not
-  assume it (an assumption removed).
+- **Corollary 4.10**: if every left Kan extension of `u_B d` along `k` is absolute, `u_B` strictly
+  creates the left Kan extensions of `d` along `k` (the paper's statement: Kan extensions are
+  unique up to isomorphism).
+- **Lemma 5.6** in two parts: `lem_5_6_iso`, the isomorphism `LE(d, k) ≅ Ins(H, id)` over
+  `LE(ud, k)` with the preservation clause, and `lem_5_6`, the "in particular". `H` is
+  `LeftExt.pushoutStep`; `Ins(H, id)` is Mathlib's `Endofunctor.Algebra H`.
+- **Theorem 6.6 (2)** (`thm_6_6_2`): "`U` strictly creates pullbacks" is the strict creation of
+  right Kan extensions along `toOne J : J ⟶ 1` for every `J : Cat` equivalent to `WalkingCospan`.
+- **Theorems 7.6 and 7.7**: the paper states all the conclusions of each theorem under the same
+  hypotheses, with the bi-density of `𝒜` fixed for all of Section 7. The (co)monadicity clauses
+  are the separate statements `thm_7_6_monadic` and `thm_7_7_monadic`, which keep these
+  hypotheses. The other clauses do not use all of them, so an assumption is removed:
+  - `thm_7_6` (Kan extensions, cocompleteness) assumes neither bi-density nor the right Kan
+    extensions; the paper's proof of that part cites Lemma 5.6 alone;
+  - `thm_7_7` (accessibility, local presentability) does not assume bi-density: only the
+    monadicity and comonadicity conclusions use it.
 
 ## Notes on particular results
 
-### Addition beyond the paper: doctrinal adjunction
-
-Eight checked statements (`Companion/Statements/ExtrasDoctrinal.lean`, definitions in
-`UlmerBialgebras/Paper/Sec5DefsDoctrinal.lean`), the ingredient behind the proof of Theorem 7.4. For a lax
-morphism `G : M → N` of Σ-models and adjunctions `F_c ⊣ G_c` in `K`:
-
-- `mate_oplaxMor`, `laxMor_iff_oplaxMor_mate`, `mateStr_bijective`: the mates of the structure
-  2-cells of `G` make the `F_c` an oplax morphism `N → M`, and for fixed cells this is a bijection
-  between lax structures on the `G_c` and oplax structures on the `F_c`.
-- `idData_laxMor`: identity lax morphisms (Proposition 3.11, which the library had only for
-  composites).
-- `doctrinal_adjunction`, `doctrinal_adjunction_strong`: if the mates are invertible, the `F_c`
-  form a lax morphism `F`, and the units and counits of the `F_c ⊣ G_c` are 2-cells of lax
-  morphisms (`LaxTwoCell`), so `F ⊣ G` among lax morphisms; if `G` is strong, so is `F`.
-  `G` need not be strong when `F` is: the free abelian group functor `(Set, ×, 1) → (Ab, ⊗, ℤ)`
-  is strong monoidal, its right adjoint only lax (`ℤ/2 × ℤ/2 → ℤ/2 ⊗ ℤ/2` is not injective).
-- `laxNat_mate_oplaxNat`: the case of lax natural transformations (Example 3.12), the mate part
-  of Houston's Proposition 2.35: the mates of a lax transformation with left adjoint components
-  form an oplax transformation.
-- `laxNat_adjunction`: the adjunction part of Houston's Proposition 2.35, through the
-  correspondence of Example 3.12: if the mates are invertible, their inverses form a lax
-  transformation `τ : G ⇒ F`, and the units and counits of the `l_a ⊣ σ_a` are 2-cells of lax
-  morphisms between the corresponding morphisms of `Σ_A`-models, so `τ ⊣ σ`.
-
-### Additions beyond the paper: classical theories, theory morphisms, translations
-
-Sixteen checked statements that the paper does not contain:
-
-- **Classical theories against Mathlib** (`Companion/Statements/ExtrasClassical.lean`): the models of the
-  equational theories of monoids, commutative monoids and groups in a category with finite
-  products are isomorphic to Mathlib's `Mon C`, `CommMon C` and `Grp C`, over `C`
-  (`monTheory_modelCat_iso`, `cmonTheory_modelCat_iso`, `grpTheory_modelCat_iso`), and to the
-  `Σ_Cart`-models of their translations (`*_cartThy_iso`). The forgetful functors to `Mon C` match
-  the reducts along the theory morphisms `T_Mon → T_CMon` and `T_Mon → T_Grp` (`cmon_mon_forget`,
-  `grp_mon_forget`).
-- **Morphisms of theories** (`Companion/Statements/ExtrasTheoryMorphism.lean`): a morphism `T₁ → T₂` sends
-  sorts to sorts and function symbols to terms, and the translated axioms of `T₁` must be
-  derivable from `T₂` in equational logic. It induces `φ^* : Mod(T₂) ⥤ Mod(T₁)` over the sorts;
-  morphisms compose, and `φ^*` is functorial. Inclusions `T ⊆ T'` and reducts are instances.
-- **Translations** (`Companion/Statements/ExtrasAlgTranslations.lean`): a `Σ_Cart`-theory `T` gives an
-  equational theory `T'` (one operation for each function symbol and each factor of its
-  coarity), with `Mod_C(T') ≅ C^T` over `C^S` (`cartTheory_modelCat_iso`, the converse of
-  `modelCat_iso_cartThy_univ`); and for one sort, the models of an equational theory in `Type u`
-  are Mathlib's first-order models of its universal closures, possibly empty
-  (`modelCat_type_iso_foModelCat`).
-
-
 ### Corollary 6.11
 
-`UniversalAlgebra.modelCat_barrExact` states the paper's result for a commutative von Neumann
-regular ring `R`, for both `A = Mod_R^op` (affine `R`-schemes) and `A = Mod_R`. The theory `T` is
-an equational theory of universal algebra over the language of groups in each sort with further
-function symbols (`grpExtLanguage`), containing the translated group axioms; its models are
-`T.ModelCat`. `Comon_A^coc` is Mathlib's `CommComon A` with Fox's cartesian structure. The
-`Σ_Cart` form `grpExt_barrExact` of `UlmerBialgebras/Proofs/Sec6/Sec6Hopf.lean` is a separate result: the checked
-statements are not proved from it.
+`UniversalAlgebra.modelCat_barrExact_moduleCat` states it for a commutative von Neumann regular
+ring `R`, for `A = Mod_R^op` (affine `R`-schemes) and `A = Mod_R = ModuleCat.{u} R`. `T` is an
+equational theory in the language of groups in each sort plus further symbols (`grpExtLanguage`),
+containing the translated group axioms; its models are `T.ModelCat`.
+`Comon_A^coc` is Mathlib's `CommComon A`, with Fox's cartesian structure. The checked statements are
+not proved from the separate `Σ_Cart` form `grpExt_barrExact_moduleCat` (`UlmerBialgebras/Proofs/Sec6/Sec6Hopf.lean`).
 
-The proof follows the paper's steps, except the first, which is regrouped (proof score 3;
-`docs/STATE.yml`, its proof_route):
-- **Reduction** (`modelCat_barrExact_reduction`): if `Hopf_A^coc = Grp (CommComon A)` is
-  Barr-exact, so is `(Comon_A^coc)^T`. It goes through `isExactCat_modelCat` and
-  `isExactCat_cartThy_of_grp`: the dictionary `GrpModels.grpModelEquiv : B^{T_Grp} ≌ (S → Grp B)`
-  identifies models of the theory of groups with families of internal groups, and Corollary 6.9
-  (`isExactCat_thyObj_of_restrict`) lifts exactness to every algebraic extension `T`.
-- **`A = Mod_R^op`:** `CommComon (ModU R)ᵒᵖ` is equivalent to the opposite of commutative
-  `R`-algebras, and affine group schemes over `R` are Barr-exact (`AffGrp.isBarrExact_affGrp_vnr`,
-  proved by localization from Takeuchi's theorem over fields; the paper cites the field case).
-- **`A = Mod_R`:** exactness descends along the localizations at the maximal ideals to the residue
-  fields (`Loc.isBarrExact_grp_commComon_of_field`), by Lemma 6.5(3) for the family of
-  localizations (`isBarrExact_of_family_transfer`). The localizations of modules are lifted to
-  comonoids by a direct construction, not by the general Lemma 6.10 (`lem_6_10`), which the proof
-  does not use. Over a field, `Hopf_k^coc` is Barr-exact by Newman's bi-ideal
-  correspondence (`InternalGroups.isBarrExact_cocommHopf_of_field`). Newman's categorical bi-ideal
-  map of every internal group of `Comon_k^coc` is bijective
-  (`InternalGroups.biIdealMap_bijective_of_field`), because it is conjugate to Newman's algebraic
-  correspondence `K ↦ H K⁺` between sub-Hopf algebras and left bi-ideals, whose two closure
-  identities are proved. Gran, Sterck and Vercruysse first proved this field case.
+The proof follows the paper:
+- **Reduction** (`modelCat_barrExact_reduction`, through `barrExact_modelCat` and
+  `barrExact_cartThy_of_grp`): if `Hopf_A^coc = Grp (CommComon A)` is Barr-exact, so is
+  `(Comon_A^coc)^T`. `GrpModels.grpModelEquiv : B^{T_Grp} ≌ (S → Grp B)` identifies group models
+  with families of internal groups; Corollary 6.9 (`barrExact_thyObj_of_restrict`) lifts exactness
+  to every algebraic extension `T`.
+- **`A = Mod_R`, `Mod_R^op`:** cocommutative Hopf algebras over `A` are the models `Mod_R^{T}` of
+  the theory of cocommutative Hopf monoids over `Σ_SMon`; their localizations at maximal ideals are
+  functors of Theorem 3.22. Lemma 6.10 makes them jointly conservative and exact enough for Lemma
+  6.5(3), which reduces exactness to the residue fields
+  (`Loc.isBarrExact_grp_commComon_moduleCat`, `Loc.isBarrExact_grp_commComon_moduleCat_op`).
+- **The fields**, whose Barr-exactness the paper cites. Both sources are papers on
+  semi-abelianness; the formalization proves Barr-exactness, not semi-abelianness (for affine group
+  schemes, that is Theorem 3.15 itself):
+  - affine group schemes (D. Forsman, *On the semi-abelianness of affine group schemes*,
+    [arXiv:2602.21060](https://arxiv.org/abs/2602.21060), Theorem 3.15):
+    `AffGrp.isBarrExact_affGrp_of_isField` and the library theorem
+    `AffineGroupSchemes.isBarrExact_commHopfAlgCat_op`, from Takeuchi's correspondence;
+  - cocommutative Hopf algebras (first proved by M. Gran, F. Sterck and J. Vercruysse, *A
+    semi-abelian extension of a theorem by Takeuchi*, J. Pure Appl. Algebra 223, 2019): `InternalGroups.isBarrExact_cocommHopf_of_field`, from Newman's correspondence by the route of
+    the README's announced results; Newman's categorical bi-ideal map is bijective for every
+    internal group of `Comon_k^coc` (`InternalGroups.biIdealMap_bijective_of_field`), being
+    conjugate to his algebraic one.
+- **The correspondences** used in the field case, with
+  `K⁺ = {x ∈ K | ε x = 0}` and the inverse sending `I` to `{x | Δ x - x ⊗ 1 ∈ H ⊗ I}`:
+  - **Takeuchi** (*A correspondence between Hopf ideals and sub-Hopf algebras*, Manuscripta Math.
+    7, 1972): a commutative Hopf algebra `H` over a field is faithfully flat over each sub-Hopf
+    algebra (Theorem 3.1), and `K ↦ K⁺H` is an
+    order isomorphism onto the normal Hopf ideals (Theorem 4.3);
+  - **Newman** (*A correspondence between bi-ideals and sub-Hopf algebras in cocommutative Hopf
+    algebras*, J. Algebra 36, 1975): for `H` cocommutative over a field, `K ↦ H K⁺` is an order
+    isomorphism onto the left ideals that are coideals.
 
 ### Appendix A
 
-- **Lemma A.3** (`lem_A_3`): every labelled forest has a free enriched category. Its hom-object
-  from `a` to `b` is identified with `ℓ(p) = ℓ(p_n) ⊗ ⋯ ⊗ ℓ(p_1)` for the path `p : a → b`, and is
-  initial if there is no path. Composition, identities and edge inclusions are stated, and
-  enriched functors out of it correspond to vertex maps with edge maps. The construction works
-  over any base with an absorbing initial object.
+- **Lemma A.3** (`lem_A_3`): every labelled forest has a free enriched category, with hom-object
+  `ℓ(p) = ℓ(p_n) ⊗ ⋯ ⊗ ℓ(p_1)` from `a` to `b` for the path `p : a → b`, initial if there is none.
+  Composition, identities and edge inclusions are stated, and enriched functors out of it are
+  vertex maps with edge maps. It works over any base with an absorbing initial object.
 - **Definition A.4** (`def_A_4_isForest`): the linear graphs `0 → ⋯ → n-1` are forests, so the
-  linear categories are free categories in the sense of Lemma A.3.
-- **Theorem A.5** (`appendix_biDense`): the point, the arrows and the three-object linear
-  categories form a bi-dense class. The proof (`UlmerBialgebras/Proofs/Appendix/AppendixLinearDensity.lean`) does not
-  depend on the auxiliary density results below.
-- **Auxiliary checked statements** (`UlmerBialgebras/Paper/AppendixA3A5.lean`): the classification of the unit,
-  arrow and three-object probes, the arrow transformations, the fully faithful part of A.5, and two
-  larger bi-dense classes (all categories with at most three objects, and all small enriched
-  categories). The larger classes do not replace Theorem A.5: they are weaker, since they follow
-  from it (a full sub-2-category that contains a bi-dense one is bi-dense).
-- **Tensor order.** The library composes `Hom(a,b) ⊗ Hom(b,c)`, the paper `Hom(b,c) ⊗ Hom(a,b)`.
-  `UlmerBialgebras/Paper/AppendixDefsReverse.lean` translates between the two through the monoidal opposite of
-  the base. No symmetry or braiding is assumed.
+  linear categories are free in Lemma A.3's sense.
+- **Theorem A.5** (`appendix_biDense`; `appendix_linear_biDense` for carriers in any universe): the
+  point, the arrows and the three-object linear categories form a bi-dense class. The proof
+  (`UlmerBialgebras/Proofs/Appendix/AppendixLinearDensity.lean`) does not use the auxiliary results below.
+- **Auxiliary checked statements** (`UlmerBialgebras/Paper/AppendixA3A5.lean`): enriched functors out of the point,
+  arrow and three-object probes are the target's objects, labelled arrows and composable pairs;
+  the arrow transformations; `appendix_linear_biDense` (`appendix_biDense` is a case); and two
+  larger, weaker bi-dense classes, all categories with at most three objects and all small enriched
+  categories (a full sub-2-category containing a bi-dense one is bi-dense).
+- **Tensor order.** The library composes `Hom(a,b) ⊗ Hom(b,c)`, the paper `Hom(b,c) ⊗ Hom(a,b)`;
+  `UlmerBialgebras/Paper/AppendixDefsReverse.lean` translates through the base's monoidal opposite, with no
+  symmetry or braiding.

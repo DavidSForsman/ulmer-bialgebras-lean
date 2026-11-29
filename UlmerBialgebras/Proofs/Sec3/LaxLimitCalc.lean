@@ -1,9 +1,10 @@
 module
 
+public import UlmerBialgebras.Syntax.CoTheory
 public import UlmerBialgebras.Examples.LaxPathCalc
 public import UlmerBialgebras.Paper.Sec3DefsLaxLimit
 public import UlmerBialgebras.Models.CatCells
-public import UlmerBialgebras.Proofs.Sec3.TwoFunctorOplaxModel
+public import UlmerBialgebras.Proofs.Sec2.TwoFunctorOplaxModel
 
 /-!
 # Evaluating the canonical paths of the lax-limit theories
@@ -53,7 +54,7 @@ variable {Sg : TwoSig}
 lemma pathCell_comp (M : Model Sg Obj) (sg : OneSig Sg) {c : Sg.Cat} {t t' t'' : sg.CTrm c}
     (p : sg.Path t t') (q : sg.Path t' t'') :
     M.pathCell sg (p.comp q) = M.pathCell sg p ≫ M.pathCell sg q :=
-  by simp only [Model.pathCell_eq_pathCellOf]; exact LaxEx.pathCellAlg_comp M sg _ _ p q
+  M.pathCell_comp sg p q
 
 /-- The canonical path `f_s : s → s` of a sort (a variable) evaluates to the identity. -/
 lemma pathCell_termPath_var (M : Model Sg Obj) (c : Sg.Cat) :
@@ -125,7 +126,8 @@ def semAt (M : Model Sg Cat.{v, max u v}) (z : (M.sigObj (LaxEx.oneSig Sg) : Typ
 /-- In `CAT`, the canonical path `f_t` evaluates at `z ∈ M^σ` to `semAt M z t`. -/
 lemma pathCell_termPath_app_eq (M : Model Sg Cat.{v, max u v}) {c : Sg.Cat}
     (t : (LaxEx.oneSig Sg).CTrm c) (z : (M.sigObj (LaxEx.oneSig Sg) : Type (max u v))) :
-    (M.pathCell (LaxEx.oneSig Sg) (LaxEx.termPath t)).toNatTrans.app z = semAt M z t := by
+    Eq (α := (M.sigTm (LaxEx.oneSig Sg) t).toFunctor.obj z ⟶ Ins.pt z c)
+      ((M.pathCell (LaxEx.oneSig Sg) (LaxEx.termPath t)).toNatTrans.app z) (semAt M z t) := by
   induction t with
   | var c => rw [pathCell_termPath_var]; rfl
   | app B ts ih =>
@@ -169,8 +171,10 @@ lemma pathCell_lhs_app (M : Model Sg Cat.{v, max u v}) (a : Sg.Tr)
     `semAt M z (t₁(s̄))`. -/
 lemma pathCell_rhs_app (M : Model Sg Cat.{v, max u v}) (a : Sg.Tr)
     (z : (M.sigObj (LaxEx.oneSig Sg) : Type (max u v))) :
-    (M.pathCell (LaxEx.oneSig Sg) ((LaxEx.theory Sg).rhs a)).toNatTrans.app z =
-      semAt M z ((Sg.trsrc a).subst (LaxEx.subS Sg a)) :=
+    Eq (α := (M.sigTm (LaxEx.oneSig Sg)
+        ((Sg.trsrc a).subst (LaxEx.subS Sg a))).toFunctor.obj z ⟶ Ins.pt z (Sg.trty a))
+      ((M.pathCell (LaxEx.oneSig Sg) ((LaxEx.theory Sg).rhs a)).toNatTrans.app z)
+      (semAt M z ((Sg.trsrc a).subst (LaxEx.subS Sg a))) :=
   pathCell_termPath_app_eq M ((Sg.trsrc a).subst (LaxEx.subS Sg a)) z
 
 set_option maxHeartbeats 400000 in

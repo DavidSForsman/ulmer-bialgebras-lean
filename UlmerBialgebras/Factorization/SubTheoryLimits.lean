@@ -51,11 +51,13 @@ theorem hasFiniteLimits_of_equivalence {A : Type*} [Category A] {B : Type*} [Cat
     (e : A ≌ B) [HasFiniteLimits B] : HasFiniteLimits A :=
   ⟨fun _ _ _ => Adjunction.hasLimitsOfShape_of_equivalence e.functor⟩
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 namespace Product
 
 variable {ι : Type s} {c : ι → Obj} (P : Product c)
+
+variable [Bicategory.Strict Obj]
 
 /-- The hom-categories of a product have finite limits as soon as those of the factors
 do. -/
@@ -71,13 +73,16 @@ namespace Inserter
 
 variable {a b : Obj} {u v : a ⟶ b} (I : Inserter u v)
 
+variable [Bicategory.Strict Obj]
+
 /-- The hom-categories of an inserter have finite limits as soon as those of the base do and
 the second 1-cell preserves them. -/
 theorem hasFiniteLimits_hom (x : Obj) (hlim : HasFiniteLimits (x ⟶ a))
     (hv : PreservesFiniteLimits (postcomp x v)) : HasFiniteLimits (x ⟶ I.pt) := by
   have := hlim
   have := hv
-  have : HasFiniteLimits (Ins (postcomp x u) (postcomp x v)) := Ins.hasFiniteLimits
+  have : HasFiniteLimits (CategoryTheory.Inserter (postcomp x u) (postcomp x v)) :=
+      Ins.hasFiniteLimits
   exact hasFiniteLimits_of_equivalence (I.homEquiv x)
 
 /-- The canonical 1-cell out of an inserter representably preserves finite limits; this is
@@ -99,8 +104,11 @@ theorem hasFiniteLimits_hom (x : Obj) (hlim : HasFiniteLimits (x ⟶ a))
     (hv : PreservesFiniteLimits (postcomp x v)) : HasFiniteLimits (x ⟶ E.pt) := by
   have := hlim
   have := hv
-  have : HasFiniteLimits (Equif (postcompNat x η) (postcompNat x θ)) := Equif.hasFiniteLimits
+  have : HasFiniteLimits (CategoryTheory.Equifier (postcompNat x η) (postcompNat x θ)) :=
+      Equif.hasFiniteLimits
   exact hasFiniteLimits_of_equivalence (E.homEquiv x)
+
+variable [Bicategory.Strict Obj]
 
 /-- The canonical 1-cell out of an equifier representably preserves finite limits; this is
 the representable form of `UlmerBialgebras.Equifier.preservesFiniteLimits_postcomp_e`, assuming only
@@ -124,6 +132,8 @@ variable (hlim : ∀ (x : Obj) (c : Sg.Cat), HasFiniteLimits (x ⟶ M.obj c))
 include hlim
 
 variable [HasChosenProductsOfSize.{s₁, u, v, w} Obj]
+
+variable [Bicategory.Strict Obj]
 
 /-- The hom-categories of `M₀` have finite limits. -/
 theorem hasFiniteLimits_hom_P0 (x : Obj) : HasFiniteLimits (x ⟶ (M.P0 sg).pt) :=

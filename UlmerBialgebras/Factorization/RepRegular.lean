@@ -55,7 +55,7 @@ variable {ι : Type w} {C : ι → Type u} [∀ i, Category.{v} (C i)]
 
 end Helpers
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 open scoped CategoryTheory.Bicategory
 
@@ -76,7 +76,7 @@ variable {a b : Obj} {u v : a ⟶ b} (I : Inserter u v)
 /-- Whiskering with `u : Ins(u, v) ⟶ a` is the forgetful functor of the inserter category,
 read through the comparison equivalence. -/
 def forgetIso (x : Obj) :
-    homFunctor I x ⋙ Ins.forget (postcomp x u) (postcomp x v) ≅ postcomp x I.u :=
+    homFunctor I x ⋙ CategoryTheory.Inserter.proj (postcomp x u) (postcomp x v) ≅ postcomp x I.u :=
   NatIso.ofComponents (fun _ => Iso.refl _) (by
     -- The components are identities; the square is `comp_id` against `id_comp`.
     intro k k' α
@@ -89,7 +89,7 @@ theorem preservesFiniteLimits_postcomp_u (hlim : HasFiniteLimits (x ⟶ a))
     (hv : PreservesFiniteLimits (postcomp x v)) : PreservesFiniteLimits (postcomp x I.u) := by
   have := hlim
   have := hv
-  have : PreservesFiniteLimits (Ins.forget (postcomp x u) (postcomp x v)) :=
+  have : PreservesFiniteLimits (CategoryTheory.Inserter.proj (postcomp x u) (postcomp x v)) :=
     ⟨fun _ _ _ => inferInstance⟩
   exact preservesFiniteLimits_of_natIso (forgetIso I x)
 
@@ -98,9 +98,10 @@ theorem reflectsLimitsOfShape_postcomp_u {J : Type} [SmallCategory J]
     (hv : PreservesLimitsOfShape J (postcomp x v)) :
     ReflectsLimitsOfShape J (postcomp x I.u) := by
   have := hv
-  have : ReflectsLimitsOfShape J (Ins.forget (postcomp x u) (postcomp x v)) := inferInstance
+  have : ReflectsLimitsOfShape J (CategoryTheory.Inserter.proj (postcomp x u) (postcomp x v)) :=
+      inferInstance
   have : ReflectsLimitsOfShape J
-      (homFunctor I x ⋙ Ins.forget (postcomp x u) (postcomp x v)) := inferInstance
+      (homFunctor I x ⋙ CategoryTheory.Inserter.proj (postcomp x u) (postcomp x v)) := inferInstance
   exact reflectsLimitsOfShape_of_natIso (forgetIso I x)
 
 end Inserter
@@ -114,7 +115,8 @@ variable {a b : Obj} {u v : a ⟶ b} {η θ : u ⟶ v} (E : Equifier η θ)
 /-- Whiskering with `e : Eq(η, θ) ⟶ a` is the forgetful functor of the equifier category,
 read through the comparison equivalence. -/
 def forgetIso (x : Obj) :
-    homFunctor E x ⋙ Equif.forget (postcompNat x η) (postcompNat x θ) ≅ postcomp x E.e :=
+    homFunctor E x ⋙ CategoryTheory.Equifier.proj (postcompNat x η)
+        (postcompNat x θ) ≅ postcomp x E.e :=
   NatIso.ofComponents (fun _ => Iso.refl _) (by
     -- The components are identities; the square is `comp_id` against `id_comp`.
     intro k k' α
@@ -122,22 +124,25 @@ def forgetIso (x : Obj) :
 
 variable (x : Obj)
 
+variable [Bicategory.Strict Obj] in
 /-- Whiskering with the forgetful 1-cell of an equifier preserves finite limits. -/
 theorem preservesFiniteLimits_postcomp_e (hlim : HasFiniteLimits (x ⟶ a))
     (hv : PreservesFiniteLimits (postcomp x v)) : PreservesFiniteLimits (postcomp x E.e) := by
   have := hlim
   have := hv
-  have : PreservesFiniteLimits (Equif.forget (postcompNat x η) (postcompNat x θ)) :=
+  have : PreservesFiniteLimits (CategoryTheory.Equifier.proj (postcompNat x η) (postcompNat x θ)) :=
     ⟨fun _ _ _ => inferInstance⟩
   exact preservesFiniteLimits_of_natIso (forgetIso E x)
 
 /-- Whiskering with the forgetful 1-cell of an equifier reflects limits. -/
 theorem reflectsLimitsOfShape_postcomp_e {J : Type} [SmallCategory J] :
     ReflectsLimitsOfShape J (postcomp x E.e) := by
-  have : ReflectsLimitsOfShape J (Equif.forget (postcompNat x η) (postcompNat x θ)) :=
+  have : ReflectsLimitsOfShape J (CategoryTheory.Equifier.proj (postcompNat x η)
+      (postcompNat x θ)) :=
     inferInstance
   have : ReflectsLimitsOfShape J
-      (homFunctor E x ⋙ Equif.forget (postcompNat x η) (postcompNat x θ)) := inferInstance
+      (homFunctor E x ⋙ CategoryTheory.Equifier.proj (postcompNat x η) (postcompNat x θ)) :=
+          inferInstance
   exact reflectsLimitsOfShape_of_natIso (forgetIso E x)
 
 end Equifier

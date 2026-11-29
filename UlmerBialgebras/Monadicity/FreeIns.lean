@@ -44,9 +44,9 @@ end Chain
 namespace Ins
 
 /-- The transpose `L (F z) ⟶ z` of the structure morphism of an object of the inserter. -/
-def cellTranspose {F G : C ⥤ D} {L : D ⥤ C} (adj : L ⊣ G) (Z : Ins F G) :
-    L.obj (F.obj Z.pt) ⟶ Z.pt :=
-  (adj.homEquiv _ _).symm Z.cell
+def cellTranspose {F G : C ⥤ D} {L : D ⥤ C} (adj : L ⊣ G) (Z : CategoryTheory.Inserter F G) :
+    L.obj (F.obj Z.obj) ⟶ Z.obj :=
+  (adj.homEquiv _ _).symm Z.hom
 
 section Free
 

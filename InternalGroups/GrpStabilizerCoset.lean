@@ -56,6 +56,7 @@ open CategoryTheory MonoidalCategory Limits MonObj
 open scoped MonObj
 open CartesianMonoidalCategory
 
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
 attribute [local instance] CategoryTheory.ModObj.regular
 
 namespace InternalGroups
@@ -67,25 +68,6 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 section SubGrpIso
 
 variable {G : C} [GrpObj G]
-
-/-- A morphism whose composite with a monomorphism of monoid objects is a monoid morphism is a
-monoid morphism. -/
-lemma isMonHom_of_comp_mono {M N P : C} [MonObj M] [MonObj N] [MonObj P]
-    (f : M ⟶ N) (g : N ⟶ P) (hm : Mono g) (hg : IsMonHom g) (hfg : IsMonHom (f ≫ g)) :
-    IsMonHom f :=
-  letI := hm
-  letI := hg
-  letI := hfg
-  { one_hom := by
-      refine (cancel_mono g).1 ?_
-      rw [Category.assoc, IsMonHom.one_hom (f := f ≫ g), IsMonHom.one_hom (f := g)]
-    mul_hom := by
-      refine (cancel_mono g).1 ?_
-      have hL : (μ[M] ≫ f) ≫ g = ((f ≫ g) ⊗ₘ (f ≫ g)) ≫ μ[P] := by
-        rw [Category.assoc, IsMonHom.mul_hom (f := f ≫ g)]
-      have hR : ((f ⊗ₘ f) ≫ μ[N]) ≫ g = (f ⊗ₘ f) ≫ ((g ⊗ₘ g) ≫ μ[P]) := by
-        rw [Category.assoc, IsMonHom.mul_hom (f := g)]
-      rw [hL, hR, ← tensorHom_comp_tensorHom, Category.assoc] }
 
 /-- If two subgroup objects contain each other, they are isomorphic over `G`. -/
 noncomputable def SubGrp.isoOfLe {s t : SubGrp G} (h₁ : s ≤ t) (h₂ : t ≤ s) :
@@ -144,6 +126,12 @@ theorem cosetMul_comp_stabOf :
     cosetMul (stabOf f) ≫ f = fst G (stabOf f).N ≫ f := by
   exact mul_stabSubIncl_comp (fst G (stabOf f).N) (snd G (stabOf f).N)
 
+/-- Being a stabilizer is invariant under isomorphism of subgroup objects. -/
+lemma grpIsStabilizer_congr {s t : SubGrp G} (hst : s ≤ t) (hts : t ≤ s) :
+    GrpIsStabilizer s.inclGrp ↔ GrpIsStabilizer t.inclGrp :=
+  ⟨fun H => H.of_iso (SubGrp.isoOfLe hts hst) (SubGrp.isoOfLe_hom_inclGrp _ _),
+    fun H => H.of_iso (SubGrp.isoOfLe hst hts) (SubGrp.isoOfLe_hom_inclGrp _ _)⟩
+
 variable [HasReflexiveCoequalizers (CategoryTheory.Mod C G)]
 
 /-- **The module map factors through the coset quotient of its stabilizer.** -/
@@ -197,6 +185,13 @@ lemma stab_quot_stabOf_hom_inclGrp
     (stabQuotStabOf (f := f) hpres).hom ≫ (stabOf f).inclGrp =
       (stab (stabOf f).quot).inclGrp :=
   SubGrp.isoOfLe_hom_inclGrp _ _
+
+/-- A subgroup recovered from its coset quotient is a stabilizer. -/
+theorem grpIsStabilizer_of_stab_quot_le
+    (s : SubGrp G)
+    (hclosed : stab s.quot ≤ s) : GrpIsStabilizer s.inclGrp :=
+  (grpIsStabilizer_congr (le_stab_quot s) hclosed).2
+    (isGrpStabilizer_stab (G := Grp.mk G) s.quot)
 
 end Coset
 

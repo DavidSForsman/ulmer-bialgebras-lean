@@ -141,7 +141,7 @@ theorem isFaithfullyFlatAt_of_injectiveIsFaithfullyFlat_of_isLocalization
 along the localization at a prime is faithfully flat, assuming Takeuchi's theorem over fields. -/
 theorem isFaithfullyFlatAt_of_injectiveIsFaithfullyFlat
     (hInjFlat : HopfAlgebra.InjectiveIsFaithfullyFlat.{u})
-    (hR : IsVonNeumannRegular R) (f : A →ₐc[R] B) (hf : Function.Injective f)
+    (hR : UlmerBialgebras.IsVonNeumannRegular R) (f : A →ₐc[R] B) (hf : Function.Injective f)
     (p : Ideal R) [p.IsPrime] :
     letI := algebraOfBialgHom f
     IsFaithfullyFlatAt A B (algebraMapSubmonoid A p.primeCompl) :=
@@ -157,7 +157,7 @@ The proof reduces, by a local-to-global argument, to Takeuchi's theorem over the
 `Rₚ` of `R`, which is the hypothesis `hInjFlat`. -/
 theorem faithfullyFlat_of_injective_of_isVonNeumannRegular
     (hInjFlat : HopfAlgebra.InjectiveIsFaithfullyFlat.{u})
-    (hR : IsVonNeumannRegular R) (f : A →ₐc[R] B) (hf : Function.Injective f) :
+    (hR : UlmerBialgebras.IsVonNeumannRegular R) (f : A →ₐc[R] B) (hf : Function.Injective f) :
     letI := algebraOfBialgHom f
     Module.FaithfullyFlat A B := by
   let := algebraOfBialgHom f

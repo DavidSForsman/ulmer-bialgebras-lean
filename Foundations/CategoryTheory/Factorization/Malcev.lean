@@ -59,11 +59,10 @@ lemma IsKernelPair.related_iff {R X Y : C} {f : X ⟶ Y} {r s : R ⟶ X} (h : Is
 
 /-- **In a regular category an extremal epimorphism is the coequalizer of its kernel
 pair.** -/
-noncomputable def isColimitCoforkOfIsKernelPair (hC : IsRegularCat C) {R X Y : C} {r s : R ⟶ X}
+noncomputable def isColimitCoforkOfIsKernelPair (hC : Regular C) {R X Y : C} {r s : R ⟶ X}
     {ε : X ⟶ Y} (hkp : IsKernelPair ε r s) (hε : extremalEpi C ε) (w : r ≫ ε = s ≫ ε) :
     IsColimit (Cofork.ofπ ε w) := by
-  have := hC.hasFiniteLimits
-  have : Regular C := regular_of_isRegularCat hC
+  have := hC
   have hreg : IsRegularEpi ε :=
     (isRegularEpi_iff_isExtremalEpi ε).2 ((extremalEpi_iff ε).1 hε)
   have : IsRegularEpi ε := hreg

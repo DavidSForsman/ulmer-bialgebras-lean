@@ -48,7 +48,8 @@ variable {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
 regular ring**, unconditionally: if `R` is a commutative von Neumann regular ring and
 `f : A →ₐc[R] B` is an injective morphism of commutative Hopf `R`-algebras, then `B` is
 faithfully flat over `A`. -/
-theorem faithfullyFlat_of_injective_of_isVonNeumannRegular_holds (hR : IsVonNeumannRegular R)
+theorem faithfullyFlat_of_injective_of_isVonNeumannRegular_holds
+    (hR : UlmerBialgebras.IsVonNeumannRegular R)
     (f : A →ₐc[R] B) (hf : Function.Injective f) :
     letI := algebraOfBialgHom f
     Module.FaithfullyFlat A B :=

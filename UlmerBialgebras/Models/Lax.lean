@@ -36,7 +36,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
 variable {Sg : TwoSig}
 
@@ -58,27 +58,20 @@ variable {M N : PreModel Sg Obj} (F : LaxData M N)
 abbrev prodCell (B : Sg.Fun) : (M.P B).pt ⟶ (N.P B).pt :=
   (N.P B).lift (fun i => (M.P B).π i ≫ F.cell (Sg.art B i))
 
-/-- Composing a lift into the product `M(c̄)` with `F_{c̄}` is the lift of the composites
-`g i ≫ F_{c_i}`. -/
-lemma lift_comp_prodCell (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
-    (M.P B).lift g ≫ F.prodCell B = (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) := by
-  rw [(N.P B).comp_lift]
-  congr 1
-  funext i
-  rw [← Category.assoc, (M.P B).lift_π]
+variable (B : Sg.Fun) in
+/-- `⟨g⟩ ≫ F_{c̄} ≅ ⟨g_i ≫ F_{c_i}⟩`, from the associators. In a strict bicategory it is the
+equality `lift_comp_prodCell` (`liftCompProdCellIso_eq_eqToIso`). -/
+abbrev liftCompProdCellIso {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    (M.P B).lift g ≫ F.prodCell B ≅ (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) :=
+  (M.P B).liftCompLiftIso (N.P B) (fun i => F.cell (Sg.art B i)) g
 
-/-- The source of `LaxData.strAt`: `⟨g_i ≫ F_{c_i}⟩ ≫ N(B)` is `⟨g⟩ ≫ F_{c̄} ≫ N(B)`. -/
-lemma strAt_src_eq (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
-    (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) ≫ N.fn B =
-      (M.P B).lift g ≫ F.prodCell B ≫ N.fn B := by
-  rw [← Category.assoc, F.lift_comp_prodCell]
-
-/-- The structure 2-cell of a lax morphism, at an arbitrary family of arguments. -/
+/-- The structure 2-cell of a lax morphism, at an arbitrary family of arguments. In a strict
+bicategory it is `eqToHom ≫ (⟨g⟩ ◁ F.str B) ≫ eqToHom` (`strAt_eq_eqToHom`). -/
 def strAt (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
     ((N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) ≫ N.fn B) ⟶
       (((M.P B).lift g ≫ M.fn B) ≫ F.cell (Sg.fcod B)) :=
-  eqToHom (strAt_src_eq F B g) ≫ ((M.P B).lift g ◁ F.str B) ≫
-    eqToHom (Category.assoc ((M.P B).lift g) (M.fn B) (F.cell (Sg.fcod B))).symm
+  ((F.liftCompProdCellIso B g).inv ▷ N.fn B) ≫ (α_ _ _ _).hom ≫ ((M.P B).lift g ◁ F.str B) ≫
+    (α_ _ _ _).inv
 
 /-- The comparison 2-cell `η_{t}` of Definition 3.10 (2), at an arbitrary environment. -/
 def eta {V : Type uᵥ} {vty : V → Sg.Cat} {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v)) :
@@ -116,6 +109,88 @@ lemma strAt_congr (B : Sg.Fun) {x : Obj} {g g' : ∀ i, x ⟶ M.obj (Sg.art B i)
   subst hgg
   simp
 
+/-- Equation (3.3) of Lemma 3.18: the factorisation of `η` along a substitution. -/
+lemma eta_subst {V : Type uᵥ} {W : Type u𝓌} {vty : V → Sg.Cat} {wty : W → Sg.Cat} {x : Obj}
+    (ρ : ∀ v, x ⟶ M.obj (wty v)) (sub : ∀ v : V, Trm Sg.toFunSig wty (vty v))
+    {c : Sg.Cat} (t : Trm Sg.toFunSig vty c) :
+    F.eta ρ (t.subst sub) =
+      eqToHom (by rw [N.interp_subst]) ≫
+        N.interpCell (fun v => F.eta ρ (sub v)) t ≫
+        F.eta (fun v => M.interp ρ (sub v)) t ≫
+        eqToHom (by rw [← M.interp_subst]) := by
+  induction t with
+  | var v =>
+      have hN (p : N.interp (fun v => ρ v ≫ F.cell (wty v)) ((Trm.var v).subst sub) =
+          N.interp (fun v => N.interp (fun v => ρ v ≫ F.cell (wty v)) (sub v)) (Trm.var v)) :
+          eqToHom p = (𝟙 _ : N.interp (fun v => ρ v ≫ F.cell (wty v)) (sub v) ⟶ _) := rfl
+      have h1 := hN (by rw [N.interp_subst])
+      rw [h1]
+      simp [Trm.subst]
+  | app B args ih =>
+      change F.eta ρ (Trm.app B fun i => (args i).subst sub) = _
+      rw [eta_app, N.appCell_congr B ih,
+        F.strAt_congr B (g := fun i => M.interp (fun v => M.interp ρ (sub v)) (args i))
+          (fun i => (M.interp_subst ρ sub (args i)).symm),
+        ← N.appCell_comp, ← N.appCell_comp, ← N.appCell_comp,
+        N.interpCell_app_appCell, eta_app]
+      simp
+      rfl
+
+/-- If `t` is a sort (a variable), the comparison 2-cell `η_t` is the identity. -/
+lemma eta_isVar {V : Type uᵥ} {vty : V → Sg.Cat} {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v))
+    {c : Sg.Cat} {t : Trm Sg.toFunSig vty c} (h : t.IsVar) : IsIso (F.eta ρ t) := by
+  cases t with
+  | var v => rw [eta_var]; infer_instance
+  | app B args => exact h.elim
+
+/-- The structure 2-cell at arbitrary arguments is invertible when `str B` is. -/
+instance strAt_isIso (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i))
+    [IsIso (F.str B)] : IsIso (F.strAt B g) :=
+  inferInstanceAs (IsIso (((F.liftCompProdCellIso B g).inv ▷ N.fn B) ≫ (α_ _ _ _).hom ≫
+    ((M.P B).lift g ◁ F.str B) ≫ (α_ _ _ _).inv))
+
+/-- For a *strong* morphism every comparison 2-cell `η_t` is invertible. -/
+lemma eta_isIso_of_strong (hstr : ∀ B : Sg.Fun, IsIso (F.str B)) {V : Type uᵥ} {vty : V → Sg.Cat}
+    {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v)) {c : Sg.Cat} (t : Trm Sg.toFunSig vty c) :
+    IsIso (F.eta ρ t) := by
+  induction t with
+  | var v => rw [eta_var]; infer_instance
+  | app B args ih =>
+      have : ∀ i, IsIso (F.eta ρ (args i)) := ih
+      have := hstr B
+      rw [eta_app]
+      infer_instance
+
+variable [Bicategory.Strict Obj]
+
+/-- Composing a lift into the product `M(c̄)` with `F_{c̄}` is the lift of the composites
+`g i ≫ F_{c_i}`. -/
+lemma lift_comp_prodCell (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    (M.P B).lift g ≫ F.prodCell B = (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) := by
+  rw [(N.P B).comp_lift]
+  congr 1
+  funext i
+  rw [← Category.assoc, (M.P B).lift_π]
+
+/-- The source of `LaxData.strAt`: `⟨g_i ≫ F_{c_i}⟩ ≫ N(B)` is `⟨g⟩ ≫ F_{c̄} ≫ N(B)`. -/
+lemma strAt_src_eq (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) ≫ N.fn B =
+      (M.P B).lift g ≫ F.prodCell B ≫ N.fn B := by
+  rw [← Category.assoc, F.lift_comp_prodCell]
+
+/-- In a strict bicategory, `liftCompProdCellIso` is the equality `lift_comp_prodCell`. -/
+lemma liftCompProdCellIso_eq_eqToIso (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    F.liftCompProdCellIso B g = eqToIso (F.lift_comp_prodCell B g) :=
+  (M.P B).liftCompLiftIso_eq_eqToIso _ _ g
+
+/-- In a strict bicategory, `strAt` is the structure 2-cell `F.str B` whiskered by `⟨g⟩`, between
+`eqToHom`s. -/
+lemma strAt_eq_eqToHom (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    F.strAt B g = eqToHom (strAt_src_eq F B g) ≫ ((M.P B).lift g ◁ F.str B) ≫
+      eqToHom (Category.assoc ((M.P B).lift g) (M.fn B) (F.cell (Sg.fcod B))).symm := by
+  simp [strAt, liftCompProdCellIso_eq_eqToIso, Bicategory.Strict.associator_eqToIso,
+    Bicategory.eqToHom_whiskerRight]
+
 /-- `strAt` is compatible with precomposition. -/
 lemma strAt_precomp (B : Sg.Fun) {x y : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) (h : y ⟶ x) :
     h ◁ (F.strAt B g) = eqToHom (by
@@ -124,7 +199,7 @@ lemma strAt_precomp (B : Sg.Fun) {x y : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i
           ← (N.P B).comp_lift, ← Category.assoc]) ≫
       F.strAt B (fun i => h ≫ g i) ≫
       eqToHom (by rw [← Category.assoc, ← Category.assoc, (M.P B).comp_lift]) := by
-  rw [strAt, strAt]
+  rw [strAt_eq_eqToHom, strAt_eq_eqToHom]
   simp only [Bicategory.whiskerLeft_comp, Bicategory.whiskerLeft_eqToHom, Category.assoc]
   rw [Bicategory.Strict.comp_whiskerLeft' h ((M.P B).lift g) (F.str B),
     Bicategory.whiskerLeft_congr ((M.P B).comp_lift h g).symm (F.str B)]
@@ -150,8 +225,8 @@ lemma strAt_nat (B : Sg.Fun) {x : Obj} {g g' : ∀ i, x ⟶ M.obj (Sg.art B i)}
           eqToHom (by rw [Category.assoc, (N.P B).lift_π, ← Category.assoc, (M.P B).lift_π]) := by
       intro i
       have e1 := Bicategory.Strict.whiskerRight_comp A (F.prodCell B) ((N.P B).π i)
-      rw [Bicategory.whiskerRight_congr A
-          (((N.P B).lift_π (fun j => (M.P B).π j ≫ F.cell (Sg.art B j)) i).symm),
+      rw [Bicategory.whiskerRight_congr
+          ((N.P B).lift_π (fun j => (M.P B).π j ≫ F.cell (Sg.art B j)) i) A,
         Bicategory.Strict.whiskerRight_comp A ((M.P B).π i) (F.cell (Sg.art B i)), hA,
         (M.P B).lift₂_π] at e1
       rw [← hA] at e1
@@ -171,7 +246,7 @@ lemma strAt_nat (B : Sg.Fun) {x : Obj} {g g' : ∀ i, x ⟶ M.obj (Sg.art B i)}
       simp
     rw [PreModel.appCell, h2]
     simp
-  rw [hNapp, hMapp, strAt, strAt]
+  rw [hNapp, hMapp, strAt_eq_eqToHom, strAt_eq_eqToHom]
   have ex := Eq.symm <| Bicategory.whisker_exchange A (F.str B)
   rw [Bicategory.Strict.whiskerRight_comp A (F.prodCell B) (N.fn B),
     Bicategory.Strict.whiskerRight_comp A (M.fn B) (F.cell (Sg.fcod B))] at ex
@@ -200,57 +275,6 @@ lemma eta_precomp {V : Type uᵥ} {vty : V → Sg.Cat} {x y : Obj} (ρ : ∀ v, 
         F.strAt_precomp B (fun i => M.interp ρ (args i)) h]
       simp
 
-/-- Equation (3.3) of Lemma 3.18: the factorisation of `η` along a substitution. -/
-lemma eta_subst {V : Type uᵥ} {W : Type u𝓌} {vty : V → Sg.Cat} {wty : W → Sg.Cat} {x : Obj}
-    (ρ : ∀ v, x ⟶ M.obj (wty v)) (sub : ∀ v : V, Trm Sg.toFunSig wty (vty v))
-    {c : Sg.Cat} (t : Trm Sg.toFunSig vty c) :
-    F.eta ρ (t.subst sub) =
-      eqToHom (by rw [N.interp_subst]) ≫
-        N.interpCell (fun v => F.eta ρ (sub v)) t ≫
-        F.eta (fun v => M.interp ρ (sub v)) t ≫
-        eqToHom (by rw [← M.interp_subst]) := by
-  induction t with
-  | var v =>
-      have hN (p : N.interp (fun v => ρ v ≫ F.cell (wty v)) ((Trm.var v).subst sub) =
-          N.interp (fun v => N.interp (fun v => ρ v ≫ F.cell (wty v)) (sub v)) (Trm.var v)) :
-          eqToHom p = (𝟙 _ : N.interp (fun v => ρ v ≫ F.cell (wty v)) (sub v) ⟶ _) := rfl
-      have h1 := hN (by rw [N.interp_subst])
-      rw [h1]
-      simp [Trm.subst]
-  | app B args ih =>
-      change F.eta ρ (Trm.app B fun i => (args i).subst sub) = _
-      rw [eta_app, N.appCell_congr B ih,
-        F.strAt_congr B (g := fun i => M.interp (fun v => M.interp ρ (sub v)) (args i))
-          (fun i => (M.interp_subst ρ sub (args i)).symm),
-        ← N.appCell_comp, ← N.appCell_comp, ← N.appCell_comp,
-        N.interpCell_app_appCell, eta_app]
-      simp
-      rfl
-
-/-- The structure 2-cell at arbitrary arguments is invertible when `str B` is. -/
-instance strAt_isIso (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i))
-    [IsIso (F.str B)] : IsIso (F.strAt B g) := by
-  rw [strAt]; infer_instance
-
-/-- If `t` is a sort (a variable), the comparison 2-cell `η_t` is the identity. -/
-lemma eta_isVar {V : Type uᵥ} {vty : V → Sg.Cat} {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v))
-    {c : Sg.Cat} {t : Trm Sg.toFunSig vty c} (h : t.IsVar) : IsIso (F.eta ρ t) := by
-  cases t with
-  | var v => rw [eta_var]; infer_instance
-  | app B args => exact h.elim
-
-/-- For a *strong* morphism every comparison 2-cell `η_t` is invertible. -/
-lemma eta_isIso_of_strong (hstr : ∀ B : Sg.Fun, IsIso (F.str B)) {V : Type uᵥ} {vty : V → Sg.Cat}
-    {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v)) {c : Sg.Cat} (t : Trm Sg.toFunSig vty c) :
-    IsIso (F.eta ρ t) := by
-  induction t with
-  | var v => rw [eta_var]; infer_instance
-  | app B args ih =>
-      have : ∀ i, IsIso (F.eta ρ (args i)) := ih
-      have := hstr B
-      rw [eta_app]
-      infer_instance
-
 end LaxData
 
 /-- A lax morphism of Σ-models (Definition 3.10). -/
@@ -262,6 +286,8 @@ structure LaxMor (M N : Model Sg Obj) extends LaxData M.toPreModel N.toPreModel 
       = toLaxData.eta (M.Pctx a).π (Sg.trsrc a) ≫ (M.tr a ▷ toLaxData.cell (Sg.trty a))
 
 namespace LaxMor
+
+variable [Bicategory.Strict Obj]
 
 variable {M N : Model Sg Obj} (F : LaxMor M N)
 
@@ -293,7 +319,7 @@ lemma tr_compat_at (a : Sg.Tr) {x : Obj} (ρ : ∀ i, x ⟶ M.obj (Sg.trt a i)) 
     have q : (M.Pctx a).lift ρ ◁ M.tr a
         = eqToHom (M.interp_lift_ctx a ρ (Sg.trsrc a)).symm ≫ M.trAt a ρ ≫
           eqToHom (M.interp_lift_ctx a ρ (Sg.trtgt a)) := by
-      rw [Model.trAt]; simp
+      rw [Model.trAt_eq_eqToHom]; simp
     rw [Bicategory.Strict.whisker_assoc, q]
     simp
   have key := congr((M.Pctx a).lift ρ ◁ $(F.tr_compat a))

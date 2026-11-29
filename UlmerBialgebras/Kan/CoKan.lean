@@ -109,17 +109,23 @@ lemma quotientInitial_iff {k : I ⟶ X} {d : I ⟶ c}
 /-- Post-composition in `K^co` corresponds to post-composition in `K`. -/
 lemma toRight_push (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c')
     (L : LeftExt (Obj := Co Obj) (hom k) (hom d)) :
-    toRight ((LeftExt.push (Obj := Co Obj) (hom k) (hom d) (hom f)).obj L) =
-      (RightExt.push k d f).obj (toRight L) := by
-  refine RightExt.eq_of_ext_eq rfl ?_
-  change _ = (L.unit ▷ hom f) ≫ eqToHom (Category.assoc (hom k) L.ext (hom f))
-  rw [comp_eq, eqToHom_eq]
-  simp
-  rfl
+    toRight (L.whisker (hom f)) = (toRight L).whisker f := by
+  have hext : (toRight (L.whisker (hom f))).ext = RightExt.ext ((toRight L).whisker f) := rfl
+  refine RightExt.eq_of_ext_eq hext ?_
+  have hL' : (L.whisker (hom f)).unit =
+      eqToHom (Category.assoc k L.ext f).symm ≫ (L.unit ▷ f) := by
+    rw [Bicategory.leftExtension_whisker_unit_strict, comp_eq, eqToHom_eq]
+  have hL : (toRight (L.whisker (hom f))).counit =
+      eqToHom (Category.assoc k L.ext f).symm ≫ (L.unit ▷ f) := hL'
+  have hR : ((toRight L).whisker f).counit =
+      eqToHom (Category.assoc k L.ext f).symm ≫ (L.unit ▷ f) :=
+    Bicategory.rightExtension_whisker_counit_strict (toRight L) f
+  exact (eqToHom_refl _ _ =≫ _).trans ((Category.id_comp _).trans (hR.trans hL.symm))
 
 /-- `f` preserves left Kan extensions in `K^co` iff it preserves right Kan extensions in `K`. -/
 theorem preservesLeftKan_iff (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
     PreservesLeftKan (Obj := Co Obj) (hom k) (hom d) (hom f) ↔ PreservesRightKan k d f := by
+  rw [UlmerBialgebras.preservesLeftKan_iff, UlmerBialgebras.preservesRightKan_iff]
   constructor
   · intro h R hR
     have := h (ofRight R) ((isInitial_iff _).2 hR)
@@ -136,8 +142,7 @@ theorem strictlyCreatesLeftKan_iff (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
       StrictlyCreatesRightKan k d f := by
   have key : ∀ (L : LeftExt (Obj := Co Obj) (hom k) (hom d))
       (M : LeftExt (Obj := Co Obj) (hom k) (hom (d ≫ f))),
-      (LeftExt.push (Obj := Co Obj) (hom k) (hom d) (hom f)).obj L = M ↔
-        (RightExt.push k d f).obj (toRight L) = toRight M := by
+      L.whisker (hom f) = M ↔ (toRight L).whisker f = toRight M := by
     intro L M
     rw [← toRight_push]
     exact toRight_inj.symm
@@ -158,12 +163,14 @@ right extensions in `K`. -/
 theorem jointlyStrictlyCreatesInitial_iff {ι : Type*} {cs : ι → Obj}
     (k : I ⟶ X) (d : I ⟶ c) (f : ∀ i, c ⟶ cs i) :
     JointlyStrictlyCreatesInitial
-      (fun i => LeftExt.push (Obj := Co Obj) (hom k) (hom d) (hom (f i))) ↔
-    JointlyStrictlyCreatesTerminal (fun i => RightExt.push k d (f i)) := by
+      (fun i => Bicategory.LeftExtension.whiskering (B := Co Obj)
+        (f := hom k) (g := hom d) (hom (f i))) ↔
+    JointlyStrictlyCreatesTerminal
+      (fun i => Bicategory.RightExtension.whiskering (f := k) (g := d) (f i)) := by
   have key : ∀ (L : LeftExt (Obj := Co Obj) (hom k) (hom d))
       (b : ∀ i, LeftExt (Obj := Co Obj) (hom k) (hom (d ≫ f i))),
-      (∀ i, (LeftExt.push (Obj := Co Obj) (hom k) (hom d) (hom (f i))).obj L = b i) ↔
-      (∀ i, (RightExt.push k d (f i)).obj (toRight L) = toRight (b i)) := by
+      (∀ i, L.whisker (hom (f i)) = b i) ↔
+      (∀ i, (toRight L).whisker (f i) = toRight (b i)) := by
     intro L b
     apply forall_congr'
     intro i
@@ -191,12 +198,14 @@ subterminal right extensions in `K`. -/
 theorem jointlyStrictlyCreatesQuotientInitial_iff {ι : Type*} {cs : ι → Obj}
     (k : I ⟶ X) (d : I ⟶ c) (f : ∀ i, c ⟶ cs i) :
     JointlyStrictlyCreatesQuotientInitial
-      (fun i => LeftExt.push (Obj := Co Obj) (hom k) (hom d) (hom (f i))) ↔
-    JointlyStrictlyCreatesSubterminal (fun i => RightExt.push k d (f i)) := by
+      (fun i => Bicategory.LeftExtension.whiskering (B := Co Obj)
+        (f := hom k) (g := hom d) (hom (f i))) ↔
+    JointlyStrictlyCreatesSubterminal
+      (fun i => Bicategory.RightExtension.whiskering (f := k) (g := d) (f i)) := by
   have key : ∀ (L : LeftExt (Obj := Co Obj) (hom k) (hom d))
       (b : ∀ i, LeftExt (Obj := Co Obj) (hom k) (hom (d ≫ f i))),
-      (∀ i, (LeftExt.push (Obj := Co Obj) (hom k) (hom d) (hom (f i))).obj L = b i) ↔
-      (∀ i, (RightExt.push k d (f i)).obj (toRight L) = toRight (b i)) := by
+      (∀ i, L.whisker (hom (f i)) = b i) ↔
+      (∀ i, (toRight L).whisker (f i) = toRight (b i)) := by
     intro L b
     apply forall_congr'
     intro i

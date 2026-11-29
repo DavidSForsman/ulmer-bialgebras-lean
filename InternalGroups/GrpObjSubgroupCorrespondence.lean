@@ -58,6 +58,8 @@ preprint.
 
 @[expose] public section
 
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
+
 universe v u
 
 open CategoryTheory MonoidalCategory Limits MonObj CartesianMonoidalCategory
@@ -125,6 +127,10 @@ attribute [instance] SubGrp.grpObj SubGrp.mono_i SubGrp.isMonHom_i
 /-- The submonoid object underlying a subgroup object. -/
 def SubGrp.toSubMon (s : SubGrp G) : SubMon G := { N := ⟨s.N⟩, i := s.i }
 
+/-- A monomorphic morphism of group objects gives a subgroup object. -/
+abbrev SubGrp.ofGrpHom {H K : Grp C} (f : H ⟶ K) [Mono f.hom.hom] : SubGrp K.X :=
+  { N := H.X, i := f.hom.hom }
+
 /-- The inclusion of the underlying submonoid object is that of the subgroup object. -/
 @[simp] lemma SubGrp.toSubMon_i (s : SubGrp G) : s.toSubMon.i = s.i := rfl
 
@@ -151,6 +157,38 @@ def grpObjOfMono {K : C} [MonObj K] (i : K ⟶ G) [Mono i] [IsMonHom i] (inv : K
     have h2 : (toUnit K ≫ η[K]) ≫ i = (1 : K ⟶ G) := by
       rw [← Hom.one_def, MonObj.one_comp]
     rw [h1, hinv, Category.id_comp, mul_inv_cancel, h2]
+
+/-- The unit witness of `SubGrp.ofElements` commutes with the inclusion. -/
+lemma ofElements_one_eq {N : C} {i : N ⟶ G} {one' : 𝟙_ C ⟶ N} (h : one' ≫ i = 1) :
+    one' ≫ i = η[G] := by
+  rw [h, Hom.one_def, SemiCartesianMonoidalCategory.toUnit_unique (toUnit (𝟙_ C)) (𝟙 _),
+    Category.id_comp]
+
+/-- The multiplication witness of `SubGrp.ofElements` commutes with the inclusion. -/
+lemma ofElements_mul_eq {N : C} {i : N ⟶ G} {mul' : N ⊗ N ⟶ N}
+    (h : mul' ≫ i = (fst N N ≫ i) * (snd N N ≫ i)) :
+    mul' ≫ i = (i ⊗ₘ i) ≫ μ[G] := by
+  rw [h, Hom.mul_def, ← lift_map, lift_fst_snd, Category.id_comp]
+
+/-- Construct a `SubGrp G` from a monomorphism `i : N ⟶ G` whose generalized elements are closed
+under the unit, multiplication, and inverse of `G`. -/
+noncomputable abbrev SubGrp.ofElements {N : C} (i : N ⟶ G) [Mono i]
+    (one_mem : ∀ T : C, ∃ z : T ⟶ N, z ≫ i = 1)
+    (mul_mem : ∀ {T : C} (x y : T ⟶ N), ∃ z : T ⟶ N, z ≫ i = (x ≫ i) * (y ≫ i))
+    (inv_mem : ∀ {T : C} (x : T ⟶ N), ∃ z : T ⟶ N, z ≫ i = (x ≫ i)⁻¹) : SubGrp G :=
+  let one' : 𝟙_ C ⟶ N := (one_mem (𝟙_ C)).choose
+  have hone : one' ≫ i = η[G] := ofElements_one_eq (one_mem (𝟙_ C)).choose_spec
+  let mul' : N ⊗ N ⟶ N := (mul_mem (fst N N) (snd N N)).choose
+  have hmul : mul' ≫ i = (i ⊗ₘ i) ≫ μ[G] :=
+    ofElements_mul_eq (mul_mem (fst N N) (snd N N)).choose_spec
+  let inv' : N ⟶ N := (inv_mem (𝟙 N)).choose
+  have hinv : inv' ≫ i = i⁻¹ :=
+    (inv_mem (𝟙 N)).choose_spec.trans (congrArg Inv.inv (Category.id_comp i))
+  letI : MonObj N := monObjOfMono i one' mul' hone hmul
+  letI : IsMonHom i := isMonHom_monObjOfMono i one' mul' hone hmul
+  { N := N
+    grpObj := grpObjOfMono (G := G) i inv' hinv
+    i := i }
 
 /-! ## The stabiliser of the base point of a quotient module -/
 
@@ -205,6 +243,18 @@ lemma Kills.inv {q : QuotMod G} {T : C} {g : T ⟶ G} (hg : Kills q g) : Kills q
 lemma Kills.comp {q : QuotMod G} {T T' : C} {g : T ⟶ G} (hg : Kills q g) (f : T' ⟶ T) :
     Kills q (f ≫ g) := by
   rw [Kills, Category.assoc, hg, comp_pt]
+
+/-- Two generalized elements have the same image under a quotient module iff `g⁻¹ * h` kills it. -/
+lemma Kills.inv_mul_iff (q : QuotMod G) {T : C} (g h : T ⟶ G) :
+    Kills q (g⁻¹ * h) ↔ g ≫ q.p.hom = h ≫ q.p.hom := by
+  rw [kills_iff_act, act_mul]
+  constructor
+  · intro hgh
+    have h1 : act g (act g⁻¹ (act h (pt q T))) = act g (pt q T) := by rw [hgh]
+    rw [← act_mul, mul_inv_cancel, act_one] at h1
+    rw [comp_p_eq_act, comp_p_eq_act, h1]
+  · intro hgh
+    rw [← comp_p_eq_act, ← hgh, comp_p_eq_act, ← act_mul, inv_mul_cancel, act_one]
 
 variable [HasPullbacks C]
 
@@ -361,8 +411,6 @@ theorem stab_quot_le (s : SubGrp G)
   rw [ht₁, ht₂, MulOneClass.one_mul] at h2
   exact h2.symm
 
-/-! ### The correspondence as a bijection -/
-
 /-! ### Effectivity of the coset relation -/
 
 section Effectivity
@@ -387,6 +435,39 @@ noncomputable def isColimitCoforkQuot (s : SubGrp G)
     (fun t => Cofork.IsColimit.π_desc h1) (fun t m hm => Cofork.IsColimit.hom_ext h1 ?_)
   rw [Cofork.IsColimit.π_desc h1]
   exact hm
+
+/-- **Converse of `stab_quot_le`**: if the stabilizer of `s.quot` is contained in `s`, then the
+coset relation of `s` is effective (is the kernel pair of `s.quot.p.hom`). -/
+theorem isEffectiveCoset_of_stab_quot_le (s : SubGrp G) (h : stab s.quot ≤ s) :
+    IsKernelPair (s.quot).p.hom (cosetMul s) (fst G s.N) := by
+  classical
+  have key : ∀ {T : C} (a b : T ⟶ G), a ≫ (s.quot).p.hom = b ≫ (s.quot).p.hom →
+      ∃ w : T ⟶ s.N, b * (w ≫ s.i) = a := by
+    intro T a b hab
+    have h1 : Kills s.quot (b⁻¹ * a) := (Kills.inv_mul_iff s.quot b a).2 hab.symm
+    obtain ⟨(u : T ⟶ (stab s.quot).N), (hu : u ≫ (stab s.quot).i = b⁻¹ * a)⟩ :=
+      (kills_iff_factors s.quot (b⁻¹ * a)).1 h1
+    obtain ⟨(f : (stab s.quot).N ⟶ s.N), (hf : f ≫ s.i = (stab s.quot).i)⟩ := h
+    refine ⟨u ≫ f, ?_⟩
+    rw [Category.assoc, hf, hu, mul_inv_cancel_left]
+  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk (cosetMul_comp_quot_p s)
+    (fun c => lift c.snd (Classical.choose (key c.fst c.snd c.condition)))
+    (fun c => ?_) (fun c => ?_) (fun c m hm₁ hm₂ => ?_))
+  · rw [comp_cosetMul, lift_fst, lift_snd]
+    exact Classical.choose_spec (key c.fst c.snd c.condition)
+  · exact lift_fst _ _
+  · have hm : lift (m ≫ fst G s.N) (m ≫ snd G s.N) = m := by
+      rw [← comp_lift, lift_fst_snd, Category.comp_id]
+    have hcos : (m ≫ fst G s.N) * ((m ≫ snd G s.N) ≫ s.i) = c.fst := by
+      rw [← comp_cosetMul]; exact hm₁
+    have hspec := Classical.choose_spec (key c.fst c.snd c.condition)
+    rw [hm₂] at hcos
+    have hn : (m ≫ snd G s.N) ≫ s.i =
+        Classical.choose (key c.fst c.snd c.condition) ≫ s.i :=
+      mul_left_cancel (hcos.trans hspec.symm)
+    have hsn : m ≫ snd G s.N = Classical.choose (key c.fst c.snd c.condition) :=
+      (cancel_mono s.i).1 hn
+    rw [← hm, hm₂, hsn]
 
 end Effectivity
 

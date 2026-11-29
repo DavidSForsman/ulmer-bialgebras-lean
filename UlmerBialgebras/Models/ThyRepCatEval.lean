@@ -35,7 +35,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
   [HasChosenFinProducts.{u, v, w} Obj]
 variable {Sg : TwoSig.{u₁, u₂, u₃}}
 
@@ -49,6 +49,33 @@ lemma ConjEq.app {A B : Cat.{w, v}} {F G F' G' : A ⟶ B} {α : F ⟶ G} {β : F
 namespace Model
 
 variable (M : Model Sg Obj) (x : Obj)
+
+section AlgTransport
+
+variable (sg : OneSig.{u₁, u₂, u₃, s₁, s₂} Sg) (T : Theory.{u₁, u₂, u₃, s₁, s₂, s₃} sg)
+
+/-- Equal `T`-algebras have `ConjEq` 2-cells. -/
+lemma _root_.UlmerBialgebras.Model.Alg.cell_conjEq_of_eq {N : Model Sg Obj}
+    {a : Obj} {A B : N.Alg sg T a} (h : A = B) (f : sg.Fn) : ConjEq (A.cell f) (B.cell f) := by
+  subst h
+  exact ConjEq.of_eq rfl
+
+/-- Transport of a 2-cell of `T`-algebras along equalities of its endpoints. -/
+def _root_.UlmerBialgebras.Model.Alg.Hom.transport {N : Model Sg Obj} {a : Obj}
+    {A A' B B' : N.Alg sg T a} (hA : A = A') (hB : B = B') (β : Alg.Hom A B) : Alg.Hom A' B' :=
+  hA ▸ hB ▸ β
+
+/-- Transporting a 2-cell of `T`-algebras along equalities of its endpoints leaves its components
+unchanged, up to `ConjEq`. -/
+lemma _root_.UlmerBialgebras.Model.Alg.Hom.transport_app {N : Model Sg Obj} {a : Obj}
+    {A A' B B' : N.Alg sg T a} (hA : A = A') (hB : B = B') (β : Alg.Hom A B) (s : sg.Srt) :
+    ConjEq ((Alg.Hom.transport sg T hA hB β).app s) (β.app s) := by
+  subst hA hB
+  exact ConjEq.of_eq rfl
+
+end AlgTransport
+
+variable [Bicategory.Strict Obj]
 
 /-- The component of the image under `B` of a family of 2-cells of `K(x, M)`. -/
 lemma homAppCell_app (B : Sg.Fun) {D : Cat.{w, v}}
@@ -117,7 +144,8 @@ lemma homArrCellAlg_app (d : D) {c : Sg.Cat} {t t' : sg.CTrm c} (g : sg.Arr t t'
   | tr a sub =>
       simp only [arrCellAlg, Cat.Hom₂.comp_app, Cat.eqToHom_app]
       refine (ConjEq.conj _ _ _).trans (ConjEq.trans ?_ (ConjEq.conj _ _ _).symm)
-      simp only [Model.trAt, Cat.Hom₂.comp_app, Cat.eqToHom_app, Cat.whiskerLeft_app]
+      rw [(M.homModel x).trAt_eq_eqToHom]
+      simp only [Cat.Hom₂.comp_app, Cat.eqToHom_app, Cat.whiskerLeft_app]
       refine (ConjEq.conj _ _ _).trans ?_
       change ConjEq (eqToHom _ ≫ M.trAt a _ ≫ eqToHom _) _
       refine (ConjEq.conj _ _ _).trans (M.trAt_conjEq a fun i => ?_)
@@ -292,12 +320,6 @@ section One
 
 variable (T : Theory.{u₁, u₂, u₃, s₁, s₂, s₃} sg)
 
-/-- Equal `T`-algebras have `ConjEq` 2-cells. -/
-lemma _root_.UlmerBialgebras.Model.Alg.cell_conjEq_of_eq {N : Model Sg Obj}
-    {a : Obj} {A B : N.Alg sg T a} (h : A = B) (f : sg.Fn) : ConjEq (A.cell f) (B.cell f) := by
-  subst h
-  exact ConjEq.of_eq rfl
-
 /-- The constant environment of `K(x, M)` over `One` at an environment of `M` over `x`. -/
 abbrev constEnv (ρ : ∀ s : sg.Srt, x ⟶ M.obj (sg.sty s)) (s : sg.Srt) :
     One.{w, v} ⟶ (M.homModel x).obj (sg.sty s) :=
@@ -422,19 +444,6 @@ end Comparison
 section Hom
 
 variable (T : Theory.{u₁, u₂, u₃, s₁, s₂, s₃} sg)
-
-/-- Transport of a 2-cell of `T`-algebras along equalities of its endpoints. -/
-def _root_.UlmerBialgebras.Model.Alg.Hom.transport {N : Model Sg Obj} {a : Obj}
-    {A A' B B' : N.Alg sg T a} (hA : A = A') (hB : B = B') (β : Alg.Hom A B) : Alg.Hom A' B' :=
-  hA ▸ hB ▸ β
-
-/-- Transporting a 2-cell of `T`-algebras along equalities of its endpoints leaves its components
-unchanged, up to `ConjEq`. -/
-lemma _root_.UlmerBialgebras.Model.Alg.Hom.transport_app {N : Model Sg Obj} {a : Obj}
-    {A A' B B' : N.Alg sg T a} (hA : A = A') (hB : B = B') (β : Alg.Hom A B) (s : sg.Srt) :
-    ConjEq ((Alg.Hom.transport sg T hA hB β).app s) (β.app s) := by
-  subst hA hB
-  exact ConjEq.of_eq rfl
 
 omit [Bicategory.Strict Obj] [HasChosenFinProducts Obj] in
 /-- Equal functors send a morphism to `ConjEq` morphisms. -/

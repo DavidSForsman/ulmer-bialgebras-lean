@@ -17,8 +17,9 @@ that tensoring preserves reflexive coequalizers.
 
 * `CategoryTheory.Mod_.createsColimitForget`: `Mod_.forget A` creates a colimit that is preserved by
   all the functors `tensorLeft Z`;
-* `CategoryTheory.Mod_.hasReflexiveCoequalizers`: categories of module objects have reflexive
-  coequalizers when the ambient category does and tensoring preserves them;
+* `CategoryTheory.Mod_.hasReflexiveCoequalizers` (and its instance form
+  `CategoryTheory.Mod_.hasReflexiveCoequalizers_of_tensorLeft`): categories of module objects
+  have reflexive coequalizers when the ambient category does and tensoring preserves them;
 * `CategoryTheory.Mod_.preservesReflexiveCoequalizers_forget`: the forgetful functor preserves
   reflexive coequalizers.
 
@@ -183,8 +184,10 @@ private lemma preservesColimit_parallelPair_tensorLeft
     (u v : X ⟶ Y) (huv : IsReflexivePair u v) (Z : C) :
     PreservesColimit (parallelPair u v ⋙ CategoryTheory.Mod.forget A) (tensorLeft Z) := by
   have := (htens Z).preserves _ _ (isReflexivePair_map (CategoryTheory.Mod.forget A) huv)
-  exact preservesColimit_of_iso_diagram (tensorLeft Z)
-    (CategoryTheory.parallelPairComp (CategoryTheory.Mod.forget A) u v).symm
+  let e : parallelPair u v ⋙ CategoryTheory.Mod.forget A ≅
+      parallelPair ((CategoryTheory.Mod.forget A).map u) ((CategoryTheory.Mod.forget A).map v) :=
+    diagramIsoParallelPair _
+  exact preservesColimit_of_iso_diagram (tensorLeft Z) e.symm
 
 variable [HasReflexiveCoequalizers C]
 
@@ -196,7 +199,10 @@ private lemma hasColimit_comp_forget {X Y : CategoryTheory.Mod C A}
     isReflexivePair_map (CategoryTheory.Mod.forget A) huv
   have : HasColimit (parallelPair ((CategoryTheory.Mod.forget A).map u)
       ((CategoryTheory.Mod.forget A).map v)) := HasReflexiveCoequalizers.has_coeq _ _
-  exact hasColimit_of_iso (CategoryTheory.parallelPairComp (CategoryTheory.Mod.forget A) u v)
+  let e : parallelPair u v ⋙ CategoryTheory.Mod.forget A ≅
+      parallelPair ((CategoryTheory.Mod.forget A).map u) ((CategoryTheory.Mod.forget A).map v) :=
+    diagramIsoParallelPair _
+  exact hasColimit_of_iso e
 
 variable (htens : ∀ Z : C, PreservesReflexiveCoeq (tensorLeft Z))
 
@@ -223,6 +229,13 @@ theorem preservesReflexiveCoequalizers_forget :
   exact preservesColimit_of_createsColimit_and_hasColimit _ _
 
 end Reflexive
+
+/-- The instance form of `Mod_.hasReflexiveCoequalizers`: the category of modules over a monoid
+object `M` has reflexive coequalizers as soon as `C` has them and the product preserves them. -/
+instance hasReflexiveCoequalizers_of_tensorLeft [HasReflexiveCoequalizers C]
+    [∀ Z : C, PreservesReflexiveCoeq (tensorLeft Z)] (M : C) [MonObj M] :
+    HasReflexiveCoequalizers (CategoryTheory.Mod C M) :=
+  hasReflexiveCoequalizers (A := M) fun _ => inferInstance
 
 end Mod_
 

@@ -81,7 +81,7 @@ variable {D C : VCat.{w, v, max u w} V}
 
 namespace AHomFamily
 /-- The identity morphism gives the identity 2-cell out of the unit `V`-category. -/
-@[simp] lemma unitCell_id {X : VCat.{w, v, max u w} V} (a : X.carrier) :
+lemma unitCell_id {X : VCat.{w, v, max u w} V} (a : X.carrier) :
     unitCell (X := X) (𝟙 a) = 𝟙 (unitPt a) :=
   VNatTrans.ext (funext fun _ => rfl)
 

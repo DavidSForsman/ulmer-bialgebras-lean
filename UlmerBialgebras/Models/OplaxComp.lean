@@ -33,8 +33,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
-  v, w} Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u, v, w} Obj]
 variable {Sg : TwoSig}
 
 namespace OplaxData
@@ -44,6 +43,23 @@ namespace OplaxData
 /-! ## Composition -/
 
 variable {M N Pm : PreModel Sg Obj}
+
+/-- The composite of the data of two oplax morphisms (Proposition 3.11). In a strict bicategory
+its structure 2-cells are `comp_str`. -/
+def comp (F : OplaxData M N) (G : OplaxData N Pm) : OplaxData M Pm where
+  cell c := F.cell c ≫ G.cell c
+  str B :=
+    (α_ (M.fn B) (F.cell (Sg.fcod B)) (G.cell (Sg.fcod B))).inv ≫
+    (F.str B ▷ G.cell (Sg.fcod B)) ≫
+    G.strAt B (fun i => (M.P B).π i ≫ F.cell (Sg.art B i)) ≫
+    ((Pm.P B).liftMapIso (fun i => α_ ((M.P B).π i) (F.cell (Sg.art B i))
+      (G.cell (Sg.art B i)))).hom ▷ Pm.fn B
+
+/-- The 1-cell of the composite `F.comp G` at `c` is `F.cell c ≫ G.cell c`. -/
+@[simp] lemma comp_cell (F : OplaxData M N) (G : OplaxData N Pm) (c : Sg.Cat) :
+    (F.comp G).cell c = F.cell c ≫ G.cell c := rfl
+
+variable [Bicategory.Strict Obj]
 
 /-- Reassociates the composite 1-cell projections in `OplaxData.comp`. -/
 lemma comp_prod_lift_eq (F : OplaxData M N) (G : OplaxData N Pm) (B : Sg.Fun) :
@@ -55,14 +71,16 @@ lemma comp_prod_lift_eq (F : OplaxData M N) (G : OplaxData N Pm) (B : Sg.Fun) :
     (fun i => ((M.P B).π i ≫ F.cell (Sg.art B i)) ≫ G.cell (Sg.art B i)) from
     funext fun i => (Category.assoc _ _ _).symm]
 
-/-- The composite of the data of two oplax morphisms (Proposition 3.11). -/
-def comp (F : OplaxData M N) (G : OplaxData N Pm) : OplaxData M Pm where
-  cell c := F.cell c ≫ G.cell c
-  str B :=
-    eqToHom (Category.assoc (M.fn B) (F.cell (Sg.fcod B)) (G.cell (Sg.fcod B))).symm ≫
-    (F.str B ▷ G.cell (Sg.fcod B)) ≫
-    G.strAt B (fun i => (M.P B).π i ≫ F.cell (Sg.art B i)) ≫
-    eqToHom (comp_prod_lift_eq F G B)
+/-- In a strict bicategory, the structure 2-cell of `F.comp G` at `B` is `F.str B ▷ G.cell`
+then `G.strAt`, between `eqToHom`s. -/
+lemma comp_str (F : OplaxData M N) (G : OplaxData N Pm) (B : Sg.Fun) :
+    (F.comp G).str B =
+      eqToHom (Category.assoc (M.fn B) (F.cell (Sg.fcod B)) (G.cell (Sg.fcod B))).symm ≫
+      (F.str B ▷ G.cell (Sg.fcod B)) ≫
+      G.strAt B (fun i => (M.P B).π i ≫ F.cell (Sg.art B i)) ≫
+      eqToHom (comp_prod_lift_eq F G B) := by
+  simp [comp, Bicategory.Strict.associator_eqToIso, Product.liftMapIso_eqToIso,
+    Bicategory.eqToHom_whiskerRight]
 
 end OplaxData
 

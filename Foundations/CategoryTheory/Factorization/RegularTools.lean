@@ -1,21 +1,21 @@
 module
 
-public import Foundations.CategoryTheory.Factorization.RegularExact
+public import Foundations.CategoryTheory.Factorization.RegularMathlib
 
 /-!
 # Elementary toolkit for regular categories
 
 This file collects the basic "regular logic" toolkit that is used to reason with
-generalized elements in a regular category (`UlmerBialgebras.IsRegularCat`).
+generalized elements in a regular category (`CategoryTheory.Regular`).
 
 ## Main results
 
 * `UlmerBialgebras.extremalEpi_epi` — in a category with equalizers, an extremal epimorphism is an
   epimorphism;
-* `UlmerBialgebras.IsRegularCat.exists_cover` — every generalized element of the codomain of an
+* `CategoryTheory.Regular.exists_cover` — every generalized element of the codomain of an
   extremal epimorphism lifts along it after precomposition with another extremal epimorphism
   (a *cover*);
-* `UlmerBialgebras.IsRegularCat.exists_extremalEpi_mono_factorization` — image factorizations;
+* `CategoryTheory.Regular.exists_extremalEpi_mono_factorization` — image factorizations;
 * `UlmerBialgebras.Factors` — a generalized element factors through a morphism.
 
 ## References
@@ -62,9 +62,13 @@ lemma isIso_of_extremalEpi_of_mono {X Y : C} {f : X ⟶ Y} (hf : extremalEpi C f
   obtain ⟨h, ⟨h1, h2⟩, -⟩ := hf f hm (𝟙 X) (𝟙 Y) (by simp)
   exact ⟨h, h1, h2⟩
 
-namespace IsRegularCat
+end UlmerBialgebras
 
-variable (hC : IsRegularCat C)
+namespace CategoryTheory.Regular
+
+open UlmerBialgebras Limits
+
+variable {C : Type u} [Category.{v} C] (hC : Regular C)
 include hC
 
 /-- Image factorizations in a regular category. -/
@@ -82,7 +86,13 @@ lemma exists_cover {A B : C} {f : A ⟶ B} (hf : extremalEpi C f) {T : C} (b : T
   refine ⟨pullback f b, pullback.snd f b, pullback.fst f b, ?_, pullback.condition⟩
   exact hC.stable.of_isPullback (IsPullback.of_hasPullback f b) hf
 
-end IsRegularCat
+end CategoryTheory.Regular
+
+namespace UlmerBialgebras
+
+open CategoryTheory Limits
+
+variable {C : Type u} [Category.{v} C]
 
 /-- A generalized element `x` of `B` **factors through** the subobject `m`. -/
 def Factors {I B : C} (m : I ⟶ B) {T : C} (x : T ⟶ B) : Prop := ∃ y : T ⟶ I, y ≫ m = x

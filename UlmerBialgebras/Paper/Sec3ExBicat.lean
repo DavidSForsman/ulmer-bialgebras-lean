@@ -12,20 +12,18 @@ open scoped CategoryTheory.Bicategory
 `A` is a bicategory, `K` a strict 2-category with chosen finite products, and `F G : A → K`
 pseudofunctors (Mathlib's `Pseudofunctor`) with their `Σ_A`-models `M_F`, `M_G` (Examples 3.4 and
 3.9, `UlmerBialgebras/Paper/Sec3DefsPsFun.lean`). The categories `[F, G]_Lax`, `[F, G]_Oplax`, `[F,
-G]_Psd`,
-`[F, G]_Strict` of the paper have as objects the lax, oplax, strong and strict morphisms
+G]_Psd`, `[F, G]_Strict` of the paper have as objects the lax, oplax, strong and strict morphisms
 `M_F → M_G`, and as morphisms their transformations. The statements give bijections with Mathlib's
 lax (resp. oplax) transformations `F.toLax ⟶ G.toLax` and their modifications, on objects and on
 morphisms, that keep the components; on structure 2-cells they send `σ_f` to `σ_f` whiskered by the
 unary product projection. Under these bijections, strong transformations (invertible naturality
 2-cells) correspond to strong morphisms and strict (2-natural) transformations (identity naturality
-2-cells, `eqToHom`) to strict morphisms. Composition of transformations and of modifications is
-componentwise on both sides, so these are isomorphisms of categories.
+2-cells, `eqToHom`) to strict morphisms. Identities and composition of modifications, and of
+transformations of morphisms, are componentwise on both sides, so these bijections give isomorphisms
+of categories. The Lean statements record only the bijections.
 
-This generalizes `ex_3_12_lax` and `ex_3_12_oplax` (`UlmerBialgebras/Paper/Sec3Ex.lean`), which are
-stated for
-strict 2-functors out of a strict 2-category (`UlmerBialgebras/Paper/Sec3DefsTwoFun.lean`) and are
-kept.
+The paper states it for strict 2-functors out of a strict 2-category, which are the strict
+pseudofunctors out of a strict bicategory.
 
 ## Main results
 

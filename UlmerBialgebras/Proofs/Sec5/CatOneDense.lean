@@ -1,7 +1,6 @@
 module
 
 public import UlmerBialgebras.Paper.Sec3Defs
-public import UlmerBialgebras.Paper.Sec4Defs
 public import UlmerBialgebras.Paper.Sec7Defs
 public import UlmerBialgebras.Models.CatTwoAdj
 
@@ -170,7 +169,7 @@ noncomputable def PsFamily.oneRepresentation : G.toAHomFamily.Representation whe
   iso_nat x y hx hy e k := by
     subst hx; subst hy
     obtain rfl := eq_id₁_of_one e
-    rw [G.nat_id]
+    rw [G.nat_id_eqToHom, Bicategory.Strict.associator_eqToIso, eqToIso.hom]
     refine catVU_cell_ext fun z => ?_
     simp only [Cat.Hom₂.comp_app, Cat.whiskerLeft_app, eqToHom_refl, Category.id_comp]
     exact (Category.comp_id _).trans rfl

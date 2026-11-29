@@ -1,6 +1,5 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2

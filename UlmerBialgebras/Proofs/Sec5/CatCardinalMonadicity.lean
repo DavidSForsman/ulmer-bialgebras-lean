@@ -1,7 +1,9 @@
 module
 
 public import Foundations.CategoryTheory.Presentable.StrongGeneratorAdjunction
-public import UlmerBialgebras.Basic.AccInsEq
+public import Foundations.CategoryTheory.Presentable.Inserter
+public import Foundations.CategoryTheory.Presentable.Equifier
+public import UlmerBialgebras.Basic.InsEqCat
 public import UlmerBialgebras.Proofs.Sec5.CatBoundedMonadicity
 public import UlmerBialgebras.Proofs.Sec5.CardinalMonadicity
 
@@ -16,18 +18,17 @@ locally `κ`-presentable, for the same `κ`, and `u_B` is monadic and `κ`-acces
 
 These are the case `K = CAT`, `A = {1}` of the hom-wise statements in any strict 2-category
 (`UlmerBialgebras/Proofs/Sec5/CardinalMonadicity.lean`), transported along `CAT(1, C) ≃ C`; the
-class `{1}` is
-bi-dense (`UlmerBialgebras.Paper.isBiDense_one`) and every category has right Kan
+class `{1}` is bi-dense (`UlmerBialgebras.Paper.isBiDense_one`) and every category has right Kan
 extensions along it (`UlmerBialgebras.Paper.CatTwo.hasARightKan_one`). The proof follows the route
 suggested by the author:
 
-1. `u_B` is monadic and `Bialg(B)` is cocomplete by Theorem 5.7 (in its sharpened form
-   `UlmerBialgebras.Paper.isMonadic2_uB_of_relLeftAdj2_sizeLE`), applied at every regular
+1. `u_B` is monadic and `Bialg(B)` is cocomplete by Theorem 5.7 (in its sharpened form, for a
+   relative left adjoint of bounded size), applied at every regular
    `μ ≥ κ`: a `μ`-chain is `κ`-filtered, so `L₁` and `f'` satisfy its hypotheses at `μ`.
 2. `u_B` preserves `κ`-filtered colimits. On `CAT(1, -)`, the inserter `Ins(f, g)` is the
    inserter `Ins(L₁, id)` (Remark 3.2, `UlmerBialgebras.Paper.Rem32.transposedIns`), whose
    forgetful functor is `κ`-accessible since `L₁` is
-   (`UlmerBialgebras.Ins.forget_isCardinalAccessible`). The equifier is closed under the
+   (`CategoryTheory.Inserter.isCardinalAccessible_proj`). The equifier is closed under the
    `κ`-filtered colimits of the inserter, since `f'` preserves their joint epicness
    (`UlmerBialgebras.Paper.equifCreatesColimitOfJointEpi`).
 3. A monadic, `κ`-accessible functor into a locally `κ`-presentable category from a cocomplete
@@ -51,8 +52,8 @@ The relative left adjoint `L₂` is used only for step 1; step 2 needs only `L�
 The cocompleteness of `Bialg(B)` and Theorem 5.7 with local `κ`-presentability at a fixed regular
 `κ` (`hasColimitsOfSize_bialg_of_relLeftAdjoint`,
 `uB_isCardinalLocallyPresentable_of_relLeftAdjoint`,
-`uB_isCardinalLocallyPresentable_of_rightAdjoint`) are in the companion file
-the development repository's `Solution/CatCardinalMonadicityExtra.lean`.
+`uB_isCardinalLocallyPresentable_of_rightAdjoint`) appear in
+`UlmerBialgebras/Proofs/Sec6/CatCardinalMonadicityExtra.lean`.
 
 ## References
 
@@ -142,9 +143,9 @@ the cardinal fixed). Let `B` be a bialgebraic datum in `CAT`, `κ` regular, `B.c
 cardinal), `g` continuous and `g'` preserving the joint monicness of small limiting cones. Then
 `Bialg(B)` is locally `κ`-presentable, and `u_B` is monadic and `κ`-accessible. -/
 theorem uB_isCardinalLocallyPresentable_of_jointMono (κ : Cardinal.{w}) [Fact κ.IsRegular]
-    (B : BialgDatum (Obj := Cat.{w, w + 1})) (E : Equifier B.α B.β)
-    [IsCardinalLocallyPresentable (B.c : Type (w + 1)) κ]
-    [IsAccessibleCategory.{w} (B.x : Type (w + 1))] [IsAccessibleCategory.{w} (B.y : Type (w + 1))]
+    (B : BialgDatum (Obj := Cat.{w, u})) (E : Equifier B.α B.β)
+    [IsCardinalLocallyPresentable (B.c : Type u) κ]
+    [IsAccessibleCategory.{w} (B.x : Type u)] [IsAccessibleCategory.{w} (B.y : Type u)]
     [(B.f).toFunctor.IsCardinalAccessible κ]
     [Functor.IsAccessible.{w} (B.g).toFunctor]
     [(B.f').toFunctor.IsCardinalAccessible κ]
@@ -152,22 +153,21 @@ theorem uB_isCardinalLocallyPresentable_of_jointMono (κ : Cardinal.{w}) [Fact �
     [PreservesLimitsOfSize.{w, w} (B.g).toFunctor]
     (hg' : ∀ (J : Type w) [SmallCategory J],
       PreservesJointMonoOfShape J (B.g').toFunctor) :
-    IsCardinalLocallyPresentable (E.pt : Type (w + 1)) κ ∧
+    IsCardinalLocallyPresentable (E.pt : Type u) κ ∧
       Nonempty (MonadicRightAdjoint (B.uB E).toFunctor) ∧
       (B.uB E).toFunctor.IsCardinalAccessible κ := by
-  have : IsLocallyPresentable.{w} (B.c : Type (w + 1)) := ⟨κ, inferInstance, inferInstance⟩
+  have : IsLocallyPresentable.{w} (B.c : Type u) := ⟨κ, inferInstance, inferInstance⟩
   have : Functor.IsAccessible.{w} (B.f).toFunctor :=
     Functor.isAccessible_of_isCardinalAccessible _ κ
   have : Functor.IsAccessible.{w} (B.f').toFunctor :=
     Functor.isAccessible_of_isCardinalAccessible _ κ
   obtain ⟨-, h1, -⟩ := uB_comonadic_monadic_of_jointMono_cat B E
   obtain ⟨hE, hU⟩ := h1 ⟨inferInstance, hg'⟩
-  have : HasColimitsOfSize.{w, w} (E.pt : Type (w + 1)) :=
-    hasColimitsOfSize_of_isLocallyPresentable _
-  have : HasLimitsOfSize.{w, w} (B.c : Type (w + 1)) :=
-    hasLimitsOfSize_of_isLocallyPresentable _
+  have : HasColimitsOfSize.{w, w} (E.pt : Type u) := inferInstance
+  have : HasLimitsOfSize.{w, w} (B.c : Type u) :=
+    IsLocallyPresentable.hasLimitsOfSize _
   have : (B.g).toFunctor.IsRightAdjoint :=
-    isRightAdjoint_of_isAccessible_of_preservesLimits _
+    Functor.isRightAdjoint_of_isAccessible_of_preservesLimits _
   let r₁ := RelLeftAdjoint.ofAdjunction
     (Adjunction.ofIsRightAdjoint (B.g).toFunctor) B.f.toFunctor
   have := uB_isCardinalAccessible_of_relLeftAdjoint κ B E _ r₁

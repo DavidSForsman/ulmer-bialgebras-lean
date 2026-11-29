@@ -11,6 +11,7 @@ public import Hopf.Basic.ComoduleExteriorPower
 public import Hopf.Basic.ComoduleFinite
 public import Hopf.Basic.ComoduleTensor
 public import Hopf.Basic.ComoduleTransl
+public import Hopf.Basic.Convolution
 public import Hopf.Basic.HopfAdjointCoaction
 public import Hopf.Basic.HopfFaithfulFlatness
 public import Hopf.Basic.HopfGaloisMap
@@ -35,10 +36,12 @@ public import Hopf.Cocommutative.AntipodeAntiMul
 public import Hopf.Cocommutative.BiIdealDictionary
 public import Hopf.Cocommutative.BiIdealQuotient
 public import Hopf.Cocommutative.CocommFiniteLimits
+public import Hopf.Cocommutative.CocommHopfExact
 public import Hopf.Cocommutative.CocommProj
 public import Hopf.Cocommutative.CoinvAntipode
 public import Hopf.Cocommutative.CoinvBaseChange
 public import Hopf.Cocommutative.CoinvSubcoalgebra
+public import Hopf.Cocommutative.CommCocommHopf
 public import Hopf.Cocommutative.CommComonTensor
 public import Hopf.Cocommutative.ComonCoreflexiveEq
 public import Hopf.Cocommutative.CoreflexiveTensor
@@ -55,6 +58,9 @@ public import Hopf.Cocommutative.GaloisIso
 public import Hopf.Cocommutative.GaloisSurjective
 public import Hopf.Cocommutative.GenerationGeneral
 public import Hopf.Cocommutative.GrpCocommHopf
+public import Hopf.Cocommutative.GrpCommComonHopf
+public import Hopf.Cocommutative.GrpCommComonHopfIso
+public import Hopf.Cocommutative.GrpConvolution
 public import Hopf.Cocommutative.GrpHomDictionary
 public import Hopf.Cocommutative.HopfBiIdeal
 public import Hopf.Cocommutative.PointedDecompositionReduction
@@ -68,7 +74,6 @@ public import Hopf.Cocommutative.Subcoalgebra
 public import Hopf.Commutative.AugIdeal
 public import Hopf.Commutative.AugSpan
 public import Hopf.Commutative.AugSpanBaseChange
-public import Hopf.Commutative.AugSpanCases
 public import Hopf.Commutative.AugSpanFiniteType
 public import Hopf.Commutative.AugSpanOfLineFunctional
 public import Hopf.Commutative.AugSpanPow
@@ -146,7 +151,10 @@ public import Hopf.Graded.GrSubalgebra
 public import Hopf.Graded.HopfGradedFree
 public import Hopf.Graded.Split
 public import Hopf.Graded.SplitExists
+public import Hopf.Mathlib.BimonEquivalence
 public import Hopf.Mathlib.CocommEquivalence
+public import Hopf.Mathlib.CocommEquivalenceExtra
+public import Hopf.Mathlib.HopfEquivalence
 
 /-!
 # Hopf

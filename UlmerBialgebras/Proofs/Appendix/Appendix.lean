@@ -11,7 +11,7 @@ public import UlmerBialgebras.Proofs.Appendix.AppendixLinearDensity
 # Appendix A: Lemma A.3, Definition A.4 and Theorem A.5
 
 The point, arrow and three-object probe classifications, the fully faithful part of Theorem A.5
-and the related tiny/small-class density results are in `Extras.lean`.
+and the related tiny/small-class density results are in `UlmerBialgebras/Paper/AppendixA3A5.lean`.
 
 ## Main results
 
@@ -32,7 +32,7 @@ and the related tiny/small-class density results are in `Extras.lean`.
 
 @[expose] public section
 
-universe w v u
+universe t w v u
 
 namespace UlmerBialgebras.Paper
 
@@ -58,32 +58,31 @@ the canonical isomorphism `ℓ(q) ⊗ ℓ(p) ≅ ℓ(qp)` (`pathLabelCompIso`). 
 the identity of `ℓ(empty path) = I`, and the edge inclusions `incl` to `ℓ(e) ≅ ℓ(e) ⊗ I`, the label
 of the one-edge path. Enriched functors out of `Ḡ_ℓ` correspond bijectively, through `incl`, to
 vertex maps with edge maps `ℓ(e) → D(f a, f b)`. -/
-theorem lem_A_3 (Z : MonoidalInitial V) (G : Appendix.DirectedGraph.{u}) (hG : G.IsForest)
-    (ℓ : G.Labelling V) :
-    ∃ (C : Appendix.PaperVCat.{w, v, u} V) (ι : G.Vertex ≃ C.carrier)
-      (θ : ∀ (a b : G.Vertex) (p : G.Path a b),
-        unmop (ι a ⟶[Vᴹᵒᵖ] ι b) ≅ Appendix.DirectedGraph.pathLabel ℓ p)
-      (incl : ∀ ⦃a b : G.Vertex⦄ (e : G.Edge a b), ℓ e ⟶ unmop (ι a ⟶[Vᴹᵒᵖ] ι b)),
-      (∀ a b : G.Vertex, IsEmpty (G.Path a b) →
+theorem lem_A_3 (Z : MonoidalInitial V) (G : Type u) [Quiver.{t} G] (hG : Appendix.IsForest G)
+    (ℓ : Appendix.Labelling G V) :
+    ∃ (C : Appendix.PaperVCat.{w, v, u} V) (ι : G ≃ C.carrier)
+      (θ : ∀ (a b : G) (p : Quiver.Path a b),
+        unmop (ι a ⟶[Vᴹᵒᵖ] ι b) ≅ Appendix.pathLabel ℓ p)
+      (incl : ∀ ⦃a b : G⦄ (e : a ⟶ b), ℓ e ⟶ unmop (ι a ⟶[Vᴹᵒᵖ] ι b)),
+      (∀ a b : G, IsEmpty (Quiver.Path a b) →
         Nonempty (Limits.IsInitial (unmop (ι a ⟶[Vᴹᵒᵖ] ι b)))) ∧
-      (∀ a b c : G.Vertex, IsEmpty (G.Path a b) ∨ IsEmpty (G.Path b c) →
+      (∀ a b c : G, IsEmpty (Quiver.Path a b) ∨ IsEmpty (Quiver.Path b c) →
         Nonempty (Limits.IsInitial (unmop (ι b ⟶[Vᴹᵒᵖ] ι c) ⊗ unmop (ι a ⟶[Vᴹᵒᵖ] ι b)))) ∧
-      (∀ (a b c : G.Vertex) (p : G.Path a b) (q : G.Path b c),
+      (∀ (a b c : G) (p : Quiver.Path a b) (q : Quiver.Path b c),
         (eComp Vᴹᵒᵖ (ι a) (ι b) (ι c)).unmop ≫ (θ a c (p.comp q)).hom =
-          ((θ b c q).hom ⊗ₘ (θ a b p).hom) ≫
-            (Appendix.DirectedGraph.pathLabelCompIso ℓ p q).hom) ∧
-      (∀ a : G.Vertex, (eId Vᴹᵒᵖ (ι a)).unmop ≫ (θ a a Quiver.Path.nil).hom = 𝟙 (𝟙_ V)) ∧
-      (∀ ⦃a b : G.Vertex⦄ (e : G.Edge a b),
-        incl e ≫ (θ a b ((Quiver.Path.nil : G.Path a a).cons e)).hom = (ρ_ (ℓ e)).inv) ∧
+          ((θ b c q).hom ⊗ₘ (θ a b p).hom) ≫ (Appendix.pathLabelCompIso ℓ p q).hom) ∧
+      (∀ a : G, (eId Vᴹᵒᵖ (ι a)).unmop ≫ (θ a a Quiver.Path.nil).hom = 𝟙 (𝟙_ V)) ∧
+      (∀ ⦃a b : G⦄ (e : a ⟶ b),
+        incl e ≫ (θ a b ((Quiver.Path.nil : Quiver.Path a a).cons e)).hom = (ρ_ (ℓ e)).inv) ∧
       ∀ D : Appendix.PaperVCat.{w, v, u} V, Function.Bijective (fun F : C ⟶ D =>
         (⟨fun a => F.obj (ι a), fun a b e => incl e ≫ (F.emap (ι a) (ι b)).unmop⟩ :
-          Σ f : G.Vertex → D.carrier,
-            ∀ ⦃a b : G.Vertex⦄ (e : G.Edge a b), ℓ e ⟶ unmop (f a ⟶[Vᴹᵒᵖ] f b))) :=
+          Σ f : G → D.carrier,
+            ∀ ⦃a b : G⦄ (e : a ⟶ b), ℓ e ⟶ unmop (f a ⟶[Vᴹᵒᵖ] f b))) :=
   Appendix.Forest.exists_paperVCat_free_of_isForest Z G hG ℓ
 
 /-- **Definition A.4** ([forsman2026syntactic]): the linear graph `0 → 1 → ⋯ → n-1` is a forest, so
 Lemma A.3 gives the linear enriched category `n_{x_1,…,x_{n-1}}` for every labelling. -/
-theorem def_A_4_isForest (n : ℕ) : (Appendix.linearGraph.{u} n).IsForest :=
+theorem def_A_4_isForest (n : ℕ) : Appendix.IsForest (Appendix.LinearGraph.{u} n) :=
   Appendix.linearGraph_isForest n
 
 end UlmerBialgebras.Paper

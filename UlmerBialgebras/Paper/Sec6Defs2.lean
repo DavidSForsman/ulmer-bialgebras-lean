@@ -3,7 +3,6 @@ module
 public import Mathlib.CategoryTheory.Limits.Shapes.Reflexive
 public import Mathlib.CategoryTheory.Monad.Adjunction
 public import UlmerBialgebras.Paper.Sec3Defs
-public import UlmerBialgebras.Paper.Sec4Defs
 public import UlmerBialgebras.Paper.Sec7Defs
 public import UlmerBialgebras.Kan.ColimKan
 public import Foundations.CategoryTheory.Limits.PiColimits
@@ -13,27 +12,24 @@ public import UlmerBialgebras.Examples.FieldEquiv
 public import UlmerBialgebras.Density.AAdjointRep
 
 /-!
-# Challenge: auxiliary definitions
+# Section 6: supplementary definitions
 
-Further definitions used by the statements of the challenge.  Like
-`UlmerBialgebras/Paper/Sec3Defs.lean`,
-this file is part of the trusted base and must be reviewed against the paper.
+Definitions used in the Section 6 statements: orthogonality, coequalizers of kernel pairs,
+componentwise preservation of factorization classes, unique lifting of orthogonal
+factorization systems, and restriction of signatures and theories.
 
 ## Main results
 
-* `UlmerBialgebras.Paper.IsMonadic2`, `UlmerBialgebras.Paper.IsComonadic2`: monadic and comonadic
-  1-cells in a 2-category (Definition 5.1).
-* `UlmerBialgebras.Paper.HasChainColimitsUpTo`: `κ_≤`-cocompleteness (Definition 5.4).
-* `UlmerBialgebras.Paper.OrthogonalLE1`: `e ⊥_! m`, at most one diagonal filler (Definition 6.1).
-* `UlmerBialgebras.Paper.HasUniqueLiftedOFS`: the lifted pair is an orthogonal factorization system
-  on `M^T` and the unique one preserved by `U : M^T → M₀` (Corollary 6.7).
-* `UlmerBialgebras.Paper.PreservesWidePushoutsOfRegEpis`: preservation of `K`-indexed wide pushouts
-  of regular epimorphisms (Corollary 4.18, Theorem 4.19).
+* `UlmerBialgebras.Paper.OrthogonalLE1`, `UlmerBialgebras.Paper.HasCoequalizersOfKernelPairs`
+* `UlmerBialgebras.Paper.PreservesLeftClassComponentwise`,
+  `UlmerBialgebras.Paper.PreservesRightClassComponentwise`
+* `UlmerBialgebras.Paper.HasUniqueLiftedOFS`
+* `UlmerBialgebras.OneSig.restrictFn`, `UlmerBialgebras.Theory.restrictSig`
 
 ## References
 
 * [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic],
-  Definitions 5.1, 5.4, 6.1, Corollaries 4.18, 4.21, 6.7, 6.9, Theorem 4.19
+  Section 6
 -/
 
 @[expose] public section
@@ -62,7 +58,8 @@ variable {Sg : TwoSig.{uu₁, uu₂, uu₃}} (M : Model Sg Cat.{v, max u v})
   (S : ∀ c : Sg.Cat, OFS (M.obj c : Type (max u v)))
 
 /-- `M(B)` preserves the left classes componentwise: for each argument `i` and each choice
-`x` of the other arguments, `M(B)(x₁, …, -, …, xₙ)` maps `E_{cᵢ}` into `E_d`. -/
+`x` of the other arguments, `M(B)(x₁, …, -, …, xₙ)` maps the left class `E` of its `i`-th input
+category into the left class `E` of its output category `Sg.fcod B`. -/
 def PreservesLeftClassComponentwise (B : Sg.Fun) : Prop :=
   ∀ (i : Fin (Sg.arn B)) (x : ∀ j, (M.obj (Sg.art B j) : Type (max u v)))
     ⦃a b : (M.obj (Sg.art B i) : Type (max u v))⦄ (e : a ⟶ b), (S (Sg.art B i)).E e →
@@ -108,8 +105,7 @@ end UlmerBialgebras.Paper
 
 /-! ## Corollary 6.9: sub-1-signatures and sub-theories
 
-(Definitions from `UlmerBialgebras/Proofs/Sec6/SubSigExact.lean`; [forsman2026syntactic], Corollary
-6.9.) -/
+([forsman2026syntactic], Corollary 6.9.) -/
 
 namespace UlmerBialgebras
 

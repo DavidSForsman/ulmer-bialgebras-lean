@@ -7,11 +7,9 @@ public import UlmerBialgebras.Proofs.Sec5.CatBridge
 # Theorem 5.7
 
 A bialgebraic datum `B` in `CAT` is identified with a concrete one
-(`UlmerBialgebras/Proofs/Sec5/CatBridge.lean`):
-`u_B = P ⋙ U` with `P : Bialg(B) ⥤ Equif α₀ β₀` an equivalence of categories and `U` the
-concrete forgetful functor. The concrete results (`UlmerBialgebras/Proofs/Sec5/ConcreteBialg.lean`)
-then transfer
-along `P`.
+(`UlmerBialgebras/Proofs/Sec5/CatBridge.lean`): `u_B = P ⋙ U` with `P : Bialg(B) ⥤ Equif α₀ β₀` an
+equivalence of categories and `U` the concrete forgetful functor. The concrete results
+(`UlmerBialgebras/Proofs/Sec5/ConcreteBialg.lean`) then transfer along `P`.
 
 ## Main results
 

@@ -8,12 +8,11 @@ public import UlmerBialgebras.Proofs.Sec4.RegMonoWidePullbackModel
 public import UlmerBialgebras.Kan.ColimKanCreates
 
 /-!
-# Solution: Example 4.20 (limits and colimits of Hopf monoids)
+# Proofs: Example 4.20 (limits and colimits of Hopf monoids)
 
 `C` is a braided monoidal category and `U : M^{T_Hopf} → M₀` the forgetful 1-cell of its
 Hopf model (`UlmerBialgebras/Paper/Sec3DefsHopfModel.lean`); `M₀` is `C` itself, indexed by the
-single sort.
-The paper assumes `C` symmetric monoidal closed, complete and cocomplete, with `⊗`
+single sort. The paper assumes `C` symmetric monoidal closed, complete and cocomplete, with `⊗`
 preserving finite limits in each variable; each statement below uses only the part of
 these hypotheses it needs. The statements are instances of Corollary 4.17 (and its dual)
 and Theorem 4.19 (and its dual).
@@ -40,7 +39,7 @@ and Theorem 4.19 (and its dual).
 
 @[expose] public section
 
-universe u v
+universe u v w w₁ w₂
 
 namespace UlmerBialgebras.Paper
 
@@ -71,11 +70,12 @@ theorem ex_4_20_1_eq (C : Type u) [Category.{v} C] [MonoidalCategory C] [Braided
       (fun X => HopfModel.Internal.preservesCoreflexive_of_equiv (tensorLeft X) e)) d
 
 /-- **Example 4.20 (2)** ([forsman2026syntactic]), wide pushouts: if `C` is monoidal closed and has
-pullbacks, `U` strictly creates the wide pushouts of families of morphisms of `M^{T_Hopf}` that `U`
-sends to regular epimorphisms. -/
+kernel pairs, `U` strictly creates the wide pushouts of families of morphisms of `M^{T_Hopf}` that
+`U` sends to regular epimorphisms. -/
 theorem ex_4_20_2_pushout (C : Type u) [Category.{v} C] [MonoidalCategory C]
-    [BraidedCategory C] [MonoidalClosed C] [HasPullbacks C] [HasChosenInserters Cat.{v, u}]
-    [HasChosenEquifiers Cat.{v, u}] [HasChosenProductsOfSize.{0} Cat.{v, u}] (K : Type v)
+    [BraidedCategory C] [MonoidalClosed C] [∀ ⦃X Y : C⦄ (f : X ⟶ Y), HasPullback f f]
+    [HasChosenInserters Cat.{v, u}] [HasChosenEquifiers Cat.{v, u}]
+    [HasChosenProductsOfSize.{0} Cat.{v, u}] (K : Type w)
     (J : Cat.{v, u}) (e : WidePushoutShape K ≌ (J : Type u)) (d : J ⟶ HopfModel.thyCat C)
     (hd : ∀ j, Nonempty (RegularEpi ((d ≫ HopfModel.forget C).toFunctor.map
         (e.functor.map (WidePushoutShape.Hom.init j))))) :
@@ -86,7 +86,7 @@ theorem ex_4_20_2_pushout (C : Type u) [Category.{v} C] [MonoidalCategory C]
     have := h
     exact RegEpiWide.thy_strictlyCreates_widePushouts (HopfModel.hopfModel C)
       HopfEx.oneSig HopfEx.theory K
-      (fun _ => HopfModel.Internal.regEpisAreReflexiveCoequalizers_of_hasPullbacks (X := C))
+      (fun _ => HopfModel.Internal.regEpisAreReflexiveCoequalizers_of_kernelPairs (X := C))
       (HopfModel.Internal.widePushoutsComponentwise K) J e d hd
   | inl h =>
     have := h
@@ -99,12 +99,13 @@ theorem ex_4_20_2_pushout (C : Type u) [Category.{v} C] [MonoidalCategory C]
     exact RegEpiWide.preservesLeftKan_of_preservesColimit_single _ dd
 
 /-- **Example 4.20 (2)** ([forsman2026syntactic]), joint pullbacks: if `⊗` preserves finite limits
-in each variable and `C` has pushouts, `U` strictly creates the joint pullbacks of finite families
-of morphisms of `M^{T_Hopf}` that `U` sends to regular monomorphisms. -/
+in each variable and `C` has cokernel pairs, `U` strictly creates the joint pullbacks of finite
+families of morphisms of `M^{T_Hopf}` that `U` sends to regular monomorphisms. -/
 theorem ex_4_20_2_pullback (C : Type u) [Category.{v} C] [MonoidalCategory C]
-    [BraidedCategory C] [∀ X : C, PreservesFiniteLimits (tensorLeft X)] [HasPushouts C]
+    [BraidedCategory C] [∀ X : C, PreservesFiniteLimits (tensorLeft X)]
+    [∀ ⦃X Y : C⦄ (f : X ⟶ Y), HasPushout f f]
     [HasChosenInserters Cat.{v, u}] [HasChosenEquifiers Cat.{v, u}]
-    [HasChosenProductsOfSize.{0} Cat.{v, u}] (K : Type v) [Finite K]
+    [HasChosenProductsOfSize.{0} Cat.{v, u}] (K : Type w) [Finite K]
     (J : Cat.{v, u}) (e : WidePullbackShape K ≌ (J : Type u)) (d : J ⟶ HopfModel.thyCat C)
     (hd : ∀ j, Nonempty (RegularMono ((d ≫ HopfModel.forget C).toFunctor.map
         (e.functor.map (WidePullbackShape.Hom.term j))))) :
@@ -139,13 +140,11 @@ theorem ex_4_20_3 (C : Type u) [Category.{v} C] [MonoidalCategory C] [BraidedCat
   exact thy_strictlyCreates_colimits (HopfModel.hopfModel C) HopfEx.oneSig HopfEx.theory I
     (HopfModel.Internal.colimitsComponentwise _ (fun _ => inferInstance)) d
 
-universe w
-
 /-- **Example 4.20 (3), small shapes** ([forsman2026syntactic]): if `C` is monoidal closed, `U`
 creates the colimits of any filtered shape that is small with respect to `C`. -/
 theorem ex_4_20_3_small (C : Type u) [Category.{v} C] [MonoidalCategory C] [BraidedCategory C]
     [MonoidalClosed C] [HasChosenInserters Cat.{v, u}] [HasChosenEquifiers Cat.{v, u}]
-    [HasChosenProductsOfSize.{0} Cat.{v, u}] (J : Type w) [Category.{w} J] [Small.{u} J]
+    [HasChosenProductsOfSize.{0} Cat.{v, u}] (J : Type w₁) [Category.{w₂} J] [Small.{u} J]
     [LocallySmall.{v} J] [IsFiltered J] :
     Nonempty (CreatesColimitsOfShape J (HopfModel.forget C).toFunctor) :=
   nonempty_createsColimitsOfShape_of_strictlyCreatesLeftKan _ J fun J' _ e _ d =>

@@ -359,7 +359,7 @@ theorem gamRaw_eq_zero_of_mem_tau {n : H} (hn : n ∈ tau K.toSubmodule) (m : M)
         intro i _
         rw [Algebra.TensorProduct.tmul_mul_tmul]
         simp only [LinearMap.lTensor_tmul, rmkOn_tmul, rmkR_apply, actOn_apply]
-        rw [HopfAlgebra.Cocommutative.antipode_mul, rmk_balanced K.toSubmodule A j.1 _ (hY i)]
+        rw [HopfAlgebra.antipode_mul_antidistrib, rmk_balanced K.toSubmodule A j.1 _ (hY i)]
         simp only [map_mul, mul_apply_eq_comp]
       rw [Finset.sum_congr rfl hsum, ← map_sum, ← map_sum, ← Finset.sum_mul, hann, zero_mul,
         map_zero, map_zero]
@@ -383,11 +383,11 @@ noncomputable def gam : (H ⧸ tau K.toSubmodule) ⊗[k] M →ₗ[k] RelT K.toSu
       simpa using gamRaw_eq_zero_of_mem_tau hK A hn m))
 
 /-- `γ ([x] ⊗ m) = gamRaw (x ⊗ m)`. -/
-@[simp] lemma gam_tmul (x : H) (m : M) :
+lemma gam_tmul (x : H) (m : M) :
     gam hK A ((tau K.toSubmodule).mkQ x ⊗ₜ[k] m) = gamRaw K A (x ⊗ₜ[k] m) := rfl
 
 /-- `β` on the class of `w ∈ H ⊗[k] M` is `betRaw w`. -/
-@[simp] lemma bet_mkQ (w : H ⊗[k] M) :
+lemma bet_mkQ (w : H ⊗[k] M) :
     bet hK A ((balAct K.toSubmodule A).mkQ w) = betRaw K A w := rfl
 
 /-- Compatibility of `γ` with the action: `γ (p y ⊗ z • m) = ∑ y₁ ⊗ (S y₂ z) • m`. -/

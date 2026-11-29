@@ -1,4 +1,3 @@
-
 \section{Bialgebras}\label{sec:bialgebras}
 
 Here we give the $2$-categorical definition of an object of bialgebras, extending Ulmer's definition \cite{Ulmer1977Bialgebras} from $\CAT$ to any $2$-category with PIE limits. The choice of structural maps of a bialgebraic object is captured by inserters and equations are enforced by equifiers. We then develop a multi-sorted, $2$-categorical syntactic framework (signature pairs and bialgebraic theories) which produces the data of this definition automatically from the syntax itself.
@@ -24,7 +23,7 @@ Here we give the $2$-categorical definition of an object of bialgebras, extendin
        $$
        \item By $u_\B = u\colon\BialgB\to c$ we denote the composite $u\coloneqq u'e$.
    \end{enumerate}
-   We use capital letters $(\C, F,G,\ F',G',\ \alpha,\beta)$ to indicate the concrete nature of $\K$, for instance, when $\K = \CAT$ or $\K =\V$-$\CAT$. 
+   We use capital letters $(\C, F,G,\ F',G',\ \alpha,\beta)$ to indicate the concrete nature of $\K$, for instance, when $\K = \CAT$ or $\K =\V$-$\CAT$.
 \end{definition}
 
 Originally, Ulmer considered families of pairs of support morphisms $(f_\mu,g_\mu\colon c\to x_\mu)_{\mu}$ and equations $(\alpha_r,\beta_r)_{r}$ indexed by classes. When the classes are sets, this data can be turned into one pair by taking products, $f=(f_\mu)_\mu, g= (g_\mu)_\mu\colon c\to\prod_\mu x_\mu$, and similarly for the equations. For $\K=\CAT$ this recovers Ulmer's definition \cite{Ulmer1977Bialgebras} when the indexing families are small. We sidestep the size issues via the Grothendieck universe approach.
@@ -117,7 +116,7 @@ Using this term graph, we define equations and classify theories based on their 
 
 \subsection{Semantics: Models and the Object of Bialgebras}
 
-We now define the semantics of these signatures by interpreting them as models, operations, and equations within an arbitrary PIE-complete $2$-category. We fix a $2$-category $\K$ with finite products and a signature pair $(\Sigma, \sigma) = ((C,\mathcal{F}, \mathcal{T}),(S,\Phi))$ with a $\sigma$-theory $T$. 
+We now define the semantics of these signatures by interpreting them as models, operations, and equations within an arbitrary PIE-complete $2$-category. We fix a $2$-category $\K$ with finite products and a signature pair $(\Sigma, \sigma) = ((C,\mathcal{F}, \mathcal{T}),(S,\Phi))$ with a $\sigma$-theory $T$.
 
 \begin{definition}[$\Sigma$-Models]
    A \textbf{$\Sigma$-model} $M$ in $\K$ assigns:
@@ -227,8 +226,7 @@ Explicitly, a $\sigma$-model $m$ in $M$ consists of an object $m_s$ of $M_{c_s}$
    \end{cases}
    \]
    }
-   This extends to all paths $p$ in $G_\sigma$ by vertical composition; the empty path at a term $t$ is evaluated to the identity $2$-cell on $M^\sigma(t)$. The upcoming Lemma \ref{lem:substitution_evaluated} justifies that the definition of $\overline{p}_M$ is properly given by showing that the domains and codomains in the second recursive step agree, allowing the horizontal composition. 
-
+   This extends to all paths $p$ in $G_\sigma$ by vertical composition; the empty path at a term $t$ is evaluated to the identity $2$-cell on $M^\sigma(t)$. The upcoming Lemma \ref{lem:substitution_evaluated} justifies that the definition of $\overline{p}_M$ is properly given by showing that the domains and codomains in the second recursive step agree, allowing the horizontal composition.
 
    For a bialgebraic $\sigma$-theory $T$, the \textbf{object of $T$-bialgebras} $M^T$ is defined via the equifier
    \[
@@ -245,11 +243,11 @@ Explicitly, a $\sigma$-model $m$ in $M$ consists of an object $m_s$ of $M_{c_s}$
 \end{definition}
 
 \begin{proposition}\label{prp:bialgebraic_datum}
-    Let $M$ be a $\Sigma$-model in a PIE-complete $\K$. Then $M^\sigma$ is the object of pre-bialgebras and $M^T$ the object of bialgebras of $\B_{M,T}$ over $M_0$. The four support morphisms of $\B_{M,T} = (M_0,\ f,g,\ f',g',\ \alpha,\beta)$ are obtained from morphisms $M(t)\colon M_0\to M_c$, where $t\colon c$ runs over the function arity, function coarity, equational arity, and equational coarity terms, respectively, and 
+    Let $M$ be a $\Sigma$-model in a PIE-complete $\K$. Then $M^\sigma$ is the object of pre-bialgebras and $M^T$ the object of bialgebras of $\B_{M,T}$ over $M_0$. The four support morphisms of $\B_{M,T} = (M_0,\ f,g,\ f',g',\ \alpha,\beta)$ are obtained from morphisms $M(t)\colon M_0\to M_c$, where $t\colon c$ runs over the function arity, function coarity, equational arity, and equational coarity terms, respectively, and
     $$
     \alpha = (\overline{p}_M)_{(p,q)}, \beta = (\overline{q}_M)_{(p,q)}\colon (M^\sigma(t_1))_{(p,q)}\Rightarrow (M^\sigma(t_2))_{(p,q)}\colon M^\sigma\to \prod_{(p,q)}M_c,
     $$
-    where the indexing runs over $(p,q\colon t_1\to t_2\colon c)\in T$. 
+    where the indexing runs over $(p,q\colon t_1\to t_2\colon c)\in T$.
 \end{proposition}
 \begin{proof}
     This is just a retelling of the definition.
@@ -267,8 +265,6 @@ We call the morphism $M(t)\colon M_0\to M_c$ a \textbf{function/equational arity
     \end{enumerate}
     The universal property of a general $M^T$ admits an analogous explicit description.
 \end{remark}
-
-
 
 \begin{lemma}\label{lem:substitution_evaluated}
    Let $(F,\eta) \colon M \to N$ be a lax morphism of $\Sigma$-models in $\K$. Let us denote by $V$ and $S$ the sets of variable symbols of $\Sigma$ and sorts of $\sigma$, respectively. Let $t\in \Term_V^\Sigma$ be a term of type $c$ in a context $\bar{x} = x_1\cdots x_n$, where $x_i\colon c_i$ for $i\leq n$. Let $t_1\colon c_1,\ldots, t_n\colon c_n\in \Term_S^\Sigma$. Then we have the following factorizations:
@@ -480,7 +476,7 @@ I \arrow[r, "u"'] \arrow[ru, "="]                                              &
 \end{examples}
 \subsection{Induced Functor of Algebras}
 
-In this subsection, we fix a PIE-complete $2$-category $\K$, a signature pair $(\Sigma,\sigma)$ and a bialgebraic $\sigma$-theory $T$. We find conditions under which a morphism $F\colon M\to N$ of $\Sigma$-models in $\K$ induces a morphism $F^T\colon M^T\to N^T$ between the objects of $T$-bialgebras. 
+In this subsection, we fix a PIE-complete $2$-category $\K$, a signature pair $(\Sigma,\sigma)$ and a bialgebraic $\sigma$-theory $T$. We find conditions under which a morphism $F\colon M\to N$ of $\Sigma$-models in $\K$ induces a morphism $F^T\colon M^T\to N^T$ between the objects of $T$-bialgebras.
 
 \begin{lemma}\label{lem:morphism_between_inserters}
    Let $(F,\eta) \colon M \to N$ be a lax morphism of $\Sigma$-models in $\K$. Assume that $\eta_t\colon N(t)F_0\Rightarrow F_c M(t)\colon M_0\to N_c$ is an isomorphism for each function coarity term $t\colon c$. Then the following hold:

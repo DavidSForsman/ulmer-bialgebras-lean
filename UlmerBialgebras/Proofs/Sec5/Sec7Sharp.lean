@@ -219,38 +219,50 @@ theorem uB_isACocomplete_and_cocontinuous_of_jointEpi {A : ObjectProperty Obj}
 /-- If `B.c` has right Kan extensions along `𝒜`, `B.g` preserves them and `B.g'` sends them to
 subterminal extensions, then `E.pt` has right Kan extensions along `𝒜` and `B.uB E` preserves
 them. -/
-theorem uB_hasAndPreservesARightKan_of_subterminal {A : ObjectProperty Obj} (hc : HasARightKan A
-  B.c)
+theorem uB_hasAndPreservesARightKan_of_subterminal {A : ObjectProperty Obj}
+    (hc : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c),
+      HasTerminal (Bicategory.RightExtension k e))
     (hg : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c), PreservesRightKan k e B.g)
     (hg' : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c) (R : RightExt k e),
-      Nonempty (IsTerminal R) → Subterminal ((RightExt.push k e B.g').obj R)) :
-    HasARightKan A E.pt ∧
+      Nonempty (IsTerminal R) → Subterminal (R.whisker B.g')) :
+    (∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ E.pt),
+        HasTerminal (Bicategory.RightExtension k e)) ∧
       ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ E.pt),
         PreservesRightKan k e (B.uB E) := by
   refine ⟨fun i x hi hx k d => ?_, fun i x hi hx k d => ?_⟩
-  · obtain ⟨R₀, hR₀⟩ := hc hi hx k (d ≫ B.uB E)
+  · obtain ⟨R₀, hR₀⟩ :=
+      (Bicategory.hasTerminal_rightExtension_iff_exists_isTerminal k (d ≫ B.uB E)).mp
+        (hc hi hx k (d ≫ B.uB E))
     obtain ⟨⟨R, hRR, -⟩, hterm⟩ := cor_4_8_right B E k d (hg hi hx k _) (hg' hi hx k _) R₀ hR₀
-    exact ⟨R, hterm R hRR⟩
-  · obtain ⟨R₀, hR₀⟩ := hc hi hx k (d ≫ B.uB E)
+    exact (Bicategory.hasTerminal_rightExtension_iff_exists_isTerminal k d).mpr ⟨R, hterm R hRR⟩
+  · obtain ⟨R₀, hR₀⟩ :=
+      (Bicategory.hasTerminal_rightExtension_iff_exists_isTerminal k (d ≫ B.uB E)).mp
+        (hc hi hx k (d ≫ B.uB E))
     exact preservesTerminal_of_strictlyCreatesTerminal _
       (cor_4_8_right B E k d (hg hi hx k _) (hg' hi hx k _)) hR₀
 
 /-- If `B.c` has left Kan extensions along `𝒜`, `B.f` preserves them and `B.f'` sends them to
 quotient-initial extensions, then `E.pt` has left Kan extensions along `𝒜` and `B.uB E`
 preserves them. -/
-theorem uB_hasAndPreservesALeftKan_of_quotientInitial {A : ObjectProperty Obj} (hc : HasALeftKan A
-  B.c)
+theorem uB_hasAndPreservesALeftKan_of_quotientInitial {A : ObjectProperty Obj}
+    (hc : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c),
+      Bicategory.HasLeftKanExtension k e)
     (hf : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c), PreservesLeftKan k e B.f)
     (hf' : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c) (L : LeftExt k e),
-      Nonempty (IsInitial L) → QuotientInitial ((LeftExt.push k e B.f').obj L)) :
-    HasALeftKan A E.pt ∧
+      Nonempty (IsInitial L) → QuotientInitial (L.whisker B.f')) :
+    (∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ E.pt),
+        Bicategory.HasLeftKanExtension k e) ∧
       ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ E.pt),
         PreservesLeftKan k e (B.uB E) := by
   refine ⟨fun i x hi hx k d => ?_, fun i x hi hx k d => ?_⟩
-  · obtain ⟨L₀, hL₀⟩ := hc hi hx k (d ≫ B.uB E)
+  · obtain ⟨L₀, hL₀⟩ :=
+      (Bicategory.hasLeftKanExtension_iff_exists_isInitial k (d ≫ B.uB E)).mp
+        (hc hi hx k (d ≫ B.uB E))
     obtain ⟨⟨L, hLL, -⟩, hinit⟩ := cor_4_8_left B E k d (hf hi hx k _) (hf' hi hx k _) L₀ hL₀
-    exact ⟨L, hinit L hLL⟩
-  · obtain ⟨L₀, hL₀⟩ := hc hi hx k (d ≫ B.uB E)
+    exact (Bicategory.hasLeftKanExtension_iff_exists_isInitial k d).mpr ⟨L, hinit L hLL⟩
+  · obtain ⟨L₀, hL₀⟩ :=
+      (Bicategory.hasLeftKanExtension_iff_exists_isInitial k (d ≫ B.uB E)).mp
+        (hc hi hx k (d ≫ B.uB E))
     exact preservesInitial_of_strictlyCreatesInitial _
       (cor_4_8_left B E k d (hf hi hx k _) (hf' hi hx k _)) hL₀
 
@@ -271,7 +283,7 @@ def IsAJointMonoMor.{w₁, u₃, v₃, w₃} {Obj : Type u₃} [Bicategory.{w₃
   (∀ ⦃a : Obj⦄, A a → ∀ (J : Type w₁) [SmallCategory J],
       PreservesJointMonoOfShape J (postcomp a g')) ∧
     ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ c) (R : RightExt k e),
-      Nonempty (IsTerminal R) → Subterminal ((RightExt.push k e g').obj R)
+      Nonempty (IsTerminal R) → Subterminal (R.whisker g')
 
 /-- The hypotheses on the equational arity support `f'` in the sharpened Theorem 7.7 (2): each
 `K(a, f')`, `a ∈ A`, preserves the joint epicness of small colimiting cocones, and `f'` sends left
@@ -282,7 +294,7 @@ def IsAJointEpiMor.{w₁, u₃, v₃, w₃} {Obj : Type u₃} [Bicategory.{w₃,
   (∀ ⦃a : Obj⦄, A a → ∀ (J : Type w₁) [SmallCategory J],
       PreservesJointEpiOfShape J (postcomp a f')) ∧
     ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ c) (L : LeftExt k e),
-      Nonempty (IsInitial L) → QuotientInitial ((LeftExt.push k e f').obj L)
+      Nonempty (IsInitial L) → QuotientInitial (L.whisker f')
 
 /-- **Theorem 7.7, sharpened** ([forsman2026syntactic], Theorem 7.7 with the hypotheses of
 Theorem 5.11), in any strict 2-category: if `f, f', g, g'` are `A`-accessible, then `u_B` is

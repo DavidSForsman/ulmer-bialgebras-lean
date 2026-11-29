@@ -75,17 +75,17 @@ lemma eq_extra_or_of (a : Carrier z) : a = extra z ∨ ∃ x, a = of x := by
   · exact Or.inr ⟨x, rfl⟩
 
 /-- The addition on the carrier, given by the operation `add`. -/
-instance : Add (Carrier z) := ⟨fun a b => FieldEx.add z a b⟩
+noncomputable instance : Add (Carrier z) := ⟨fun a b => FieldEx.add z a b⟩
 /-- The multiplication on the carrier, given by the operation `rmul`. -/
-instance : Mul (Carrier z) := ⟨fun a b => FieldEx.rmul z a b⟩
+noncomputable instance : Mul (Carrier z) := ⟨fun a b => FieldEx.rmul z a b⟩
 /-- The negation on the carrier, given by the operation `neg`. -/
-instance : Neg (Carrier z) := ⟨fun a => FieldEx.neg z a⟩
+noncomputable instance : Neg (Carrier z) := ⟨fun a => FieldEx.neg z a⟩
 /-- The zero of the carrier, given by the operation `zero`. -/
-instance : Zero (Carrier z) := ⟨FieldEx.zero z⟩
+noncomputable instance : Zero (Carrier z) := ⟨FieldEx.zero z⟩
 /-- The one of the carrier: the unit `one` of `X`. -/
-instance : _root_.One (Carrier z) := ⟨of (FieldEx.one z)⟩
+noncomputable instance : _root_.One (Carrier z) := ⟨of (FieldEx.one z)⟩
 /-- The inverse on the carrier: `inv` on `X`, fixing the extra point. -/
-instance : Inv (Carrier z) := ⟨fun a => Option.map (FieldEx.inv z) a⟩
+noncomputable instance : Inv (Carrier z) := ⟨fun a => Option.map (FieldEx.inv z) a⟩
 
 /-- The one of the carrier is `of (one z)`. -/
 lemma one_def : (1 : Carrier z) = of (FieldEx.one z) := rfl

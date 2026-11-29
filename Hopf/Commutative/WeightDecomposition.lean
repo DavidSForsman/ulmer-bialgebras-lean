@@ -128,7 +128,7 @@ theorem mk_comoduleCoeff_eq_smul_of_mem_span {I : Ideal H} (θ : Module.Dual k M
 a non-zero vector of `M` which is relatively invariant with a group-like character `g`.  Then `M`
 carries a functional `θ` with `⟨θ, v⟩ = 1` all of whose matrix coefficients are multiples of `g`
 modulo `I` — the character `ḡ` is realised on a one-dimensional *quotient* of `M`. -/
-theorem exists_charFunctional_of_weights (I : Ideal H) [Fact (IsHopfIdeal k I)] {n : ℕ}
+theorem exists_charFunctional_of_weights (I : Ideal H) [I.IsHopfIdeal k] {n : ℕ}
     (s : Fin n → M)
     (hspan : Submodule.span k (Set.range s) = ⊤)
     (c : Fin n → H) (hc : ∀ i, IsRelInvMod k I (s i) (c i))

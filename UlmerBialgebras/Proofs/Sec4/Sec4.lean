@@ -3,13 +3,13 @@ module
 public import UlmerBialgebras.Proofs.Sec4.ModelKanRoute
 public import UlmerBialgebras.Kan.KanBialgebra
 public import UlmerBialgebras.Kan.CoKan
+public import UlmerBialgebras.Kan.CoKanBicat
 public import UlmerBialgebras.Proofs.Sec4.RegEpiWidePushoutModel
 public import UlmerBialgebras.Proofs.Sec4.FieldAccessibility
 public import UlmerBialgebras.Proofs.Sec4.SiftedSingle
 public import UlmerBialgebras.Proofs.Sec4.ProductQuotient
 public import UlmerBialgebras.Proofs.Sec4.ConcreteInserters
 public import UlmerBialgebras.Proofs.Sec4.MonadEquifier
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -24,7 +24,7 @@ public import UlmerBialgebras.Kan.KanInserter
 public import UlmerBialgebras.Kan.KanEquifier
 
 /-!
-# Solution: Section 4 (lifting limits and colimits)
+# Proofs: Section 4 (lifting limits and colimits)
 
 Proofs of the numbered results of Section 4, restating the theorems of
 `UlmerBialgebras/Paper/Sec4.lean`.
@@ -58,13 +58,14 @@ Proofs of the numbered results of Section 4, restating the theorems of
 
 universe s u v w u₁ v₁ uu₁ uu₂ uu₃ s₁ s₂ s₃
 
+
 namespace UlmerBialgebras.Paper
 
 open CategoryTheory Limits
 
 section General
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- **Remark 4.5** ([forsman2026syntactic]): if `LE(d, k)` has an initial object `L₀ = (l, η)`, then
 transposition along `η` identifies `LE(d, k)` with the coslice `l \ K(X, c)`: there is an
@@ -99,7 +100,8 @@ theorem lem_4_6_2 {a b : Obj} {f g : a ⟶ b} (J : Inserter f g) {I X : Obj} (k 
     (d : I ⟶ J.pt) :
     Function.Bijective (Inserter.leftExtToIns J k d).obj ∧ (Inserter.leftExtToIns J k d).Full ∧
       (Inserter.leftExtToIns J k d).Faithful ∧
-      Inserter.leftExtToIns J k d ⋙ Ins.forget _ _ = LeftExt.push k d J.u :=
+      Inserter.leftExtToIns J k d ⋙ CategoryTheory.Inserter.proj _ _ =
+        Bicategory.LeftExtension.whiskering (f := k) (g := d) J.u :=
   ⟨Inserter.leftExtToIns_obj_bijective J k d, inferInstance, inferInstance, rfl⟩
 
 /-- **Lemma 4.6 (3)** ([forsman2026syntactic]): for an equifier `e` of `η, θ : f ⟹ g`, the functor
@@ -110,7 +112,8 @@ theorem lem_4_6_3 {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η
     (k : I ⟶ X) (d : I ⟶ E.pt) :
     Function.Bijective (Equifier.leftExtToEquif E k d).obj ∧
       (Equifier.leftExtToEquif E k d).Full ∧ (Equifier.leftExtToEquif E k d).Faithful ∧
-      Equifier.leftExtToEquif E k d ⋙ Equif.forget _ _ = LeftExt.push k d E.e :=
+      Equifier.leftExtToEquif E k d ⋙ CategoryTheory.Equifier.proj _ _ =
+        Bicategory.LeftExtension.whiskering (f := k) (g := d) E.e :=
   ⟨Equifier.leftExtToEquif_obj_bijective E k d, inferInstance, inferInstance, rfl⟩
 
 /-- **Theorem 4.7 (1)** ([forsman2026syntactic]): the projections of a product preserve all left and
@@ -118,27 +121,33 @@ right Kan extensions. -/
 theorem thm_4_7_1_preserves {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) (i : ι) :
     PreservesLeftKan k d (P.π i) ∧ PreservesRightKan k d (P.π i) := by
-  exact ⟨P.preserves_leftKan k d i, (Co.preservesLeftKan_iff k d (P.π i)).1
-    ((Co.product P).preserves_leftKan (Co.hom k) (Co.hom d) i)⟩
+  exact ⟨P.preserves_leftKan k d i, P.preserves_rightKan k d i⟩
 
 /-- **Theorem 4.7 (1)** ([forsman2026syntactic]): the projections jointly strictly create all left
 and right Kan extensions. -/
 theorem thm_4_7_1_creates {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) :
-    JointlyStrictlyCreatesInitial (fun i : ι => LeftExt.push k d (P.π i)) ∧
-      JointlyStrictlyCreatesTerminal (fun i : ι => RightExt.push k d (P.π i)) := by
-  exact ⟨P.jointlyStrictlyCreates_leftKan k d, (Co.jointlyStrictlyCreatesInitial_iff k d P.π).1
-    ((Co.product P).jointlyStrictlyCreates_leftKan (Co.hom k) (Co.hom d))⟩
+    JointlyStrictlyCreatesInitial
+        (fun i : ι => Bicategory.LeftExtension.whiskering (f := k) (g := d) (P.π i)) ∧
+      JointlyStrictlyCreatesTerminal
+        (fun i : ι => Bicategory.RightExtension.whiskering (f := k) (g := d) (P.π i)) := by
+  open Bicategory.Co (homCo) in
+  exact ⟨P.jointlyStrictlyCreates_leftKan k d, (BicatCo.jointlyStrictlyCreatesInitial_iff k d P.π).1
+    ((BicatCo.product P).jointlyStrictlyCreates_leftKan (homCo k) (homCo d))⟩
 
 /-- The projections of a product jointly strictly create quotient initiality of left
 extensions: a family of left extensions of the components lifts uniquely (Lemma 4.6 (1)), and
 the lift is quotient initial when every member is. -/
 lemma product_jointlyStrictlyCreatesQuotientInitial {ι : Type s} {c : ι → Obj} (P : Product c)
     {I X : Obj} (k : I ⟶ X) (d : I ⟶ P.pt) :
-    JointlyStrictlyCreatesQuotientInitial (fun i : ι => LeftExt.push k d (P.π i)) := by
+    JointlyStrictlyCreatesQuotientInitial
+      (fun i : ι => Bicategory.LeftExtension.whiskering (f := k) (g := d) (P.π i)) := by
   intro b hb
   refine ⟨Product.existsUnique_leftExt P k d b, fun L hL => ?_⟩
-  exact (product_quotientInitial_iff P k d L).2 (fun i => by rw [hL i]; exact hb i)
+  exact (product_quotientInitial_iff P k d L).2 (fun i => by
+    have hi : L.whisker (P.π i) = b i := hL i
+    rw [hi]
+    exact hb i)
 
 /-- **Theorem 4.7 (1)** ([forsman2026syntactic]), "Additionally": the projections jointly preserve,
 reflect and strictly create quotient initiality of left extensions, and subterminality of right
@@ -146,23 +155,21 @@ extensions. (The paper says "of a left Kan extension"; the statement for left ex
 Corollary 4.11 uses.) -/
 theorem thm_4_7_1_quotient {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) :
-    (∀ L : LeftExt k d,
-      QuotientInitial L ↔ ∀ i, QuotientInitial ((LeftExt.push k d (P.π i)).obj L)) ∧
-    JointlyStrictlyCreatesQuotientInitial (fun i : ι => LeftExt.push k d (P.π i)) ∧
-    (∀ R : RightExt k d,
-      Subterminal R ↔ ∀ i, Subterminal ((RightExt.push k d (P.π i)).obj R)) ∧
-    JointlyStrictlyCreatesSubterminal (fun i : ι => RightExt.push k d (P.π i)) := by
+    (∀ L : LeftExt k d, QuotientInitial L ↔ ∀ i, QuotientInitial (L.whisker (P.π i))) ∧
+    JointlyStrictlyCreatesQuotientInitial
+      (fun i : ι => Bicategory.LeftExtension.whiskering (f := k) (g := d) (P.π i)) ∧
+    (∀ R : RightExt k d, Subterminal R ↔ ∀ i, Subterminal (R.whisker (P.π i))) ∧
+    JointlyStrictlyCreatesSubterminal
+      (fun i : ι => Bicategory.RightExtension.whiskering (f := k) (g := d) (P.π i)) := by
+  open Bicategory.Co (homCo) in
   refine ⟨product_quotientInitial_iff P k d, product_jointlyStrictlyCreatesQuotientInitial P k d,
-    fun R => ?_, ?_⟩
-  swap
-  · exact (Co.jointlyStrictlyCreatesQuotientInitial_iff k d P.π).1
-      (product_jointlyStrictlyCreatesQuotientInitial (Co.product P) (Co.hom k) (Co.hom d))
-  refine (Co.quotientInitial_iff (Co.ofRight R)).symm.trans ?_
-  refine (product_quotientInitial_iff (Co.product P) (Co.hom k) (Co.hom d) (Co.ofRight R)).trans ?_
-  apply forall_congr'
-  intro i
-  rw [Co.quotientInitial_iff]
-  exact iff_of_eq congr(Subterminal $(Co.toRight_push k d (P.π i) (Co.ofRight R)))
+    fun R => ?_, (BicatCo.jointlyStrictlyCreatesQuotientInitial_iff k d P.π).1
+      (product_jointlyStrictlyCreatesQuotientInitial (BicatCo.product P) (homCo k) (homCo d))⟩
+  refine (BicatCo.quotientInitial_iff (BicatCo.ofRight R)).symm.trans ?_
+  open Bicategory.Co (homCo) in
+  refine (product_quotientInitial_iff (BicatCo.product P) (homCo k) (homCo d)
+    (BicatCo.ofRight R)).trans ?_
+  exact forall_congr' fun i => BicatCo.quotientInitial_iff (d := d ≫ P.π i) _
 
 /-- **Theorem 4.7 (2)** ([forsman2026syntactic]): `u : Ins(f, g) → a` strictly creates the left Kan
 extensions that `f` preserves. -/
@@ -176,16 +183,16 @@ extensions that `g` preserves. Dual of the left half: the inserter of `(f, g)` i
 theorem thm_4_7_2_right {a b : Obj} {f g : a ⟶ b} (Ins : Inserter f g) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ Ins.pt) (hg : PreservesRightKan k (d ≫ Ins.u) g) :
     StrictlyCreatesRightKan k d Ins.u := by
-  refine (Co.strictlyCreatesLeftKan_iff k d Ins.u).1 ?_
-  exact Inserter.strictlyCreates_leftKan (Co.inserter Ins) (Co.hom k) (Co.hom d)
-    ((Co.preservesLeftKan_iff k (d ≫ Ins.u) g).2 hg)
+  refine (BicatCo.strictlyCreatesLeftKan_iff k d Ins.u).1 ?_
+  open Bicategory.Co (homCo) in
+  exact Inserter.strictlyCreates_leftKan (BicatCo.inserter Ins) (homCo k) (homCo d)
+    ((BicatCo.preservesLeftKan_iff k (d ≫ Ins.u) g).2 hg)
 
 /-- **Theorem 4.7 (3)** ([forsman2026syntactic]): the equifier strictly creates the left Kan
 extensions whose quotient initiality is preserved by `f`. -/
 theorem thm_4_7_3_left {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η θ)
     {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt)
-    (hf : ∀ L : LeftExt k (d ≫ E.e), Nonempty (IsInitial L) →
-      QuotientInitial ((LeftExt.push k (d ≫ E.e) f).obj L)) :
+    (hf : ∀ L : LeftExt k (d ≫ E.e), Nonempty (IsInitial L) → QuotientInitial (L.whisker f)) :
     StrictlyCreatesLeftKan k d E.e := E.strictlyCreates_leftKan k d hf
 
 /-- **Theorem 4.7 (3)** ([forsman2026syntactic]): the equifier strictly creates the right Kan
@@ -193,22 +200,23 @@ extensions whose subterminality is preserved by `g`. Dual of the left half, appl
 in `K^co`. -/
 theorem thm_4_7_3_right {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η θ)
     {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt)
-    (hg : ∀ R : RightExt k (d ≫ E.e), Nonempty (IsTerminal R) →
-      Subterminal ((RightExt.push k (d ≫ E.e) g).obj R)) :
+    (hg : ∀ R : RightExt k (d ≫ E.e), Nonempty (IsTerminal R) → Subterminal (R.whisker g)) :
     StrictlyCreatesRightKan k d E.e := by
-  refine (Co.strictlyCreatesLeftKan_iff k d E.e).1 ?_
-  refine Equifier.strictlyCreates_leftKan (Co.equifier E) (Co.hom k) (Co.hom d) ?_
+  refine (BicatCo.strictlyCreatesLeftKan_iff k d E.e).1 ?_
+  open Bicategory.Co (homCo) in
+  refine Equifier.strictlyCreates_leftKan (BicatCo.equifier E) (homCo k) (homCo d) ?_
   intro L hL
-  rw [Co.quotientInitial_iff]
-  exact (iff_of_eq congr(Subterminal $(Co.toRight_push k (d ≫ E.e) g L))).mpr
-    (hg _ ((Co.isInitial_iff L).1 hL))
+  exact (BicatCo.quotientInitial_iff (d := (d ≫ E.e) ≫ g) _).2
+    (hg _ ((BicatCo.isInitial_iff (d := d ≫ E.e) L).1 hL))
+
+variable [Bicategory.Strict Obj]
 
 /-- **Corollary 4.8** ([forsman2026syntactic]): `u_B : Bialg(B) → c` strictly creates the left Kan
 extensions that `f` preserves and whose quotient initiality `f'` preserves. -/
 theorem cor_4_8_left (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ E.pt) (hf : PreservesLeftKan k (d ≫ B.uB E) B.f)
     (hf' : ∀ L : LeftExt k (d ≫ B.uB E), Nonempty (IsInitial L) →
-      QuotientInitial ((LeftExt.push k (d ≫ B.uB E) B.f').obj L)) :
+      QuotientInitial (L.whisker B.f')) :
     StrictlyCreatesLeftKan k d (B.uB E) := by
   exact Inserter.strictlyCreates_leftKan_equifier B.ins E k d hf hf'
 
@@ -218,7 +226,7 @@ left half, via `K^co`. -/
 theorem cor_4_8_right (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ E.pt) (hg : PreservesRightKan k (d ≫ B.uB E) B.g)
     (hg' : ∀ R : RightExt k (d ≫ B.uB E), Nonempty (IsTerminal R) →
-      Subterminal ((RightExt.push k (d ≫ B.uB E) B.g').obj R)) :
+      Subterminal (R.whisker B.g')) :
     StrictlyCreatesRightKan k d (B.uB E) := by
   exact Inserter.strictlyCreates_rightKan_equifier B.ins E k d hg hg'
 
@@ -227,13 +235,15 @@ extensions. -/
 theorem cor_4_10 (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ E.pt) :
     ((∀ L : LeftExt k (d ≫ B.uB E), Nonempty (IsInitial L) →
-        IsAbsoluteLeftKan k (d ≫ B.uB E) L) → StrictlyCreatesLeftKan k d (B.uB E)) ∧
+        Nonempty L.IsAbsKan) → StrictlyCreatesLeftKan k d (B.uB E)) ∧
     ((∀ R : RightExt k (d ≫ B.uB E), Nonempty (IsTerminal R) →
-        IsAbsoluteRightKan k (d ≫ B.uB E) R) → StrictlyCreatesRightKan k d (B.uB E)) :=
-  ⟨fun h => cor_4_8_left B E k d (fun L hL => (h L hL).2 B.f)
-      (fun L hL => quotientInitial_of_isInitial ((h L hL).2 B.f').some),
-    fun h => cor_4_8_right B E k d (fun R hR => (h R hR).2 B.g)
-      (fun R hR => subterminal_of_isTerminal ((h R hR).2 B.g').some)⟩
+        Nonempty R.IsAbsKan) → StrictlyCreatesRightKan k d (B.uB E)) :=
+  ⟨fun h => cor_4_8_left B E k d
+      ((preservesLeftKan_iff _ _ _).mpr fun L hL => ⟨(h L hL).some B.f⟩)
+      (fun L hL => quotientInitial_of_isInitial ((h L hL).some B.f')),
+    fun h => cor_4_8_right B E k d
+      ((preservesRightKan_iff _ _ _).mpr fun R hR => ⟨(h R hR).some B.g⟩)
+      (fun R hR => subterminal_of_isTerminal ((h R hR).some B.g'))⟩
 
 end General
 
@@ -252,7 +262,7 @@ Corollary 4.8. -/
 theorem cor_4_11_left {I X : Obj} (k : I ⟶ X) (d : I ⟶ M.thyObj sg T)
     (hfn : ∀ f : sg.Fn, PreservesLeftKan k (d ≫ M.thyForget sg T) (M.funArity sg f))
     (heq : ∀ r : T.Eqn, ∀ L : LeftExt k (d ≫ M.thyForget sg T), Nonempty (IsInitial L) →
-      QuotientInitial ((LeftExt.push k _ (M.eqnArity sg T r)).obj L)) :
+      QuotientInitial (L.whisker (M.eqnArity sg T r))) :
     StrictlyCreatesLeftKan k d (M.thyForget sg T) := by
   obtain ⟨E, hpt, he⟩ := (prop_3_15 M sg T).2
   have hcreate := ModelKanRoute.left_of_bialgebraic M sg T k E
@@ -265,7 +275,7 @@ Corollary 4.8. -/
 theorem cor_4_11_right {I X : Obj} (k : I ⟶ X) (d : I ⟶ M.thyObj sg T)
     (hfn : ∀ f : sg.Fn, PreservesRightKan k (d ≫ M.thyForget sg T) (M.funCoarity sg f))
     (heq : ∀ r : T.Eqn, ∀ R : RightExt k (d ≫ M.thyForget sg T), Nonempty (IsTerminal R) →
-      Subterminal ((RightExt.push k _ (M.eqnCoarity sg T r)).obj R)) :
+      Subterminal (R.whisker (M.eqnCoarity sg T r))) :
     StrictlyCreatesRightKan k d (M.thyForget sg T) := by
   obtain ⟨E, hpt, he⟩ := (prop_3_15 M sg T).2
   have hcreate := ModelKanRoute.right_of_bialgebraic M sg T k E
@@ -316,8 +326,7 @@ theorem cor_4_13 {C : Cat.{v, max u v}} (T : Monad (C : Type (max u v))) (I : Ca
           T.toFunctor.toCatHom →
         (∀ L : LeftExt (toOne I) (d ≫ T.forget.toCatHom),
           Nonempty (IsInitial L) →
-            QuotientInitial ((LeftExt.push (toOne I) _
-              (T.toFunctor ⋙ T.toFunctor).toCatHom).obj L)) →
+            QuotientInitial (L.whisker (T.toFunctor ⋙ T.toFunctor).toCatHom)) →
         StrictlyCreatesLeftKan (toOne I) d T.forget.toCatHom) := by
   have : PreservesLimitsOfShape (I : Type (max u v)) (Cat.Hom.toFunctor (𝟙 C : C ⟶ C)) :=
     inferInstanceAs (PreservesLimitsOfShape (I : Type (max u v)) (𝟭 (C : Type (max u v))))
@@ -326,10 +335,10 @@ theorem cor_4_13 {C : Cat.{v, max u v}} (T : Monad (C : Type (max u v))) (I : Ca
   -- Limits: the right extension pushed along `U` is jointly monic, componentwise in `Cᵀ`.
   · intro R hR
     refine subterminal_of_jointlyMono' _ (fun Y p q hpq => ?_)
-    have hc : ∀ i, ((RightExt.push (toOne I) _ (monadDatum T).g').obj R).counit.toNatTrans.app i =
+    have hc : ∀ i, (R.whisker (monadDatum T).g').counit.toNatTrans.app i =
         (monadDatum T).g'.toFunctor.map (R.counit.toNatTrans.app i) := fun i => by
-      rw [RightExt.push_obj_counit, Cat.Hom₂.comp_app, Cat.eqToHom_app, Cat.whiskerRight_app,
-        eqToHom_refl, Category.id_comp]
+      rw [Bicategory.rightExtension_whisker_counit_strict, Cat.Hom₂.comp_app, Cat.eqToHom_app,
+        Cat.whiskerRight_app, eqToHom_refl, Category.id_comp]
     refine Prod.ext (jointlyMono_of_isTerminal' R hR.some _ _ fun i => ?_)
       (jointlyMono_of_isTerminal' R hR.some _ _ fun i => ?_)
     · have := (Prod.ext_iff.1 (hpq i)).1
@@ -343,26 +352,23 @@ theorem cor_4_13 {C : Cat.{v, max u v}} (T : Monad (C : Type (max u v))) (I : Ca
   · refine cor_4_8_left (monadDatum T) (monadEquif T) (toOne I) d hT ?_
     intro L hL
     refine quotientInitial_of_jointlyEpi' _ (fun Y p q hpq => ?_)
-    have hc : ∀ i, ((LeftExt.push (toOne I) _ (monadDatum T).f').obj L).unit.toNatTrans.app i =
+    have hc : ∀ i, (L.whisker (monadDatum T).f').unit.toNatTrans.app i =
         (monadDatum T).f'.toFunctor.map (L.unit.toNatTrans.app i) := fun i => by
-      rw [LeftExt.push_obj_unit, Cat.Hom₂.comp_app, Cat.whiskerRight_app, Cat.eqToHom_app,
-        eqToHom_refl, Category.comp_id]
-    have hc2 : ∀ i, ((LeftExt.push (toOne I) (d ≫ T.forget.toCatHom)
-        (T.toFunctor ⋙ T.toFunctor).toCatHom).obj L).unit.toNatTrans.app i =
+      rw [Bicategory.leftExtension_whisker_unit_strict, Cat.Hom₂.comp_app, Cat.whiskerRight_app,
+        Cat.eqToHom_app, eqToHom_refl, Category.comp_id]
+    let L' : LeftExt (toOne I) (d ≫ T.forget.toCatHom) := L
+    have hc2 : ∀ i,
+        (LeftExt.unit (L'.whisker (T.toFunctor ⋙ T.toFunctor).toCatHom)).toNatTrans.app i =
         ((T : (C : Type (max u v)) ⥤ C) ⋙ (T : (C : Type (max u v)) ⥤ C)).map
           (L.unit.toNatTrans.app i) := fun i => by
-      change ((Bicategory.whiskerRight L.unit (T.toFunctor ⋙ T.toFunctor).toCatHom) ≫
-        eqToHom (Category.assoc (toOne I) L.ext
-          (T.toFunctor ⋙ T.toFunctor).toCatHom)).toNatTrans.app i = _
-      simp only [Cat.whiskerRight_app, eqToHom_refl, Category.comp_id]
+      rw [LeftExt.unit, Bicategory.leftExtension_whisker_unit_strict, Cat.Hom₂.comp_app,
+        Cat.whiskerRight_app, Cat.eqToHom_app, eqToHom_refl, Category.comp_id]
       rfl
-    refine Prod.ext (jointlyEpi_of_quotientInitial' _ (hQ L hL) _ _ fun i => ?_)
+    refine Prod.ext (jointlyEpi_of_quotientInitial' _ (hQ L' hL) _ _ fun i => ?_)
       ((isColimitCoconeOfLeftExt hL.some).hom_ext fun i => ?_)
     · have := (Prod.ext_iff.1 (hpq i)).1
       rw [hc] at this
       rw [hc2]
-      simp only [Cat.coe_of, Cat.Hom.comp_toFunctor, Cat.of_α, Functor.toCatHom_toFunctor,
-        Functor.comp_obj, LeftExt.push_obj_ext, Functor.comp_map, Functor.prod'_obj, Functor.id_obj]
       exact this
     · have := (Prod.ext_iff.1 (hpq i)).2
       rw [hc] at this
@@ -373,16 +379,10 @@ those colimits that `F` preserves and those limits that `G` preserves: a colimit
 `F ↓ G` whose first component `F` preserves, and a limit whose second component `G` preserves. -/
 theorem cor_4_14 {C D E : Cat.{v, max u v}} (F : C ⟶ E) (G : D ⟶ E) (I : Cat.{v, max u v})
     (d : I ⟶ Cat.of (Comma F.toFunctor G.toFunctor)) :
-    (PreservesLeftKan (toOne I)
-        (d ≫ (Comma.fst _ _).toCatHom)
-        F →
-      StrictlyCreatesLeftKan (toOne I) d
-        ((Comma.fst _ _).prod' (Comma.snd _ _)).toCatHom) ∧
-    (PreservesRightKan (toOne I)
-        (d ≫ (Comma.snd _ _).toCatHom)
-        G →
-      StrictlyCreatesRightKan (toOne I) d
-        ((Comma.fst _ _).prod' (Comma.snd _ _)).toCatHom) :=
+    (PreservesLeftKan (toOne I) (d ≫ (Comma.fst _ _).toCatHom) F →
+      StrictlyCreatesLeftKan (toOne I) d ((Comma.fst _ _).prod' (Comma.snd _ _)).toCatHom) ∧
+    (PreservesRightKan (toOne I) (d ≫ (Comma.snd _ _).toCatHom) G →
+      StrictlyCreatesRightKan (toOne I) d ((Comma.fst _ _).prod' (Comma.snd _ _)).toCatHom) :=
   ⟨fun hF => by
       have : PreservesColimitsOfShape (I : Type (max u v))
           (CategoryTheory.Prod.fst (C : Type (max u v)) (D : Type (max u v))).toCatHom.toFunctor :=
@@ -436,7 +436,7 @@ section Sifted
 categories preserves the colimit of `D` as soon as it preserves it componentwise. -/
 theorem lem_4_16 {ι : Type*} [Finite ι] [DecidableEq ι] {C : ι → Type u}
     [∀ i, Category.{v} (C i)] {E : Type*} [Category E] (F : (∀ i, C i) ⥤ E)
-    {J : Type w} [Category.{w} J] [IsSifted J] (D : J ⥤ ∀ i, C i) [HasColimit D]
+    {J : Type*} [Category J] [IsSifted J] (D : J ⥤ ∀ i, C i)
     (h : ∀ (i : ι) (x : ∀ j, C j),
       PreservesColimit (D ⋙ Pi.eval C i) (updateFunctor x i ⋙ F)) :
     PreservesColimit D F := by
@@ -457,10 +457,10 @@ theorem cor_4_17 {Sg : TwoSig.{uu₁, uu₂, uu₃}} (M : Model Sg Cat.{v, max u
 /-- **Corollary 4.18** ([forsman2026syntactic]): if regular epis are reflexive coequalizers in each
 `Cᵢ` and `⊗` preserves `K`-indexed pushouts of regular epis componentwise, `|K| ≥ 2`, then `⊗`
 preserves them and preserves regular epimorphisms. -/
-theorem cor_4_18 {n : ℕ} {C : Fin n → Type u} [∀ i, Category.{v} (C i)] {E : Type*}
-    [Category E] (F : (∀ i, C i) ⥤ E) (K : Type w) [Nontrivial K]
-    (hC : ∀ i, RegEpisAreReflexiveCoequalizers (C i))
-    (hF : ∀ (i : Fin n) (x : ∀ j, C j), PreservesWidePushoutsOfRegEpis K (updateFunctor x i ⋙ F)) :
+theorem cor_4_18 {ι : Type*} [Finite ι] [DecidableEq ι] {C : ι → Type u}
+    [∀ i, Category.{v} (C i)] {E : Type*} [Category E] (F : (∀ i, C i) ⥤ E) (K : Type w)
+    [Nontrivial K] (hC : ∀ i, RegEpisAreReflexiveCoequalizers (C i))
+    (hF : ∀ (i : ι) (x : ∀ j, C j), PreservesWidePushoutsOfRegEpis K (updateFunctor x i ⋙ F)) :
     PreservesWidePushoutsOfRegEpis K F ∧
       ∀ ⦃x y : ∀ i, C i⦄ (f : x ⟶ y), Nonempty (RegularEpi f) →
         Nonempty (RegularEpi (F.map f)) := by
@@ -492,11 +492,19 @@ end Sifted
 creates connected limits and sifted colimits. -/
 theorem cor_4_21 :
     IsAccessibleCategory.{u} FieldEx.FieldCat.{u} ∧
-      (∀ (J : Type u) [SmallCategory J] [IsConnected J],
+      (∀ (J : Type u₁) [Category.{v₁} J] [EssentiallySmall.{u} J] [IsConnected J],
         Nonempty (CreatesLimitsOfShape J fieldUnits.{u})) ∧
-      (∀ (J : Type u) [SmallCategory J] [IsSifted J],
+      (∀ (J : Type u₁) [Category.{v₁} J] [EssentiallySmall.{u} J] [IsSifted J],
         Nonempty (CreatesColimitsOfShape J fieldUnits.{u})) := by
-  exact ⟨fieldCat_isAccessibleCategory, fieldUnits_createsConnectedLimits_and_siftedColimits⟩
+  refine ⟨fieldCat_isAccessibleCategory, fun J _ _ _ => ?_, fun J _ _ _ => ?_⟩
+  · have : IsConnected (SmallModel.{u} J) := isConnected_of_equivalent (equivSmallModel.{u} J)
+    have : CreatesLimitsOfShape (SmallModel.{u} J) fieldUnits.{u} :=
+      fieldUnitsCreatesConnectedLimits (SmallModel.{u} J)
+    exact ⟨createsLimitsOfShapeOfEquiv (equivSmallModel.{u} J).symm fieldUnits.{u}⟩
+  · have : IsSifted (SmallModel.{u} J) := IsSifted.isSifted_of_equiv (equivSmallModel.{u} J).symm
+    have : CreatesColimitsOfShape (SmallModel.{u} J) fieldUnits.{u} :=
+      fieldUnitsCreatesSiftedColimits (SmallModel.{u} J)
+    exact ⟨createsColimitsOfShapeOfEquiv (equivSmallModel.{u} J).symm fieldUnits.{u}⟩
 
 end UlmerBialgebras.Paper
 

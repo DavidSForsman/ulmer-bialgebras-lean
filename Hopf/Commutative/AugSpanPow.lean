@@ -126,7 +126,7 @@ theorem eq_augIdeal_coinv_of_hasCharacterFunctionalPow [IsNoetherianRing H]
     (hchar : HasCharacterFunctionalPow k H) {I : Ideal H} (hI : IsNormalHopfIdeal k I) :
     I = augIdeal (coinvOfIdeal (k := k) I) := by
   classical
-  have : Fact (IsHopfIdeal k I) := ⟨hI.toIsHopfIdeal⟩
+  have : I.IsHopfIdeal k := hI.toIsHopfIdeal
   -- Lemma 4.12: `I = N(H, W)` for a finite-dimensional subspace `W`
   obtain ⟨E, W, -, -, hWfg, -, -, hNI⟩ :=
     exists_NIdeal_eq_of_isNoetherianRing (I := I) hI.toIsHopfIdeal

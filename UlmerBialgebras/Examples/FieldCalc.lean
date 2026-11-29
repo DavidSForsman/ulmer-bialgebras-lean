@@ -55,34 +55,38 @@ abbrev SigObj : Type (u + 1) := ((model.{u}).sigObj oneSig : Type (u + 1))
 abbrev ev {A B : Type u} (f : A ⟶ B) (a : A) : B := f a
 
 /-- The underlying set. -/
-def ob (z : SigObj.{u}) : Type u := Ins.pt z ()
+noncomputable def ob (z : SigObj.{u}) : Type u := CategoryTheory.Inserter.obj z ()
 
 /-- The multiplication. -/
-def mul (z : SigObj.{u}) (x y : ob z) : ob z := ev (Ins.cell z FnSym.mul) (x, y)
+noncomputable def mul (z : SigObj.{u}) (x y : ob z) : ob z :=
+    ev (CategoryTheory.Inserter.hom z FnSym.mul) (x, y)
 
 /-- The inverse. -/
-def inv (z : SigObj.{u}) (x : ob z) : ob z := ev (Ins.cell z FnSym.inv) x
+noncomputable def inv (z : SigObj.{u}) (x : ob z) : ob z :=
+    ev (CategoryTheory.Inserter.hom z FnSym.inv) x
 
 /-- The unit. -/
-def one (z : SigObj.{u}) : ob z := ev (Ins.cell z FnSym.one) PUnit.unit
+noncomputable def one (z : SigObj.{u}) : ob z :=
+    ev (CategoryTheory.Inserter.hom z FnSym.one) PUnit.unit
 
 /-- The addition on `Ss`. -/
-def add (z : SigObj.{u}) (x y : Option (ob z)) : Option (ob z) :=
-  ev (Ins.cell z FnSym.add) (x, y)
+noncomputable def add (z : SigObj.{u}) (x y : Option (ob z)) : Option (ob z) :=
+  ev (CategoryTheory.Inserter.hom z FnSym.add) (x, y)
 
 /-- The ring multiplication on `Ss`. -/
-def rmul (z : SigObj.{u}) (x y : Option (ob z)) : Option (ob z) :=
-  ev (Ins.cell z FnSym.rmul) (x, y)
+noncomputable def rmul (z : SigObj.{u}) (x y : Option (ob z)) : Option (ob z) :=
+  ev (CategoryTheory.Inserter.hom z FnSym.rmul) (x, y)
 
 /-- The negation on `Ss`. -/
-def neg (z : SigObj.{u}) (x : Option (ob z)) : Option (ob z) :=
-  ev (Ins.cell z FnSym.neg) x
+noncomputable def neg (z : SigObj.{u}) (x : Option (ob z)) : Option (ob z) :=
+  ev (CategoryTheory.Inserter.hom z FnSym.neg) x
 
 /-- The zero of `Ss`. -/
-def zero (z : SigObj.{u}) : Option (ob z) := ev (Ins.cell z FnSym.zero) PUnit.unit
+noncomputable def zero (z : SigObj.{u}) : Option (ob z) :=
+    ev (CategoryTheory.Inserter.hom z FnSym.zero) PUnit.unit
 
 /-- The underlying map of a morphism of `M^σ`. -/
-def bs {z z' : SigObj.{u}} (f : z ⟶ z') : ob z → ob z' := ev (f.base ())
+noncomputable def bs {z z' : SigObj.{u}} (f : z ⟶ z') : ob z → ob z' := ev (f.hom ())
 
 /-! ## Term interpretations on objects -/
 
@@ -146,7 +150,8 @@ noncomputable abbrev pathFn {t t' : CTm} (p : oneSig.Path t t') (z : SigObj.{u})
 
 /-- The arrow of the multiplication symbol is interpreted at `z` by the structure map `mul`. -/
 lemma arrCell_fn_mul_app (z : SigObj.{u}) :
-    ((model.{u}).arrCell oneSig (fnArr FnSym.mul)).toNatTrans.app z = Ins.cell z FnSym.mul := rfl
+    ((model.{u}).arrCell oneSig
+        (fnArr FnSym.mul)).toNatTrans.app z = CategoryTheory.Inserter.hom z FnSym.mul := rfl
 
 /-- The arrow of the multiplication symbol is evaluated at `z` by `mul z`. -/
 @[simp] lemma fnOf_mul (z : SigObj.{u}) (x : tmS z (tn sTm sTm)) :
@@ -161,7 +166,8 @@ lemma arrCell_transport {c : Unit} {t₁ t₂ t₁' t₂' : oneSig.CTrm c} (h₁
 
 /-- The arrow of the inverse symbol is interpreted at `z` by the structure map `inv`. -/
 lemma arrCell_fn_inv_app (z : SigObj.{u}) :
-    ((model.{u}).arrCell oneSig (fnArr FnSym.inv)).toNatTrans.app z = Ins.cell z FnSym.inv := rfl
+    ((model.{u}).arrCell oneSig
+        (fnArr FnSym.inv)).toNatTrans.app z = CategoryTheory.Inserter.hom z FnSym.inv := rfl
 
 /-- The arrow of the inverse symbol is evaluated at `z` by `inv z`. -/
 @[simp] lemma fnOf_inv (z : SigObj.{u}) (x : tmS z sTm) :
@@ -169,7 +175,8 @@ lemma arrCell_fn_inv_app (z : SigObj.{u}) :
 
 /-- The arrow of the unit symbol is interpreted at `z` by the structure map `one`. -/
 lemma arrCell_fn_one_app (z : SigObj.{u}) :
-    ((model.{u}).arrCell oneSig (fnArr FnSym.one)).toNatTrans.app z = Ins.cell z FnSym.one := rfl
+    ((model.{u}).arrCell oneSig
+        (fnArr FnSym.one)).toNatTrans.app z = CategoryTheory.Inserter.hom z FnSym.one := rfl
 
 /-- The arrow of the unit symbol is evaluated at `z` by the constant `one z`. -/
 @[simp] lemma fnOf_one (z : SigObj.{u}) (x : tmS z un) :
@@ -177,7 +184,8 @@ lemma arrCell_fn_one_app (z : SigObj.{u}) :
 
 /-- The arrow of the addition symbol is interpreted at `z` by the structure map `add`. -/
 lemma arrCell_fn_add_app (z : SigObj.{u}) :
-    ((model.{u}).arrCell oneSig (fnArr FnSym.add)).toNatTrans.app z = Ins.cell z FnSym.add := rfl
+    ((model.{u}).arrCell oneSig
+        (fnArr FnSym.add)).toNatTrans.app z = CategoryTheory.Inserter.hom z FnSym.add := rfl
 
 /-- The arrow of the addition symbol is evaluated at `z` by `add z`. -/
 @[simp] lemma fnOf_add (z : SigObj.{u}) (x : tmS z (tn ssTm ssTm)) :
@@ -186,7 +194,8 @@ lemma arrCell_fn_add_app (z : SigObj.{u}) :
 /-- The arrow of the ring multiplication symbol is interpreted at `z` by the structure map
 `rmul`. -/
 lemma arrCell_fn_rmul_app (z : SigObj.{u}) :
-    ((model.{u}).arrCell oneSig (fnArr FnSym.rmul)).toNatTrans.app z = Ins.cell z FnSym.rmul := rfl
+    ((model.{u}).arrCell oneSig
+        (fnArr FnSym.rmul)).toNatTrans.app z = CategoryTheory.Inserter.hom z FnSym.rmul := rfl
 
 /-- The arrow of the ring multiplication symbol is evaluated at `z` by `rmul z`. -/
 @[simp] lemma fnOf_rmul (z : SigObj.{u}) (x : tmS z (tn ssTm ssTm)) :
@@ -194,7 +203,8 @@ lemma arrCell_fn_rmul_app (z : SigObj.{u}) :
 
 /-- The arrow of the negation symbol is interpreted at `z` by the structure map `neg`. -/
 lemma arrCell_fn_neg_app (z : SigObj.{u}) :
-    ((model.{u}).arrCell oneSig (fnArr FnSym.neg)).toNatTrans.app z = Ins.cell z FnSym.neg := rfl
+    ((model.{u}).arrCell oneSig
+        (fnArr FnSym.neg)).toNatTrans.app z = CategoryTheory.Inserter.hom z FnSym.neg := rfl
 
 /-- The arrow of the negation symbol is evaluated at `z` by `neg z`. -/
 @[simp] lemma fnOf_neg (z : SigObj.{u}) (x : tmS z ssTm) :
@@ -202,7 +212,8 @@ lemma arrCell_fn_neg_app (z : SigObj.{u}) :
 
 /-- The arrow of the zero symbol is interpreted at `z` by the structure map `zero`. -/
 lemma arrCell_fn_zero_app (z : SigObj.{u}) :
-    ((model.{u}).arrCell oneSig (fnArr FnSym.zero)).toNatTrans.app z = Ins.cell z FnSym.zero := rfl
+    ((model.{u}).arrCell oneSig
+        (fnArr FnSym.zero)).toNatTrans.app z = CategoryTheory.Inserter.hom z FnSym.zero := rfl
 
 /-- The arrow of the zero symbol is evaluated at `z` by the constant `zero z`. -/
 @[simp] lemma fnOf_zero (z : SigObj.{u}) (x : tmS z un) :
@@ -213,31 +224,31 @@ lemma arrCell_fn_zero_app (z : SigObj.{u}) :
 /-- The diagonal `δ_t` is evaluated by `x ↦ (x, x)`. -/
 @[simp] lemma fnOf_diag (t : CTm) (z : SigObj.{u}) (x : tmS z t) :
     fnOf ((model.{u}).arrCell oneSig (diagArr t)) z x = (x, x) := by
-  rw [fnOf, diagArr, arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [fnOf, diagArr, arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp [model, diagCell]; rfl
 
 /-- The first projection arrow is evaluated by `x ↦ x.1`. -/
 @[simp] lemma fnOf_proj₁ (a b : CTm) (z : SigObj.{u}) (x : tmS z (tn a b)) :
     fnOf ((model.{u}).arrCell oneSig (proj₁Arr a b)) z x = x.1 := by
-  rw [fnOf, proj₁Arr, arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [fnOf, proj₁Arr, arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp [model, proj₁Cell]; rfl
 
 /-- The second projection arrow is evaluated by `x ↦ x.2`. -/
 @[simp] lemma fnOf_proj₂ (a b : CTm) (z : SigObj.{u}) (x : tmS z (tn a b)) :
     fnOf ((model.{u}).arrCell oneSig (proj₂Arr a b)) z x = x.2 := by
-  rw [fnOf, proj₂Arr, arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [fnOf, proj₂Arr, arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp [model, proj₂Cell]; rfl
 
 /-- The arrow `!_t : t → I` is evaluated by the constant map to `PUnit.unit`. -/
 @[simp] lemma fnOf_term (t : CTm) (z : SigObj.{u}) (x : tmS z t) :
     fnOf ((model.{u}).arrCell oneSig (termArr t)) z x = PUnit.unit := by
-  rw [fnOf, termArr, arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [fnOf, termArr, arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp [model, termCell]; rfl
 
 /-- The unit `η_t : t → S t` is evaluated by `some`. -/
 @[simp] lemma fnOf_eta (t : CTm) (z : SigObj.{u}) (x : tmS z t) :
     fnOf ((model.{u}).arrCell oneSig (etaArr t)) z x = some x := by
-  rw [fnOf, etaArr, arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [fnOf, etaArr, arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp [model, etaCell]; rfl
 
 /-! ### Functorial images -/
@@ -623,16 +634,17 @@ variable {z z' : SigObj.{u}}
 
 /-- A morphism of `M^σ` is determined by its underlying map. -/
 lemma bs_injective {f g : z ⟶ z'} (h : bs f = bs g) : f = g := by
-  apply Ins.hom_ext
+  apply CategoryTheory.Inserter.hom_ext
   funext s
   cases s
   exact ConcreteCategory.hom_ext (C := Type u) _ _ (funext_iff.mp h)
 
 /-- The square of a morphism of `M^σ` at a function symbol, as an equality of functions. -/
 lemma w_at (f : z ⟶ z') (s : FnSym) (x) :
-    ev ((Ins.cell z s) ≫ ((model.{u}).codCell oneSig).toFunctor.map f.base s) x =
-      ev (((model.{u}).domCell oneSig).toFunctor.map f.base s ≫ (Ins.cell z' s)) x := by
-  exact congr(ev ($(f.w) s) x)
+    ev ((CategoryTheory.Inserter.hom z s) ≫ ((model.{u}).codCell oneSig).toFunctor.map f.hom s) x =
+      ev (((model.{u}).domCell oneSig).toFunctor.map f.hom s ≫
+          (CategoryTheory.Inserter.hom z' s)) x := by
+  exact congr(ev ($(f.comm.symm) s) x)
 
 /-- The underlying map of a morphism of `M^σ` preserves the unit. -/
 lemma bs_one (f : z ⟶ z') : bs f (one z) = one z' :=
@@ -661,8 +673,9 @@ noncomputable def homMk (g : ob z → ob z')
     (hrmul : ∀ x y, Option.map g (rmul z x y) = rmul z' (Option.map g x) (Option.map g y))
     (hneg : ∀ x, Option.map g (neg z x) = neg z' (Option.map g x))
     (hzero : Option.map g (zero z) = zero z') : z ⟶ z' where
-  base := fun _ => TypeCat.ofHom g
-  w := by
+  hom := fun _ => TypeCat.ofHom g
+  comm := by
+    refine Eq.symm ?_
     funext s
     refine ConcreteCategory.hom_ext (C := Type u) _ _ fun x => ?_
     cases s
@@ -686,8 +699,8 @@ end Morphisms
 noncomputable def ofData (X : Type u) (m : X → X → X) (i : X → X) (e : X)
     (a : Option X → Option X → Option X) (r : Option X → Option X → Option X)
     (n : Option X → Option X) (o : Option X) : SigObj.{u} where
-  pt := fun _ => X
-  cell := fun s => match s with
+  obj := fun _ => X
+  hom := fun s => match s with
     | FnSym.mul => TypeCat.ofHom fun (p : X × X) => m p.1 p.2
     | FnSym.inv => TypeCat.ofHom i
     | FnSym.one => TypeCat.ofHom fun (_ : PUnit) => e

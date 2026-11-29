@@ -49,26 +49,26 @@ variable {C : Type u} [Category.{v} C] {D : Type u₃} [Category.{v₃} D]
 
 namespace KanChain
 
-variable {F G : C ⥤ D} {L : C ⥤ C} (ra : RelLeftAdjoint F G L) (d : I ⥤ Ins F G)
+variable {F G : C ⥤ D} {L : C ⥤ C} (ra : RelLeftAdjoint F G L) (d : I ⥤ CategoryTheory.Inserter F G)
 
 /-- The diagram underlying `d`. -/
-abbrev dgm : I ⥤ C := d ⋙ Ins.forget F G
+abbrev dgm : I ⥤ C := d ⋙ CategoryTheory.Inserter.proj F G
 
 variable (k : I ⥤ K)
 
 /-- The extension of the underlying diagram carried by an extension of `d`. -/
 @[implicit_reducible]
 noncomputable def extBase (W : Functor.LeftExtension k d) : Ext k (dgm d) :=
-  StructuredArrow.mk (Y := W.right ⋙ Ins.forget F G)
-    (Functor.whiskerRight W.hom (Ins.forget F G))
+  StructuredArrow.mk (Y := W.right ⋙ CategoryTheory.Inserter.proj F G)
+    (Functor.whiskerRight W.hom (CategoryTheory.Inserter.proj F G))
 
 /-- The functor underlying `extBase d k W` is `W.right ⋙ Ins.forget F G`. -/
 @[simp] lemma extBase_right (W : Functor.LeftExtension k d) :
-    (extBase d k W).right = W.right ⋙ Ins.forget F G := rfl
+    (extBase d k W).right = W.right ⋙ CategoryTheory.Inserter.proj F G := rfl
 
 /-- Morphisms of extensions of `d` are determined by their underlying components. -/
 lemma leftExt_hom_ext {W₁ W₂ : Functor.LeftExtension k d} (m₁ m₂ : W₁ ⟶ W₂)
-    (h : ∀ x, (m₁.right.app x).base = (m₂.right.app x).base) : m₁ = m₂ := by
+    (h : ∀ x, (m₁.right.app x).hom = (m₂.right.app x).hom) : m₁ = m₂ := by
   apply StructuredArrow.hom_ext
   ext x
   exact h x
@@ -158,11 +158,12 @@ lemma alg_w : ra.insStrT d ≫ M.a.hom
   exact h
 
 /-- The functor `K ⥤ Ins F G` carried by an algebra. -/
-noncomputable def algFunctor : K ⥤ Ins F G :=
+noncomputable def algFunctor : K ⥤ CategoryTheory.Inserter F G :=
   ra.liftFunctorT M.a.right (algCell ra d k M)
 
 /-- The diagram underlying `algFunctor ra d k M` is `M.a.right`. -/
-@[simp] lemma algFunctor_forget : algFunctor ra d k M ⋙ Ins.forget F G = M.a.right := rfl
+@[simp] lemma algFunctor_forget : algFunctor ra d k M ⋙ CategoryTheory.Inserter.proj F G =
+    M.a.right := rfl
 
 /-- The transposed structure of `(algFunctor ra d k M).obj x` is `(algCell ra d k M).app x`. -/
 @[simp] lemma cellT_algFunctor (x : K) :
@@ -175,7 +176,7 @@ lemma cellT_alg_w (i : I) :
       = L.map (M.a.hom.app i) ≫ ra.cellT ((algFunctor ra d k M).obj (k.obj i)) := by
   rw [cellT_algFunctor]
   have h := congr_app (alg_w ra d k M) i
-  simp only [comp_obj, Ins.forget_obj, whiskeringLeft_obj_obj, NatTrans.comp_app,
+  simp only [comp_obj, CategoryTheory.Inserter.proj_obj, whiskeringLeft_obj_obj, NatTrans.comp_app,
     RelLeftAdjoint.insStrT_app, whiskerRight_app, whiskerLeft_app] at h
   exact h
 
@@ -183,10 +184,10 @@ lemma cellT_alg_w (i : I) :
 @[implicit_reducible]
 noncomputable def extOfAlg : Functor.LeftExtension k d :=
   StructuredArrow.mk (Y := algFunctor ra d k M)
-    { app := fun i => ⟨M.a.hom.app i, ra.isHom_of_cellT (x := d.obj i)
-        (y := (algFunctor ra d k M).obj (k.obj i)) _ (cellT_alg_w ra d k M i)⟩
+    { app := fun i => ⟨M.a.hom.app i, (ra.isHom_of_cellT (x := d.obj i)
+        (y := (algFunctor ra d k M).obj (k.obj i)) _ (cellT_alg_w ra d k M i)).symm⟩
       naturality := fun i j f => by
-        apply Ins.hom_ext
+        apply CategoryTheory.Inserter.hom_ext
         exact M.a.hom.naturality f }
 
 /-- The functor of the extension `extOfAlg ra d k M` is `algFunctor ra d k M`. -/
@@ -195,7 +196,7 @@ noncomputable def extOfAlg : Functor.LeftExtension k d :=
 /-- The components of the unit of `extOfAlg ra d k M` have underlying morphisms
 `M.a.hom.app i`. -/
 @[simp] lemma extOfAlg_hom_app_base (i : I) :
-    ((extOfAlg ra d k M).hom.app i).base = M.a.hom.app i := rfl
+    ((extOfAlg ra d k M).hom.app i).hom = M.a.hom.app i := rfl
 
 /-! ## The correspondence on morphisms -/
 
@@ -205,14 +206,15 @@ variable (W : Functor.LeftExtension k d)
 
 /-- The underlying morphism of extensions of a morphism of extensions of `d`. -/
 noncomputable def algHomBase (m : extOfAlg ra d k M ⟶ W) : M.a ⟶ extBase d k W :=
-  StructuredArrow.homMk (Functor.whiskerRight m.right (Ins.forget F G)) (by
+  StructuredArrow.homMk (Functor.whiskerRight m.right (CategoryTheory.Inserter.proj F G)) (by
     ext i
-    exact Ins.Hom.ext_iff.mp (NatTrans.congr_app (StructuredArrow.w m) i))
+    exact CategoryTheory.Inserter.Hom.ext_iff.mp (NatTrans.congr_app (StructuredArrow.w m) i))
 
 /-- The natural transformation underlying `algHomBase ra d k M W m` is `m.right` whiskered
 by `Ins.forget F G`. -/
 @[simp] lemma algHomBase_right (m : extOfAlg ra d k M ⟶ W) :
-    (algHomBase ra d k M W m).right = Functor.whiskerRight m.right (Ins.forget F G) := rfl
+    (algHomBase ra d k M W m).right = Functor.whiskerRight m.right
+        (CategoryTheory.Inserter.proj F G) := rfl
 
 /-- A morphism of extensions of `d` gives a morphism of algebras. -/
 noncomputable def algHomOfHom (m : extOfAlg ra d k M ⟶ W) : M ⟶ algOfExt ra d k W where
@@ -225,8 +227,8 @@ noncomputable def algHomOfHom (m : extOfAlg ra d k M ⟶ W) : M ⟶ algOfExt ra 
       exact (cc_naturality k (dgm d) (algHomBase ra d k M W m)).symm
     · rw [← Category.assoc, sInr_step_map, Category.assoc, sInr_algOfExt_str, ← Category.assoc]
       ext x
-      change L.map (m.right.app x).base ≫ ra.cellT (W.right.obj x)
-        = (algCell ra d k M).app x ≫ (m.right.app x).base
+      change L.map (m.right.app x).hom ≫ ra.cellT (W.right.obj x)
+        = (algCell ra d k M).app x ≫ (m.right.app x).hom
       rw [← cellT_algFunctor]
       exact (ra.cellT_naturality (m.right.app x)).symm
 
@@ -248,17 +250,18 @@ lemma cellT_algHom_cell (f : M ⟶ algOfExt ra d k W) (x : K) :
       = L.map (f.f.right.app x) ≫ ra.cellT (W.right.obj x) := by
   rw [cellT_algFunctor]
   have h := congr_app (algHom_cell ra d k M W f) x
-  simp only [comp_obj, algOfExt_a, extBase_right, Ins.forget_obj, NatTrans.comp_app,
-    whiskerRight_app, RelLeftAdjoint.insStrT_app] at h
+  simp only [comp_obj, algOfExt_a, extBase_right, CategoryTheory.Inserter.proj_obj,
+    NatTrans.comp_app, whiskerRight_app, RelLeftAdjoint.insStrT_app] at h
   exact h
 
 /-- A morphism of algebras gives a morphism of extensions of `d`. -/
 noncomputable def homOfAlgHom (f : M ⟶ algOfExt ra d k W) : extOfAlg ra d k M ⟶ W :=
   StructuredArrow.homMk
-    { app := fun x => ⟨f.f.right.app x, ra.isHom_of_cellT (x := (algFunctor ra d k M).obj x)
-        (y := W.right.obj x) _ (cellT_algHom_cell ra d k M W f x)⟩
+    { app := fun x => ⟨f.f.right.app x, (ra.isHom_of_cellT
+        (x := (algFunctor ra d k M).obj x) (y := W.right.obj x) _
+        (cellT_algHom_cell ra d k M W f x)).symm⟩
       naturality := fun x y g => by
-        apply Ins.hom_ext
+        apply CategoryTheory.Inserter.hom_ext
         exact f.f.right.naturality g }
     (by
       ext i

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.CategoryTheory.Filtered.Final
 public import Mathlib.CategoryTheory.Limits.Shapes.Reflexive
+public import Mathlib.CategoryTheory.FinCategory.Basic
 
 /-!
 # Sifted and cosifted shapes
@@ -28,6 +29,8 @@ Bialgebras* and its dual are applied in `SiftedApplications.lean`.
   colimits are the reflexive coequalizers, is sifted;
 * `UlmerBialgebras.IsCosifted` — a category is cosifted when its opposite is sifted;
 * `UlmerBialgebras.walkingCoreflexivePair_isCosifted` — the walking coreflexive pair is cosifted.
+* `UlmerBialgebras.walkingReflexivePairFinCategory` — the walking reflexive pair is a finite
+  category, so the walking coreflexive pair is one too.
 
 ## References
 
@@ -147,5 +150,27 @@ abbrev WalkingCoreflexivePair : Type := WalkingReflexivePairᵒᵖ
 /-- The walking coreflexive pair is cosifted. -/
 instance walkingCoreflexivePair_isCosifted : IsCosifted WalkingCoreflexivePair :=
   IsSifted.isSifted_of_equiv (opOpEquivalence WalkingReflexivePair)
+
+/-! ## The walking reflexive pair is finite -/
+
+/-- The walking reflexive pair has two objects. -/
+instance walkingReflexivePairFintype : Fintype WalkingReflexivePair :=
+  ⟨{WalkingReflexivePair.zero, WalkingReflexivePair.one}, by rintro (_ | _) <;> simp⟩
+
+/-- The walking reflexive pair has finitely many morphisms between two objects. -/
+instance walkingReflexivePairHomFintype (j j' : WalkingReflexivePair) :
+    Fintype (WalkingReflexivePair.Hom j j') :=
+  match j, j' with
+  | .zero, .zero => ⟨{WalkingReflexivePair.Hom.id .zero}, by rintro ⟨⟩; simp⟩
+  | .zero, .one => ⟨{WalkingReflexivePair.Hom.reflexion}, by rintro ⟨⟩; simp⟩
+  | .one, .zero => ⟨{WalkingReflexivePair.Hom.left, WalkingReflexivePair.Hom.right}, by
+      rintro ⟨⟩ <;> simp⟩
+  | .one, .one => ⟨{WalkingReflexivePair.Hom.leftCompReflexion,
+      WalkingReflexivePair.Hom.rightCompReflexion, WalkingReflexivePair.Hom.id .one}, by
+      rintro ⟨⟩ <;> simp⟩
+
+/-- The walking reflexive pair is a finite category. -/
+instance walkingReflexivePairFinCategory : FinCategory WalkingReflexivePair where
+  fintypeHom j j' := (inferInstance : Fintype (WalkingReflexivePair.Hom j j'))
 
 end UlmerBialgebras

@@ -59,7 +59,7 @@ Hopf ideal of `H`, let `v` be a unimodular vector of a right `H`-comodule `V` wh
 invariant modulo `I` with a group-like character `ḡ`, and suppose that `I ≤ N(V, k v)`.  If some
 finite-dimensional comodule `M` carries a functional `θ` which is colinear modulo `I` with the
 same character and which is non-zero at `m₀`, then `I = K(I)⁺H`. -/
-theorem eq_augIdeal_coinv_of_line_charFunctional (I : Ideal H) [Fact (IsHopfIdeal k I)]
+theorem eq_augIdeal_coinv_of_line_charFunctional (I : Ideal H) [I.IsHopfIdeal k]
     (hI : IsNormalHopfIdeal k I) {v : V} {g : H} {θ : Module.Dual k M} {m₀ : M}
     (χ : V →ₗ[k] k) (hχ : χ v = 1)
     (hIv : I ≤ NIdeal H (k ∙ v : Submodule k V))

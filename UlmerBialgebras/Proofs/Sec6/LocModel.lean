@@ -1,5 +1,6 @@
 module
 
+public import UlmerBialgebras.Proofs.Sec5.Support.ModU
 public import Mathlib.Algebra.Category.ModuleCat.Descent
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
@@ -23,8 +24,6 @@ public import UlmerBialgebras.Examples.MonModelUpdate
   `p` preserves finite limits (Lemma 6.10).
 * `UlmerBialgebras.Paper.Loc.locFunctor_jointlyConservative`: the localizations at the maximal
   ideals of `R` are jointly conservative on `ModU R` (Lemma 6.10).
-* `UlmerBialgebras.Paper.Loc.smonLaxMor_strong`: for a braided functor `F`, the induced lax morphism
-  of `Σ_SMon`-models is strong.
 
 ## References
 
@@ -48,12 +47,12 @@ open CategoryTheory MonoidalCategory Limits TensorProduct
 
 section Componentwise
 
-variable {C : Type u} [Category.{u} C] [MonoidalCategory C] [SymmetricCategory C]
+variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C]
 
 /-- If `X ⊗ -` preserves `I`-colimits for every `X`, the structural functors `⊗` and `I` of the
 `Σ_SMon`-model of a symmetric monoidal category `C` preserve `I`-colimits componentwise. -/
-theorem smon_colimitsComponentwise (I : Cat.{u, u})
-    (h : ∀ X : C, PreservesColimitsOfShape (I : Type u) (tensorLeft X)) :
+theorem smon_colimitsComponentwise (I : Type*) [Category I]
+    (h : ∀ X : C, PreservesColimitsOfShape I (tensorLeft X)) :
     ∀ B, PreservesColimitsComponentwise (smonModel C) I B := by
   intro B
   cases B with
@@ -61,11 +60,11 @@ theorem smon_colimitsComponentwise (I : Cat.{u, u})
     intro i x
     refine ⟨?_⟩
     have key : ∀ (i : Fin 2) (x : ∀ _ : Fin 2, C),
-        PreservesColimitsOfShape (I : Type u) (updateFunctor x i ⋙ MonEx.tensFunctor C) := by
+        PreservesColimitsOfShape I (updateFunctor x i ⋙ MonEx.tensFunctor C) := by
       intro i x
       fin_cases i
       · have := h (x 1)
-        have : PreservesColimitsOfShape (I : Type u) (tensorRight (x 1)) :=
+        have : PreservesColimitsOfShape I (tensorRight (x 1)) :=
           preservesColimitsOfShape_of_natIso (BraidedCategory.tensorLeftIsoTensorRight (x 1))
         exact preservesColimitsOfShape_of_natIso (MonEx.updateTensZero x).symm
       · have := h (x 0)
@@ -75,8 +74,8 @@ theorem smon_colimitsComponentwise (I : Cat.{u, u})
 
 /-- If `X ⊗ -` preserves `I`-limits for every `X`, the structural functors `⊗` and `I` of the
 `Σ_SMon`-model of a symmetric monoidal category `C` preserve `I`-limits componentwise. -/
-theorem smon_limitsComponentwise (I : Cat.{u, u})
-    (h : ∀ X : C, PreservesLimitsOfShape (I : Type u) (tensorLeft X)) :
+theorem smon_limitsComponentwise (I : Type*) [Category I]
+    (h : ∀ X : C, PreservesLimitsOfShape I (tensorLeft X)) :
     ∀ B, PreservesLimitsComponentwise (smonModel C) I B := by
   intro B
   cases B with
@@ -84,11 +83,11 @@ theorem smon_limitsComponentwise (I : Cat.{u, u})
     intro i x
     refine ⟨?_⟩
     have key : ∀ (i : Fin 2) (x : ∀ _ : Fin 2, C),
-        PreservesLimitsOfShape (I : Type u) (updateFunctor x i ⋙ MonEx.tensFunctor C) := by
+        PreservesLimitsOfShape I (updateFunctor x i ⋙ MonEx.tensFunctor C) := by
       intro i x
       fin_cases i
       · have := h (x 1)
-        have : PreservesLimitsOfShape (I : Type u) (tensorRight (x 1)) :=
+        have : PreservesLimitsOfShape I (tensorRight (x 1)) :=
           preservesLimitsOfShape_of_natIso (BraidedCategory.tensorLeftIsoTensorRight (x 1))
         exact preservesLimitsOfShape_of_natIso (MonEx.updateTensZero x).symm
       · have := h (x 0)
@@ -123,7 +122,7 @@ section Loc
 variable (R : Type u) [CommRing R]
 
 /-- The localization `L_p : Mod_R → Mod_{R_p}`, `M ↦ R_p ⊗_R M`, is braided strong monoidal. -/
-noncomputable instance locFunctor_braided (p : Ideal R) [p.IsPrime] : (locFunctor R p).Braided :=
+noncomputable instance locFunctorBraided (p : Ideal R) [p.IsPrime] : (locFunctor R p).Braided :=
   inferInstanceAs ((modEquiv R).inverse ⋙
     ModuleCat.extendScalars (algebraMap R (Localization.AtPrime p)) ⋙
       (modEquiv (Localization.AtPrime p)).functor).Braided
@@ -199,7 +198,7 @@ theorem isIso_of_extendScalars {M N : ModuleCat.{u} R} (g : M ⟶ N)
       let f := ((ModuleCat.extendScalars (algebraMap R (Localization.AtPrime P))).map g).hom
       change eN (f (eM.symm a)) + eN (f (eM.symm b)) = eN (f (eM.symm (a + b)))
       rw [map_add eM.symm]
-      exact ((congrArg eN (f.map_add (eM.symm a) (eM.symm b))).trans (eN.map_add _ _)).symm
+      exact (congr(eN $(f.map_add (eM.symm a) (eM.symm b))).trans (eN.map_add _ _)).symm
     | tmul s m => rfl
   rw [hsq]
   exact eN.bijective.comp (h1.comp eM.symm.bijective)
@@ -218,27 +217,7 @@ theorem locFunctor_jointlyConservative {X Y : ModU R} (g : X ⟶ Y)
 end Loc
 
 
-/-! ## Strong morphisms and functors into products -/
-
-/-- For a braided strong monoidal functor `F`, the lax morphism of `Σ_SMon`-models induced by `F` is
-strong: its structure 2-cells (`μ` for `⊗`, `ε` for `I`) are invertible. -/
-theorem smonLaxMor_strong {C D : Type u} [Category.{u} C] [MonoidalCategory C]
-    [SymmetricCategory C] [Category.{u} D] [MonoidalCategory D] [SymmetricCategory D]
-    (F : C ⥤ D) [F.Braided] : ∀ B, IsIso ((smonLaxMor F).str B) := by
-  intro B
-  cases B with
-  | tens =>
-    have : ∀ X : Fin 2 → C, IsIso (((smonLaxMor F).str SigEx.MonFun.tens).toNatTrans.app X) :=
-      fun X => (inferInstance : IsIso (Functor.LaxMonoidal.μ F (X 0) (X 1)))
-    have : IsIso (((smonLaxMor F).str SigEx.MonFun.tens).toNatTrans) :=
-      @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ this
-    exact (Cat.Hom.isoMk (asIso (((smonLaxMor F).str SigEx.MonFun.tens).toNatTrans))).isIso_hom
-  | unit =>
-    have : ∀ X : Fin 0 → C, IsIso (((smonLaxMor F).str SigEx.MonFun.unit).toNatTrans.app X) :=
-      fun X => (inferInstance : IsIso (Functor.LaxMonoidal.ε F))
-    have : IsIso (((smonLaxMor F).str SigEx.MonFun.unit).toNatTrans) :=
-      @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ this
-    exact (Cat.Hom.isoMk (asIso (((smonLaxMor F).str SigEx.MonFun.unit).toNatTrans))).isIso_hom
+/-! ## Functors into products -/
 
 /-- A functor into a product of categories preserves the limits preserved by all of its
 components. -/

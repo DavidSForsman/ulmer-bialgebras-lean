@@ -44,7 +44,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
 variable {Sg : TwoSig}
 
@@ -66,25 +66,20 @@ variable {M N : PreModel Sg Obj} (F : OplaxData M N)
 abbrev prodCell (B : Sg.Fun) : (M.P B).pt ⟶ (N.P B).pt :=
   (N.P B).lift (fun i => (M.P B).π i ≫ F.cell (Sg.art B i))
 
-/-- Composing a lift into the product `M(c̄)` with `F_{c̄}` is the lift of the composites
-`g i ≫ F_{c_i}`. -/
-lemma lift_comp_prodCell (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
-    (M.P B).lift g ≫ F.prodCell B = (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) := by
-  rw [(N.P B).comp_lift]
-  exact congrArg _ (funext fun i => by rw [← Category.assoc, (M.P B).lift_π])
+variable (B : Sg.Fun) in
+/-- `⟨g⟩ ≫ F_{c̄} ≅ ⟨g_i ≫ F_{c_i}⟩`, from the associators. In a strict bicategory it is the
+equality `lift_comp_prodCell` (`liftCompProdCellIso_eq_eqToIso`). -/
+abbrev liftCompProdCellIso {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    (M.P B).lift g ≫ F.prodCell B ≅ (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) :=
+  (M.P B).liftCompLiftIso (N.P B) (fun i => F.cell (Sg.art B i)) g
 
-/-- The target of `OplaxData.strAt`: `⟨g⟩ ≫ F_{c̄} ≫ N(B)` is `⟨g_i ≫ F_{c_i}⟩ ≫ N(B)`. -/
-lemma strAt_tgt_eq (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
-    (M.P B).lift g ≫ F.prodCell B ≫ N.fn B =
-      (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) ≫ N.fn B := by
-  rw [← Category.assoc, F.lift_comp_prodCell]
-
-/-- The structure 2-cell of an oplax morphism, at an arbitrary family of arguments. -/
+/-- The structure 2-cell of an oplax morphism, at an arbitrary family of arguments. In a strict
+bicategory it is `eqToHom ≫ (⟨g⟩ ◁ F.str B) ≫ eqToHom` (`strAt_eq_eqToHom`). -/
 def strAt (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
     (((M.P B).lift g ≫ M.fn B) ≫ F.cell (Sg.fcod B)) ⟶
       ((N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) ≫ N.fn B) :=
-  eqToHom (Category.assoc ((M.P B).lift g) (M.fn B) (F.cell (Sg.fcod B))) ≫
-    ((M.P B).lift g ◁ F.str B) ≫ eqToHom (strAt_tgt_eq F B g)
+  (α_ _ _ _).hom ≫ ((M.P B).lift g ◁ F.str B) ≫ (α_ _ _ _).inv ≫
+    ((F.liftCompProdCellIso B g).hom ▷ N.fn B)
 
 /-- The comparison 2-cell `η_{t}` of Definition 3.10 (2) for an oplax morphism, at an
 arbitrary environment. -/
@@ -115,6 +110,34 @@ lemma strAt_congr (B : Sg.Fun) {x : Obj} {g g' : ∀ i, x ⟶ M.obj (Sg.art B i)
   subst hgg
   simp
 
+variable [Bicategory.Strict Obj]
+
+/-- Composing a lift into the product `M(c̄)` with `F_{c̄}` is the lift of the composites
+`g i ≫ F_{c_i}`. -/
+lemma lift_comp_prodCell (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    (M.P B).lift g ≫ F.prodCell B = (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) := by
+  rw [(N.P B).comp_lift]
+  exact congrArg _ (funext fun i => by rw [← Category.assoc, (M.P B).lift_π])
+
+/-- The target of `OplaxData.strAt`: `⟨g⟩ ≫ F_{c̄} ≫ N(B)` is `⟨g_i ≫ F_{c_i}⟩ ≫ N(B)`. -/
+lemma strAt_tgt_eq (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    (M.P B).lift g ≫ F.prodCell B ≫ N.fn B =
+      (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) ≫ N.fn B := by
+  rw [← Category.assoc, F.lift_comp_prodCell]
+
+/-- In a strict bicategory, `liftCompProdCellIso` is the equality `lift_comp_prodCell`. -/
+lemma liftCompProdCellIso_eq_eqToIso (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    F.liftCompProdCellIso B g = eqToIso (F.lift_comp_prodCell B g) :=
+  (M.P B).liftCompLiftIso_eq_eqToIso _ _ g
+
+/-- In a strict bicategory, `strAt` is the structure 2-cell `F.str B` whiskered by `⟨g⟩`, between
+`eqToHom`s. -/
+lemma strAt_eq_eqToHom (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    F.strAt B g = eqToHom (Category.assoc ((M.P B).lift g) (M.fn B) (F.cell (Sg.fcod B))) ≫
+      ((M.P B).lift g ◁ F.str B) ≫ eqToHom (strAt_tgt_eq F B g) := by
+  simp [strAt, liftCompProdCellIso_eq_eqToIso, Bicategory.Strict.associator_eqToIso,
+    Bicategory.eqToHom_whiskerRight]
+
 /-- `strAt` is compatible with precomposition. -/
 lemma strAt_precomp (B : Sg.Fun) {x y : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) (h : y ⟶ x) :
     h ◁ (F.strAt B g) = eqToHom (by rw [← Category.assoc, ← Category.assoc, (M.P B).comp_lift]) ≫
@@ -123,7 +146,7 @@ lemma strAt_precomp (B : Sg.Fun) {x y : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i
         rw [show (fun i => (h ≫ g i) ≫ F.cell (Sg.art B i)) =
               (fun i => h ≫ (g i ≫ F.cell (Sg.art B i))) from funext fun i => Category.assoc _ _ _,
           ← (N.P B).comp_lift, ← Category.assoc]) := by
-  rw [strAt, strAt]
+  rw [strAt_eq_eqToHom, strAt_eq_eqToHom]
   simp only [Bicategory.whiskerLeft_comp, Bicategory.whiskerLeft_eqToHom, Category.assoc]
   rw [Bicategory.Strict.comp_whiskerLeft' h ((M.P B).lift g) (F.str B),
     Bicategory.whiskerLeft_congr ((M.P B).comp_lift h g).symm (F.str B)]

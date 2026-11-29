@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Palomar.Ex2_3_2.Challenge",
+  "solution_module": "Palomar.Ex2_3_2.Solution",
+  "theorem_names": [
+    "UlmerBialgebras.Paper.ex_2_3_2_equif",
+    "UlmerBialgebras.Paper.ex_2_3_2_ins",
+    "UlmerBialgebras.Paper.ex_2_3_2_prod",
+    "UlmerBialgebras.Paper.ex_2_3_2_prod_lift"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

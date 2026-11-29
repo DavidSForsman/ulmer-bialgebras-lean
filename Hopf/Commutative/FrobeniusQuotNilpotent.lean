@@ -46,7 +46,7 @@ open TensorProduct Coalgebra HopfAlgebra.Commutative
 section Nil
 
 variable {k A B : Type*} [Field k] [CommRing A] [CommRing B] [HopfAlgebra k A] [HopfAlgebra k B]
-  [Algebra A B] [Fact (IsHopfIdeal k (augIdealB k A B))]
+  [Algebra A B] [(augIdealB k A B).IsHopfIdeal k]
 
 /-- If every element of `B⁺` has a power lying in `A⁺B`, then the augmentation ideal of
 `C = B / A⁺B` consists of nilpotent elements. -/
@@ -104,7 +104,7 @@ theorem pow_mem_augIdealB_frobSubalgebra (x : K)
 /-- **The augmentation ideal of `L = K / K^(pʳ)⁺K` is nilpotent** for a finitely generated
 commutative Hopf algebra `K` over a perfect field of characteristic `p`. -/
 theorem exists_frobQuot_augmentationIdeal_pow_eq_bot [Algebra.FiniteType k K]
-    [Fact (IsHopfIdeal k (augIdealB k ↥(frobSubalgebra k K p r) K))] :
+    [(augIdealB k ↥(frobSubalgebra k K p r) K).IsHopfIdeal k] :
     ∃ n, (augmentationIdeal k (QuotAug k ↥(frobSubalgebra k K p r) K)) ^ n = ⊥ := by
   have : IsNoetherianRing K := Algebra.FiniteType.isNoetherianRing k K
   have : IsNoetherianRing (QuotAug k ↥(frobSubalgebra k K p r) K) :=

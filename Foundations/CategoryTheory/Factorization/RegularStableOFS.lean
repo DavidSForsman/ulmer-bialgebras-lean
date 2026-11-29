@@ -46,7 +46,7 @@ universe v u
 
 namespace UlmerBialgebras
 
-open CategoryTheory Limits CategoryTheory.LiftedOFS
+open CategoryTheory Limits
 
 variable {𝒞 : Type u} [Category.{v} 𝒞]
 
@@ -58,12 +58,13 @@ def RegularEpiStablyExtremal (𝒞 : Type u) [Category.{v} 𝒞] : Prop :=
 /-! ## Step 2: stably extremal regular epimorphisms are stably `S`-epic -/
 
 /-- If every regular epimorphism is stably extremal, then every regular epimorphism is stably
-`S`-epic: a base change `f' = k ≫ s` with `s` a section (hence monic) has `f'` extremal, so `s`
-is invertible. -/
-theorem SectionEpi.regularEpiStablySEpi_of_stablyExtremal [HasPullbacks 𝒞]
-    (h : RegularEpiStablyExtremal 𝒞) : SectionEpi.RegularEpiStablySEpi 𝒞 := by
+section-extremal: a base change `f' = k ≫ s` with `s` a section (hence monic) has `f'` extremal,
+so `s` is invertible. -/
+theorem SectionEpi.regularEpiStablySEpi_of_stablyExtremal
+    (h : RegularEpiStablyExtremal 𝒞) :
+    ClassEpi.RegularEpiStablySEpi (MorphismProperty.splitMonomorphisms 𝒞) := by
   intro X Y f hf P Z fst snd g hpb M k s hs hks
-  have hextr : IsExtremalEpi snd := h f hf fst snd g hpb
+  have hextr : ExtremalEpi snd := h f hf fst snd g hpb
   have : Mono s := hs.mono
   exact hextr.isIso k s hks
 
@@ -85,14 +86,14 @@ theorem exists_regularEpi_mono_factorization_of_stablyExtremal {X Y : 𝒞} (f :
 
 /-- Regular and extremal epimorphisms coincide. -/
 theorem isRegularEpi_iff_isExtremalEpi_of_stablyExtremal {X Y : 𝒞} (f : X ⟶ Y) :
-    IsRegularEpi f ↔ IsExtremalEpi f := by
+    IsRegularEpi f ↔ ExtremalEpi f := by
   constructor
   · intro _
     infer_instance
   · intro he
     obtain ⟨I, e, m, hee, hm, hfac⟩ :=
       exists_regularEpi_mono_factorization_of_stablyExtremal hkc h f
-    have : IsIso m := IsExtremalEpi.isIso_of_mono he e m hm hfac
+    have : IsIso m := he.isIso e m hfac
     exact ⟨⟨RegularEpi.ofArrowIso
       (Arrow.isoMk (Iso.refl X) (asIso m) (by simpa using hfac.symm))
       (IsRegularEpi.getStruct e)⟩⟩
@@ -101,10 +102,10 @@ theorem isRegularEpi_iff_isExtremalEpi_of_stablyExtremal {X Y : 𝒞} (f : X ⟶
 theorem regularEpi_isStableUnderComposition_of_stablyExtremal :
     (MorphismProperty.regularEpi 𝒞).IsStableUnderComposition where
   comp_mem {X Y Z} f g hf hg := by
-    have hf' : IsExtremalEpi f :=
+    have hf' : ExtremalEpi f :=
       (isRegularEpi_iff_isExtremalEpi_of_stablyExtremal hkc h f).1
         ((MorphismProperty.regularEpi_iff f).1 hf)
-    have hg' : IsExtremalEpi g :=
+    have hg' : ExtremalEpi g :=
       (isRegularEpi_iff_isExtremalEpi_of_stablyExtremal hkc h g).1
         ((MorphismProperty.regularEpi_iff g).1 hg)
     exact (MorphismProperty.regularEpi_iff (f ≫ g)).2
@@ -125,7 +126,7 @@ include hkc h
 /-- The paper's `extremalEpi` property is Mathlib's `ExtremalEpi` class, using the factorization
 and the stability hypothesis. -/
 theorem extremalEpi_iff_isExtremalEpi_of_stablyExtremal {X Y : 𝒞} (f : X ⟶ Y) :
-    extremalEpi 𝒞 f ↔ IsExtremalEpi f := by
+    extremalEpi 𝒞 f ↔ ExtremalEpi f := by
   constructor
   · intro hf
     obtain ⟨I, e, m, he, hm, hfac⟩ :=
@@ -141,7 +142,7 @@ theorem extremalEpi_iff_isExtremalEpi_of_stablyExtremal {X Y : 𝒞} (f : X ⟶ 
         (IsRegularEpi.getStruct e)⟩⟩
     exact inferInstanceAs (ExtremalEpi f)
   · intro he
-    have : IsExtremalEpi f := he
+    have : ExtremalEpi f := he
     have : StrongEpi f := (extremalEpi_iff_strongEpi_of_hasPullbacks (f := f)).mp he
     intro c d m hm
     have : Mono m := hm
@@ -238,24 +239,6 @@ section Characterization
 variable [HasFiniteLimits 𝒞] (hkc : HasCoequalizersOfKernelPairs 𝒞)
 
 include hkc
-
-/-- **The direction of the characterization of regular categories** that follows from the stable
-`(extremal epi, mono)` factorization system: a category with finite limits, coequalizers of
-kernel pairs and stably extremal regular epimorphisms is regular in the sense of
-Definition 6.4. -/
-theorem isRegularCat_of_stablyExtremal (h : RegularEpiStablyExtremal 𝒞) : IsRegularCat 𝒞 := by
-  obtain ⟨S, -, hM, hstab⟩ := exists_stableOFS hkc h
-  refine ⟨inferInstance, ⟨S, hM⟩, ?_⟩
-  refine ⟨fun {X Y Y' S'} {f : X ⟶ S'} {g : Y ⟶ S'} {f' : Y' ⟶ Y} {g' : Y' ⟶ X}
-    (sq : IsPullback f' g' g f) (hg : extremalEpi 𝒞 g) => ?_⟩
-  have hg' : IsExtremalEpi g := (extremalEpi_iff_isExtremalEpi_of_stablyExtremal hkc h g).1 hg
-  have hgreg : IsRegularEpi g :=
-    (isRegularEpi_iff_isExtremalEpi_of_stablyExtremal hkc h g).2 hg'
-  have hg_reg : (MorphismProperty.regularEpi 𝒞) g := (MorphismProperty.regularEpi_iff g).2 hgreg
-  have hg'_reg : (MorphismProperty.regularEpi 𝒞) g' := hstab.of_isPullback sq hg_reg
-  exact (extremalEpi_iff_isExtremalEpi_of_stablyExtremal hkc h g').2
-    ((isRegularEpi_iff_isExtremalEpi_of_stablyExtremal hkc h g').1
-      ((MorphismProperty.regularEpi_iff g').1 hg'_reg))
 
 end Characterization
 

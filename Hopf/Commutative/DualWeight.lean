@@ -66,7 +66,7 @@ lemma dualCoactHom_eq_antipode_comoduleCoeff (χ : Module.Dual k M) (m : M) :
 
 section Quotient
 
-variable (I : Ideal H) [Fact (IsHopfIdeal k I)]
+variable (I : Ideal H) [I.IsHopfIdeal k]
 
 /-- A group-like element modulo `I` is invertible modulo `I`, with inverse its antipode. -/
 lemma mk_mul_antipode_eq_one {g : H}

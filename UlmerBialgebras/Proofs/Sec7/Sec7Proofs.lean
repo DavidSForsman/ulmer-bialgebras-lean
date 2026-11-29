@@ -2,7 +2,7 @@ module
 
 public import UlmerBialgebras.Proofs.Sec6.Sec6Proofs
 
-/-! # Solution: Section 7
+/-! # Proofs: Section 7
 
 Proofs on density, monadicity and local presentability.
 
@@ -25,8 +25,8 @@ Proofs on density, monadicity and local presentability.
   preserve `𝒜`-colimits, then `u_B` is `A`-accessible and comonadic and `Bialg(B)` is left
   `𝒜`-locally presentable, in any strict 2-category.
 
-The checked statements hold in any strict 2-category, without PIE completeness, which goes beyond
-the paper.
+The checked statements hold without PIE completeness, which goes beyond the paper; `yoneda_biDense`,
+`thm_7_4` and `cor_7_5` hold in any bicategory, and Theorems 7.6 and 7.7 in any strict 2-category.
 
 ## References
 
@@ -46,7 +46,7 @@ open CategoryTheory Limits
 
 section Sec7
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- **Section 7.1** ([forsman2026syntactic]): by the bicategorical Yoneda lemma, the class of all
 objects is bi-dense. -/
@@ -60,81 +60,21 @@ theorem yoneda_biDense : IsBiDense (⊤ : ObjectProperty Obj) :=
 right Kan extensions along 1-cells of `𝒜`, and `g` is an `A`-right adjoint, then `g` is a right
 adjoint. -/
 theorem thm_7_4 (A : ObjectProperty Obj) (hA : IsBiDense A) {c d : Obj} (g : d ⟶ c)
-    (hd : HasARightKan A d)
+    (hd : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d),
+      HasTerminal (Bicategory.RightExtension k e))
     (hg : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d), PreservesRightKan k e g)
     (hadj : IsARightAdjoint A g) :
-    ∃ f : c ⟶ d, Nonempty (TwoAdj f g) :=
+    ∃ f : c ⟶ d, Nonempty (Bicategory.Adjunction f g) :=
   exists_leftAdjoint_of_isARightAdjoint A hA g hd hg hadj
-
-/-- An equivalence of categories is an accessible functor (it preserves all colimits). -/
-lemma isAccessible_of_isEquivalence {C : Type u₁} [Category.{v₁} C] {D : Type u₂}
-    [Category.{v₂} D] (F : C ⥤ D) [F.IsEquivalence] : Functor.IsAccessible.{w₀} F := by
-  have : Fact Cardinal.aleph0.{w₀}.IsRegular := ⟨Cardinal.isRegular_aleph0⟩
-  have : F.IsCardinalAccessible Cardinal.aleph0.{w₀} := ⟨fun J _ _ => inferInstance⟩
-  exact Functor.isAccessible_of_isCardinalAccessible F Cardinal.aleph0.{w₀}
-
-/-- An accessible category with `w₀`-small limits has `w₀`-small colimits, for any hom
-universe. -/
-theorem hasColimitsOfSize_of_isAccessibleCategory_of_hasLimits_general {C : Type u₁}
-    [Category.{v₁} C] [IsAccessibleCategory.{w₀} C] [HasLimitsOfSize.{w₀, w₀} C] :
-    HasColimitsOfSize.{w₀, w₀} C := by
-  let e := ShrinkHoms.equivalence.{w₀} C
-  have := e.isAccessibleCategory.{w₀}
-  have : HasLimitsOfSize.{w₀, w₀} (ShrinkHoms C) := Adjunction.has_limits_of_equivalence e.inverse
-  have := hasColimitsOfSize_of_isAccessibleCategory_of_hasLimits (ShrinkHoms C)
-  exact Adjunction.has_colimits_of_equivalence e.functor
-
-/-- An accessible category with `w₀`-small colimits is locally presentable, for any hom
-universe. -/
-theorem isLocallyPresentable_of_hasColimits_general {C : Type u₁} [Category.{v₁} C]
-    [IsAccessibleCategory.{w₀} C] [HasColimitsOfSize.{w₀, w₀} C] :
-    IsLocallyPresentable.{w₀} C := by
-  let e := ShrinkHoms.equivalence.{w₀} C
-  have := e.isAccessibleCategory.{w₀}
-  have : HasColimitsOfSize.{w₀, w₀} (ShrinkHoms C) :=
-    Adjunction.has_colimits_of_equivalence e.inverse
-  have : IsLocallyPresentable.{w₀} (ShrinkHoms C) := isLocallyPresentable_of_hasColimits _
-  exact e.symm.isLocallyPresentable
-
-/-- **Theorem 5.10 (2)** ([forsman2026syntactic]) for categories with hom-types in any universe:
-only local `w₀`-smallness is used. -/
-theorem isRightAdjoint_of_isAccessible_general {C : Type u₁} [Category.{v₁} C] {D : Type u₂}
-    [Category.{v₂} D] [IsLocallyPresentable.{w₀} C] [IsAccessibleCategory.{w₀} D] (F : C ⥤ D)
-    [PreservesLimitsOfSize.{w₀, w₀} F] [Functor.IsAccessible.{w₀} F] : F.IsRightAdjoint := by
-  let eC := ShrinkHoms.equivalence.{w₀} C
-  let eD := ShrinkHoms.equivalence.{w₀} D
-  have := eC.isLocallyPresentable.{w₀}
-  have := eD.isAccessibleCategory.{w₀}
-  have := isAccessible_of_isEquivalence.{w₀} eC.inverse
-  have := isAccessible_of_isEquivalence.{w₀} eD.functor
-  have : (eC.inverse ⋙ F ⋙ eD.functor).IsRightAdjoint := thm_5_10_2 (eC.inverse ⋙ F ⋙ eD.functor)
-  have e2 : F ⋙ (eD.functor ⋙ eD.inverse) ≅ F :=
-    Functor.isoWhiskerLeft F eD.unitIso.symm ≪≫ Functor.rightUnitor F
-  have e1 : F ≅ (eC.functor ⋙ eC.inverse) ⋙ F :=
-    (Functor.leftUnitor F).symm ≪≫ Functor.isoWhiskerRight eC.unitIso F
-  exact Functor.isRightAdjoint_of_iso
-    ((Functor.isoWhiskerLeft (eC.functor ⋙ eC.inverse) e2 ≪≫ e1.symm :
-      eC.functor ⋙ (eC.inverse ⋙ F ⋙ eD.functor) ⋙ eD.inverse ≅ F))
-
-/-- **Theorem 5.10 (1)** ([forsman2026syntactic]) for categories with hom-types in any universe. -/
-theorem isLeftAdjoint_of_preservesColimits_general {C : Type u₁} [Category.{v₁} C] {D : Type u₂}
-    [Category.{v₂} D] [IsLocallyPresentable.{w₀} C] [LocallySmall.{w₀} D] (F : C ⥤ D)
-    [PreservesColimitsOfSize.{w₀, w₀} F] : F.IsLeftAdjoint := by
-  let eC := ShrinkHoms.equivalence.{w₀} C
-  have := eC.isLocallyPresentable.{w₀}
-  have : (eC.inverse ⋙ F).IsLeftAdjoint := thm_5_10_1 (eC.inverse ⋙ F)
-  exact Functor.isLeftAdjoint_of_iso
-    ((Functor.isoWhiskerRight eC.unitIso.symm F ≪≫ Functor.leftUnitor F :
-      eC.functor ⋙ (eC.inverse ⋙ F) ≅ F))
 
 /-- **Corollary 7.5** ([forsman2026syntactic]): an `A`-accessible 1-cell out of a right `𝒜`-locally
 presentable object that is `𝒜`-continuous is a right adjoint; dually for left adjoints. -/
 theorem cor_7_5 (A : ObjectProperty Obj) (hA : IsBiDense A) {c d : Obj} (g : d ⟶ c)
     (hacc : IsAAccessibleMor'.{w₀} A g) :
     (IsRightALocPres.{w₀} A d → IsCalAContinuous.{w₀} A g →
-        ∃ f : c ⟶ d, Nonempty (TwoAdj f g)) ∧
+        ∃ f : c ⟶ d, Nonempty (Bicategory.Adjunction f g)) ∧
       (IsLeftALocPres.{w₀} A d → IsCalACocontinuous.{w₀} A g →
-        ∃ h : c ⟶ d, Nonempty (TwoAdj g h)) := by
+        ∃ h : c ⟶ d, Nonempty (Bicategory.Adjunction g h)) := by
   constructor
   · rintro ⟨hd_acc, hd_comp, hd_kan⟩ ⟨hg_cont, hg_kan⟩
     refine thm_7_4 A hA g hd_kan hg_kan (fun a ha => ?_)
@@ -143,19 +83,25 @@ theorem cor_7_5 (A : ObjectProperty Obj) (hA : IsBiDense A) {c d : Obj} (g : d �
     have : Functor.IsAccessible.{w₀} (postcomp a g) := (hacc ha).2.2
     have : HasLimitsOfSize.{w₀, w₀} (a ⟶ d) := hd_comp ha
     have : HasColimitsOfSize.{w₀, w₀} (a ⟶ d) :=
-      hasColimitsOfSize_of_isAccessibleCategory_of_hasLimits_general
-    have : IsLocallyPresentable.{w₀} (a ⟶ d) := isLocallyPresentable_of_hasColimits_general
+      IsAccessibleCategory.hasColimitsOfSize_of_hasLimits _
+    have : IsLocallyPresentable.{w₀} (a ⟶ d) :=
+      IsAccessibleCategory.isLocallyPresentable_of_hasColimits _
     have : PreservesLimitsOfSize.{w₀, w₀} (postcomp a g) := hg_cont ha
-    exact isRightAdjoint_of_isAccessible_general (postcomp a g)
+    exact thm_5_10_2 (postcomp a g)
   · rintro ⟨hd_acc, hd_cocomp, hd_kan⟩ ⟨hg_cocont, hg_kan⟩
     refine exists_rightAdjoint_of_isALeftAdjoint A hA g hd_kan hg_kan (fun a ha => ?_)
     have : IsAccessibleCategory.{w₀} (a ⟶ d) := hd_acc ha
     have : IsAccessibleCategory.{w₀} (a ⟶ c) := (hacc ha).2.1
     have : HasColimitsOfSize.{w₀, w₀} (a ⟶ d) := hd_cocomp ha
-    have : IsLocallyPresentable.{w₀} (a ⟶ d) := isLocallyPresentable_of_hasColimits_general
+    have : IsLocallyPresentable.{w₀} (a ⟶ d) :=
+      IsAccessibleCategory.isLocallyPresentable_of_hasColimits _
     have : LocallySmall.{w₀} (a ⟶ c) := inferInstance
     have : PreservesColimitsOfSize.{w₀, w₀} (postcomp a g) := hg_cocont ha
-    exact isLeftAdjoint_of_preservesColimits_general (postcomp a g)
+    exact thm_5_10_1 (postcomp a g)
+
+section Strict
+
+variable [Bicategory.Strict Obj]
 
 /-! ### Theorems 7.6 and 7.7 -/
 
@@ -163,8 +109,8 @@ theorem cor_7_5 (A : ObjectProperty Obj) (hA : IsBiDense A) {c d : Obj} (g : d �
 monadicity clause is `thm_7_6_monadic`). -/
 theorem thm_7_6 (A : ObjectProperty Obj)
     (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
-    (hcoc : IsACocomplete.{w₀} A B.c)
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g')) (hcoc : IsACocomplete.{w₀} A B.c)
     (κ : ∀ a, A a → Cardinal.{w₀}) (hκ : ∀ a ha, Cardinal.aleph0 ≤ κ a ha)
     (hf : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f))
     (hf' : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f')) :
@@ -179,8 +125,10 @@ theorem thm_7_6 (A : ObjectProperty Obj)
 `u_B` is monadic. -/
 theorem thm_7_6_monadic (A : ObjectProperty Obj) (hA : IsBiDense A)
     (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
-    (hcoc : IsACocomplete.{w₀} A B.c) (hRan : HasARightKan A B.c)
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g')) (hcoc : IsACocomplete.{w₀} A B.c)
+    (hRan : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c),
+      HasTerminal (Bicategory.RightExtension k e))
     (κ : ∀ a, A a → Cardinal.{w₀}) (hκ : ∀ a ha, Cardinal.aleph0 ≤ κ a ha)
     (hf : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f))
     (hf' : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f')) :
@@ -233,6 +181,8 @@ theorem thm_7_7_monadic (A : ObjectProperty Obj) (hA : IsBiDense A)
     obtain ⟨hE_kan, huB_kan⟩ := B.uB_hasAndPreservesALeftKan E hc_kan hf_kan hf'_kan
     exact B.isComonadic2_uB_of_twoAdj E
       ((cor_7_5 A hA (B.uB E) huB_acc).2 ⟨hE_acc, hE_colim, hE_kan⟩ ⟨huB_colim, huB_kan⟩)
+
+end Strict
 
 end Sec7
 

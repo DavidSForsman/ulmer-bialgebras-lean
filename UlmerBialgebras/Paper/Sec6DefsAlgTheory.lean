@@ -8,9 +8,9 @@ public import UlmerBialgebras.Paper.Sec6DefsGrp
 
 The many-sorted algebraic languages `MSLanguage`, their equational theories and their models in a
 category with finite products are library definitions
-(`UlmerBialgebras/UniversalAlgebra/Basic.lean`, following Adámek–Rosický–Vitale [ARV, Ch. 1
-and 14]). This file keeps in the trusted base the part
-that relates them to the paper:
+(`UlmerBialgebras/UniversalAlgebra/Basic.lean`, following Adámek–Rosický–Vitale [ARV, Ch. 1 and
+14]). This file gives the part that relates them to the paper, which a reader of the statements has
+to check:
 
 **Translation `T ↦ T'`** relative to `Σ_Cart`: `prodTrm`, `MSLanguage.toCartSig`,
 `MSLanguage.Term.toPath`, `MSLanguage.Theory.toCartTheory`, and the category `C^{T'}`
@@ -181,6 +181,14 @@ abbrev grpVar {n : ℕ} (s : S) (i : Fin n) : (grpLanguage S).Term (fun _ : Fin 
 
 variable (S)
 
+/-- `1 ≠ 0` in `ℕ`, named. `grpEquation` uses it as a local instance for its variables in
+`Fin 1`, so that its value names this proof, and not one that Lean generates and shares with
+other definitions: a copy of these definitions in one file (a Palomar entry) could not reproduce
+that sharing. -/
+theorem grpEquation_neZero_one : NeZero 1 :=
+  ⟨Nat.one_ne_zero⟩
+
+attribute [local instance high] grpEquation_neZero_one in
 /-- The group axioms at a sort `s`, as equations: `(x * y) * z = x * (y * z)`, `x * 1 = x`,
 `1 * x = x`, `x⁻¹ * x = 1`, `x * x⁻¹ = 1`. -/
 def grpEquation : S × GrpEqn → (grpLanguage S).Equation

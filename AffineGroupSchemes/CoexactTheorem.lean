@@ -48,7 +48,7 @@ variable (k : Type u) [Field k]
 category of commutative Hopf algebras over a field —
 that is, the category of affine group schemes over that field — is Barr-exact (the category of
 commutative Hopf algebras is coexact). -/
-theorem isBarrExact_commHopfAlgCat_op : IsBarrExact (CommHopfAlgCat.{u} k)ᵒᵖ :=
+theorem isBarrExact_commHopfAlgCat_op : BarrExact (CommHopfAlgCat.{u} k)ᵒᵖ :=
   coexact_commHopfAlgCat_of_normalHopfIdealEqAugSpan k
     (fun _ _ _ _ _ => normalHopfIdealEqAugSpan_holds)
 

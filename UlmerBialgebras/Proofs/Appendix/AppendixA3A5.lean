@@ -12,38 +12,20 @@ public import UlmerBialgebras.Proofs.Appendix.AppendixLinearDensity
 open scoped CategoryTheory.Bicategory
 
 /-!
-# Checked statements that are not numbered results of the paper
+# Appendix: probes and local density (proofs)
 
-Proofs of the checked theorems that the paper uses without a number of their own:
-
-* Section 2.2: the representables `K(x, -)` preserve and jointly reflect products, inserters and
-  equifiers (`rep_preserves_prod`, …, `rep_reflects_equif`);
-* Appendix A: the point, arrow and three-object probes (`appendix_unit_classification`,
-  `appendix_arrow_classification`, `appendix_arrow_transformations`,
-  `appendix_three_classification`), the fully faithful part of Theorem A.5
-  (`appendix_local_density`) and two related density results (`appendix_tiny_biDense`,
-  `appendix_small_biDense`).
+Proofs of the checked statements in `UlmerBialgebras.Paper.AppendixA3A5`.
 
 ## Main results
 
-* `UlmerBialgebras.Paper.rep_preserves_prod`: the representable `K(x, -)` sends a product to a
-  product (Section 2.2).
-* `UlmerBialgebras.Paper.rep_reflects_prod`: the representables `K(x, -)` jointly reflect products.
-* `UlmerBialgebras.Paper.rep_preserves_ins`: `K(x, -)` sends an inserter to an inserter.
-* `UlmerBialgebras.Paper.rep_reflects_ins`: the representables `K(x, -)` jointly reflect inserters.
-* `UlmerBialgebras.Paper.rep_preserves_equif`: `K(x, -)` sends an equifier to an equifier.
-* `UlmerBialgebras.Paper.rep_reflects_equif`: the representables `K(x, -)` jointly reflect
-  equifiers.
-* `UlmerBialgebras.Paper.appendix_three_classification`: Lemma A.3 for a two-edge linear forest, the
-  universal property of the three-object probe of Definition A.4.
-* `UlmerBialgebras.Paper.appendix_local_density`: the fully faithful part of Theorem A.5.
+* `UlmerBialgebras.Paper.appendix_arrow_classification`
+* `UlmerBialgebras.Paper.appendix_linear_biDense`
+* `UlmerBialgebras.Paper.appendix_three_classification`
 
 ## References
 
-* [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic], Section 2.2 and
-  Appendix A
-* [P. Hofstra, M. Karvonen, *Inner autoequivalences in general and those of monoidal categories
-  in particular*][hofstraInnerAutoequivalencesGeneral2024], Lemma 7.1
+* [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic],
+  Appendix A (Lemma A.3 and Theorem A.5)
 -/
 
 namespace UlmerBialgebras.Paper
@@ -65,14 +47,12 @@ theorem appendix_arrow_classification (Z : MonoidalInitial V) (x : V)
         Σ c : C.carrier, Σ c' : C.carrier, x ⟶ (c ⟶[V] c'))) := by
   exact (Appendix.arrowFunctorDataEquiv Z x C).bijective
 
-/-- The fully faithful part of Theorem A.5 ([forsman2026syntactic]): the exact linear class of
-probes (point, arrow and three-object categories `𝟑_{x,y}` included) is cell-dense in `CAT_V`,
-sufficing for reconstruction and uniqueness of enriched natural transformations. -/
-theorem appendix_local_density (Z : MonoidalInitial V) :
-    IsACellDense (Obj := Appendix.PaperVCat.{w, v, u} V)
-      (Appendix.IsPaperLinearProbe.{w, v, u} Z) := by
-  exact isACellDense_of_probes (Appendix.reverseInitial Z) _ (Or.inl rfl)
-    (fun x => Or.inr (Or.inl ⟨x, rfl⟩))
+/-- **Theorem A.5** ([forsman2026syntactic]) for carriers in any universe `u`: the linear probes
+(the point, arrow and three-object `V`-categories) are bi-dense in `V-CAT`. -/
+theorem appendix_linear_biDense (Z : MonoidalInitial V) :
+    IsBiDense (Obj := Appendix.PaperVCat.{w, v, u} V)
+      (Appendix.IsPaperLinearProbe.{w, v, u} Z) :=
+  Appendix.Linear.isBiDense_paperLinear Z
 
 /-- **Lemma A.3** ([forsman2026syntactic]) for a two-edge linear forest, in the paper's tensor
 order. This is the universal property of the three-object probe of Definition A.4. -/

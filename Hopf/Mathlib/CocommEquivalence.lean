@@ -10,7 +10,7 @@ Given a commutative ring `R`, this file establishes the compatibility of coalgeb
 cocommutativity (`Coalgebra.IsCocomm`) with commutative comonoid objects (`IsCommComonObj`
 and `CommComon`) in `ModuleCat R` across the equivalence `CoalgCat R ≌ Comon (ModuleCat R)`.
 The extensions to `BialgCat R` and `HopfAlgCat R` live in
-`Companion/Hopf/Mathlib/CocommEquivalenceExtra.lean`.
+`Hopf/Mathlib/CocommEquivalenceExtra.lean`.
 
 ## Main results
 

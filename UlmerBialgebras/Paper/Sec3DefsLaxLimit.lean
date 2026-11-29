@@ -13,8 +13,9 @@ The lax-limit theory `T_Lax` of a 2-signature `Σ` (`UlmerBialgebras.LaxEx.theor
 for each functor symbol `B`, and one equation `f_{t₁(s̄)} = f_{t₂(s̄)} ∘ α_{s̄}` for each
 transformation symbol `α : t₁ → t₂`.
 
-The symmetric monoidal model is `UlmerBialgebras.Paper.Loc.smonModel` and the model of a monad is
-`UlmerBialgebras.MndEx.model`.
+Example 3.20 (4) also uses the symmetric monoidal model `UlmerBialgebras.Paper.Loc.smonModel`
+(`UlmerBialgebras/Paper/Sec3DefsLoc.lean`) and the model of a monad `UlmerBialgebras.MndEx.model`,
+both defined elsewhere.
 
 ## Main definitions
 

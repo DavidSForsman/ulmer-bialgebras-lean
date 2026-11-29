@@ -4,11 +4,10 @@
   "theorem_names": [
     "UlmerBialgebras.Paper.thm_7_6",
     "UlmerBialgebras.Paper.thm_7_6_monadic",
-    "UlmerBialgebras.inserter_assoc_comp",
-    "UlmerBialgebras.TwoAdj.postcompUnit_naturality",
-    "UlmerBialgebras.TwoAdj.postcompCounit_naturality",
-    "UlmerBialgebras.TwoAdj.postcompAdj_left_triangle",
-    "UlmerBialgebras.TwoAdj.postcompAdj_right_triangle"
+    "CategoryTheory.Bicategory.Adjunction.postcompUnit_naturality",
+    "CategoryTheory.Bicategory.Adjunction.postcompCounit_naturality",
+    "CategoryTheory.Bicategory.Adjunction.postcompAdj_left_triangle",
+    "CategoryTheory.Bicategory.Adjunction.postcompAdj_right_triangle"
   ],
   "definition_names": [],
   "permitted_axioms": [

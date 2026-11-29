@@ -9,16 +9,16 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Reflexive
 # Example 4.20: the case of `Vect_k`, and the closing remark
 
 Two statements of Example 4.20 of [forsman2026syntactic] that `UlmerBialgebras/Paper/Sec4Hopf.lean`
-does not
-cover:
+does not cover:
 
 * `ex_4_20_2_vect`: for a field `k`, finite intersections of Hopf subalgebras in `Hopf_k` are
   computed in `Vect_k`. The joint pullback of finitely many morphisms of Hopf monoids in `Vect_k`
   whose underlying linear maps are injective is strictly created by the forgetful functor.
-* `ex_4_20_general`: the closing remark. Items (1)–(3) hold for any theory `T` and any `Σ`-model
-  `M` in `CAT` whose categories have, and whose functors preserve componentwise, sifted colimits
-  and finite cosifted limits, and whose categories have kernel pairs and cokernel pairs: the
-  conjunction of the five statements, each under the conditions it needs.
+* `ex_4_20_general` and `ex_4_20_general_2`: the closing remark. Items (1)–(3) hold for any theory
+  `T` and any `Σ`-model `M` in `CAT` whose categories have, and whose functors preserve
+  componentwise, sifted colimits and finite cosifted limits, and whose categories have kernel pairs
+  and cokernel pairs. `ex_4_20_general` covers items (1) and (3) (three statements), and
+  `ex_4_20_general_2` covers item (2) (two statements), each under the conditions it needs.
 
 `Vect_k` is `ModuleCat.{u} k` with its symmetric monoidal structure. Its Hopf model lives in
 `Cat.{u, u + 1}`, so the shape of a joint pullback is any `J : Cat.{u, u + 1}` equivalent to
@@ -58,7 +58,7 @@ underlying category $\Vect_k$ of $k$-vector spaces.
 * field $k$ and category $\Vect_k$ of $k$-vector spaces ↦ `k : Type u` with `[Field k]` and
   `ModuleCat.{u} k`.
 * category $\Hopf_k$ of Hopf algebras over $k$ ↦ `HopfModel.thyCat (ModuleCat.{u} k)`.
-* finite family of Hopf subalgebras $f_i \colon x_i \to y$ ↦ finite indexing type `K : Type u`
+* finite family of Hopf subalgebras $f_i \colon x_i \to y$ ↦ finite indexing type `K : Type w`
   with `[Finite K]`, diagram shape `J : Cat.{u, u + 1}` with equivalence
   `e : WidePullbackShape K ≌ (J : Type (u + 1))`, diagram
   `d : J ⟶ HopfModel.thyCat (ModuleCat.{u} k)`, and `hd` stating that each leg's underlying
@@ -67,11 +67,10 @@ underlying category $\Vect_k$ of $k$-vector spaces.
   $\Vect_k$" ↦ `StrictlyCreatesRightKan (toOne J) d (HopfModel.forget (ModuleCat.{u} k))`.
 
 **Deviations.**
-- different (size): takes `[Category.{v} C]` with `Cat.{v, u}` instances (CHALLENGE.md, *Size
-  migration*),
-  specialized here to `ModuleCat.{u} k` in `Cat.{u, u + 1}`.
+- size: the Hopf model of `ModuleCat.{u} k` lives in `Cat.{u, u + 1}`, so the diagram
+  shape `J` is a category in `Cat.{u, u + 1}` (CHALLENGE.md, *Size migration*).
 -/
-theorem ex_4_20_2_vect (k : Type u) [Field k] (K : Type u) [Finite K] (J : Cat.{u, u + 1})
+theorem ex_4_20_2_vect (k : Type u) [Field k] (K : Type w) [Finite K] (J : Cat.{u, u + 1})
     (e : WidePullbackShape K ≌ (J : Type (u + 1)))
     (d : J ⟶ HopfModel.thyCat (ModuleCat.{u} k))
     (hd : ∀ j, Function.Injective ((hopfVectForget k).map
@@ -115,8 +114,8 @@ the categories $M_c$ have kernel pairs and cokernel pairs.
 
 **Deviations.**
 - stronger: assumes only the necessary part of the paper's hypotheses for each clause
-  (CHALLENGE.md, *Differences of detail*).
-- different (size): stated for models `M : Model Sg Cat.{v, u}`, with the products, inserters and
+  (CHALLENGE.md, *Stronger than the paper*).
+- size: stated for models `M : Model Sg Cat.{v, u}`, with the products, inserters and
   equifiers of `Cat.{v, u}` as instance arguments (CHALLENGE.md, *Size migration*).
 -/
 theorem ex_4_20_general [HasChosenInserters Cat.{v, u}] [HasChosenEquifiers Cat.{v, u}]
@@ -161,7 +160,7 @@ the categories $M_c$ have kernel pairs and cokernel pairs.
   `M.HasCokernelPairs`, together with `M.SiftedColimitsComponentwise` and
   `M.FinCosiftedLimitsComponentwise`.
 * joint pullback of finitely many morphisms that the forgetful functor sends to regular
-  monomorphisms ↦ `K : Type v` with `[Finite K]`, shape `J : Cat.{v, u}` with
+  monomorphisms ↦ `K : Type w` with `[Finite K]`, shape `J : Cat.{v, u}` with
   `e : WidePullbackShape K ≌ (J : Type u)`, legs mapped to `RegularMono` under
   `M.e sg T ≫ M.u sg`, and `StrictlyCreatesRightKan (toOne J) d (M.e sg T ≫ M.u sg)`.
 * wide pushout of morphisms that the forgetful functor sends to regular epimorphisms ↦ `K : Type v`,
@@ -171,8 +170,8 @@ the categories $M_c$ have kernel pairs and cokernel pairs.
 
 **Deviations.**
 - stronger: assumes only the necessary part of the paper's hypotheses for each clause
-  (CHALLENGE.md, *Differences of detail*).
-- different (size): stated for models `M : Model Sg Cat.{v, u}`, with the products, inserters and
+  (CHALLENGE.md, *Stronger than the paper*).
+- size: stated for models `M : Model Sg Cat.{v, u}`, with the products, inserters and
   equifiers of `Cat.{v, u}` as instance arguments (CHALLENGE.md, *Size migration*).
 -/
 theorem ex_4_20_general_2 [HasChosenInserters Cat.{v, u}] [HasChosenEquifiers Cat.{v, u}]
@@ -181,7 +180,7 @@ theorem ex_4_20_general_2 [HasChosenInserters Cat.{v, u}] [HasChosenEquifiers Ca
     [HasChosenProductsOfSize.{s₂} Cat.{v, u}] (T : Theory.{u₁, u₂, u₃, s₁, s₂, s₃} sg)
     [HasChosenProductsOfSize.{s₃} Cat.{v, u}] :
     (M.FinCosiftedLimitsComponentwise → M.HasCokernelPairs →
-      ∀ (K : Type v) [Finite K] (J : Cat.{v, u}) (e : WidePullbackShape K ≌ (J : Type u))
+      ∀ (K : Type w) [Finite K] (J : Cat.{v, u}) (e : WidePullbackShape K ≌ (J : Type u))
         (d : J ⟶ M.thyObj sg T),
         (∀ j, Nonempty (RegularMono ((d ≫ M.e sg T ≫ M.u sg).toFunctor.map
           (e.functor.map (WidePullbackShape.Hom.term j))))) →

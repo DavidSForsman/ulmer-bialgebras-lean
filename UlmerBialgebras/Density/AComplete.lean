@@ -1,13 +1,14 @@
 module
 
 public import UlmerBialgebras.Monadicity.HomCatComp
-public import UlmerBialgebras.Monadicity.AccTransfer
+public import Foundations.CategoryTheory.Presentable.Equivalence
+public import Foundations.CategoryTheory.Presentable.PIE
 public import UlmerBialgebras.Basic.PIE
 public import UlmerBialgebras.Density.ALocPres
 public import UlmerBialgebras.Kan.LiftLimits
 public import Foundations.CategoryTheory.Limits.PiLimits
 public import Foundations.CategoryTheory.Limits.OpTranslate
-public import UlmerBialgebras.Monadicity.AccAdjoint
+public import Foundations.CategoryTheory.Presentable.AdjointFunctorTheorem
 
 /-!
 # Relative continuity
@@ -36,7 +37,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory Limits
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## A helper on products of categories -/
 
@@ -52,6 +53,8 @@ def IsAContinuousMor (A : ObjectProperty Obj) {c d : Obj} (f : c ⟶ d) : Prop :
 namespace IsAContinuousMor
 
 variable {A : ObjectProperty Obj}
+
+variable [Bicategory.Strict Obj]
 
 /-- `A`-continuous 1-cells are closed under composition. -/
 theorem comp {c d e : Obj} {f : c ⟶ d} {g : d ⟶ e}

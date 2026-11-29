@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Foundations.CategoryTheory.Equifier.Basic
+public import Foundations.CategoryTheory.Inserter.Lift
 
 /-!
 # Inserter and equifier categories
@@ -19,8 +21,7 @@ Products are Mathlib's product of categories `∀ i, C i` with the projections
 
 `Ins F G` is the same category as Mathlib's inserter `CategoryTheory.Inserter F G`
 (`Mathlib/CategoryTheory/Inserter/Basic.lean`), up to a strict isomorphism of categories that
-carries the forgetful functor and the universal 2-cell of each to those of the other:
-the development repository's `Foundations/CategoryTheory/Limits/InsMathlib.lean`.
+carries the forgetful functor and the universal 2-cell of each to those of the other.
 
 We record the basic structural facts (faithfulness, fullness of the equifier inclusion,
 and the strict lifting properties of objects and morphisms) which encode that these
@@ -57,119 +58,139 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
 /-! ## The inserter category -/
 
-/-- The inserter of a parallel pair of functors `F, G : C ⥤ D`: objects are pairs of an
-object `x` of `C` and a morphism `F x ⟶ G x`. -/
-structure Ins (F G : C ⥤ D) where
-  /-- The underlying object of `C`. -/
-  pt : C
-  /-- The structure morphism. -/
-  cell : F.obj pt ⟶ G.obj pt
+/-! The names `Ins` and `Equif` and their API, as aliases of Mathlib's `CategoryTheory.Inserter`
+and of `CategoryTheory.Equifier`. -/
+
+/-- The inserter category of `F, G : C ⥤ D`: Mathlib's `CategoryTheory.Inserter F G`. -/
+abbrev Ins (F G : C ⥤ D) := CategoryTheory.Inserter F G
 
 namespace Ins
 
 variable {F G : C ⥤ D}
 
-/-- A morphism in the inserter category: a morphism of the underlying objects compatible
-with the structure morphisms. -/
-@[ext]
-structure Hom (x y : Ins F G) where
-  /-- The underlying morphism of `C`. -/
-  base : x.pt ⟶ y.pt
-  /-- Compatibility with the structure morphisms. -/
-  w : x.cell ≫ G.map base = F.map base ≫ y.cell
+/-- The object of the inserter with underlying object `pt` and structure morphism `cell`. -/
+abbrev mk (pt : C) (cell : F.obj pt ⟶ G.obj pt) : Ins F G :=
+  CategoryTheory.Inserter.mk (obj := pt) cell
 
-/-- The category structure on the inserter: composition and identities are those of `C`. -/
-instance : Category (Ins F G) where
-  Hom x y := Hom x y
-  id x := ⟨𝟙 x.pt, by simp⟩
-  comp {x y z} f g :=
-    ⟨f.base ≫ g.base, by
-      rw [F.map_comp, G.map_comp, ← Category.assoc, f.w, Category.assoc, g.w, Category.assoc]⟩
-/-- The underlying morphism of the identity of `x` is `𝟙 x.pt`. -/
-@[simp] lemma id_base (x : Ins F G) : Hom.base (𝟙 x) = 𝟙 x.pt := rfl
+/-- The underlying object: the field `obj` of `CategoryTheory.Inserter`. -/
+abbrev pt (x : Ins F G) : C := x.obj
 
-/-- The underlying morphism of a composite is the composite of the underlying morphisms. -/
+/-- The structure morphism: `CategoryTheory.Inserter.hom`. -/
+abbrev cell (x : Ins F G) : F.obj x.pt ⟶ G.obj x.pt := x.hom
+
+/-- The morphisms of the inserter. -/
+abbrev Hom (x y : Ins F G) := x ⟶ y
+
+/-- A morphism from one of the underlying objects compatible with the structure morphisms, with
+the old orientation of the square (`Inserter.Hom.mk` takes it reversed). -/
+abbrev homMk {x y : Ins F G} (base : x.pt ⟶ y.pt)
+    (w : x.cell ≫ G.map base = F.map base ≫ y.cell) : x ⟶ y :=
+  ⟨base, w.symm⟩
+
+/-- The underlying morphism: `CategoryTheory.Inserter.Hom.hom`. -/
+abbrev Hom.base {x y : Ins F G} (f : x ⟶ y) : x.pt ⟶ y.pt := f.hom
+
+/-- The compatibility of a morphism with the structure morphisms, `Inserter.comm` reversed. -/
+lemma Hom.w {x y : Ins F G} (f : x ⟶ y) : x.cell ≫ G.map f.hom = F.map f.hom ≫ y.cell :=
+  f.comm.symm
+
+/-- The underlying morphism of an identity is the identity. -/
+@[simp] lemma id_base (x : Ins F G) : (𝟙 x : x ⟶ x).hom = 𝟙 x.pt := rfl
+
+/-- The underlying morphism of a composite: `CategoryTheory.Inserter.comp_hom`. -/
 @[simp] lemma comp_base {x y z : Ins F G} (f : x ⟶ y) (g : y ⟶ z) :
-    (f ≫ g).base = f.base ≫ g.base := rfl
+    (f ≫ g).hom = f.hom ≫ g.hom := rfl
 
+/-- `CategoryTheory.Inserter.hom_ext`. -/
+lemma hom_ext {x y : Ins F G} {f g : x ⟶ y} (h : f.hom = g.hom) : f = g :=
+  CategoryTheory.Inserter.hom_ext h
 
-/-- Morphisms in the inserter are equal as soon as their underlying morphisms are. -/
-@[ext] lemma hom_ext {x y : Ins F G} {f g : x ⟶ y} (h : f.base = g.base) : f = g :=
-  Hom.ext h
+/-- Deprecated alias of `CategoryTheory.Inserter.hom_ext`. -/
+lemma Hom.ext {x y : Ins F G} {f g : x ⟶ y} (h : f.hom = g.hom) : f = g :=
+  hom_ext h
 
-/-- The forgetful functor from the inserter category. -/
-@[simps, implicit_reducible]
-def forget (F G : C ⥤ D) : Ins F G ⥤ C where
-  obj x := x.pt
-  map f := f.base
+/-- Morphisms are equal exactly when their underlying morphisms are. -/
+lemma Hom.ext_iff {x y : Ins F G} {f g : x ⟶ y} : f = g ↔ f.hom = g.hom :=
+  ⟨fun h ↦ h ▸ rfl, hom_ext⟩
 
-/-- The forgetful functor of the inserter is conservative. -/
-instance forget_reflectsIsomorphisms : (forget F G).ReflectsIsomorphisms where
-  reflects {x y} f hf := by
-    have : IsIso f.base := hf
-    refine ⟨⟨⟨inv f.base, ?_⟩, ?_, ?_⟩⟩
-    · rw [Functor.map_inv, Functor.map_inv, IsIso.eq_inv_comp, ← Category.assoc,
-        IsIso.comp_inv_eq]
-      exact f.w.symm
-    · ext; simp
-    · ext; simp
+/-- The forgetful functor: `CategoryTheory.Inserter.proj`. -/
+abbrev forget (F G : C ⥤ D) : Ins F G ⥤ C := CategoryTheory.Inserter.proj F G
 
-/-- The universal 2-cell of the inserter category. -/
-@[simps]
-def cellNat (F G : C ⥤ D) : forget F G ⋙ F ⟶ forget F G ⋙ G where
-  app x := x.cell
-  naturality _ _ f := f.w.symm
+/-- `CategoryTheory.Inserter.proj_obj`. -/
+lemma forget_obj (x : Ins F G) : (forget F G).obj x = x.pt := rfl
 
-/-- The functor into the inserter category induced by a functor `h` together with a natural
-transformation `h ⋙ F ⟶ h ⋙ G`. -/
-@[simps]
-def liftFunctor {X : Type*} [Category X] (h : X ⥤ C) (α : h ⋙ F ⟶ h ⋙ G) : X ⥤ Ins F G where
-  obj x := ⟨h.obj x, α.app x⟩
-  map {_ _} f := ⟨h.map f, (α.naturality f).symm⟩
-  map_id x := by ext; exact h.map_id x
-  map_comp f g := by ext; exact h.map_comp f g
+/-- `CategoryTheory.Inserter.proj_map`. -/
+@[simp] lemma forget_map {x y : Ins F G} (f : x ⟶ y) : (forget F G).map f = f.hom := rfl
 
-/-- The object component of the functor into the inserter category. -/
+/-- The universal 2-cell: `CategoryTheory.Inserter.τ`. -/
+abbrev cellNat (F G : C ⥤ D) : forget F G ⋙ F ⟶ forget F G ⋙ G := CategoryTheory.Inserter.τ F G
+
+/-- The functor into the inserter: `CategoryTheory.Inserter.lift`. -/
+abbrev liftFunctor {X : Type*} [Category X] (h : X ⥤ C) (α : h ⋙ F ⟶ h ⋙ G) : X ⥤ Ins F G :=
+  CategoryTheory.Inserter.lift h α
+
+/-- The object component of the lift. -/
 @[simp] lemma liftFunctor_obj {X : Type*} [Category X] (h : X ⥤ C) (α : h ⋙ F ⟶ h ⋙ G)
-    (x : X) : (liftFunctor h α).obj x = ⟨h.obj x, α.app x⟩ := rfl
+    (x : X) : (liftFunctor h α).obj x = Ins.mk (h.obj x) (α.app x) := rfl
 
-/-- The morphism component of the functor into the inserter category. -/
-@[simp] lemma liftFunctor_map {X : Type*} [Category X] (h : X ⥤ C) (α : h ⋙ F ⟶ h ⋙ G)
-    {x y : X} (f : x ⟶ y) :
-    (liftFunctor h α).map f = ⟨h.map f, (α.naturality f).symm⟩ := rfl
-
-/-- The underlying morphism of `eqToHom h` is `eqToHom` of the equality of underlying objects. -/
+/-- `CategoryTheory.Inserter.eqToHom_hom`. -/
 lemma eqToHom_base {x y : Ins F G} (h : x = y) :
-    (eqToHom h).base = eqToHom (congrArg Ins.pt h) := by
-  subst h; rfl
+    (eqToHom h).hom = eqToHom (congrArg Ins.pt h) :=
+  CategoryTheory.Inserter.eqToHom_hom h
 
-/-- Objects of the inserter category are strictly determined by their underlying object
-together with the structure morphism. -/
-lemma obj_ext : ∀ {x y : Ins F G} (h : x.pt = y.pt),
-    x.cell = eqToHom (by rw [h]) ≫ y.cell ≫ eqToHom (by rw [h]) → x = y := by
-  rintro ⟨x, cx⟩ ⟨y, cy⟩ h h'
-  cases h
-  simpa using h'
+/-- `CategoryTheory.Inserter.obj_ext`. -/
+lemma obj_ext {x y : Ins F G} (h : x.pt = y.pt)
+    (h' : x.cell = eqToHom (by rw [h]) ≫ y.cell ≫ eqToHom (by rw [h])) : x = y :=
+  CategoryTheory.Inserter.obj_ext h h'
 
 end Ins
 
-/-! ## The equifier category -/
+end UlmerBialgebras
 
-/-- The property of an object of `C` of equifying two natural transformations. -/
-def equifProp {F G : C ⥤ D} (η θ : F ⟶ G) : ObjectProperty C := fun x => η.app x = θ.app x
+/-! The old field names, on Mathlib's inserter itself, so that the field notation `x.pt`, `x.cell`,
+`f.base` and `f.w` keeps working where Lean sees `CategoryTheory.Inserter`. -/
 
-/-- The equifier of two natural transformations `η, θ : F ⟶ G`: the full subcategory of `C`
-spanned by the objects `x` with `η x = θ x`. -/
-abbrev Equif {F G : C ⥤ D} (η θ : F ⟶ G) : Type u := (equifProp η θ).FullSubcategory
+namespace CategoryTheory.Inserter
+
+variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D] {F G : C ⥤ D}
+
+/-- Alias of the field `obj` of `CategoryTheory.Inserter`. -/
+abbrev pt (x : Inserter F G) : C := x.obj
+
+/-- Alias of `CategoryTheory.Inserter.hom` on objects. -/
+abbrev cell (x : Inserter F G) : F.obj x.obj ⟶ G.obj x.obj := x.hom
+
+/-- Alias of `CategoryTheory.Inserter.Hom.hom`. -/
+abbrev Hom.base {x y : Inserter F G} (f : Inserter.Hom x y) : x.obj ⟶ y.obj := f.hom
+
+/-- The commutativity equation `CategoryTheory.Inserter.Hom.comm` with the sides swapped. -/
+lemma Hom.w {x y : Inserter F G} (f : Inserter.Hom x y) :
+    x.hom ≫ G.map f.hom = F.map f.hom ≫ y.hom :=
+  f.comm.symm
+
+end CategoryTheory.Inserter
+
+namespace UlmerBialgebras
+
+open CategoryTheory
+
+variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
+
+/-- The property of an object of equifying `η` and `θ`: `CategoryTheory.Equifier.objectProperty`. -/
+abbrev equifProp {F G : C ⥤ D} (η θ : F ⟶ G) : ObjectProperty C :=
+  CategoryTheory.Equifier.objectProperty η θ
+
+/-- The equifier of `η, θ : F ⟶ G`: `CategoryTheory.Equifier η θ`. -/
+abbrev Equif {F G : C ⥤ D} (η θ : F ⟶ G) := CategoryTheory.Equifier η θ
 
 namespace Equif
 
 variable {F G : C ⥤ D} {η θ : F ⟶ G}
 
-/-- The forgetful functor from the equifier category. -/
-abbrev forget (η θ : F ⟶ G) : Equif η θ ⥤ C := (equifProp η θ).ι
+/-- The forgetful functor: `CategoryTheory.Equifier.proj`. -/
+abbrev forget (η θ : F ⟶ G) : Equif η θ ⥤ C := CategoryTheory.Equifier.proj η θ
 
-/-- The functor into the equifier category induced by a functor equifying `η` and `θ`. -/
+/-- The functor into the equifier: `CategoryTheory.Equifier.lift`. -/
 @[simps]
 def liftFunctor {X : Type*} [Category X] (h : X ⥤ C)
     (H : Functor.whiskerLeft h η = Functor.whiskerLeft h θ) : X ⥤ Equif η θ where

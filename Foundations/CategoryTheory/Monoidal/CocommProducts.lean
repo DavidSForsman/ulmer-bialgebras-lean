@@ -13,7 +13,7 @@ commutative ring `k` — has finite products, which are computed by the tensor p
 
 This is the structural input needed to view cocommutative Hopf algebras as the internal groups
 `Grp (CommComon V)` of a cartesian monoidal category, and thus to apply to them the general theory
-of Newman's correspondence (`InternalGroups/SubgroupCorrespondence.lean`). In the paper,
+of Newman's correspondence (`InternalGroups/GrpObjSubgroupCorrespondence.lean`). In the paper,
 `Hopf_A^coc` is defined as `Grp(Comon_A^coc)` in Section 6.3, before Corollary 6.11.
 
 ## Main results
@@ -316,7 +316,7 @@ monoidal**, with the tensor product of `V` as categorical product (Fox's theorem
 [foxCoalgebrasCartesianCategories1976], `binaryFanIsLimit`) and the trivial comonoid as terminal
 object. The products are the chosen Fox cones, so `A ⊗ B` is `tensorObj A B` and the projections
 are the counit projections, by definition. -/
-noncomputable instance : CartesianMonoidalCategory (CommComon V) :=
+noncomputable instance cartesianMonoidalCategory : CartesianMonoidalCategory (CommComon V) :=
   .ofChosenFiniteProducts ⟨_, trivialIsTerminal⟩
     (fun A B => ⟨binaryFan A B, binaryFanIsLimit A B⟩)
 

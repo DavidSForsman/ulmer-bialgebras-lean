@@ -62,12 +62,12 @@ noncomputable def galoisInvMap : B ⊗[k] B →ₗ[k] B ⊗[k] B :=
 variable {k B}
 
 /-- On a Sweedler representation of `c`: `β (b ⊗ c) = ∑ b c₍₁₎ ⊗ c₍₂₎`. -/
-@[simp] lemma galoisMap_tmul (b c : B) {ι : Type*} (r : Coalgebra.Repr k c ι) :
+lemma galoisMap_tmul (b c : B) {ι : Type*} (r : Coalgebra.Repr k c ι) :
     galoisMap k B (b ⊗ₜ c) = ∑ i ∈ r.index, (b * r.left i) ⊗ₜ[k] r.right i := by
   simp [galoisMap, ← r.eq, TensorProduct.tmul_sum]
 
 /-- On a Sweedler representation of `c`: `γ (b ⊗ c) = ∑ b S(c₍₁₎) ⊗ c₍₂₎`. -/
-@[simp] lemma galoisInvMap_tmul (b c : B) {ι : Type*} (r : Coalgebra.Repr k c ι) :
+lemma galoisInvMap_tmul (b c : B) {ι : Type*} (r : Coalgebra.Repr k c ι) :
     galoisInvMap k B (b ⊗ₜ c) = ∑ i ∈ r.index, (b * antipode k (r.left i)) ⊗ₜ[k] r.right i := by
   simp [galoisInvMap, ← r.eq, TensorProduct.tmul_sum, map_sum]
 

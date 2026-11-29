@@ -117,7 +117,7 @@ be an `F`-relative left adjoint of `G`.  If the underlying diagram of `d : I ⥤
 its composite with `L` have left Kan extensions along `k`, if `C` has pushouts and the
 colimits of a well-ordered chain `J` without maximal element, and if `L` preserves those
 colimits, then `d` has a left Kan extension along `k`. -/
-theorem hasLeftKanExtension_ins (ra : RelLeftAdjoint F G L) (d : I ⥤ Ins F G)
+theorem hasLeftKanExtension_ins (ra : RelLeftAdjoint F G L) (d : I ⥤ CategoryTheory.Inserter F G)
     {J : Type w} [LinearOrder J] [OrderBot J] [SuccOrder J]
     [WellFoundedLT J] [IsConnected J] [HasIterationOfShape J C] [HasColimitsOfShape J C]
     [PreservesColimitsOfShape J L] (hmax : ∀ j : J, ¬ IsMax j)

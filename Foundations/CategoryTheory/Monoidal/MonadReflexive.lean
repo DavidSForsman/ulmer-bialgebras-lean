@@ -40,7 +40,8 @@ lemma preservesColimit_parallelPair_comp (L : A ⥤ B) (F : B ⥤ D) [PreservesR
     PreservesColimit (parallelPair u v ⋙ L) F := by
   have : IsReflexivePair (L.map u) (L.map v) := isReflexivePair_map L h
   have := CategoryTheory.PreservesReflexiveCoeq.preserves (F := F) (L.map u) (L.map v) inferInstance
-  exact preservesColimit_of_iso_diagram F (parallelPairComp L u v).symm
+  let e : parallelPair u v ⋙ L ≅ parallelPair (L.map u) (L.map v) := diagramIsoParallelPair _
+  exact preservesColimit_of_iso_diagram F e.symm
 
 /-- The composite of two functors preserving reflexive coequalizers preserves them. -/
 instance preservesReflexiveCoeq_comp (F : A ⥤ B) (G : B ⥤ D)

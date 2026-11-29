@@ -1,6 +1,6 @@
 module
 
-public import UlmerBialgebras.Proofs.Sec3.Support.LaxMonoidalComponents
+public import UlmerBialgebras.Proofs.Sec3.Support.ModelEval
 public import UlmerBialgebras.Proofs.Sec3.MonModelCalc
 public import UlmerBialgebras.Models.Induced
 public import UlmerBialgebras.Examples.MonEquiv
@@ -39,8 +39,6 @@ universe w w' v u v' u'
 
 namespace UlmerBialgebras.MonEx
 
-open UlmerBialgebras.LaxMonoidalComponents
-
 open CategoryTheory MonoidalCategory Functor.LaxMonoidal
 
 section Data
@@ -63,8 +61,83 @@ def monoidalLaxData : LaxData (monPreModel C) (monPreModel D) where
       NatTrans.toCatHom₂ {
         app := fun _ => ε F
         naturality := fun _ _ _ => by
-          change 𝟙 (𝟙_ D) ≫ ε F = ε F ≫ F.map (𝟙 (𝟙_ C))
-          simp }
+          exact (Category.id_comp _).trans
+            ((Category.comp_id _).symm.trans (ε F ≫= (F.map_id _).symm)) }
+
+/-- Evaluating `monoidalLaxData.eta` on a variable term gives the identity. -/
+lemma monoidalLaxData_eta_var_app {V : Type} {vty : V → twoSig.Cat} {x : Cat.{v, u}}
+    (ρ : ∀ v, x ⟶ (monPreModel C).obj (vty v)) (v : V) (p : x) :
+    ((monoidalLaxData F).eta ρ (Trm.var v)).toNatTrans.app p =
+      𝟙 (F.obj ((ρ v).toFunctor.obj p)) := rfl
+
+/-- Evaluating `monoidalLaxData.eta` on a tensor term `a □ b` tensors the recursive components and
+postcomposes with `μ F`. -/
+lemma monoidalLaxData_eta_tens_app {V : Type} {vty : V → twoSig.Cat} {x : Cat.{v, u}}
+    (ρ : ∀ v, x ⟶ (monPreModel C).obj (vty v)) (a b : Tm vty) (p : x) :
+    ((monoidalLaxData F).eta ρ (tens a b)).toNatTrans.app p =
+      CategoryStruct.comp (obj := D)
+        (MonoidalCategoryStruct.tensorHom (C := D)
+          (((monoidalLaxData F).eta ρ a).toNatTrans.app p)
+          (((monoidalLaxData F).eta ρ b).toNatTrans.app p))
+        (μ F (((monPreModel C).interp ρ a).toFunctor.obj p)
+          (((monPreModel C).interp ρ b).toFunctor.obj p)) :=
+  (Paper.ModelEval.cat_eta_app_app (monoidalLaxData F) ρ FunSym.tens ![a, b] p).trans
+    (monPreModel_fn_tens_map D _ =≫ _)
+
+/-- Evaluating `monoidalLaxData.eta` on the unit term gives `ε F`. -/
+lemma monoidalLaxData_eta_unit_app {V : Type} {vty : V → twoSig.Cat} {x : Cat.{v, u}}
+    (ρ : ∀ v, x ⟶ (monPreModel C).obj (vty v)) (p : x) :
+    ((monoidalLaxData F).eta ρ unitT).toNatTrans.app p = ε F := by
+  rw [Paper.ModelEval.cat_eta_app_app, monPreModel_fn_unit_map]
+  exact Category.id_comp (ε F)
+
+/-- Evaluating `monoidalLaxData.eta` on a binary tensor of variables gives `μ F`. -/
+lemma monoidalLaxData_eta_tens_var_var {V : Type} {vty : V → twoSig.Cat} {x : Cat.{v, u}}
+    (ρ : ∀ v, x ⟶ (monPreModel C).obj (vty v)) (i j : V) (p : x) :
+    ((monoidalLaxData F).eta ρ (tens (Trm.var i) (Trm.var j))).toNatTrans.app p =
+      μ F ((ρ i).toFunctor.obj p) ((ρ j).toFunctor.obj p) := by
+  rw [monoidalLaxData_eta_tens_app, monoidalLaxData_eta_var_app, monoidalLaxData_eta_var_app]
+  exact (id_tensorHom_id _ _ =≫ _).trans (Category.id_comp _)
+
+/-- Evaluating `monoidalLaxData.eta` on `I □ x` gives `(ε F ▷ F x) ≫ μ F I x`. -/
+lemma monoidalLaxData_eta_tens_unit_var {V : Type} {vty : V → twoSig.Cat} {x : Cat.{v, u}}
+    (ρ : ∀ v, x ⟶ (monPreModel C).obj (vty v)) (i : V) (p : x) :
+    ((monoidalLaxData F).eta ρ (tens unitT (Trm.var i))).toNatTrans.app p =
+      (ε F ▷ F.obj ((ρ i).toFunctor.obj p)) ≫ μ F (𝟙_ C) ((ρ i).toFunctor.obj p) := by
+  rw [monoidalLaxData_eta_tens_app, monoidalLaxData_eta_unit_app, monoidalLaxData_eta_var_app]
+  exact tensorHom_id _ _ =≫ _
+
+/-- Evaluating `monoidalLaxData.eta` on `x □ I` gives `(F x ◁ ε F) ≫ μ F x I`. -/
+lemma monoidalLaxData_eta_tens_var_unit {V : Type} {vty : V → twoSig.Cat} {x : Cat.{v, u}}
+    (ρ : ∀ v, x ⟶ (monPreModel C).obj (vty v)) (i : V) (p : x) :
+    ((monoidalLaxData F).eta ρ (tens (Trm.var i) unitT)).toNatTrans.app p =
+      (F.obj ((ρ i).toFunctor.obj p) ◁ ε F) ≫ μ F ((ρ i).toFunctor.obj p) (𝟙_ C) := by
+  rw [monoidalLaxData_eta_tens_app, monoidalLaxData_eta_var_app, monoidalLaxData_eta_unit_app]
+  exact id_tensorHom _ _ =≫ _
+
+/-- Evaluating `monoidalLaxData.eta` on `x □ (y □ z)`. -/
+lemma monoidalLaxData_eta_tens_var_tens {V : Type} {vty : V → twoSig.Cat} {x : Cat.{v, u}}
+    (ρ : ∀ v, x ⟶ (monPreModel C).obj (vty v)) (i j k : V) (p : x) :
+    ((monoidalLaxData F).eta ρ (tens (Trm.var i) (tens (Trm.var j) (Trm.var k)))).toNatTrans.app
+        p =
+      (F.obj ((ρ i).toFunctor.obj p) ◁ μ F ((ρ j).toFunctor.obj p) ((ρ k).toFunctor.obj p)) ≫
+        μ F ((ρ i).toFunctor.obj p)
+          (MonoidalCategoryStruct.tensorObj (C := C)
+            ((ρ j).toFunctor.obj p) ((ρ k).toFunctor.obj p)) := by
+  rw [monoidalLaxData_eta_tens_app, monoidalLaxData_eta_var_app, monoidalLaxData_eta_tens_var_var]
+  exact id_tensorHom _ _ =≫ _
+
+/-- Evaluating `monoidalLaxData.eta` on `(x □ y) □ z`. -/
+lemma monoidalLaxData_eta_tens_tens_var {V : Type} {vty : V → twoSig.Cat} {x : Cat.{v, u}}
+    (ρ : ∀ v, x ⟶ (monPreModel C).obj (vty v)) (i j k : V) (p : x) :
+    ((monoidalLaxData F).eta ρ (tens (tens (Trm.var i) (Trm.var j)) (Trm.var k))).toNatTrans.app
+        p =
+      (μ F ((ρ i).toFunctor.obj p) ((ρ j).toFunctor.obj p) ▷ F.obj ((ρ k).toFunctor.obj p)) ≫
+        μ F (MonoidalCategoryStruct.tensorObj (C := C)
+            ((ρ i).toFunctor.obj p) ((ρ j).toFunctor.obj p))
+          ((ρ k).toFunctor.obj p) := by
+  rw [monoidalLaxData_eta_tens_app, monoidalLaxData_eta_tens_var_var, monoidalLaxData_eta_var_app]
+  exact tensorHom_id _ _ =≫ _
 
 /-- **A lax monoidal functor is a lax morphism of `Σ_Mon`-models.** The compatibility with the
 transformation symbols is the associativity and unit laws of the lax structure. -/
@@ -75,25 +148,26 @@ def monoidalLaxMor : LaxMor (monModel C) (monModel D) where
     apply Cat.Hom₂.ext
     apply NatTrans.ext
     funext p
+    simp only [Cat.Hom.toNatTrans_comp, NatTrans.comp_app, Cat.whiskerRight_app]
     cases a
     case assoc =>
-      let X := ev C p 0
-      let Y := ev C p 1
-      let Z := ev C p 2
-      change transportComponent (α_ (F.obj X) (F.obj Y) (F.obj Z)).hom ≫
-          tensorComponent F (𝟙 _) (tensorComponent F (𝟙 _) (𝟙 _)) =
-        tensorComponent F (tensorComponent F (𝟙 _) (𝟙 _)) (𝟙 _) ≫ F.map (α_ X Y Z).hom
-      simp [tensorComponent, transportComponent, Category.assoc]
+      exact (monModel_trAt_assoc_app D _ p =≫ _).trans
+        ((_ ≫= monoidalLaxData_eta_tens_var_tens F _ 0 1 2 p).trans
+          (((Functor.LaxMonoidal.associativity F (p 0) (p 1) (p 2)).symm.trans
+            (Category.assoc _ _ _).symm).trans
+            (monoidalLaxData_eta_tens_tens_var F _ 0 1 2 p =≫ _).symm))
     case lunit =>
-      let X := ev C p 0
-      change transportComponent (λ_ (F.obj X)).hom ≫ 𝟙 _ =
-        tensorComponent F (unitComponent F) (𝟙 _) ≫ F.map (λ_ X).hom
-      simp [tensorComponent, unitComponent, transportComponent, Category.assoc]
+      exact (monModel_trAt_lunit_app D _ p =≫ _).trans
+        ((Category.comp_id _).trans
+          (((Functor.LaxMonoidal.left_unitality F (p 0)).trans
+            (Category.assoc _ _ _).symm).trans
+            (monoidalLaxData_eta_tens_unit_var F _ 0 p =≫ _).symm))
     case runit =>
-      let X := ev C p 0
-      change transportComponent (ρ_ (F.obj X)).hom ≫ 𝟙 _ =
-        tensorComponent F (𝟙 _) (unitComponent F) ≫ F.map (ρ_ X).hom
-      simp [tensorComponent, unitComponent, transportComponent, Category.assoc]
+      exact (monModel_trAt_runit_app D _ p =≫ _).trans
+        ((Category.comp_id _).trans
+          (((Functor.LaxMonoidal.right_unitality F (p 0)).trans
+            (Category.assoc _ _ _).symm).trans
+            (monoidalLaxData_eta_tens_var_unit F _ 0 p =≫ _).symm))
 
 /-- The codomains of the operations and equations of the monoid theory are sorts. -/
 lemma monTheory_isAlgebraic : monTheory.IsAlgebraic :=
@@ -129,38 +203,33 @@ noncomputable abbrev sigF : SigObj C ⥤ SigObj D :=
 
 /-- The structure maps of `F^σ z` are the components of the 2-cell (3.4). -/
 lemma cell_sigF (z : SigObj C) (f : FnSym) :
-    ((sigF F).obj z).cell f = ((monoidalLaxMor F).sigStr oneSig
+    ((sigF F).obj z).hom f = ((monoidalLaxMor F).sigStr oneSig
       (fun f => (monoidalLaxMor F).toLaxData.eta_isVar _
         (monTheory_isAlgebraic.1 f))).toNatTrans.app z f := rfl
+
+/-- Strip the definitional `eqToHom` flanks from `Paper.ModelEval.cat_sigStr_app`. -/
+private lemma strip_sigStr {A : Type*} [Category A] {X Y Z : A}
+    {f f' : X ⟶ Y} {g g' : Y ⟶ Z} (hf : f = f') (hg : g = g') :
+    𝟙 X ≫ 𝟙 X ≫ f ≫ 𝟙 Y ≫ g ≫ 𝟙 Z ≫ 𝟙 Z = f' ≫ g' := by
+  rw [hf, hg]
+  simp only [Category.id_comp, Category.comp_id]
 
 /-- The multiplication and unit of `F^σ z` are `μ_F ≫ F(m)` and `ε_F ≫ F(e)`. -/
 lemma mul_one_sigF (z : SigObj C) :
     mul ((sigF F).obj z) = μ F (ob z) (ob z) ≫ F.map (mul z) ∧
       one ((sigF F).obj z) = ε F ≫ F.map (one z) := by
   constructor
-  · rw [mul, cell_sigF, LaxMor.sigStr, cat_lift₂_app]
-    dsimp only [oneSig]
-    rw [inv_eq_eqToHom' (psi_sTm F)]
-    simp only [Cat.Hom₂.comp_app, Cat.whiskerRight_app, Cat.whiskerLeft_app,
-      LaxMor.Psi, LaxMor.etaTm, tens, LaxData.eta, LaxData.strAt, PreModel.appCell,
-      Category.assoc, Cat.eqToHom_app, Cat.Hom₂.id_app, eqToHom_refl]
-    let X := F.obj (ob z)
-    let m : ob z ⊗ ob z ⟶ ob z :=
-      ((monModel C).arrCell oneSig (OneSig.Arr.fn (sg := oneSig) FnSym.mul)).toNatTrans.app z
-    change 𝟙 _ ≫ 𝟙 _ ≫ ((𝟙 X ≫ 𝟙 X ≫ 𝟙 X) ⊗ₘ (𝟙 X ≫ 𝟙 X ≫ 𝟙 X)) ≫
-      𝟙 _ ≫ μ F (ob z) (ob z) ≫ 𝟙 _ ≫ 𝟙 _ ≫ F.map m ≫ 𝟙 _ ≫ 𝟙 _ = _
-    simp only [Category.id_comp, Category.comp_id, id_tensorHom_id, m, arrCell_fn_mul_app]
-  · rw [one, cell_sigF, LaxMor.sigStr, cat_lift₂_app]
-    dsimp only [oneSig]
-    rw [inv_eq_eqToHom' (psi_sTm F)]
-    simp only [Cat.Hom₂.comp_app, Cat.whiskerRight_app, Cat.whiskerLeft_app,
-      LaxMor.Psi, LaxMor.etaTm, unitT, LaxData.eta, LaxData.strAt, PreModel.appCell,
-      Category.assoc, Cat.eqToHom_app, Cat.Hom₂.id_app, eqToHom_refl]
-    let e : 𝟙_ C ⟶ ob z :=
-      ((monModel C).arrCell oneSig (OneSig.Arr.fn (sg := oneSig) FnSym.one)).toNatTrans.app z
-    change 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 (𝟙_ D) ≫ 𝟙 _ ≫ ε F ≫ 𝟙 _ ≫ 𝟙 _ ≫
-      F.map e ≫ 𝟙 _ ≫ 𝟙 _ = _
-    simp only [Category.id_comp, Category.comp_id, e, arrCell_fn_one_app]
+  · rw [mul, cell_sigF,
+      Paper.ModelEval.cat_sigStr_app (monoidalLaxMor F) oneSig _ FnSym.mul (psi_sTm F) z]
+    have h := monoidalLaxData_eta_tens_var_var F ((monModel C).P0 oneSig).π () ()
+      (((monModel C).u oneSig).toFunctor.obj z)
+    exact strip_sigStr h
+      congr(F.map $(arrCell_fn_mul_app z))
+  · rw [one, cell_sigF,
+      Paper.ModelEval.cat_sigStr_app (monoidalLaxMor F) oneSig _ FnSym.one (psi_sTm F) z]
+    exact strip_sigStr
+      (monoidalLaxData_eta_unit_app F _ (((monModel C).u oneSig).toFunctor.obj z))
+      congr(F.map $(arrCell_fn_one_app z))
 
 /-- The multiplication of `F^σ z` is `μ_F ≫ F(m)`. -/
 lemma mul_sigF (z : SigObj C) : mul ((sigF F).obj z) = μ F (ob z) (ob z) ≫ F.map (mul z) :=
@@ -178,7 +247,7 @@ noncomputable def thyF : ThyObj C ⥤ ThyObj D :=
 /-- `F^T` lies over `F^σ`. -/
 lemma thyF_e : thyF F ⋙ ((monModel D).e oneSig monTheory).toFunctor =
     ((monModel C).e oneSig monTheory).toFunctor ⋙ sigF F :=
-  congrArg Cat.Hom.toFunctor ((monoidalLaxMor F).exists_unique_thyMor_of_algebraic oneSig
+  Cat.Hom.ext_iff.mp ((monoidalLaxMor F).exists_unique_thyMor_of_algebraic oneSig
     monTheory monTheory_isAlgebraic).exists.choose_spec
 
 /-- The functor `Mon(C) → Mon(D)` of Corollary 3.24, through `M^{T_Mon}`. -/
@@ -189,17 +258,29 @@ lemma monF_obj_obj (M : Mon C) :
     ((thyF F).obj ((inverseFunctor C).obj M)).obj = (sigF F).obj (ofMonSig M) :=
   Functor.congr_obj (thyF_e F) ((inverseFunctor C).obj M)
 
+/-- The multiplication of `F̄ M` is that of `F^T` of `M`. -/
+lemma mul_monF_obj (M : Mon C) :
+    HEq (MonObj.mul (X := ((monF F).obj M).X))
+      (mul ((thyF F).obj ((inverseFunctor C).obj M)).obj) :=
+  HEq.rfl
+
+/-- The unit of `F̄ M` is that of `F^T` of `M`. -/
+lemma one_monF_obj (M : Mon C) :
+    HEq (MonObj.one (X := ((monF F).obj M).X))
+      (one ((thyF F).obj ((inverseFunctor C).obj M)).obj) :=
+  HEq.rfl
+
 /-- The multiplication of `F̄ M` is `μ_F ≫ F(m)`. -/
 lemma monF_mul (M : Mon C) : HEq (MonObj.mul (X := ((monF F).obj M).X))
     (μ F M.X M.X ≫ F.map (MonObj.mul (X := M.X))) := by
-  change HEq (mul ((thyF F).obj ((inverseFunctor C).obj M)).obj) _
+  refine (mul_monF_obj F M).trans ?_
   rw [monF_obj_obj]
   exact heq_of_eq (mul_sigF F _)
 
 /-- The unit of `F̄ M` is `ε_F ≫ F(e)`. -/
 lemma monF_one (M : Mon C) : HEq (MonObj.one (X := ((monF F).obj M).X))
     (ε F ≫ F.map (MonObj.one (X := M.X))) := by
-  change HEq (one ((thyF F).obj ((inverseFunctor C).obj M)).obj) _
+  refine (one_monF_obj F M).trans ?_
   rw [monF_obj_obj]
   exact heq_of_eq (one_sigF F _)
 
@@ -209,18 +290,14 @@ lemma monF_forget : monF F ⋙ Mon.forget D = Mon.forget C ⋙ F := by
       (((monModel D).P0 oneSig).π ()).toFunctor =
       ((monModel C).thyForget oneSig monTheory).toFunctor ⋙
         (((monModel C).P0 oneSig).π ()).toFunctor ⋙ F := by
-    have := congrArg Cat.Hom.toFunctor (congrArg
-      (fun g : (monModel C).sigObj oneSig ⟶ ((monModel D).P0 oneSig).pt =>
-        g ≫ ((monModel D).P0 oneSig).π ())
-      ((monoidalLaxMor F).sigMor_u oneSig
-        (fun f => (monoidalLaxMor F).toLaxData.eta_isVar _ (monTheory_isAlgebraic.1 f))))
-    change thyF F ⋙ ((monModel D).e oneSig monTheory).toFunctor ⋙
-      ((monModel D).u oneSig).toFunctor ⋙ (((monModel D).P0 oneSig).π ()).toFunctor = _
-    rw [← Functor.assoc, thyF_e, Functor.assoc]
-    exact (congrArg (fun G => ((monModel C).e oneSig monTheory).toFunctor ⋙ G) this).trans rfl
-  change inverseFunctor C ⋙ thyF F ⋙ (comparison D ⋙ Mon.forget D) = _
-  rw [comparison_comp_forget]
-  exact (congrArg (fun G => inverseFunctor C ⋙ G) h).trans rfl
+    have := congr(($((monoidalLaxMor F).sigMor_u oneSig
+        (fun f => (monoidalLaxMor F).toLaxData.eta_isVar _ (monTheory_isAlgebraic.1 f))) ≫
+      ((monModel D).P0 oneSig).π ()).toFunctor)
+    exact (congr($(thyF_e F) ⋙ (((monModel D).u oneSig).toFunctor ⋙
+      (((monModel D).P0 oneSig).π ()).toFunctor))).trans
+      (congr(((monModel C).e oneSig monTheory).toFunctor ⋙ $this))
+  rw [monF, Functor.assoc, Functor.assoc, comparison_comp_forget]
+  exact congr(inverseFunctor C ⋙ $h)
 
 end Core
 
@@ -298,17 +375,21 @@ def fromLiftedObj (M : Mon (Lifted.{w} C)) : Mon C where
   mon :=
     { one := (liftEquiv C).inverse.map (MonObj.one (X := M.X))
       mul := (liftEquiv C).inverse.map (MonObj.mul (X := M.X))
-      one_mul := congrArg (liftEquiv C).inverse.map (MonObj.one_mul M.X)
-      mul_one := congrArg (liftEquiv C).inverse.map (MonObj.mul_one M.X)
-      mul_assoc := congrArg (liftEquiv C).inverse.map (MonObj.mul_assoc M.X) }
+      one_mul := (liftEquiv C).inverse.congr_map (MonObj.one_mul M.X)
+      mul_one := (liftEquiv C).inverse.congr_map (MonObj.mul_one M.X)
+      mul_assoc := (liftEquiv C).inverse.congr_map (MonObj.mul_assoc M.X) }
 
 /-- Monoids of `Lifted C` as monoids of `C`. -/
 def fromLifted : Mon (Lifted.{w} C) ⥤ Mon C where
   obj := fromLiftedObj C
   map {M N} f := Mon.Hom.mk' (M := fromLiftedObj C M) (N := fromLiftedObj C N)
     ((liftEquiv C).inverse.map f.hom)
-    (congrArg (liftEquiv C).inverse.map (IsMonHom.one_hom f.hom))
-    (congrArg (liftEquiv C).inverse.map (IsMonHom.mul_hom f.hom))
+    ((liftEquiv C).inverse.congr_map (IsMonHom.one_hom f.hom))
+    ((liftEquiv C).inverse.congr_map (IsMonHom.mul_hom f.hom))
+
+/-- `fromLifted` lies over `(liftEquiv C).inverse`. -/
+lemma fromLifted_comp_forget :
+    fromLifted C ⋙ Mon.forget C = Mon.forget (Lifted.{w} C) ⋙ (liftEquiv C).inverse := rfl
 
 end Lift
 
@@ -354,12 +435,11 @@ theorem exists_monFunctor_of_laxMonoidal (C : Type u) [Category.{v} C] [Monoidal
   have hF := monF_forget.{max u v u' v', max u v u' v'} F'
   refine ⟨toLifted.{max u v u' v'} C ⋙ monF.{max u v u' v', max u v u' v'} F' ⋙
     fromLifted.{max u v u' v'} D, ?_, fun M => ⟨?_, ?_⟩⟩
-  · change toLifted C ⋙ (monF F' ⋙ Mon.forget _) ⋙ (liftEquiv D).inverse = _
-    rw [hF]
+  · rw [Functor.assoc, Functor.assoc, fromLifted_comp_forget, ← Functor.assoc (monF F'), hF]
     rfl
   · have h := Functor.congr_obj hF ((toLifted C).obj M)
     exact (UlmerBialgebras.Paper.MonModel.heq_map (liftEquiv D).inverse
-      (congrArg (fun x => x ⊗ x) h) h (monF_mul F' _)).trans (heq_of_eq rfl)
+      congr($h ⊗ $h) h (monF_mul F' _)).trans (heq_of_eq rfl)
   · have h := Functor.congr_obj hF ((toLifted C).obj M)
     exact (UlmerBialgebras.Paper.MonModel.heq_map (liftEquiv D).inverse rfl h
       (monF_one F' _)).trans (heq_of_eq rfl)

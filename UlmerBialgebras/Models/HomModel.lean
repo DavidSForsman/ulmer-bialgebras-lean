@@ -45,7 +45,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
   [HasChosenFinProducts.{u, v, w} Obj]
 variable {Sg : TwoSig.{u₁, u₂, u₃}}
 
@@ -164,6 +164,8 @@ lemma _root_.CategoryTheory.eqToHom_conj_square {C : Type*} [Category C]
 namespace Model
 
 variable (M : Model Sg Obj) (x : Obj)
+
+variable [Bicategory.Strict Obj]
 
 /-- Naturality of the transformation component `homTr` in `K(x, M)`. -/
 lemma homTr_naturality (a : Sg.Tr) {ρ ρ' : ((M.homPreModel x).Pctx a).pt}

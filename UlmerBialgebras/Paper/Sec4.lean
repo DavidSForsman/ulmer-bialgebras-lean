@@ -1,6 +1,5 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -34,8 +33,8 @@ Statements of the numbered results of Section 4, with proofs left as `sorry`.
 ## How to read the statements
 
 * Notation: `CHALLENGE.md`, *How to read the Lean*; its `u₁`–`u₃` are `uu₁`–`uu₃` here.
-* In the section on models, `Obj`, its chosen limits, `M`, `sg` and `T` are section variables.
-* 4.13–4.15, 4.17: `Cat.{v, max u v}` (`catPIEComplete`); 4.19: `Cat.{v, u}`, its limits assumed.
+* 4.11, 4.12 fix `Obj`, its chosen limits, `M`, `sg`, `T`; 4.19: `Cat.{v, u}`, its limits assumed.
+* 4.13–4.15, 4.17: `Cat.{v, max u v}` with the limits `catPIEComplete`; 4.17 also chosen products.
 
 ## References
 
@@ -58,7 +57,7 @@ open CategoryTheory Limits
 
 section General
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- **Remark 4.5** ([forsman2026syntactic], §4).
 
@@ -138,9 +137,9 @@ $$
 
 **Reading.**
 * $(u, \phi)$ is the inserter ↦ `(J : Inserter f g)`.
-* "isomorphism of categories $F$ over $\LE(ud, k)$" ↦ `Inserter.leftExtToIns J k d` is bijective on
-  objects, full, faithful, and satisfies
-  `Inserter.leftExtToIns J k d ⋙ Ins.forget _ _ = LeftExt.push k d J.u`.
+* "isomorphism of categories $F$ over $\LE(ud, k)$" ↦ `F := Inserter.leftExtToIns J k d` is
+  bijective on objects, full, faithful, and satisfies
+  `F ⋙ CategoryTheory.Inserter.proj _ _ = Bicategory.LeftExtension.whiskering J.u`.
 
 **Deviations.** none recorded.
 -/
@@ -148,7 +147,8 @@ theorem lem_4_6_2 {a b : Obj} {f g : a ⟶ b} (J : Inserter f g) {I X : Obj} (k 
     (d : I ⟶ J.pt) :
     Function.Bijective (Inserter.leftExtToIns J k d).obj ∧ (Inserter.leftExtToIns J k d).Full ∧
       (Inserter.leftExtToIns J k d).Faithful ∧
-      Inserter.leftExtToIns J k d ⋙ Ins.forget _ _ = LeftExt.push k d J.u := sorry
+      Inserter.leftExtToIns J k d ⋙ CategoryTheory.Inserter.proj _ _ =
+        Bicategory.LeftExtension.whiskering (f := k) (g := d) J.u := sorry
 
 /-- **Lemma 4.6 (3)** ([forsman2026syntactic], §4).
 
@@ -167,9 +167,9 @@ defines the natural transformations $\alpha_*,\beta_*\colon f_*\Rightarrow g_*\c
 
 **Reading.**
 * $u$ determines the equifier ↦ `(E : Equifier η θ)`.
-* "isomorphism in the slice category" ↦ `Equifier.leftExtToEquif E k d` is bijective on objects,
-  full, faithful, and commutes over $\LE(ud, k)$ via
-  `Equifier.leftExtToEquif E k d ⋙ Equif.forget _ _ = LeftExt.push k d E.e`.
+* "isomorphism in the slice category" ↦ `F := Equifier.leftExtToEquif E k d` is bijective on
+  objects, full, faithful, and commutes over $\LE(ud, k)$ via
+  `F ⋙ CategoryTheory.Equifier.proj _ _ = Bicategory.LeftExtension.whiskering E.e`.
 
 **Deviations.** none recorded.
 -/
@@ -177,7 +177,8 @@ theorem lem_4_6_3 {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η
     (k : I ⟶ X) (d : I ⟶ E.pt) :
     Function.Bijective (Equifier.leftExtToEquif E k d).obj ∧
       (Equifier.leftExtToEquif E k d).Full ∧ (Equifier.leftExtToEquif E k d).Faithful ∧
-      Equifier.leftExtToEquif E k d ⋙ Equif.forget _ _ = LeftExt.push k d E.e := sorry
+      Equifier.leftExtToEquif E k d ⋙ CategoryTheory.Equifier.proj _ _ =
+        Bicategory.LeftExtension.whiskering (f := k) (g := d) E.e := sorry
 
 /-- **Theorem 4.7 (1), preservation** ([forsman2026syntactic], §4).
 
@@ -221,12 +222,15 @@ extension.
 * "jointly strictly creates all right and left Kan extensions" ↦ `JointlyStrictlyCreatesInitial` on
   the pushed left extensions and `JointlyStrictlyCreatesTerminal` on the pushed right extensions.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_1_creates {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) :
-    JointlyStrictlyCreatesInitial (fun i : ι => LeftExt.push k d (P.π i)) ∧
-      JointlyStrictlyCreatesTerminal (fun i : ι => RightExt.push k d (P.π i)) := sorry
+    JointlyStrictlyCreatesInitial
+        (fun i : ι => Bicategory.LeftExtension.whiskering (f := k) (g := d) (P.π i)) ∧
+      JointlyStrictlyCreatesTerminal
+        (fun i : ι => Bicategory.RightExtension.whiskering (f := k) (g := d) (P.π i)) := sorry
 
 /-- **Theorem 4.7 (1), quotient initiality and subterminality** ([forsman2026syntactic], §4).
 
@@ -243,21 +247,22 @@ extension.
 ```
 
 **Reading.**
-* "jointly strictly creates and preserves (subterminality) quotient initiality" ↦ equivalence of
-  `QuotientInitial L` with componentwise quotient initiality, together with
+* "jointly strictly creates and preserves (subterminality) quotient initiality" ↦
+  `QuotientInitial L` holds iff each projection sends `L` to a quotient initial extension, with
   `JointlyStrictlyCreatesQuotientInitial`, and dually for `Subterminal R` and
   `JointlyStrictlyCreatesSubterminal`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_1_quotient {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) :
-    (∀ L : LeftExt k d,
-      QuotientInitial L ↔ ∀ i, QuotientInitial ((LeftExt.push k d (P.π i)).obj L)) ∧
-    JointlyStrictlyCreatesQuotientInitial (fun i : ι => LeftExt.push k d (P.π i)) ∧
-    (∀ R : RightExt k d,
-      Subterminal R ↔ ∀ i, Subterminal ((RightExt.push k d (P.π i)).obj R)) ∧
-    JointlyStrictlyCreatesSubterminal (fun i : ι => RightExt.push k d (P.π i)) := sorry
+    (∀ L : LeftExt k d, QuotientInitial L ↔ ∀ i, QuotientInitial (L.whisker (P.π i))) ∧
+    JointlyStrictlyCreatesQuotientInitial
+      (fun i : ι => Bicategory.LeftExtension.whiskering (f := k) (g := d) (P.π i)) ∧
+    (∀ R : RightExt k d, Subterminal R ↔ ∀ i, Subterminal (R.whisker (P.π i))) ∧
+    JointlyStrictlyCreatesSubterminal
+      (fun i : ι => Bicategory.RightExtension.whiskering (f := k) (g := d) (P.π i)) := sorry
 
 /-- **Theorem 4.7 (2), left Kan extensions** ([forsman2026syntactic], §4).
 
@@ -281,7 +286,8 @@ creates right Kan extensions that $g$ preserves.
 * "morphism $u$ strictly creates left Kan extensions that $f$ preserves" ↦
   `hf : PreservesLeftKan k (d ≫ Ins.u) f` implies `StrictlyCreatesLeftKan k d Ins.u`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_2_left {a b : Obj} {f g : a ⟶ b} (Ins : Inserter f g) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ Ins.pt) (hf : PreservesLeftKan k (d ≫ Ins.u) f) :
@@ -309,7 +315,8 @@ creates right Kan extensions that $g$ preserves.
 * "morphism $u$ strictly creates right Kan extensions that $g$ preserves" ↦
   `hg : PreservesRightKan k (d ≫ Ins.u) g` implies `StrictlyCreatesRightKan k d Ins.u`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_2_right {a b : Obj} {f g : a ⟶ b} (Ins : Inserter f g) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ Ins.pt) (hg : PreservesRightKan k (d ≫ Ins.u) g) :
@@ -332,12 +339,12 @@ Let $\K$ be a $2$-category. Then the following assertions hold:
   `hf` stating that initial left extensions are pushed by `f` to quotient initial objects, implying
   `StrictlyCreatesLeftKan k d E.e`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_3_left {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η θ)
     {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt)
-    (hf : ∀ L : LeftExt k (d ≫ E.e), Nonempty (IsInitial L) →
-      QuotientInitial ((LeftExt.push k (d ≫ E.e) f).obj L)) :
+    (hf : ∀ L : LeftExt k (d ≫ E.e), Nonempty (IsInitial L) → QuotientInitial (L.whisker f)) :
     StrictlyCreatesLeftKan k d E.e := sorry
 
 /-- **Theorem 4.7 (3), right Kan extensions** ([forsman2026syntactic], §4).
@@ -357,14 +364,15 @@ Let $\K$ be a $2$-category. Then the following assertions hold:
   `hg` stating that terminal right extensions are pushed by `g` to subterminal objects, implying
   `StrictlyCreatesRightKan k d E.e`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_3_right {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η θ)
     {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt)
-    (hg : ∀ R : RightExt k (d ≫ E.e), Nonempty (IsTerminal R) →
-      Subterminal ((RightExt.push k (d ≫ E.e) g).obj R)) :
+    (hg : ∀ R : RightExt k (d ≫ E.e), Nonempty (IsTerminal R) → Subterminal (R.whisker g)) :
     StrictlyCreatesRightKan k d E.e := sorry
 
+variable [Bicategory.Strict Obj]
 /-- **Corollary 4.8, left Kan extensions** ([forsman2026syntactic], §4; generalizing
 [Ulmer1977Bialgebras], 3.3, 3.4).
 
@@ -384,7 +392,7 @@ that $g$ preserves and whose subterminality is preserved by $g'$.
 theorem cor_4_8_left (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ E.pt) (hf : PreservesLeftKan k (d ≫ B.uB E) B.f)
     (hf' : ∀ L : LeftExt k (d ≫ B.uB E), Nonempty (IsInitial L) →
-      QuotientInitial ((LeftExt.push k (d ≫ B.uB E) B.f').obj L)) :
+      QuotientInitial (L.whisker B.f')) :
     StrictlyCreatesLeftKan k d (B.uB E) := sorry
 
 /-- **Corollary 4.8, right Kan extensions** ([forsman2026syntactic], §4; generalizing
@@ -406,7 +414,7 @@ that $g$ preserves and whose subterminality is preserved by $g'$.
 theorem cor_4_8_right (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ E.pt) (hg : PreservesRightKan k (d ≫ B.uB E) B.g)
     (hg' : ∀ R : RightExt k (d ≫ B.uB E), Nonempty (IsTerminal R) →
-      Subterminal ((RightExt.push k (d ≫ B.uB E) B.g').obj R)) :
+      Subterminal (R.whisker B.g')) :
     StrictlyCreatesRightKan k d (B.uB E) := sorry
 
 /-- **Corollary 4.10** ([forsman2026syntactic], §4).
@@ -417,8 +425,8 @@ creates $u$-absolute $k$-limits and $k$-colimits for every morphism $k$ in $\K$.
 ```
 
 **Reading.**
-* "$u$-absolute $k$-limits and $k$-colimits" ↦ `IsAbsoluteLeftKan` and `IsAbsoluteRightKan` on the
-  pushed extensions.
+* "$u$-absolute $k$-limits and $k$-colimits" ↦ `Nonempty L.IsAbsKan` and `Nonempty R.IsAbsKan` on
+  the extensions.
 * "strictly creates" ↦ `StrictlyCreatesLeftKan k d (B.uB E)` and
   `StrictlyCreatesRightKan k d (B.uB E)`.
 
@@ -426,11 +434,10 @@ creates $u$-absolute $k$-limits and $k$-colimits for every morphism $k$ in $\K$.
 -/
 theorem cor_4_10 (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ E.pt) :
-    ((∀ L : LeftExt k (d ≫ B.uB E), Nonempty (IsInitial L) →
-        IsAbsoluteLeftKan k (d ≫ B.uB E) L) → StrictlyCreatesLeftKan k d (B.uB E)) ∧
-    ((∀ R : RightExt k (d ≫ B.uB E), Nonempty (IsTerminal R) →
-        IsAbsoluteRightKan k (d ≫ B.uB E) R) → StrictlyCreatesRightKan k d (B.uB E)) :=
-  sorry
+    ((∀ L : LeftExt k (d ≫ B.uB E), Nonempty (IsInitial L) → Nonempty L.IsAbsKan) →
+      StrictlyCreatesLeftKan k d (B.uB E)) ∧
+    ((∀ R : RightExt k (d ≫ B.uB E), Nonempty (IsTerminal R) → Nonempty R.IsAbsKan) →
+      StrictlyCreatesRightKan k d (B.uB E)) := sorry
 
 end General
 
@@ -465,7 +472,7 @@ function coarity term $t_2$ and equational coarity term $t_2'$.
 theorem cor_4_11_left {I X : Obj} (k : I ⟶ X) (d : I ⟶ M.thyObj sg T)
     (hfn : ∀ f : sg.Fn, PreservesLeftKan k (d ≫ M.thyForget sg T) (M.funArity sg f))
     (heq : ∀ r : T.Eqn, ∀ L : LeftExt k (d ≫ M.thyForget sg T), Nonempty (IsInitial L) →
-      QuotientInitial ((LeftExt.push k _ (M.eqnArity sg T r)).obj L)) :
+      QuotientInitial (L.whisker (M.eqnArity sg T r))) :
     StrictlyCreatesLeftKan k d (M.thyForget sg T) := sorry
 
 /-- **Corollary 4.11, right Kan extensions** ([forsman2026syntactic], §4).
@@ -489,10 +496,10 @@ function coarity term $t_2$ and equational coarity term $t_2'$.
 theorem cor_4_11_right {I X : Obj} (k : I ⟶ X) (d : I ⟶ M.thyObj sg T)
     (hfn : ∀ f : sg.Fn, PreservesRightKan k (d ≫ M.thyForget sg T) (M.funCoarity sg f))
     (heq : ∀ r : T.Eqn, ∀ R : RightExt k (d ≫ M.thyForget sg T), Nonempty (IsTerminal R) →
-      Subterminal ((RightExt.push k _ (M.eqnCoarity sg T r)).obj R)) :
+      Subterminal (R.whisker (M.eqnCoarity sg T r))) :
     StrictlyCreatesRightKan k d (M.thyForget sg T) := sorry
 
-/-- **Remark 4.11** ([forsman2026syntactic], §4).
+/-- **The paragraph after Corollary 4.11** ([forsman2026syntactic], §4).
 
 ```latex
 Theorem \ref{thm:pie_kan_creation}(1) shows that all (co)algebraic theories $T$ are
@@ -503,10 +510,10 @@ $k$-(co)limits of $\BialgB$ are strictly created via the canonical morphism, whe
 ```
 
 **Reading.**
-* "all algebraic theories strictly create right Kan extensions" ↦ `T.IsAlgebraic` implies
-  `StrictlyCreatesRightKan k d (M.thyForget sg T)`.
-* "all coalgebraic theories strictly create left Kan extensions" ↦ `T.IsCoalgebraic` implies
-  `StrictlyCreatesLeftKan k d (M.thyForget sg T)`.
+* "all algebraic theories strictly create right Kan extensions" ↦ if `T.IsAlgebraic`, the forgetful
+  1-cell strictly creates them: `StrictlyCreatesRightKan k d (M.thyForget sg T)`; dually, if
+  `T.IsCoalgebraic`, `StrictlyCreatesLeftKan k d (M.thyForget sg T)` (a theory creates nothing;
+  its forgetful 1-cell does).
 
 **Deviations.** none recorded.
 -/
@@ -591,10 +598,8 @@ theorem cor_4_13 {C : Cat.{v, max u v}} (T : Monad (C : Type (max u v))) (I : Ca
     StrictlyCreatesRightKan (toOne I) d T.forget.toCatHom ∧
       (PreservesLeftKan (toOne I) (d ≫ T.forget.toCatHom)
           T.toFunctor.toCatHom →
-        (∀ L : LeftExt (toOne I) (d ≫ T.forget.toCatHom),
-          Nonempty (IsInitial L) →
-            QuotientInitial ((LeftExt.push (toOne I) _
-              (T.toFunctor ⋙ T.toFunctor).toCatHom).obj L)) →
+        (∀ L : LeftExt (toOne I) (d ≫ T.forget.toCatHom), Nonempty (IsInitial L) →
+          QuotientInitial (L.whisker (T.toFunctor ⋙ T.toFunctor).toCatHom)) →
         StrictlyCreatesLeftKan (toOne I) d T.forget.toCatHom) := sorry
 
 /-- **Corollary 4.14** ([forsman2026syntactic], §4).
@@ -612,24 +617,18 @@ respectively.
 **Reading.**
 * $F \downarrow G$ ↦ `Cat.of (Comma F.toFunctor G.toFunctor)`.
 * "forgetful functor to $\C \times \D$" ↦ forgetful 1-cell in `Cat`.
-* "strictly creates colimits that $F$ preserves and limits that $G$ preserves" ↦ paired implications
-  for `StrictlyCreatesLeftKan` and `StrictlyCreatesRightKan`.
+* "strictly creates colimits that $F$ preserves and limits that $G$ preserves" ↦ if `F` preserves
+  the left Kan extensions of `d ≫ Comma.fst`, `StrictlyCreatesLeftKan`; if `G` preserves the right
+  Kan extensions of `d ≫ Comma.snd`, `StrictlyCreatesRightKan`.
 
 **Deviations.** none recorded.
 -/
 theorem cor_4_14 {C D E : Cat.{v, max u v}} (F : C ⟶ E) (G : D ⟶ E) (I : Cat.{v, max u v})
     (d : I ⟶ Cat.of (Comma F.toFunctor G.toFunctor)) :
-    (PreservesLeftKan (toOne I)
-        (d ≫ (Comma.fst _ _).toCatHom)
-        F →
-      StrictlyCreatesLeftKan (toOne I) d
-        ((Comma.fst _ _).prod' (Comma.snd _ _)).toCatHom) ∧
-    (PreservesRightKan (toOne I)
-        (d ≫ (Comma.snd _ _).toCatHom)
-        G →
-      StrictlyCreatesRightKan (toOne I) d
-        ((Comma.fst _ _).prod' (Comma.snd _ _)).toCatHom) :=
-  sorry
+    (PreservesLeftKan (toOne I) (d ≫ (Comma.fst _ _).toCatHom) F →
+      StrictlyCreatesLeftKan (toOne I) d ((Comma.fst _ _).prod' (Comma.snd _ _)).toCatHom) ∧
+    (PreservesRightKan (toOne I) (d ≫ (Comma.snd _ _).toCatHom) G →
+      StrictlyCreatesRightKan (toOne I) d ((Comma.fst _ _).prod' (Comma.snd _ _)).toCatHom) := sorry
 
 /-- **Corollary 4.15** ([forsman2026syntactic], §4).
 
@@ -683,7 +682,7 @@ for any object $(c_i)_i$ in $\C$ the functor $x_i\mapsto F(c_1,\ldots,x_i,\ldots
 -/
 theorem lem_4_16 {ι : Type*} [Finite ι] [DecidableEq ι] {C : ι → Type u}
     [∀ i, Category.{v} (C i)] {E : Type*} [Category E] (F : (∀ i, C i) ⥤ E)
-    {J : Type w} [Category.{w} J] [IsSifted J] (D : J ⥤ ∀ i, C i) [HasColimit D]
+    {J : Type*} [Category J] [IsSifted J] (D : J ⥤ ∀ i, C i)
     (h : ∀ (i : ι) (x : ∀ j, C j),
       PreservesColimit (D ⋙ Pi.eval C i) (updateFunctor x i ⋙ F)) :
     PreservesColimit D F := sorry
@@ -731,10 +730,10 @@ componentwise, then it preserves such pushouts and regular epimorphisms.
 
 **Deviations.** none recorded.
 -/
-theorem cor_4_18 {n : ℕ} {C : Fin n → Type u} [∀ i, Category.{v} (C i)] {E : Type*}
-    [Category E] (F : (∀ i, C i) ⥤ E) (K : Type w) [Nontrivial K]
-    (hC : ∀ i, RegEpisAreReflexiveCoequalizers (C i))
-    (hF : ∀ (i : Fin n) (x : ∀ j, C j), PreservesWidePushoutsOfRegEpis K (updateFunctor x i ⋙ F)) :
+theorem cor_4_18 {ι : Type*} [Finite ι] [DecidableEq ι] {C : ι → Type u}
+    [∀ i, Category.{v} (C i)] {E : Type*} [Category E] (F : (∀ i, C i) ⥤ E) (K : Type w)
+    [Nontrivial K] (hC : ∀ i, RegEpisAreReflexiveCoequalizers (C i))
+    (hF : ∀ (i : ι) (x : ∀ j, C j), PreservesWidePushoutsOfRegEpis K (updateFunctor x i ⋙ F)) :
     PreservesWidePushoutsOfRegEpis K F ∧
       ∀ ⦃x y : ∀ i, C i⦄ (f : x ⟶ y), Nonempty (RegularEpi f) → Nonempty (RegularEpi (F.map f)) :=
   sorry
@@ -794,9 +793,9 @@ The category $\mathbf{Field}$ of fields is accessible, and the forgetful functor
 -/
 theorem cor_4_21 :
     IsAccessibleCategory.{u} FieldEx.FieldCat.{u} ∧
-      (∀ (J : Type u) [SmallCategory J] [IsConnected J],
+      (∀ (J : Type u₁) [Category.{v₁} J] [EssentiallySmall.{u} J] [IsConnected J],
         Nonempty (CreatesLimitsOfShape J fieldUnits.{u})) ∧
-      (∀ (J : Type u) [SmallCategory J] [IsSifted J],
+      (∀ (J : Type u₁) [Category.{v₁} J] [EssentiallySmall.{u} J] [IsSifted J],
         Nonempty (CreatesColimitsOfShape J fieldUnits.{u})) := sorry
 
 end UlmerBialgebras.Paper

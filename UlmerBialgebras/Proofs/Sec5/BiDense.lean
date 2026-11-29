@@ -1,6 +1,5 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -9,9 +8,8 @@ public import UlmerBialgebras.Proofs.Sec6.KernelPairs
 public import UlmerBialgebras.Density.ACotensorAdjoint
 public import UlmerBialgebras.Density.ATensorAdjoint
 public import UlmerBialgebras.Density.CellCompatDense
-public import UlmerBialgebras.Monadicity.LPAdjoint
-public import UlmerBialgebras.Monadicity.AccAdjoint
-public import Foundations.CategoryTheory.Presentable.LPComplete
+public import Foundations.CategoryTheory.Presentable.AdjointFunctorTheorem
+public import Foundations.CategoryTheory.Presentable.Complete
 public import UlmerBialgebras.Density.AComplete
 public import UlmerBialgebras.Density.ALocPres
 public import UlmerBialgebras.Proofs.Sec5.BialgDatumCo
@@ -61,7 +59,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory Limits
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## 1. Cell-compatibility of adjoint families and Bi-dense Adjoint Lifting -/
 
@@ -79,11 +77,9 @@ theorem ALeftAdjointFamily.isCellCompatible {A : ObjectProperty Obj} {c d : Obj}
       = (δ ▷ m) ≫ (F.adj hx).unit.app (u' ≫ m) := by
     simpa only [Functor.id_map, Functor.comp_map, postcomp_map] using
       ((F.adj hx).unit.naturality (δ ▷ m)).symm
-  rw [← Category.assoc, hunit_nat, Category.assoc, hnat_u']
-  rw [reassoc_of% hnat_u]
-  rw [Bicategory.Strict.whiskerRight_comp' δ ((F.fn hy).obj m) g]
-  simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  exact (reassoc_of% (Eq.symm <| Bicategory.whisker_exchange δ ((F.adj hy).unit.app m))) _
+  rw [← Category.assoc, hunit_nat, Category.assoc, hnat_u', reassoc_of% hnat_u,
+    ← Bicategory.associator_inv_naturality_left]
+  exact (Bicategory.whisker_exchange_assoc _ _ _).symm
 
 /-- Every `ARightAdjointFamily` is automatically cell-compatible (`PsFamily.nat₂`),
 because the mate is uniquely determined by the counit, which satisfies the interchange law. -/
@@ -103,10 +99,8 @@ theorem ARightAdjointFamily.isCellCompatible {A : ObjectProperty Obj} {c d : Obj
       = (F.adj hx).counit.app (u ≫ m) ≫ (δ ▷ m) := by
     simpa only [Functor.comp_map, Functor.id_map, postcomp_map] using
       (F.adj hx).counit.naturality (δ ▷ m)
-  rw [hnat_u', hcounit_nat, reassoc_of% hnat_u, Bicategory.Strict.whiskerRight_comp' δ ((F.fn
-    hy).obj m) f]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  exact (eqToHom _ ≫= Bicategory.whisker_exchange δ ((F.adj hy).counit.app m))
+  rw [hnat_u', hcounit_nat, reassoc_of% hnat_u, Bicategory.associator_naturality_left_assoc,
+    Bicategory.whisker_exchange]
 
 /-- A compatible family of left adjoints gives a `Paper.PsFamily`. -/
 def ALeftAdjointFamily.toPsFamily {A : ObjectProperty Obj} {c d : Obj} {g : d ⟶ c}
@@ -125,7 +119,7 @@ def ARightAdjointFamily.toPsFamily {A : ObjectProperty Obj} {c d : Obj} {f : c �
 theorem exists_twoAdj_left_of_isBiDense {A : ObjectProperty Obj} (hA : Paper.IsBiDense A) {c d :
   Obj}
     {g : d ⟶ c} (F : ALeftAdjointFamily A g) :
-    ∃ f : c ⟶ d, Nonempty (TwoAdj f g) := by
+    ∃ f : c ⟶ d, Nonempty (Bicategory.Adjunction f g) := by
   obtain ⟨P⟩ := hA.hom F.toPsFamily
   exact ⟨P.g, F.exists_twoAdj_left_of_representation P hA.cell⟩
 
@@ -133,7 +127,7 @@ theorem exists_twoAdj_left_of_isBiDense {A : ObjectProperty Obj} (hA : Paper.IsB
 (`exists_twoAdj_of_isACellDense_of_representation`). -/
 theorem exists_twoAdj_of_isBiDense {A : ObjectProperty Obj} (hA : Paper.IsBiDense A) {c d : Obj}
     {f : c ⟶ d} (F : ARightAdjointFamily A f) :
-    ∃ g : d ⟶ c, Nonempty (TwoAdj f g) := by
+    ∃ g : d ⟶ c, Nonempty (Bicategory.Adjunction f g) := by
   obtain ⟨P⟩ := hA.hom F.toPsFamily
   exact ⟨P.g, exists_twoAdj_of_isACellDense_of_representation hA.cell F P⟩
 
@@ -158,21 +152,25 @@ noncomputable def isTerminalOfIsCotensorUniv {x y c : Obj} {r : x ⟶ y} {m : x 
     (fun S => RightExt.homMk (hε.lift S.counit) (by rw [RightExt.mk_counit]; exact hε.fac S.counit))
     (fun _ μ => RightExt.hom_ext (by simpa using hε.lift_unique (by simpa using RightExt.w μ)))
 
-/-- `HasARightKan` implies `IsACotensored`. -/
-lemma isACotensored_of_hasARightKan {A : ObjectProperty Obj} {d : Obj} (hd : Paper.HasARightKan A
-  d) :
+/-- Having right Kan extensions along 1-cells of `A` implies `IsACotensored`. -/
+lemma isACotensored_of_hasARightKan {A : ObjectProperty Obj} {d : Obj}
+    (hd : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d),
+      HasTerminal (Bicategory.RightExtension k e)) :
     IsACotensored A d := by
   intro x y hx hy r m
-  obtain ⟨R, ⟨hR⟩⟩ := hd hx hy r m
-  exact ⟨R.ext, R.counit, isCotensorUniv_of_isTerminal R hR⟩
+  obtain ⟨R, ⟨hR⟩⟩ := (Bicategory.hasTerminal_rightExtension_iff_exists_isTerminal r m).mp
+    (hd hx hy r m)
+  exact ⟨R.extension, R.counit, isCotensorUniv_of_isTerminal R hR⟩
 
 /-- Preserving right Kan extensions along 1-cells of `A` gives `RespectsACotensors`. -/
 lemma respectsACotensors_of_preservesRightKan {A : ObjectProperty Obj} {c d : Obj} {g : d ⟶ c}
     (hg : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d), PreservesRightKan k e g) :
     RespectsACotensors A g := by
   intro x y hx hy r m t ε hε
-  obtain ⟨hR'⟩ := hg hx hy r m (RightExt.mk t ε) ⟨isTerminalOfIsCotensorUniv hε⟩
-  exact isCotensorUniv_of_isTerminal ((RightExt.push r m g).obj (RightExt.mk t ε)) hR'
+  obtain ⟨hR'⟩ := (preservesRightKan_iff r m g).mp (hg hx hy r m)
+    (RightExt.mk t ε) ⟨isTerminalOfIsCotensorUniv hε⟩
+  have h := isCotensorUniv_of_isTerminal ((RightExt.mk t ε).whisker g) hR'
+  simpa [Bicategory.RightExtension.whisker_counit, cotensorWhisker] using h
 
 /-- Initial objects in `LeftExt r m` are universal tensor arrows. -/
 lemma isTensorUniv_of_isInitial {x y c : Obj} {r : x ⟶ y} {m : x ⟶ c}
@@ -193,36 +191,45 @@ noncomputable def isInitialOfIsTensorUniv {x y c : Obj} {r : x ⟶ y} {m : x ⟶
     (fun S => LeftExt.homMk (hη.desc S.unit) (by rw [LeftExt.mk_unit]; exact hη.fac S.unit))
     (fun _ μ => LeftExt.hom_ext (by simpa using hη.desc_unique (by simpa using LeftExt.w μ)))
 
-/-- `HasALeftKan` implies `IsATensored`. -/
-lemma isATensored_of_hasALeftKan {A : ObjectProperty Obj} {d : Obj} (hd : Paper.HasALeftKan A d) :
+/-- Having left Kan extensions along 1-cells of `A` implies `IsATensored`. -/
+lemma isATensored_of_hasALeftKan {A : ObjectProperty Obj} {d : Obj}
+    (hd : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d),
+      Bicategory.HasLeftKanExtension k e) :
     IsATensored A d := by
   intro x y hx hy r m
-  obtain ⟨L, ⟨hL⟩⟩ := hd hx hy r m
-  exact ⟨L.ext, L.unit, isTensorUniv_of_isInitial L hL⟩
+  obtain ⟨L, ⟨hL⟩⟩ := (Bicategory.hasLeftKanExtension_iff_exists_isInitial r m).mp (hd hx hy r m)
+  exact ⟨L.extension, L.unit, isTensorUniv_of_isInitial L hL⟩
 
 /-- Preserving left Kan extensions along 1-cells of `A` gives `RespectsATensors`. -/
 lemma respectsATensors_of_preservesLeftKan {A : ObjectProperty Obj} {c d : Obj} {f : d ⟶ c}
     (hf : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d), PreservesLeftKan k e f) :
     RespectsATensors A f := by
   intro x y hx hy r m t η hη
-  obtain ⟨hL'⟩ := hf hx hy r m (LeftExt.mk t η) ⟨isInitialOfIsTensorUniv hη⟩
-  exact isTensorUniv_of_isInitial ((LeftExt.push r m f).obj (LeftExt.mk t η)) hL'
+  obtain ⟨hL'⟩ := (preservesLeftKan_iff r m f).mp (hf hx hy r m)
+    (LeftExt.mk t η) ⟨isInitialOfIsTensorUniv hη⟩
+  have h := isTensorUniv_of_isInitial ((LeftExt.mk t η).whisker f) hL'
+  simpa [Bicategory.LeftExtension.whisker_unit, tensorWhisker] using h
 
 /-! ## 3. Right Adjoints Preserve Right Kan Extensions -/
 
-/-- Compatibility of `TwoAdj.postcompAdj` with `RightExt.push`. -/
-lemma postcompAdj_rightExt_eq {c d : Obj} {l : c ⟶ d} {r : d ⟶ c} (Adj : TwoAdj l r)
+section RightAdjointKan
+
+variable [Bicategory.Strict Obj]
+
+/-- Compatibility of `Bicategory.Adjunction.postcompAdj` with `RightExtension.whisker`. -/
+lemma postcompAdj_rightExt_eq {c d : Obj} {l : c ⟶ d} {r : d ⟶ c} (Adj : Bicategory.Adjunction l r)
     {I X : Obj} (k : I ⟶ X) {e : I ⟶ d} (R : RightExt k e)
     (s : X ⟶ c) (α : s ≫ l ⟶ R.ext) :
     (k ◁ (Adj.postcompAdj X).homEquiv s R.ext α) ≫
         (eqToHom (Category.assoc k R.ext r).symm ≫ (R.counit ▷ r))
       = (Adj.postcompAdj I).homEquiv (k ≫ s) e
           (eqToHom (Category.assoc k s l) ≫ (k ◁ α) ≫ R.counit) := by
-  have hunit : (k ◁ (Adj.postcompAdj X).unit.app s) ≫ eqToHom (Category.assoc k (s ≫ l) r).symm
+  have hunit : (k ◁ (Adj.postcompAdj X).unit.app s) ≫
+        eqToHom (Category.assoc k (s ≫ l) r).symm
       = (Adj.postcompAdj I).unit.app (k ≫ s) ≫ (eqToHom (Category.assoc k s l) ▷ r) := by
-    simp only [TwoAdj.postcompAdj, TwoAdj.postcompUnit_app, Bicategory.whiskerLeft_comp,
-      Bicategory.whiskerLeft_eqToHom, Bicategory.eqToHom_whiskerRight, Category.assoc]
-    rw [Bicategory.Strict.comp_whiskerLeft' k s Adj.unit']
+    simp only [Bicategory.Adjunction.postcompAdj, Bicategory.Adjunction.postcompUnit_app,
+      Bicategory.whiskerLeft_comp, Category.assoc]
+    rw [Bicategory.Strict.comp_whiskerLeft' k s Adj.unit]
     simp
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
   simp only [postcomp_map, Bicategory.whiskerLeft_comp, Bicategory.comp_whiskerRight,
@@ -234,44 +241,50 @@ lemma postcompAdj_rightExt_eq {c d : Obj} {l : c ⟶ d} {r : d ⟶ c} (Adj : Two
   simp
 
 /-- Right adjoints in a 2-category preserve all right Kan extensions. -/
-theorem preservesRightKan_of_twoAdj {c d : Obj} {l : c ⟶ d} {r : d ⟶ c} (Adj : TwoAdj l r)
+theorem preservesRightKan_of_twoAdj {c d : Obj} {l : c ⟶ d} {r : d ⟶ c}
+    (Adj : Bicategory.Adjunction l r)
     {I X : Obj} (k : I ⟶ X) (e : I ⟶ d) : PreservesRightKan k e r := by
+  rw [preservesRightKan_iff]
   intro R ⟨hR⟩
   -- A right extension along `e ≫ r` gives one along `e` by the adjunction; `R` is terminal.
   let T : ∀ S : RightExt k (e ≫ r), RightExt k e := fun S =>
     RightExt.mk (S.ext ≫ l) (eqToHom (Category.assoc k S.ext l).symm ≫
       ((Adj.postcompAdj I).homEquiv (k ≫ S.ext) e).symm S.counit)
   refine ⟨IsTerminal.ofUniqueHom
-    (fun S => RightExt.homMk ((Adj.postcompAdj X).homEquiv S.ext R.ext
+    (fun S => RightExt.homMk ((Adj.postcompAdj X).homEquiv S.extension R.ext
       (RightExt.homCell (hR.from (T S)))) ?_)
     (fun S μ => RightExt.hom_ext ?_)⟩
-  · simp only [RightExt.push_obj_ext, RightExt.push_obj_counit]
-    rw [postcompAdj_rightExt_eq Adj k R S.ext]
+  · rw [RightExt.counit, Bicategory.rightExtension_whisker_counit_strict]
+    rw [postcompAdj_rightExt_eq Adj k R S.extension]
     have hfac := (RightExt.w (hR.from (T S))).trans (RightExt.mk_counit _ _)
     rw [hfac, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
     exact Equiv.apply_symm_apply _ _
   -- Uniqueness: transpose along the adjunction and use that `R` is terminal.
-  · refine ((Adj.postcompAdj X).homEquiv S.ext R.ext).symm.injective ?_
+  · refine ((Adj.postcompAdj X).homEquiv S.extension R.ext).symm.injective ?_
     dsimp only [RightExt.homCell_homMk]
     rw [Equiv.symm_apply_apply]
-    have hμ : (k ◁ (Adj.postcompAdj X).homEquiv S.ext R.ext
-        (((Adj.postcompAdj X).homEquiv S.ext R.ext).symm (RightExt.homCell μ))) ≫
+    have hμ : (k ◁ (Adj.postcompAdj X).homEquiv S.extension R.ext
+        (((Adj.postcompAdj X).homEquiv S.extension R.ext).symm (RightExt.homCell μ))) ≫
         (eqToHom (Category.assoc k R.ext r).symm ≫ (R.counit ▷ r)) = S.counit := by
       rw [Equiv.apply_symm_apply]
-      simpa using RightExt.w μ
-    rw [postcompAdj_rightExt_eq Adj k R S.ext] at hμ
-    have hμ' := congrArg ((Adj.postcompAdj I).homEquiv (k ≫ S.ext) e).symm hμ
+      have h : k ◁ RightExt.homCell μ ≫ (R.whisker r).counit = S.counit := RightExt.w μ
+      rw [Bicategory.rightExtension_whisker_counit_strict] at h
+      exact h
+    rw [postcompAdj_rightExt_eq Adj k R S.extension] at hμ
+    have hμ' := congrArg ((Adj.postcompAdj I).homEquiv (k ≫ S.extension) e).symm hμ
     rw [Equiv.symm_apply_apply] at hμ'
-    have hα : (k ◁ (((Adj.postcompAdj X).homEquiv S.ext R.ext).symm (RightExt.homCell μ))) ≫
-        R.counit = eqToHom (Category.assoc k S.ext l).symm ≫
-          ((Adj.postcompAdj I).homEquiv (k ≫ S.ext) e).symm S.counit := by
+    have hα : (k ◁ (((Adj.postcompAdj X).homEquiv S.extension R.ext).symm
+          (RightExt.homCell μ))) ≫ R.counit = eqToHom (Category.assoc k S.extension l).symm ≫
+          ((Adj.postcompAdj I).homEquiv (k ≫ S.extension) e).symm S.counit := by
       rw [← hμ', eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
     have h := congrArg RightExt.homCell (hR.hom_ext
       (RightExt.homMk (L := T S) (L' := R)
-        (((Adj.postcompAdj X).homEquiv S.ext R.ext).symm (RightExt.homCell μ))
+        (((Adj.postcompAdj X).homEquiv S.extension R.ext).symm (RightExt.homCell μ))
         (by simpa [T] using hα))
       (hR.from (T S)))
     simpa using h
+
+end RightAdjointKan
 
 /-! ## 4. Theorem 7.4 and its dual -/
 
@@ -283,10 +296,11 @@ adjoint. -/
 theorem exists_leftAdjoint_of_isARightAdjoint (A : ObjectProperty Obj) (hA : IsBiDense A) {c d :
   Obj}
     (g : d ⟶ c)
-    (hd : HasARightKan A d)
+    (hd : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d),
+      HasTerminal (Bicategory.RightExtension k e))
     (hg : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d), PreservesRightKan k e g)
     (hadj : IsARightAdjoint A g) :
-    ∃ f : c ⟶ d, Nonempty (TwoAdj f g) :=
+    ∃ f : c ⟶ d, Nonempty (Bicategory.Adjunction f g) :=
   let ⟨F⟩ := nonempty_aLeftAdjointFamily hadj (isACotensored_of_hasARightKan hd)
     (respectsACotensors_of_preservesRightKan hg)
   exists_twoAdj_left_of_isBiDense hA F
@@ -296,14 +310,17 @@ along 1-cells of `𝒜`, and `g` is an `A`-left adjoint, then `g` is a left adjo
 theorem exists_rightAdjoint_of_isALeftAdjoint (A : ObjectProperty Obj) (hA : IsBiDense A) {c d :
   Obj}
     (g : d ⟶ c)
-    (hd : HasALeftKan A d)
+    (hd : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d),
+      Bicategory.HasLeftKanExtension k e)
     (hg : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d), PreservesLeftKan k e g)
     (hadj : IsALeftAdjoint A g) :
-    ∃ h : c ⟶ d, Nonempty (TwoAdj g h) :=
+    ∃ h : c ⟶ d, Nonempty (Bicategory.Adjunction g h) :=
   exists_twoAdj_of_isBiDense hA
     (aRightAdjointFamilyOfTensors hadj
       (isATensored_of_hasALeftKan hd)
       (respectsATensors_of_preservesLeftKan hg))
+
+variable [Bicategory.Strict Obj]
 
 /-! ## 5. Bialgebraic Datum Properties: Kan Extensions, Accessibility, and (Co)completeness -/
 
@@ -317,7 +334,8 @@ theorem uB_strictlyCreatesRightKan_of_preserves {I X : Obj} (k : I ⟶ X) (d : I
     (hg : PreservesRightKan k (d ≫ B.uB E) B.g)
     (hg' : PreservesRightKan k (d ≫ B.uB E) B.g') :
     StrictlyCreatesRightKan k d (B.uB E) :=
-  cor_4_8_right B E k d hg (fun R hR => subterminal_of_isTerminal (hg' R hR).some)
+  cor_4_8_right B E k d hg
+    (fun R hR => subterminal_of_isTerminal ((preservesRightKan_iff _ _ _).mp hg' R hR).some)
 
 /-- If `B.f` and `B.f'` preserve left Kan extensions along `k`, then `B.uB E` strictly
 creates them. -/
@@ -325,42 +343,57 @@ theorem uB_strictlyCreatesLeftKan_of_preserves {I X : Obj} (k : I ⟶ X) (d : I 
     (hf : PreservesLeftKan k (d ≫ B.uB E) B.f)
     (hf' : PreservesLeftKan k (d ≫ B.uB E) B.f') :
     StrictlyCreatesLeftKan k d (B.uB E) :=
-  cor_4_8_left B E k d hf (fun L hL => quotientInitial_of_isInitial (hf' L hL).some)
+  cor_4_8_left B E k d hf
+    (fun L hL => quotientInitial_of_isInitial ((preservesLeftKan_iff _ _ _).mp hf' L hL).some)
 
-/-- If `B.c` has `HasARightKan A` and `B.g, B.g'` preserve right Kan extensions along 1-cells of
-`A`, then `E.pt` has `HasARightKan A` and `B.uB E` preserves them. -/
-theorem uB_hasAndPreservesARightKan {A : ObjectProperty Obj} (hc : HasARightKan A B.c)
+/-- If `B.c` has right Kan extensions along 1-cells of `A` and `B.g, B.g'` preserve them, then
+`E.pt` has them and `B.uB E` preserves them. -/
+theorem uB_hasAndPreservesARightKan {A : ObjectProperty Obj}
+    (hc : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c),
+      HasTerminal (Bicategory.RightExtension k e))
     (hg : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c), PreservesRightKan k e B.g)
     (hg' : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c), PreservesRightKan k e B.g') :
-    HasARightKan A E.pt ∧
+    (∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ E.pt),
+        HasTerminal (Bicategory.RightExtension k e)) ∧
       ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ E.pt),
         PreservesRightKan k e (B.uB E) := by
   refine ⟨fun i x hi hx k d => ?_, fun i x hi hx k d => ?_⟩
-  · obtain ⟨R₀, hR₀⟩ := hc hi hx k (d ≫ B.uB E)
+  · obtain ⟨R₀, hR₀⟩ :=
+      (Bicategory.hasTerminal_rightExtension_iff_exists_isTerminal k (d ≫ B.uB E)).mp
+        (hc hi hx k (d ≫ B.uB E))
     have hcr := uB_strictlyCreatesRightKan_of_preserves B E k d
       (hg hi hx k _) (hg' hi hx k _)
     obtain ⟨⟨R, hRR, -⟩, hterm⟩ := hcr R₀ hR₀
-    exact ⟨R, hterm R hRR⟩
-  · obtain ⟨R₀, hR₀⟩ := hc hi hx k (d ≫ B.uB E)
+    exact (Bicategory.hasTerminal_rightExtension_iff_exists_isTerminal k d).mpr ⟨R, hterm R hRR⟩
+  · obtain ⟨R₀, hR₀⟩ :=
+      (Bicategory.hasTerminal_rightExtension_iff_exists_isTerminal k (d ≫ B.uB E)).mp
+        (hc hi hx k (d ≫ B.uB E))
     have hcr := uB_strictlyCreatesRightKan_of_preserves B E k d
       (hg hi hx k _) (hg' hi hx k _)
     exact preservesTerminal_of_strictlyCreatesTerminal _ hcr hR₀
 
-/-- If `B.c` has `HasALeftKan A` and `B.f, B.f'` preserve left Kan extensions along 1-cells of
-`A`, then `E.pt` has `HasALeftKan A` and `B.uB E` preserves them. -/
-theorem uB_hasAndPreservesALeftKan {A : ObjectProperty Obj} (hc : HasALeftKan A B.c)
+/-- If `B.c` has left Kan extensions along 1-cells of `A` and `B.f, B.f'` preserve them, then
+`E.pt` has them and `B.uB E` preserves them. -/
+theorem uB_hasAndPreservesALeftKan {A : ObjectProperty Obj}
+    (hc : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c),
+      Bicategory.HasLeftKanExtension k e)
     (hf : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c), PreservesLeftKan k e B.f)
     (hf' : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c), PreservesLeftKan k e B.f') :
-    HasALeftKan A E.pt ∧
+    (∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ E.pt),
+        Bicategory.HasLeftKanExtension k e) ∧
       ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ E.pt),
         PreservesLeftKan k e (B.uB E) := by
   refine ⟨fun i x hi hx k d => ?_, fun i x hi hx k d => ?_⟩
-  · obtain ⟨L₀, hL₀⟩ := hc hi hx k (d ≫ B.uB E)
+  · obtain ⟨L₀, hL₀⟩ :=
+      (Bicategory.hasLeftKanExtension_iff_exists_isInitial k (d ≫ B.uB E)).mp
+        (hc hi hx k (d ≫ B.uB E))
     have hcr := uB_strictlyCreatesLeftKan_of_preserves B E k d
       (hf hi hx k _) (hf' hi hx k _)
     obtain ⟨⟨L, hLL, -⟩, hinit⟩ := hcr L₀ hL₀
-    exact ⟨L, hinit L hLL⟩
-  · obtain ⟨L₀, hL₀⟩ := hc hi hx k (d ≫ B.uB E)
+    exact (Bicategory.hasLeftKanExtension_iff_exists_isInitial k d).mpr ⟨L, hinit L hLL⟩
+  · obtain ⟨L₀, hL₀⟩ :=
+      (Bicategory.hasLeftKanExtension_iff_exists_isInitial k (d ≫ B.uB E)).mp
+        (hc hi hx k (d ≫ B.uB E))
     have hcr := uB_strictlyCreatesLeftKan_of_preserves B E k d
       (hf hi hx k _) (hf' hi hx k _)
     exact preservesInitial_of_strictlyCreatesInitial _ hcr hL₀
@@ -383,30 +416,30 @@ theorem uB_isAAccessibleMor' {A : ObjectProperty Obj}
     have := (hf' ha).2.2
     have := (hg' ha).2.2
     have : IsAccessibleCategory.{w₀} (Ins (postcomp a B.f) (postcomp a B.g)) :=
-      UlmerBialgebras.Ins.isAccessibleCategory
+      CategoryTheory.Inserter.isAccessibleCategory
     have : IsAccessibleCategory.{w₀} (a ⟶ B.ins.pt) :=
-      isAccessibleCategory_of_isEquivalence' (Inserter.homFunctor B.ins a)
+      (Inserter.homFunctor B.ins a).asEquivalence.symm.isAccessibleCategory
     have : Functor.IsAccessible.{w₀} (Ins.forget (postcomp a B.f) (postcomp a B.g)) :=
-      UlmerBialgebras.Ins.forget_isAccessible
+      CategoryTheory.Inserter.isAccessible_proj
     have : Functor.IsAccessible.{w₀} (Inserter.homFunctor B.ins a ⋙
         Ins.forget (postcomp a B.f) (postcomp a B.g)) := inferInstance
     have hu : Functor.IsAccessible.{w₀} (postcomp a B.ins.u) :=
-      isAccessible_of_eq (Inserter.homFunctor_comp_forget B.ins a)
+      Functor.isAccessible_of_eq (Inserter.homFunctor_comp_forget B.ins a)
     have : Functor.IsAccessible.{w₀} (postcomp a (B.ins.u ≫ B.f')) :=
-      isAccessible_of_eq (postcomp_comp₁ a B.ins.u B.f').symm
+      Functor.isAccessible_of_eq (postcomp_comp₁ a B.ins.u B.f').symm
     have : Functor.IsAccessible.{w₀} (postcomp a (B.ins.u ≫ B.g')) :=
-      isAccessible_of_eq (postcomp_comp₁ a B.ins.u B.g').symm
+      Functor.isAccessible_of_eq (postcomp_comp₁ a B.ins.u B.g').symm
     have : IsAccessibleCategory.{w₀} (Equif (postcompNat a B.α) (postcompNat a B.β)) :=
-      UlmerBialgebras.Equif.isAccessibleCategory
+      CategoryTheory.Equifier.isAccessibleCategory
     have : IsAccessibleCategory.{w₀} (a ⟶ E.pt) :=
-      isAccessibleCategory_of_isEquivalence' (Equifier.homFunctor E a)
+      (Equifier.homFunctor E a).asEquivalence.symm.isAccessibleCategory
     have : Functor.IsAccessible.{w₀} (Equif.forget (postcompNat a B.α) (postcompNat a B.β)) :=
-      UlmerBialgebras.Equif.forget_isAccessible
+      CategoryTheory.Equifier.isAccessible_proj
     have : Functor.IsAccessible.{w₀} (Equifier.homFunctor E a ⋙
         Equif.forget (postcompNat a B.α) (postcompNat a B.β)) := inferInstance
     have : Functor.IsAccessible.{w₀} (postcomp a E.e) :=
-      isAccessible_of_eq (Equifier.homFunctor_comp_forget E a)
-    exact ⟨inferInstance, isAccessible_of_eq (postcomp_comp₁ a E.e B.ins.u).symm⟩
+      Functor.isAccessible_of_eq (Equifier.homFunctor_comp_forget E a)
+    exact ⟨inferInstance, Functor.isAccessible_of_eq (postcomp_comp₁ a E.e B.ins.u).symm⟩
   exact ⟨fun a ha => ⟨(key ha).1, (hf ha).1, (key ha).2⟩, fun a ha => (key ha).1⟩
 
 /-- `E.pt` is `A`-complete and `B.uB E` is `A`-continuous when `B.c` is `A`-complete and
@@ -483,7 +516,8 @@ theorem uB_isACocomplete_and_cocontinuous {A : ObjectProperty Obj}
     have := hins_colim ha
     have := huf'_cocont ha
     refine ⟨fun J _ => ?_⟩
-    have := equifProp_isClosedUnderColimitsOfShape (postcompNat a B.α) (postcompNat a B.β) J
+    have := Equifier.isClosedUnderColimitsOfShape_objectProperty (postcompNat a B.α)
+      (postcompNat a B.β) J
     have : HasColimitsOfShape J (Equif (postcompNat a B.α) (postcompNat a B.β)) := inferInstance
     exact Adjunction.hasColimitsOfShape_of_equivalence (Equifier.homFunctor E a)
   have he_cocont : UlmerBialgebras.IsACocontinuousMor.{w₀} A E.e := by
@@ -491,7 +525,8 @@ theorem uB_isACocomplete_and_cocontinuous {A : ObjectProperty Obj}
     have := hins_colim ha
     have := huf'_cocont ha
     refine ⟨fun {J} _ => ?_⟩
-    have := equifProp_isClosedUnderColimitsOfShape (postcompNat a B.α) (postcompNat a B.β) J
+    have := Equifier.isClosedUnderColimitsOfShape_objectProperty (postcompNat a B.α)
+      (postcompNat a B.β) J
     have : PreservesColimitsOfShape J (Equif.forget (postcompNat a B.α) (postcompNat a B.β)) :=
       inferInstance
     rw [← Equifier.homFunctor_comp_forget E a]
@@ -557,7 +592,10 @@ theorem hasColimit_uBHomForget_of_homSplit :
     HasColimit ((parallelPair h₁ h₂ ⋙ postcomp x E.e) ⋙ postcomp x B.ins.u) := by
   have : HasColimit (parallelPair ((B.uBHomForget E x).map h₁)
       ((B.uBHomForget E x).map h₂)) := inferInstance
-  exact hasColimit_of_iso (parallelPairComp h₁ h₂ (B.uBHomForget E x))
+  have comparison : parallelPair h₁ h₂ ⋙ B.uBHomForget E x ≅
+      parallelPair ((B.uBHomForget E x).map h₁) ((B.uBHomForget E x).map h₂) :=
+    diagramIsoParallelPair _
+  exact hasColimit_of_iso comparison
 
 /-- For a `K(x, u_B)`-split pair `h₁, h₂`, `K(x, u')` creates the coequalizer of `K(x, e)(h₁, h₂)`,
 via the creation of split coequalizers by the forgetful functor of inserters `Ins(K(x,f), K(x,g))`.
@@ -577,21 +615,30 @@ noncomputable def createsColimitPostcompUOfHomSplit :
     have : HasColimit (parallelPair
         ((Ins.forget (postcomp x B.f) (postcomp x B.g)).map (ΦI.map f'))
         ((Ins.forget (postcomp x B.f) (postcomp x B.g)).map (ΦI.map g'))) := inferInstance
-    exact hasColimit_of_iso (parallelPairComp _ _ _)
+    have comparison : parallelPair (ΦI.map f') (ΦI.map g') ⋙
+        Ins.forget (postcomp x B.f) (postcomp x B.g) ≅ parallelPair
+          ((Ins.forget (postcomp x B.f) (postcomp x B.g)).map (ΦI.map f'))
+          ((Ins.forget (postcomp x B.f) (postcomp x B.g)).map (ΦI.map g')) :=
+      diagramIsoParallelPair _
+    exact hasColimit_of_iso comparison
   have : HasColimit (parallelPair (ΦI.map f') (ΦI.map g')) :=
     hasColimit_of_created _ (Ins.forget (postcomp x B.f) (postcomp x B.g))
+  have imagePair : parallelPair f' g' ⋙ ΦI ≅ parallelPair (ΦI.map f') (ΦI.map g') :=
+    diagramIsoParallelPair _
   have : CreatesColimit (parallelPair f' g' ⋙ ΦI)
       (Ins.forget (postcomp x B.f) (postcomp x B.g)) :=
-    createsColimitOfIsoDiagram _ (parallelPairComp f' g' ΦI).symm
+    createsColimitOfIsoDiagram _ imagePair.symm
   have : HasColimit (parallelPair f' g' ⋙ ΦI) :=
-    hasColimit_of_iso (parallelPairComp f' g' ΦI)
+    hasColimit_of_iso imagePair
   have : CreatesColimit (parallelPair f' g') ΦI :=
     createsColimitOfIsEquivalence _ ΦI
   have : CreatesColimit (parallelPair f' g')
       (ΦI ⋙ Ins.forget (postcomp x B.f) (postcomp x B.g)) :=
     inferInstance
   have : CreatesColimit (parallelPair f' g') (postcomp x B.ins.u) := this
-  exact createsColimitOfIsoDiagram _ (parallelPairComp h₁ h₂ (postcomp x E.e)).symm
+  have comparison : parallelPair h₁ h₂ ⋙ postcomp x E.e ≅ parallelPair f' g' :=
+    diagramIsoParallelPair _
+  exact createsColimitOfIsoDiagram _ comparison.symm
 
 /-- For a `K(x, u_B)`-split pair `h₁, h₂`, the pair `K(x, e)(h₁, h₂)` has a coequalizer. -/
 theorem hasColimit_postcompE_of_homSplit :
@@ -618,11 +665,14 @@ theorem preservesColimit_homLhs_of_homSplit :
       ((B.uBHomForget E x).map h₂) := inferInstance
   have := preservesColimit_parallelPair_of_hasSplitCoequalizer
     ((B.uBHomForget E x).map h₁) ((B.uBHomForget E x).map h₂) (postcomp x B.f')
+  have comparison : parallelPair h₁ h₂ ⋙ B.uBHomForget E x ≅
+      parallelPair ((B.uBHomForget E x).map h₁) ((B.uBHomForget E x).map h₂) :=
+    diagramIsoParallelPair _
   have : PreservesColimit
       ((parallelPair h₁ h₂ ⋙ postcomp x E.e) ⋙ postcomp x B.ins.u)
       (postcomp x B.f') :=
     preservesColimit_of_iso_diagram (postcomp x B.f')
-      (parallelPairComp h₁ h₂ (B.uBHomForget E x)).symm
+      comparison.symm
   rw [postcomp_comp₁ x B.ins.u B.f']
   infer_instance
 
@@ -634,27 +684,29 @@ noncomputable def createsColimitPostcompEOfHomSplit :
     CreatesColimit (parallelPair h₁ h₂) (postcomp x E.e) := by
   set ΦE := Equifier.homFunctor E x
   set FE := Equif.forget (postcompNat x B.α) (postcompNat x B.β)
+  have imagePair : parallelPair h₁ h₂ ⋙ ΦE ≅ parallelPair (ΦE.map h₁) (ΦE.map h₂) :=
+    diagramIsoParallelPair _
   have : HasColimit ((parallelPair h₁ h₂ ⋙ ΦE) ⋙ FE) :=
     hasColimit_postcompE_of_homSplit h₁ h₂
   have : HasColimit (parallelPair (ΦE.map h₁) (ΦE.map h₂) ⋙ FE) :=
-    hasColimit_of_iso (Functor.isoWhiskerRight (parallelPairComp h₁ h₂ ΦE) FE).symm
+    hasColimit_of_iso (Functor.isoWhiskerRight imagePair FE).symm
   have : PreservesColimit ((parallelPair h₁ h₂ ⋙ ΦE) ⋙ FE)
       (postcomp x (B.ins.u ≫ B.f')) :=
     preservesColimit_homLhs_of_homSplit h₁ h₂
   have : PreservesColimit (parallelPair (ΦE.map h₁) (ΦE.map h₂) ⋙ FE)
       (postcomp x (B.ins.u ≫ B.f')) :=
     preservesColimit_of_iso_diagram (postcomp x (B.ins.u ≫ B.f'))
-      (Functor.isoWhiskerRight (parallelPairComp h₁ h₂ ΦE) FE)
+      (Functor.isoWhiskerRight imagePair FE)
   have : CreatesColimit (parallelPair (ΦE.map h₁) (ΦE.map h₂)) FE :=
     Equif.createsColimit _
   have : HasColimit (parallelPair (ΦE.map h₁) (ΦE.map h₂)) :=
     hasColimit_of_created _ FE
   have : HasColimit (parallelPair h₁ h₂ ⋙ ΦE) :=
-    hasColimit_of_iso (parallelPairComp h₁ h₂ ΦE)
+    hasColimit_of_iso imagePair
   have : CreatesColimit (parallelPair h₁ h₂) ΦE :=
     createsColimitOfIsEquivalence _ ΦE
   have : CreatesColimit (parallelPair h₁ h₂ ⋙ ΦE) FE :=
-    createsColimitOfIsoDiagram _ (parallelPairComp h₁ h₂ ΦE).symm
+    createsColimitOfIsoDiagram _ imagePair.symm
   exact inferInstanceAs (CreatesColimit (parallelPair h₁ h₂) (ΦE ⋙ FE))
 
 /-- `K(x, u_B) = K(x, e) ⋙ K(x, u')` creates coequalizers of `K(x, u_B)`-split pairs (the Beck
@@ -679,7 +731,8 @@ theorem uB_createsColimit_of_isSplitPair (x : Obj) ⦃X Y : x ⟶ E.pt⦄ (h₁ 
   exact ⟨createsColimitUBHomForgetOfHomSplit h₁ h₂⟩
 
 /-- `u_B` is monadic in `K` as soon as it has a left adjoint in `K`. -/
-theorem isMonadic2_uB_of_twoAdj (h : ∃ f : B.c ⟶ E.pt, Nonempty (TwoAdj f (B.uB E))) :
+theorem isMonadic2_uB_of_twoAdj
+    (h : ∃ f : B.c ⟶ E.pt, Nonempty (Bicategory.Adjunction f (B.uB E))) :
     IsMonadic2 (B.uB E) := by
   obtain ⟨f, ⟨A⟩⟩ := h
   refine ⟨f, A, fun x => ?_⟩
@@ -687,11 +740,14 @@ theorem isMonadic2_uB_of_twoAdj (h : ∃ f : B.c ⟶ E.pt, Nonempty (TwoAdj f (B
     ⟨fun h₁ h₂ hsp => (B.uB_createsColimit_of_isSplitPair E x h₁ h₂ hsp).some⟩
   exact (Monad.monadicOfCreatesGSplitCoequalizers (A.postcompAdj x)).eqv
 
-/-- If `B.g` and `B.g'` are right adjoints in `K`, `B.c` has `HasARightKan A`, `A` is bi-dense,
-and `B.uB E` is an `A`-right adjoint, then `B.uB E` is monadic in `K`. -/
+/-- If `B.g` and `B.g'` are right adjoints in `K`, `B.c` has right Kan extensions along 1-cells of
+`A`, `A` is bi-dense, and `B.uB E` is an `A`-right adjoint, then `B.uB E` is monadic in `K`. -/
 theorem isMonadic2_uB_of_isARightAdjoint {A : ObjectProperty Obj} (hA : IsBiDense A)
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
-    (hRan : HasARightKan A B.c) (hadj : IsARightAdjoint A (B.uB E)) :
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g'))
+    (hRan : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c),
+      HasTerminal (Bicategory.RightExtension k e))
+    (hadj : IsARightAdjoint A (B.uB E)) :
     IsMonadic2 (B.uB E) := by
   obtain ⟨l, ⟨adj_g⟩⟩ := hg
   obtain ⟨l', ⟨adj_g'⟩⟩ := hg'
@@ -704,7 +760,8 @@ theorem isMonadic2_uB_of_isARightAdjoint {A : ObjectProperty Obj} (hA : IsBiDens
 /-- `u_B` is comonadic in `K` as soon as it has a right adjoint in `K`: this is
 `isMonadic2_uB_of_twoAdj` for the dual datum `B^co` in `K^co`, where the right adjoint of `u_B`
 becomes a left adjoint and comonadicity becomes monadicity. -/
-theorem isComonadic2_uB_of_twoAdj (h : ∃ r : B.c ⟶ E.pt, Nonempty (TwoAdj (B.uB E) r)) :
+theorem isComonadic2_uB_of_twoAdj
+    (h : ∃ r : B.c ⟶ E.pt, Nonempty (Bicategory.Adjunction (B.uB E) r)) :
     IsComonadic2 (B.uB E) := by
   obtain ⟨r, ⟨A⟩⟩ := h
   rw [isComonadic2_iff_monadic_co, ← BialgDatum.uB_co]

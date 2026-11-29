@@ -34,7 +34,7 @@ namespace UlmerBialgebras.Paper
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- **Definition 7.1 versus Hofstra–Karvonen** ([forsman2026syntactic], §7;
 [hofstraInnerAutoequivalencesGeneral2024], Definition 6.2).
@@ -51,7 +51,7 @@ introduced in \cite[Definition~6.2]{hofstraInnerAutoequivalencesGeneral2024}.
 ```
 
 **Reading.**
-* $\K$ strict 2-category ↦ `[Bicategory Obj] [Bicategory.Strict Obj]`.
+* $\K$ 2-category ↦ `[Bicategory Obj]` (any bicategory).
 * class of objects $A$ ↦ `A : ObjectProperty Obj`.
 * $A$ bi-dense in the paper's sense ↦ `IsBiDense A`.
 * $\A$ full sub-2-category spanned by $A$ ↦ `fullSubBicatι A` is the inclusion pseudofunctor.

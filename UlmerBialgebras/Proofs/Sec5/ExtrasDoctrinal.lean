@@ -1,12 +1,12 @@
 module
 
 public import UlmerBialgebras.Proofs.Sec5.Doctrinal
-public import UlmerBialgebras.Paper.Sec3DefsTwoFun
-public import UlmerBialgebras.Proofs.Sec3.TwoFunctorOplaxModel
+public import UlmerBialgebras.Proofs.Sec2.Support.TwoFun
+public import UlmerBialgebras.Proofs.Sec2.TwoFunctorOplaxModel
 public import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
 
 /-!
-# Solution: doctrinal adjunction for Σ-models
+# Proofs: doctrinal adjunction for Σ-models
 
 The ingredient behind the proof of Theorem 7.4 of [forsman2026syntactic], stated for Σ-models of
 any 2-signature. Let `M, N` be Σ-models in a PIE-complete strict 2-category `K`, `G : M → N` a lax
@@ -24,9 +24,6 @@ morphism (Definition 3.10) and `F_c ⊣ G_c` adjunctions in `K` for the category
   `F ⊣ G` is an adjunction in the 2-category of Σ-models and lax morphisms.
 * `doctrinal_adjunction_strong`: if `G` is strong too, both 1-cells are strong, so the adjunction
   lives in the 2-category of strong morphisms (the case of Theorem 7.4, where `g_*` is strict).
-* `laxNat_mate_oplaxNat`: the case of lax natural transformations (Example 3.12; Houston's
-  Proposition 2.35): the mates of the naturality 2-cells of a lax transformation whose components
-  have left adjoints form an oplax transformation.
 
 **`G` need not be strong when `F` is.** For `Σ_Mon`, the free abelian group functor
 `(Set, ×, 1) → (Ab, ⊗, ℤ)` is strong monoidal, but its right adjoint, the forgetful functor, is
@@ -41,7 +38,6 @@ only lax: `ℤ/2 × ℤ/2 → ℤ/2 ⊗ ℤ/2 = ℤ/2` is not injective. So `doc
 * `UlmerBialgebras.Paper.idData_laxMor`
 * `UlmerBialgebras.Paper.doctrinal_adjunction`
 * `UlmerBialgebras.Paper.doctrinal_adjunction_strong`
-* `UlmerBialgebras.Paper.laxNat_mate_oplaxNat`
 
 ## References
 
@@ -68,7 +64,7 @@ variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
 [forsman2026syntactic]): for a lax morphism `G : M → N` of Σ-models and adjunctions
 `F_c ⊣ G_c`, the cells `F_c` with the mates of the structure 2-cells of `G` are an oplax morphism
 `N → M`. -/
-theorem mate_oplaxMor (G : LaxMor M N) (A : ∀ c, TwoAdj (Fc c) (G.cell c)) :
+theorem mate_oplaxMor (G : LaxMor M N) (A : ∀ c, Bicategory.Adjunction (Fc c) (G.cell c)) :
     ∃ F : OplaxMor N M, F.toOplaxData = mateOplaxData G.toLaxData A :=
   ⟨⟨mateOplaxData G.toLaxData A, fun a => (tr_compat_iff G.toLaxData A a).1 (G.tr_compat a)⟩,
     rfl⟩
@@ -77,7 +73,7 @@ theorem mate_oplaxMor (G : LaxMor M N) (A : ∀ c, TwoAdj (Fc c) (G.cell c)) :
 [forsman2026syntactic]): lax data `G : M → N` with adjunctions `F_c ⊣ G_c` is a lax morphism iff
 its mates form an oplax morphism `N → M`. -/
 theorem laxMor_iff_oplaxMor_mate (G : LaxData M.toPreModel N.toPreModel)
-    (A : ∀ c, TwoAdj (Fc c) (G.cell c)) :
+    (A : ∀ c, Bicategory.Adjunction (Fc c) (G.cell c)) :
     (∃ G' : LaxMor M N, G'.toLaxData = G) ↔
       ∃ F : OplaxMor N M, F.toOplaxData = mateOplaxData G A := by
   constructor
@@ -92,7 +88,8 @@ theorem laxMor_iff_oplaxMor_mate (G : LaxData M.toPreModel N.toPreModel)
 /-- **The mate correspondence** (addition beyond [forsman2026syntactic]): for adjunctions
 `F_c ⊣ G_c`, taking mates is a bijection from the lax structure 2-cells
 `G_c̄ ≫ N(B) ⇒ M(B) ≫ G_d` to the oplax ones `N(B) ≫ F_d ⇒ F_c̄ ≫ M(B)`. -/
-theorem mateStr_bijective {Gc : ∀ c, M.obj c ⟶ N.obj c} (A : ∀ c, TwoAdj (Fc c) (Gc c))
+theorem mateStr_bijective {Gc : ∀ c, M.obj c ⟶ N.obj c}
+    (A : ∀ c, Bicategory.Adjunction (Fc c) (Gc c))
     (B : Sg.Fun) :
     Function.Bijective (mateStr A B :
       (prodR Gc B ≫ N.fn B ⟶ M.fn B ≫ Gc (Sg.fcod B)) →
@@ -112,32 +109,33 @@ morphism `G : M → N` and adjunctions `F_c ⊣ G_c` whose mates are invertible,
 inverse mates form a lax morphism `F : N → M`, and the units and counits of the `F_c ⊣ G_c` are
 2-cells of lax morphisms `1_N ⇒ F ≫ G` and `G ≫ F ⇒ 1_M`. Their triangle laws are those of the
 `F_c ⊣ G_c`, so `F ⊣ G` in the 2-category of Σ-models and lax morphisms. -/
-theorem doctrinal_adjunction (G : LaxMor M N) (A : ∀ c, TwoAdj (Fc c) (G.cell c))
+theorem doctrinal_adjunction (G : LaxMor M N) (A : ∀ c, Bicategory.Adjunction (Fc c) (G.cell c))
     [∀ B, IsIso ((mateOplaxData G.toLaxData A).str B)] :
     ∃ F : LaxMor N M, F.toLaxData = invLaxData (mateOplaxData G.toLaxData A) ∧
       ∃ (η : LaxTwoCell (LaxData.idData N.toPreModel)
           (LaxData.comp (invLaxData (mateOplaxData G.toLaxData A)) G.toLaxData))
         (ε : LaxTwoCell (LaxData.comp G.toLaxData (invLaxData (mateOplaxData G.toLaxData A)))
           (LaxData.idData M.toPreModel)),
-        (∀ c, η.app c = (A c).unit') ∧ (∀ c, ε.app c = (A c).counit') :=
+        (∀ c, η.app c = (A c).unit) ∧ (∀ c, ε.app c = (A c).counit) :=
   ⟨⟨invLaxData (mateOplaxData G.toLaxData A),
       invLaxData_tr_compat (M := N) (N := M) ⟨mateOplaxData G.toLaxData A,
         fun a => (tr_compat_iff G.toLaxData A a).1 (G.tr_compat a)⟩⟩, rfl,
-    ⟨fun c => (A c).unit', unit_str_compat G.toLaxData A⟩,
-    ⟨fun c => (A c).counit', counit_str_compat G.toLaxData A⟩, fun _ => rfl, fun _ => rfl⟩
+    ⟨fun c => (A c).unit, unit_str_compat G.toLaxData A⟩,
+    ⟨fun c => (A c).counit, counit_str_compat G.toLaxData A⟩, fun _ => rfl, fun _ => rfl⟩
 
 /-- **Doctrinal adjunction for strong morphisms** (addition beyond
 [forsman2026syntactic]): if moreover `G` is strong, then so is `F`, and the adjunction of
 `doctrinal_adjunction` lives in the 2-category of Σ-models and strong morphisms. -/
 theorem doctrinal_adjunction_strong (G : LaxMor M N) (hG : ∀ B, IsIso (G.str B))
-    (A : ∀ c, TwoAdj (Fc c) (G.cell c)) [∀ B, IsIso ((mateOplaxData G.toLaxData A).str B)] :
+    (A : ∀ c, Bicategory.Adjunction (Fc c) (G.cell c))
+    [∀ B, IsIso ((mateOplaxData G.toLaxData A).str B)] :
     ∃ F : LaxMor N M, F.toLaxData = invLaxData (mateOplaxData G.toLaxData A) ∧
       (∀ B, IsIso (F.str B)) ∧
       ∃ (η : LaxTwoCell (LaxData.idData N.toPreModel)
           (LaxData.comp (invLaxData (mateOplaxData G.toLaxData A)) G.toLaxData))
         (ε : LaxTwoCell (LaxData.comp G.toLaxData (invLaxData (mateOplaxData G.toLaxData A)))
           (LaxData.idData M.toPreModel)),
-        (∀ c, η.app c = (A c).unit') ∧ (∀ c, ε.app c = (A c).counit') := by
+        (∀ c, η.app c = (A c).unit) ∧ (∀ c, ε.app c = (A c).counit) := by
   have _ := hG
   obtain ⟨⟨D, hD⟩, rfl, η, ε, h₁, h₂⟩ := doctrinal_adjunction G A
   exact ⟨⟨_, hD⟩, rfl, fun B => IsIso.inv_isIso (f := (mateOplaxData G.toLaxData A).str B), η, ε,
@@ -170,7 +168,8 @@ variable [Bicategory.Strict K]
 /-- The oplax transformation `G ⇒ F` of mates of a lax transformation `σ : F ⇒ G` along
 adjunctions `l_a ⊣ σ_a` (Houston, Proposition 2.35). -/
 def laxNatMate {F G : StrictTwoFunctor K A} (σ : LaxNat F G)
-    (l : ∀ a, G.obj a ⟶ F.obj a) (adj : ∀ a, TwoAdj (l a) (σ.app a)) : OplaxNat G F where
+    (l : ∀ a, G.obj a ⟶ F.obj a) (adj : ∀ a, Bicategory.Adjunction (l a)
+    (σ.app a)) : OplaxNat G F where
   app := l
   nat {a b} f := (Bicategory.mateEquiv (adj a) (adj b)).symm (σ.nat f)
   nat_cell {a b f g} η := by
@@ -216,18 +215,6 @@ def laxNatMate {F G : StrictTwoFunctor K A} (σ : LaxNat F G)
     simp only [AsBicat.leftUnitor_hom, AsBicat.rightUnitor_inv, eqToHom_trans]
     exact heq_eqToHom_eqToHom _ _ (by rw [G.map_id])
 
-/-- **Mates of a lax transformation** (Houston, Proposition 2.35; the case of `Σ_A`-models of
-Example 3.12 of [forsman2026syntactic]): for a lax natural transformation `σ : F ⇒ G` between
-strict 2-functors `A → K` and adjunctions `l_a ⊣ σ_a`, the `l_a` with the mates
-`G f ≫ l_b ⇒ l_a ≫ F f` of the naturality 2-cells `σ_a ≫ G f ⇒ F f ≫ σ_b` (Mathlib's
-`Bicategory.mateEquiv`) form an oplax natural transformation `G ⇒ F`. -/
-theorem laxNat_mate_oplaxNat {F G : StrictTwoFunctor K A} (σ : LaxNat F G)
-    (l : ∀ a, G.obj a ⟶ F.obj a) (adj : ∀ a, TwoAdj (l a) (σ.app a)) :
-    ∃ τ : OplaxNat G F, (∀ a, τ.app a = l a) ∧
-      ∀ {a b : A} (f : a ⟶ b),
-        HEq (τ.nat f) ((Bicategory.mateEquiv (adj a) (adj b)).symm (σ.nat f)) :=
-  ⟨laxNatMate σ l adj, fun _ => rfl, fun _ => HEq.rfl⟩
-
 /-- A lax transformation `G ⇒ F` with the inverse naturality 2-cells of an oplax transformation
 whose naturality 2-cells are invertible. -/
 noncomputable def TwoFun.OplaxNat.invLax {F G : StrictTwoFunctor K A} (τ : OplaxNat G F)
@@ -251,7 +238,8 @@ variable [HasChosenFinProducts.{u, v, w} K]
 /-- The mate of a structure 2-cell of `M_σ` along the unary product adjunction is the whiskered
 mate of the naturality 2-cell. -/
 lemma mateStr_sigOf {F G : StrictTwoFunctor K A} (σ : LaxNat F G)
-    (l : ∀ a, G.obj a ⟶ F.obj a) (adj : ∀ a, TwoAdj (l a) (σ.app a)) {a b : A} (f : a ⟶ b)
+    (l : ∀ a, G.obj a ⟶ F.obj a) (adj : ∀ a, Bicategory.Adjunction (l a)
+    (σ.app a)) {a b : A} (f : a ⟶ b)
     (s : prodR (M := F.model.toPreModel) (N := G.model.toPreModel) σ.app (⟨a, b, f⟩ : SigFun A) ≫
         G.model.fn (⟨a, b, f⟩ : SigFun A) ⟶ F.model.fn (⟨a, b, f⟩ : SigFun A) ≫ σ.app b)
     (hs : HEq s ((F.model.P (⟨a, b, f⟩ : SigFun A)).π 0 ◁ σ.nat f)) :
@@ -273,6 +261,7 @@ lemma mateStr_sigOf {F G : StrictTwoFunctor K A} (σ : LaxNat F G)
   refine hm.trans ?_
   simp [Bicategory.leftAdjointSquare.vcomp]
 
+omit [Bicategory.Strict K] in
 /-- Extensionality for `LaxData`: equal cells and heterogeneously equal structure 2-cells. -/
 lemma laxData_ext' {Sg : TwoSig} {M N : PreModel Sg K} {L L' : LaxData M N}
     (hc : L.cell = L'.cell) (hs : ∀ B, HEq (L.str B) (L'.str B)) : L = L' := by
@@ -289,11 +278,11 @@ correspondence of Example 3.12 of [forsman2026syntactic]): let `σ : F ⇒ G` be
 transformation between strict 2-functors `A → K`, with adjunctions `l_a ⊣ σ_a` whose mates
 `G f ≫ l_b ⇒ l_a ≫ F f` of the naturality 2-cells are invertible. Then the `l_a` with the inverse
 mates form a lax natural transformation `τ : G ⇒ F`, and under the correspondences `e`, `e'` of
-Example 3.12 (`ex_3_12_lax`) between lax transformations and lax morphisms of `Σ_A`-models, the
-units and counits of the `l_a ⊣ σ_a` are 2-cells of lax morphisms `1 ⇒ e' τ ≫ e σ` and
-`e σ ≫ e' τ ⇒ 1`, that is, modifications. So `τ ⊣ σ`. -/
+Example 3.12 (`exists_laxNat_equiv_laxMor`) between lax transformations and lax morphisms of
+`Σ_A`-models, the units and counits of the `l_a ⊣ σ_a` are 2-cells of lax morphisms
+`1 ⇒ e' τ ≫ e σ` and `e σ ≫ e' τ ⇒ 1`, that is, modifications. So `τ ⊣ σ`. -/
 theorem laxNat_adjunction {F G : StrictTwoFunctor K A} (σ : LaxNat F G)
-    (l : ∀ a, G.obj a ⟶ F.obj a) (adj : ∀ a, TwoAdj (l a) (σ.app a))
+    (l : ∀ a, G.obj a ⟶ F.obj a) (adj : ∀ a, Bicategory.Adjunction (l a) (σ.app a))
     [∀ {a b : A} (f : a ⟶ b), IsIso ((Bicategory.mateEquiv (adj a) (adj b)).symm (σ.nat f))]
     (e : LaxNat F G ≃ LaxMor F.model G.model) (he : ∀ σ a, (e σ).cell a = σ.app a)
     (he' : ∀ σ {a b : A} (f : a ⟶ b), HEq ((e σ).str ⟨a, b, f⟩)
@@ -308,7 +297,7 @@ theorem laxNat_adjunction {F G : StrictTwoFunctor K A} (σ : LaxNat F G)
           (LaxData.comp (e' τ).toLaxData (e σ).toLaxData))
         (ε : LaxTwoCell (LaxData.comp (e σ).toLaxData (e' τ).toLaxData)
           (LaxData.idData F.model.toPreModel)),
-        (∀ a, HEq (η.app a) (adj a).unit') ∧ (∀ a, HEq (ε.app a) (adj a).counit') := by
+        (∀ a, HEq (η.app a) (adj a).unit) ∧ (∀ a, HEq (ε.app a) (adj a).counit) := by
   have : ∀ {a b : A} (f : a ⟶ b), IsIso ((laxNatMate σ l adj).nat f) := fun f =>
     inferInstanceAs (IsIso ((Bicategory.mateEquiv _ _).symm (σ.nat f)))
   -- `τ` is the inverse of the mate of `σ`; the given equivalences `e`, `e'` are `laxEquiv`, and

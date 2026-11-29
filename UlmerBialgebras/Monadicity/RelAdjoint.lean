@@ -152,52 +152,53 @@ end Preserves
 /-- Transposition of the structure morphism: an object of `Ins F G` as an object of
 `Ins L (𝟭 C)`. -/
 @[simps, implicit_reducible]
-def toIns : Ins F G ⥤ Ins L (𝟭 C) where
-  obj x := ⟨x.pt, (ra.homEquiv x.pt x.pt).symm x.cell⟩
+def toIns : CategoryTheory.Inserter F G ⥤ CategoryTheory.Inserter L (𝟭 C) where
+  obj x := { obj := x.obj, hom := (ra.homEquiv x.obj x.obj).symm x.hom }
   map {x y} f :=
-    ⟨f.base, by
-      apply (ra.homEquiv x.pt y.pt).injective
+    ⟨f.hom, by
+      symm
+      apply (ra.homEquiv x.obj y.obj).injective
       dsimp
       rw [ra.homEquiv_naturality_left, ra.homEquiv_naturality_right,
         Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-      exact f.w⟩
+      exact f.comm.symm⟩
 
 /-- The inverse construction: an object of `Ins L (𝟭 C)` as an object of `Ins F G`. -/
 @[simps, implicit_reducible]
-def fromIns : Ins L (𝟭 C) ⥤ Ins F G where
-  obj x := ⟨x.pt, ra.homEquiv x.pt x.pt x.cell⟩
+def fromIns : CategoryTheory.Inserter L (𝟭 C) ⥤ CategoryTheory.Inserter F G where
+  obj x := { obj := x.obj, hom := ra.homEquiv x.obj x.obj x.hom }
   map {x y} f :=
-    ⟨f.base, by
-      dsimp
+    ⟨f.hom, by
+      symm
       rw [← ra.homEquiv_naturality_left, ← ra.homEquiv_naturality_right]
-      exact congr(ra.homEquiv x.pt y.pt $(f.w))⟩
+      exact congr(ra.homEquiv x.obj y.obj $(f.comm.symm))⟩
 
 /-- `Ins F G` is isomorphic to `Ins L (𝟭 C)`, over `C`. -/
 @[simps]
-def insEquivalence : Ins F G ≌ Ins L (𝟭 C) where
+def insEquivalence : CategoryTheory.Inserter F G ≌ CategoryTheory.Inserter L (𝟭 C) where
   functor := ra.toIns
   inverse := ra.fromIns
   unitIso := NatIso.ofComponents
     (fun x =>
-      { hom := ⟨𝟙 x.pt, by simp⟩
-        inv := ⟨𝟙 x.pt, by simp⟩ })
+      { hom := ⟨𝟙 x.obj, by simp⟩
+        inv := ⟨𝟙 x.obj, by simp⟩ })
     (fun f => by ext; simp)
   counitIso := NatIso.ofComponents
     (fun x =>
-      { hom := ⟨𝟙 x.pt, by simp⟩
-        inv := ⟨𝟙 x.pt, by simp⟩ })
+      { hom := ⟨𝟙 x.obj, by simp⟩
+        inv := ⟨𝟙 x.obj, by simp⟩ })
     (fun f => by ext; simp)
   functor_unitIso_comp x := by ext; simp
 
 /-- `toIns` commutes with the forgetful functors: `toIns ⋙ Ins.forget L (𝟭 C) = Ins.forget F G`. -/
 lemma insEquivalence_forget :
-    ra.toIns ⋙ Ins.forget L (𝟭 C) = Ins.forget F G := rfl
+    ra.toIns ⋙ CategoryTheory.Inserter.proj L (𝟭 C) = CategoryTheory.Inserter.proj F G := rfl
 
 include ra in
 /-- If the forgetful functor of `Ins L (𝟭 C)` has a left adjoint, so has that of
 `Ins F G`. -/
-theorem ins_forget_isRightAdjoint (h : (Ins.forget L (𝟭 C)).IsRightAdjoint) :
-    (Ins.forget F G).IsRightAdjoint := by
+theorem ins_forget_isRightAdjoint (h : (CategoryTheory.Inserter.proj L (𝟭 C)).IsRightAdjoint) :
+    (CategoryTheory.Inserter.proj F G).IsRightAdjoint := by
   have := h
   have : ra.toIns.IsRightAdjoint := ra.insEquivalence.isRightAdjoint_functor
   rw [← ra.insEquivalence_forget]
@@ -206,44 +207,46 @@ theorem ins_forget_isRightAdjoint (h : (Ins.forget L (𝟭 C)).IsRightAdjoint) :
 /-! ### Transposed cells -/
 
 /-- The transpose `L x ⟶ x` of the structure morphism of an object of the inserter. -/
-noncomputable def cellT (x : Ins F G) : L.obj x.pt ⟶ x.pt :=
-  (ra.homEquiv x.pt x.pt).symm x.cell
+noncomputable def cellT (x : CategoryTheory.Inserter F G) : L.obj x.obj ⟶ x.obj :=
+  (ra.homEquiv x.obj x.obj).symm x.hom
 
 /-- Transposing `cellT x` back along `ra.homEquiv` gives the structure morphism `x.cell`. -/
-@[simp] lemma homEquiv_cellT (x : Ins F G) : ra.homEquiv x.pt x.pt (ra.cellT x) = x.cell :=
+@[simp] lemma homEquiv_cellT (x : CategoryTheory.Inserter F G) : ra.homEquiv x.obj x.obj
+    (ra.cellT x) = x.hom :=
   Equiv.apply_symm_apply _ _
 
 /-- A morphism of the inserter commutes with the transposed structure morphisms. -/
 @[reassoc]
-lemma cellT_naturality {x y : Ins F G} (f : x ⟶ y) :
-    ra.cellT x ≫ f.base = L.map f.base ≫ ra.cellT y := by
-  apply (ra.homEquiv x.pt y.pt).injective
+lemma cellT_naturality {x y : CategoryTheory.Inserter F G} (f : x ⟶ y) :
+    ra.cellT x ≫ f.hom = L.map f.hom ≫ ra.cellT y := by
+  apply (ra.homEquiv x.obj y.obj).injective
   rw [ra.homEquiv_naturality_right, ra.homEquiv_naturality_left, homEquiv_cellT,
     homEquiv_cellT]
-  exact f.w
+  exact f.comm.symm
 
 /-- Conversely, a morphism of the underlying objects commuting with the transposed
 structure morphisms is a morphism of the inserter. -/
-lemma isHom_of_cellT {x y : Ins F G} (g : x.pt ⟶ y.pt)
+lemma isHom_of_cellT {x y : CategoryTheory.Inserter F G} (g : x.obj ⟶ y.obj)
     (h : ra.cellT x ≫ g = L.map g ≫ ra.cellT y) :
-    x.cell ≫ G.map g = F.map g ≫ y.cell := by
-  have := congr(ra.homEquiv x.pt y.pt $h)
+    x.hom ≫ G.map g = F.map g ≫ y.hom := by
+  have := congr(ra.homEquiv x.obj y.obj $h)
   rwa [ra.homEquiv_naturality_right, ra.homEquiv_naturality_left, homEquiv_cellT,
     homEquiv_cellT] at this
 
 /-- The transposed structure morphisms of a functor into the inserter. -/
 @[simps]
-noncomputable def insStrT {X : Type*} [Category X] (z : X ⥤ Ins F G) :
-    (z ⋙ Ins.forget F G) ⋙ L ⟶ z ⋙ Ins.forget F G where
+noncomputable def insStrT {X : Type*} [Category X] (z : X ⥤ CategoryTheory.Inserter F G) :
+    (z ⋙ CategoryTheory.Inserter.proj F G) ⋙ L ⟶ z ⋙ CategoryTheory.Inserter.proj F G where
   app x := ra.cellT (z.obj x)
   naturality _ _ f := (ra.cellT_naturality (z.map f)).symm
 
 /-- A functor into the inserter, given by transposed structure data. -/
 @[simps]
 noncomputable def liftFunctorT {X : Type*} [Category X] (z : X ⥤ C) (lam : z ⋙ L ⟶ z) :
-    X ⥤ Ins F G where
-  obj x := ⟨z.obj x, ra.homEquiv (z.obj x) (z.obj x) (lam.app x)⟩
+    X ⥤ CategoryTheory.Inserter F G where
+  obj x := { obj := z.obj x, hom := ra.homEquiv (z.obj x) (z.obj x) (lam.app x) }
   map {x y} f := ⟨z.map f, by
+    symm
     change ra.homEquiv (z.obj x) (z.obj x) (lam.app x) ≫ G.map (z.map f)
       = F.map (z.map f) ≫ ra.homEquiv (z.obj y) (z.obj y) (lam.app y)
     rw [← ra.homEquiv_naturality_right, ← ra.homEquiv_naturality_left]
@@ -275,7 +278,8 @@ lemma transposeNat_app_iff (α β : F ⟶ G) (x : C) :
 
 /-- The equifier of `α, β : F ⟶ G` is the equifier of their transposes. -/
 lemma equifProp_eq (α β : F ⟶ G) :
-    equifProp α β = equifProp (ra.transposeNat α) (ra.transposeNat β) :=
+    CategoryTheory.Equifier.objectProperty α β = CategoryTheory.Equifier.objectProperty
+        (ra.transposeNat α) (ra.transposeNat β) :=
   funext fun x => propext (ra.transposeNat_app_iff α β x).symm
 
 end RelLeftAdjoint

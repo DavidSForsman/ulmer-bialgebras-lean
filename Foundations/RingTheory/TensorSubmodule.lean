@@ -61,20 +61,6 @@ lemma range_rTensor_subtype_eq_ker [Module.Flat k N] (V : Submodule k M) :
 
 variable (V : Submodule k M) (W : Submodule k N)
 
-/-- The map `V ⊗ W → M ⊗ N` induced by the inclusions factors as `lTensor` followed by
-`rTensor`. -/
-lemma rTensor_comp_lTensor :
-    (LinearMap.rTensor N V.subtype) ∘ₗ (LinearMap.lTensor V W.subtype)
-      = TensorProduct.map V.subtype W.subtype := by
-  ext v w; simp
-
-/-- The map `V ⊗ W → M ⊗ N` induced by the inclusions factors as `rTensor` followed by
-`lTensor`. -/
-lemma lTensor_comp_rTensor :
-    (LinearMap.lTensor M W.subtype) ∘ₗ (LinearMap.rTensor W V.subtype)
-      = TensorProduct.map V.subtype W.subtype := by
-  ext v w; simp
-
 /-- The maps `V ⊗ N → M ⊗ N → M ⊗ (N ⧸ W)` and `V ⊗ N → V ⊗ (N ⧸ W) → M ⊗ (N ⧸ W)` agree. -/
 lemma lTensor_mkQ_comp_rTensor_subtype :
     (LinearMap.lTensor M W.mkQ) ∘ₗ (LinearMap.rTensor N V.subtype)
@@ -103,10 +89,10 @@ theorem inf_range_rTensor_lTensor :
       rw [range_lTensor_subtype_eq_ker]
       exact h2
     obtain ⟨s', hs'⟩ := h3
-    exact ⟨s', by rw [← hs', ← LinearMap.comp_apply, rTensor_comp_lTensor]⟩
+    exact ⟨s', by rw [← hs', ← LinearMap.comp_apply, LinearMap.rTensor_comp_lTensor]⟩
   · rintro t ⟨s, rfl⟩
     refine ⟨⟨LinearMap.lTensor V W.subtype s, ?_⟩, ⟨LinearMap.rTensor W V.subtype s, ?_⟩⟩
-    · rw [← LinearMap.comp_apply, rTensor_comp_lTensor]
-    · rw [← LinearMap.comp_apply, lTensor_comp_rTensor]
+    · rw [← LinearMap.comp_apply, LinearMap.rTensor_comp_lTensor]
+    · rw [← LinearMap.comp_apply, LinearMap.lTensor_comp_rTensor]
 
 end TensorProduct

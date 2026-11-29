@@ -1,7 +1,7 @@
 module
 
 public import InternalGroups.GrpExactFromCoset
-public import Foundations.CategoryTheory.Factorization.LiftedFactorizationSystem
+public import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # Underlying epimorphisms of internal groups
@@ -38,9 +38,7 @@ open CategoryTheory MonoidalCategory Limits MonObj CartesianMonoidalCategory
 open scoped MonoidalLeftAction ModObj Obj
 
 namespace InternalGroups
-open CategoryTheory CategoryTheory.LiftedOFS
-
-open CategoryTheory.LiftedOFS
+open CategoryTheory
 
 variable (D : Type u) [Category.{v} D]
 
@@ -67,7 +65,6 @@ constant at the base point, so that `𝟙 B` is killed as well and therefore fac
 theorem isIso_of_mono_of_epi_hom (hinj : CosetInjective C) {A B : Grp C} (m : A ⟶ B) [Mono m]
     (he : Epi m.hom.hom) : IsIso m := by
   have : Mono m.hom.hom := mono_hom_of_mono m
-  have := hasReflexiveCoequalizers_mod (C := C) B.X
   let s : SubGrp B.X := { N := A.X, i := m.hom.hom }
   -- the coset quotient of `m` kills `m`, hence, `m` being epi, the identity
   have hm : Kills s.quot s.i := kills_quot_i s
@@ -86,14 +83,12 @@ theorem isIso_of_mono_of_epi_hom (hinj : CosetInjective C) {A B : Grp C} (m : A 
   exact isIso_of_isIso_hom m inferInstance
 
 /-- **A morphism of `Grp C` whose underlying morphism of `C` is an epimorphism is an extremal
-epimorphism.**  This is the form in which the previous result is used: the missing step in the
-reduction of the development repository's
-`Foundations/CategoryTheory/Protomodular/ExtremalBaseChange.lean` is exactly the
-passage from "epimorphic" to "extremal epimorphic". -/
+epimorphism.**  This is the form in which the previous result is used: in the reduction of
+exactness to the base change of extremal epimorphisms along sections, this passes
+from an epimorphism on underlying objects to an extremal epimorphism of internal groups. -/
 theorem isExtremalEpi_of_epi_hom (hinj : CosetInjective C) {A B : Grp C} (f : A ⟶ B)
-    (he : Epi f.hom.hom) : IsExtremalEpi f := by
-  refine IsExtremalEpi.mk (epi_of_epi_hom f he) (fun {Z} e m hm hfac => ?_)
-  have := hm
+    (he : Epi f.hom.hom) : ExtremalEpi f := by
+  refine { toEpi := epi_of_epi_hom f he, isIso := fun {Z} e m hfac _ => ?_ }
   have : Epi (e.hom.hom ≫ m.hom.hom) := by
     have h : e.hom.hom ≫ m.hom.hom = f.hom.hom := congr(($hfac).hom.hom)
     rw [h]; exact he

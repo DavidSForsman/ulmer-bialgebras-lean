@@ -46,6 +46,8 @@ object.
 
 @[expose] public section
 
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
+
 universe v u
 
 open CategoryTheory MonoidalCategory Limits MonObj
@@ -89,6 +91,11 @@ lemma mono_stabBasePoint (f : G ⟶ V) : Mono (stabBasePoint f) :=
 the base point.  In `Set`: `g` lies in the stabilizer of the base point. -/
 def KillsOf (f : G ⟶ V) {T : C} (g : T ⟶ G) : Prop :=
   g ≫ f = toUnit T ≫ stabBasePoint f
+
+/-- `g` kills `f` exactly when `g` and the unit `1 : T ⟶ G` have the same image under `f`. -/
+lemma killsOf_iff_eq_one_comp (f : G ⟶ V) {T : C} (g : T ⟶ G) :
+    KillsOf f g ↔ g ≫ f = (1 : T ⟶ G) ≫ f := by
+  rw [KillsOf, stabBasePoint, Hom.one_def, Category.assoc]
 
 section Equivariant
 
@@ -273,12 +280,12 @@ variable [HasPullbacks C]
 the inclusion of the stabilizer `stabOf f` of some module map `f : G ⟶ V` of `C^G`.  The module
 map is not assumed to be an epimorphism: stabilizers are fibres of arbitrary equivariant maps. -/
 def GrpIsStabilizer {G X : Grp C} (m : X ⟶ G) : Prop :=
-  ∃ q : Under (selfMod (grpToAugMon.obj G).X),
+  ∃ q : Under (Mod.regular (grpToAugMon.obj G).X),
     ∃ e : X ≅ (InternalGroups.stabOf (G := G.X) (V := q.right.X) q.hom.hom).toGrp,
       e.hom ≫ (InternalGroups.stabOf (G := G.X) (V := q.right.X) q.hom.hom).inclGrp = m
 
 /-- The inclusion of the stabilizer of a module map is a stabilizer. -/
-theorem isGrpStabilizer_stabOf {G : Grp C} (q : Under (selfMod (grpToAugMon.obj G).X)) :
+theorem isGrpStabilizer_stabOf {G : Grp C} (q : Under (Mod.regular (grpToAugMon.obj G).X)) :
     GrpIsStabilizer (InternalGroups.stabOf (G := G.X) (V := q.right.X) q.hom.hom).inclGrp :=
   ⟨q, Iso.refl _, Category.id_comp _⟩
 

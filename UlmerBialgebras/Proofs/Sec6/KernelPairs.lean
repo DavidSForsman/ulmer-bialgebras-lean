@@ -11,10 +11,10 @@ public import UlmerBialgebras.Monadicity.SubTheoryColimits
 # Bridges for the kernel-pair clause of Theorem 6.6 (3)
 
 Helper results for `thm_6_6_3_coeq` (in `UlmerBialgebras/Proofs/Sec6/Sec6Bialgebra.lean`):
-translation between Kan
-extensions along `I ⟶ 1` and ordinary (co)limits for a single diagram, quotient initiality and
-subterminality criteria, transport along `AsSmall`, and preservation of pullbacks by `u_B`
-(from Corollary 4.8, right Kan extensions), and regularity of the legs of a coequalizer.
+translation between Kan extensions along `I ⟶ 1` and ordinary (co)limits for a single diagram,
+quotient initiality and subterminality criteria, transport along `AsSmall`, and preservation of
+pullbacks by `u_B` (from Corollary 4.8, right Kan extensions), and regularity of the legs of a
+coequalizer.
 
 ## Main results
 
@@ -49,6 +49,7 @@ colimit of `d`. -/
 theorem preservesLeftKan_of_preservesColimit (F : C ⟶ D) (d : I ⟶ C)
     [PreservesColimit (d).toFunctor (F).toFunctor] :
     PreservesLeftKan (toOne I) d F := by
+  rw [preservesLeftKan_iff]
   intro L hL
   refine ⟨isInitialLeftExtOfIsColimit ?_⟩
   refine IsColimit.ofIsoColimit ?_ (coconeOfLeftExtPushIso F L).symm
@@ -84,9 +85,10 @@ theorem preservesLimit_of_strictlyCreatesRightKan {X Y : Cat.{v, u}} (d : I ⟶ 
   constructor
   intro c hc
   have hR : Nonempty (IsTerminal (rightExtOfCone c)) := ⟨isTerminalRightExtOfIsLimit hc⟩
-  have h2 := preservesTerminal_of_strictlyCreatesTerminal _ hcr
-    (b₀ := rightExtOfCone (limit.cone (d ≫ F).toFunctor))
-    ⟨isTerminalRightExtOfIsLimit (limit.isLimit _)⟩ _ hR
+  have h2 := (Limits.preservesLimit_empty_iff _).mp
+    (preservesTerminal_of_strictlyCreatesTerminal _ hcr
+      (b₀ := rightExtOfCone (limit.cone (d ≫ F).toFunctor))
+      ⟨isTerminalRightExtOfIsLimit (limit.isLimit _)⟩) _ hR
   exact ⟨IsLimit.ofIsoLimit (isLimitConeOfRightExt h2.some)
     (coneOfRightExtPushIso F (rightExtOfCone c))⟩
 
@@ -147,8 +149,10 @@ theorem uB_preservesLimit_cospan (B : BialgDatum (Obj := Cat.{v, max u v}))
     have hc := (isLimitConeOfRightExt hR.some).whiskerEquivalence e
     exact hG' _ _ hc p q (fun j => by
       have h := hpq (e.functor.obj j)
-      simp only [Cat.Hom.comp_toFunctor, Functor.comp_obj, RightExt.push_obj_ext,
-        RightExt.push_obj_counit, eqToHom_refl, Category.id_comp, Cat.whiskerRight_toNatTrans,
+      simp only [Cat.Hom.comp_toFunctor, Functor.comp_obj,
+        Bicategory.RightExtension.whisker_extension,
+        Bicategory.rightExtension_whisker_counit_strict,
+        eqToHom_refl, Category.id_comp, Cat.whiskerRight_toNatTrans,
         Functor.whiskerRight_app, Cone.whisker_pt, Cone.whisker_π, Functor.whiskerLeft_app,
         coneOfRightExt_π_app] at h ⊢
       exact h)

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+public import Mathlib.RingTheory.Coalgebra.Quotient
 public import Hopf.Cocommutative.HopfBiIdeal
 
 /-!
@@ -106,144 +107,59 @@ theorem mem_coinv_iff_lTensor_mkQ (I : Submodule k H) (h : H) :
 
 /-! ### The coalgebra structure on `H ⧸ I` -/
 
-/-- The comultiplication induced on `H ⧸ I` by a left bi-ideal `I`. -/
-noncomputable def quotComul {I : Submodule k H} (hI : IsLeftBiIdeal I) :
-    (H ⧸ I) →ₗ[k] (H ⧸ I) ⊗[k] (H ⧸ I) :=
-  I.liftQ ((TensorProduct.map I.mkQ I.mkQ) ∘ₗ (comul (R := k) (A := H))) (by
-    intro x hx
+/-- A left bi-ideal is a coideal, so Mathlib's quotient coalgebra applies. -/
+lemma IsLeftBiIdeal.isCoideal {I : Submodule k H} (hI : IsLeftBiIdeal I) : I.IsCoideal where
+  counit_eq_zero := hI.counit_eq_zero
+  map_mkQ_comul_eq_zero x hx := by
     have hmem := hI.comul_mem x hx
-    simp only [LinearMap.mem_ker, LinearMap.coe_comp, Function.comp_apply]
-    have hle : leftTensor I ⊔ rightTensor I ≤
-        LinearMap.ker (TensorProduct.map I.mkQ I.mkQ) := by
+    have hle : leftTensor I ⊔ rightTensor I ≤ LinearMap.ker (TensorProduct.map I.mkQ I.mkQ) := by
       refine sup_le ?_ ?_
       · refine leftTensor_le fun y hy a => ?_
         simp [LinearMap.mem_ker, (Submodule.Quotient.mk_eq_zero _).2 hy]
       · refine rightTensor_le fun a y hy => ?_
         simp [LinearMap.mem_ker, (Submodule.Quotient.mk_eq_zero _).2 hy]
-    exact hle hmem)
+    exact hle hmem
+
+/-- The comultiplication induced on `H ⧸ I` by a left bi-ideal `I`. -/
+noncomputable def quotComul {I : Submodule k H} (hI : IsLeftBiIdeal I) :
+    (H ⧸ I) →ₗ[k] (H ⧸ I) ⊗[k] (H ⧸ I) :=
+  let : I.IsCoideal := hI.isCoideal
+  CoalgebraStruct.comul
 
 /-- The counit induced on `H ⧸ I` by a left bi-ideal `I`. -/
 noncomputable def quotCounit {I : Submodule k H} (hI : IsLeftBiIdeal I) : (H ⧸ I) →ₗ[k] k :=
-  I.liftQ (counit (R := k) (A := H)) (fun x hx => hI.counit_eq_zero x hx)
+  let : I.IsCoideal := hI.isCoideal
+  CoalgebraStruct.counit
 
 /-- The comultiplication of `H ⧸ I` on a class: `Δ [x] = (π ⊗ π) (Δ x)`. -/
 @[simp] lemma quotComul_mk {I : Submodule k H} (hI : IsLeftBiIdeal I) (x : H) :
-    quotComul hI (Submodule.Quotient.mk x : H ⧸ I)
-      = TensorProduct.map I.mkQ I.mkQ (comul (R := k) x) := rfl
+    quotComul hI (Submodule.Quotient.mk x) =
+      TensorProduct.map I.mkQ I.mkQ (comul (R := k) x) := by
+  rfl
 
 /-- The counit of `H ⧸ I` on a class: `ε [x] = ε x`. -/
 @[simp] lemma quotCounit_mk {I : Submodule k H} (hI : IsLeftBiIdeal I) (x : H) :
-    quotCounit hI (Submodule.Quotient.mk x : H ⧸ I) = counit (R := k) x := rfl
+    quotCounit hI (Submodule.Quotient.mk x) = counit (R := k) x := by
+  rfl
 
 /-- `Δ_{H/I} ∘ π = (π ⊗ π) ∘ Δ`, where `π : H → H ⧸ I` is the quotient map. -/
 lemma quotComul_comp_mkQ {I : Submodule k H} (hI : IsLeftBiIdeal I) :
-    quotComul hI ∘ₗ I.mkQ = TensorProduct.map I.mkQ I.mkQ ∘ₗ comul (R := k) (A := H) := rfl
-
-/-- For a left bi-ideal `I`, the comultiplication `quotComul` of `H ⧸ I` is coassociative. -/
-theorem quotComul_coassoc {I : Submodule k H} (hI : IsLeftBiIdeal I) :
-    (TensorProduct.assoc k (H ⧸ I) (H ⧸ I) (H ⧸ I)).toLinearMap
-        ∘ₗ LinearMap.rTensor (H ⧸ I) (quotComul hI) ∘ₗ quotComul hI
-      = LinearMap.lTensor (H ⧸ I) (quotComul hI) ∘ₗ quotComul hI := by
-  -- `rTensor Δ̄`, `lTensor Δ̄` and the associator commute with the quotient maps (`hA`, `hB`,
-  -- `hC`), so on a class `[x]` coassociativity of `H ⧸ I` is the image of that of `H`.
-  have hA : ∀ t : H ⊗[k] H,
-      LinearMap.rTensor (H ⧸ I) (quotComul hI) (TensorProduct.map I.mkQ I.mkQ t)
-        = TensorProduct.map (TensorProduct.map I.mkQ I.mkQ) I.mkQ
-            (LinearMap.rTensor H (comul (R := k) (A := H)) t) := by
-    intro t
-    induction t using TensorProduct.inductionOn with
-    | tmul a b => simp
-    | add u v hu hv => simp only [map_add, hu, hv]
-  have hB : ∀ t : H ⊗[k] H,
-      LinearMap.lTensor (H ⧸ I) (quotComul hI) (TensorProduct.map I.mkQ I.mkQ t)
-        = TensorProduct.map I.mkQ (TensorProduct.map I.mkQ I.mkQ)
-            (LinearMap.lTensor H (comul (R := k) (A := H)) t) := by
-    intro t
-    induction t using TensorProduct.inductionOn with
-    | tmul a b => simp
-    | add u v hu hv => simp only [map_add, hu, hv]
-  have hC : ∀ u : (H ⊗[k] H) ⊗[k] H,
-      TensorProduct.assoc k (H ⧸ I) (H ⧸ I) (H ⧸ I)
-          (TensorProduct.map (TensorProduct.map I.mkQ I.mkQ) I.mkQ u)
-        = TensorProduct.map I.mkQ (TensorProduct.map I.mkQ I.mkQ)
-            (TensorProduct.assoc k H H H u) := by
-    intro u
-    induction u using TensorProduct.inductionOn with
-    | tmul s c =>
-      induction s using TensorProduct.inductionOn with
-      | tmul a b => simp
-      | add s1 s2 h1 h2 => simp only [add_tmul, map_add, h1, h2]
-    | add u v hu hv => simp only [map_add, hu, hv]
-  refine LinearMap.ext fun q => ?_
-  induction q using Submodule.Quotient.induction_on with
-  | H x =>
-    have hco := congr($(Coalgebra.coassoc (R := k) (A := H)) x)
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe] at hco
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, quotComul_mk,
-      hA, hB, hC, hco]
-
-/-- Left counit law on `H ⧸ I`: `(ε ⊗ id) ∘ Δ = (x ↦ 1 ⊗ x)`. -/
-theorem quot_rTensor_counit_comp_comul {I : Submodule k H} (hI : IsLeftBiIdeal I) :
-    LinearMap.rTensor (H ⧸ I) (quotCounit hI) ∘ₗ quotComul hI
-      = (TensorProduct.mk k k (H ⧸ I)) 1 := by
-  have hA : ∀ t : H ⊗[k] H,
-      LinearMap.rTensor (H ⧸ I) (quotCounit hI) (TensorProduct.map I.mkQ I.mkQ t)
-        = LinearMap.lTensor k I.mkQ (LinearMap.rTensor H (counit (R := k) (A := H)) t) := by
-    intro t
-    induction t using TensorProduct.inductionOn with
-    | tmul a b => simp
-    | add u v hu hv => simp only [map_add, hu, hv]
-  refine LinearMap.ext fun q => ?_
-  induction q using Submodule.Quotient.induction_on with
-  | H x =>
-    have hco := congr($(Coalgebra.rTensor_counit_comp_comul (R := k) (A := H)) x)
-    simp only [LinearMap.coe_comp, Function.comp_apply] at hco
-    simp only [LinearMap.coe_comp, Function.comp_apply, quotComul_mk, hA, hco,
-      TensorProduct.mk_apply, LinearMap.lTensor_tmul, Submodule.mkQ_apply]
-
-/-- Right counit law on `H ⧸ I`: `(id ⊗ ε) ∘ Δ = (x ↦ x ⊗ 1)`. -/
-theorem quot_lTensor_counit_comp_comul {I : Submodule k H} (hI : IsLeftBiIdeal I) :
-    LinearMap.lTensor (H ⧸ I) (quotCounit hI) ∘ₗ quotComul hI
-      = (TensorProduct.mk k (H ⧸ I) k).flip 1 := by
-  have hA : ∀ t : H ⊗[k] H,
-      LinearMap.lTensor (H ⧸ I) (quotCounit hI) (TensorProduct.map I.mkQ I.mkQ t)
-        = LinearMap.rTensor k I.mkQ (LinearMap.lTensor H (counit (R := k) (A := H)) t) := by
-    intro t
-    induction t using TensorProduct.inductionOn with
-    | tmul a b => simp
-    | add u v hu hv => simp only [map_add, hu, hv]
-  refine LinearMap.ext fun q => ?_
-  induction q using Submodule.Quotient.induction_on with
-  | H x =>
-    have hco := congr($(Coalgebra.lTensor_counit_comp_comul (R := k) (A := H)) x)
-    simp only [LinearMap.coe_comp, Function.comp_apply] at hco
-    simp only [LinearMap.coe_comp, Function.comp_apply, quotComul_mk, hA, hco,
-      LinearMap.flip_apply, TensorProduct.mk_apply, LinearMap.rTensor_tmul, Submodule.mkQ_apply]
+    quotComul hI ∘ₗ I.mkQ = TensorProduct.map I.mkQ I.mkQ ∘ₗ comul (R := k) (A := H) := by
+  rfl
 
 /-- The coalgebra structure on the quotient of `H` by a left bi-ideal. -/
 @[instance_reducible]
 noncomputable def quotCoalgebraStruct {I : Submodule k H} (hI : IsLeftBiIdeal I) :
-    CoalgebraStruct k (H ⧸ I) where
-  comul := quotComul hI
-  counit := quotCounit hI
+    CoalgebraStruct k (H ⧸ I) :=
+  let : I.IsCoideal := hI.isCoideal
+  inferInstance
 
 /-- **The quotient of `H` by a left bi-ideal is a coalgebra**, and the projection is a morphism
 of coalgebras (`quotComul_comp_mkQ`, `quotCounit_mk`). -/
 @[instance_reducible]
 noncomputable def quotCoalgebra {I : Submodule k H} (hI : IsLeftBiIdeal I) :
-    letI := quotCoalgebraStruct hI
     Coalgebra k (H ⧸ I) :=
-  letI := quotCoalgebraStruct hI
-  { coassoc := quotComul_coassoc hI
-    rTensor_counit_comp_comul := quot_rTensor_counit_comp_comul hI
-    lTensor_counit_comp_comul := quot_lTensor_counit_comp_comul hI }
-
-/-! ### The `H`-module structure on `H ⧸ I` -/
-
-
-
-/-! ### The kernel of a quotient module coalgebra is a left bi-ideal -/
-
-/-! ### A quotient module coalgebra is determined by its bi-ideal -/
+  let : I.IsCoideal := hI.isCoideal
+  inferInstance
 
 end HopfAlgebra.Cocommutative

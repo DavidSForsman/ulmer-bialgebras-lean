@@ -13,7 +13,7 @@ public import Hopf.Cocommutative.DescentAlgClosure
 
 Use graded Sweedler bases to construct stable complements and right-linear retractions
 for sub-Hopf algebras of the irreducible component. These constructions supply the
-retraction input used by the three-layer correspondence in `Newman/Correspondence/`.
+retraction input used by the three-layer correspondence in `Hopf/Cocommutative/Correspondence/`.
 
 ## Main results
 
@@ -257,7 +257,7 @@ theorem exists_rightCompl_of_leftCompl {A : Subalgebra k H}
   · rintro u hu x ⟨y, hy, rfl⟩
     refine ⟨antipode k u * y, hstable _ (hAanti u hu) y hy, ?_⟩
     change antipode k (antipode k u * y) = antipode k y * u
-    rw [antipode_mul, hSS]
+    rw [antipode_mul_antidistrib, hSS]
 
 end GradedFreeBasis
 

@@ -79,8 +79,8 @@ def monadEqnRight : Ins.forget (T : C ⥤ C) (𝟭 C) ⋙ ((T : C ⥤ C) ⋙ (T 
 /-- A `T`-algebra as an object of the equifier of `monadEqnLeft T` and `monadEqnRight T`. -/
 @[simps]
 def monadAlgebraToEquif : T.Algebra ⥤ Equif (monadEqnLeft T) (monadEqnRight T) where
-  obj A := ⟨⟨A.A, A.a⟩, Prod.ext A.assoc.symm A.unit⟩
-  map f := ObjectProperty.homMk ⟨f.f, f.h.symm⟩
+  obj A := ⟨Ins.mk A.A A.a, Prod.ext A.assoc.symm A.unit⟩
+  map f := ObjectProperty.homMk (Ins.homMk f.f f.h.symm)
 
 /-- An object of the equifier of `monadEqnLeft T` and `monadEqnRight T` as a `T`-algebra. -/
 @[simps]
@@ -88,8 +88,8 @@ def equifToMonadAlgebra : Equif (monadEqnLeft T) (monadEqnRight T) ⥤ T.Algebra
   obj X :=
     { A := X.obj.pt
       a := X.obj.cell
-      unit := congrArg Prod.snd X.property
-      assoc := (congrArg Prod.fst X.property).symm }
+      unit := (Prod.ext_iff.mp X.property).2
+      assoc := ((Prod.ext_iff.mp X.property).1).symm }
   map f := { f := f.hom.base, h := f.hom.w.symm }
 
 /-- The category of `T`-algebras is equivalent to the equifier of the associativity and unit
@@ -126,8 +126,8 @@ abbrev monadDatum : BialgDatum (Obj := Cat.{v, max u v}) where
 def monadEquif : Equifier (monadDatum T).α (monadDatum T).β where
   pt := Cat.of T.Algebra
   e := Functor.toCatHom {
-         obj := fun A => ⟨A.A, A.a⟩
-         map := fun {A B} f => ⟨f.f, f.h.symm⟩ }
+         obj := fun A => Ins.mk A.A A.a
+         map := fun {A B} f => Ins.homMk f.f f.h.symm }
   cond := by
     apply Cat.Hom₂.ext
     apply NatTrans.ext
@@ -138,8 +138,8 @@ def monadEquif : Equifier (monadDatum T).α (monadDatum T).β where
       obj := fun x =>
         { A := (h.toFunctor.obj x).pt
           a := (h.toFunctor.obj x).cell
-          unit := congrArg Prod.snd (congr_app (congrArg Cat.Hom₂.toNatTrans H) x)
-          assoc := (congrArg Prod.fst (congr_app (congrArg Cat.Hom₂.toNatTrans H) x)).symm }
+          unit := (Prod.ext_iff.mp (NatTrans.congr_app (Cat.Hom₂.ext_iff.mp H) x)).2
+          assoc := ((Prod.ext_iff.mp (NatTrans.congr_app (Cat.Hom₂.ext_iff.mp H) x)).1).symm }
       map := fun {x y} f => { f := (h.toFunctor.map f).base, h := (h.toFunctor.map f).w.symm }
       map_id := fun x => Monad.Algebra.Hom.ext' _ _ _ _ (by simp; rfl)
       map_comp := fun f g => Monad.Algebra.Hom.ext' _ _ _ _ (by simp; rfl) }
@@ -153,7 +153,7 @@ def monadEquif : Equifier (monadDatum T).α (monadDatum T).β where
     ⟨NatTrans.toCatHom₂ {
        app := fun x => { f := (β.toNatTrans.app x).base, h := (β.toNatTrans.app x).w.symm }
        naturality := fun x y f => by
-         exact Monad.Algebra.Hom.ext' _ _ _ _ (congrArg Ins.Hom.base (β.toNatTrans.naturality f)) },
+         exact Monad.Algebra.Hom.ext' _ _ _ _ congr(($(β.toNatTrans.naturality f)).base) },
      by
        apply Cat.Hom₂.ext
        apply NatTrans.ext
@@ -163,8 +163,8 @@ def monadEquif : Equifier (monadDatum T).α (monadDatum T).β where
     apply Cat.Hom₂.ext
     apply NatTrans.ext
     funext x
-    exact Monad.Algebra.Hom.ext' _ _ _ _ (congrArg Ins.Hom.base (congr_app (congrArg
-        Cat.Hom₂.toNatTrans h) x))
+    exact Monad.Algebra.Hom.ext' _ _ _ _ congr(($(NatTrans.congr_app
+        (Cat.Hom₂.ext_iff.mp h) x)).base)
 
 section JointlyEpi
 
@@ -189,7 +189,7 @@ theorem jointlyEpi_of_quotientInitial' {d : I ⟶ D} (L : LeftExt (toOne I) d)
   let mb : coconeOfLeftExt L ⟶ c := { hom := q, w := fun i => (hpq i).symm }
   have := (hL (leftExtOfCocone c)).elim ((leftExtHomEquiv L _).symm ma)
     ((leftExtHomEquiv L _).symm mb)
-  exact congrArg (fun m => m.hom) ((leftExtHomEquiv L _).symm.injective this)
+  exact congr(($((leftExtHomEquiv L _).symm.injective this)).hom)
 
 /-- The counit legs of a terminal right extension along `I ⟶ 1` are jointly monomorphic. -/
 theorem jointlyMono_of_isTerminal' {d : I ⟶ D} (R : RightExt (toOne I) d) (hR : IsTerminal R)

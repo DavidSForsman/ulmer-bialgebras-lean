@@ -19,9 +19,7 @@ This file sets up `K^co` and shows that PIE limits transfer:
 Hence `K^co` is PIE-complete when `K` is.
 
 This dual keeps the 1-cells of `K` unchanged, and the paper library uses that by definition. For a
-general bicategory use `Bicategory.Co` (the development repository's
-`Foundations/CategoryTheory/Bicategory/Co.lean`), which
-wraps the 1-cells in `ᵒᵖ`; the two are not identified here.
+general bicategory, the 2-cell dual uses `ᵒᵖ` on the 1-cells.
 
 ## Main definitions
 
@@ -174,28 +172,28 @@ def equifier {a b : Obj} {f g : a ⟶ b} {η θ : g ⟶ f} (E : Equifier η θ) 
 /-- The inserter of `(g, f)` in `K` is the inserter of `(f, g)` in `K^co`. -/
 @[implicit_reducible]
 def inserter {a b : Obj} {f g : a ⟶ b} (I : Inserter g f) :
-    Inserter (Obj := Co Obj) (hom f) (hom g) where
-  pt := op I.pt
-  u := I.u
-  φ := I.φ
-  lift h α := I.lift h α
-  lift_u h α := I.lift_u h α
-  lift_φ h α := by
-    simp only [comp_eq, eqToHom_eq, whiskerLeft_eq]
-    rw [I.lift_φ]
-    with_unfolding_all simp
-  lift_uniq k h α hu hφ := I.lift_uniq k h α hu (by
-    simp only [comp_eq, eqToHom_eq, whiskerLeft_eq] at hφ
-    rw [hφ]
-    with_unfolding_all simp)
-  lift₂ {_ k₁ k₂} α H := I.lift₂ (k₁ := k₂) (k₂ := k₁) α (by
-    with_unfolding_all simp only [comp_eq, eqToHom_eq, whiskerLeft_eq, whiskerRight_eq] at H
-    have H' := H.symm
-    simp only [Category.assoc] at H'
-    simp only [Category.assoc]
-    exact H')
-  lift₂_u α H := I.lift₂_u α _
-  lift₂_uniq β γ h := I.lift₂_uniq β γ h
+    Inserter (Obj := Co Obj) (hom f) (hom g) := Inserter.StrictData.toInserter
+    { pt := op I.pt
+      u := I.u
+      φ := I.φ
+      lift h α := I.lift h α
+      lift_u h α := I.lift_u h α
+      lift_φ h α := by
+        simp only [comp_eq, eqToHom_eq, whiskerLeft_eq]
+        rw [I.lift_φ_eqToHom]
+        with_unfolding_all simp
+      lift_uniq k h α hu hφ := I.lift_uniq_eqToHom k h α hu (by
+        simp only [comp_eq, eqToHom_eq, whiskerLeft_eq] at hφ
+        rw [hφ]
+        with_unfolding_all simp)
+      lift₂ {_ k₁ k₂} α H := I.lift₂EqToHom (k₁ := k₂) (k₂ := k₁) α (by
+        with_unfolding_all simp only [comp_eq, eqToHom_eq, whiskerLeft_eq, whiskerRight_eq] at H
+        have H' := H.symm
+        simp only [Category.assoc] at H'
+        simp only [Category.assoc]
+        exact H')
+      lift₂_u α H := I.lift₂EqToHom_u α _
+      lift₂_uniq β γ h := I.lift₂_uniq β γ h }
 
 /-- `K^co` has chosen finite products when `K` has. -/
 instance hasChosenFinProducts [P : HasChosenFinProducts.{u, v, w} Obj] :
@@ -225,30 +223,6 @@ instance pieComplete [PIEComplete.{s, u, v, w} Obj] : PIEComplete.{s, u, v, w} (
   toHasChosenInserters := inferInstance
   toHasChosenEquifiers := inferInstance
 
-/-- Transporting the chosen equifier object along endpoint equalities and heterogeneous equalities
-of the parallel 2-cells. -/
-lemma equif_pt_eq_of_heq [HasChosenEquifiers.{u, v, w} Obj]
-    {a a' b : Obj} (ha : a = a') {f g : a ⟶ b} {f' g' : a' ⟶ b}
-    (hf : HEq f f') (hg : HEq g g') {η θ : f ⟶ g} {η' θ' : f' ⟶ g'}
-    (hη : HEq η η') (hθ : HEq θ θ') :
-    (HasChosenEquifiers.equif (Obj := Obj) η θ).pt =
-      (HasChosenEquifiers.equif (Obj := Obj) η' θ').pt := by
-  subst ha; cases eq_of_heq hf; cases eq_of_heq hg
-  cases eq_of_heq hη; cases eq_of_heq hθ
-  rfl
-
-/-- Transporting the chosen equifier 1-cell `e` along endpoint equalities and heterogeneous
-equalities of the parallel 2-cells. -/
-lemma equif_e_heq_of_heq [HasChosenEquifiers.{u, v, w} Obj]
-    {a a' b : Obj} (ha : a = a') {f g : a ⟶ b} {f' g' : a' ⟶ b}
-    (hf : HEq f f') (hg : HEq g g') {η θ : f ⟶ g} {η' θ' : f' ⟶ g'}
-    (hη : HEq η η') (hθ : HEq θ θ') :
-    HEq (HasChosenEquifiers.equif (Obj := Obj) η θ).e
-      (HasChosenEquifiers.equif (Obj := Obj) η' θ').e := by
-  subst ha; cases eq_of_heq hf; cases eq_of_heq hg
-  cases eq_of_heq hη; cases eq_of_heq hθ
-  rfl
-
 /-- A 2-cell in `K` equal to an `eqToHom`-whiskered conjugation of `η'` is heterogeneously equal
 to `η'`. -/
 lemma cell_heq_of_eqToHom_whiskerLeft
@@ -275,6 +249,36 @@ lemma hom_heq_of_eqToHom_comp {a a' b : Obj} (ha : a = a') {f : a ⟶ b} {f' : a
   rfl
 
 end PIE
+
+end Co
+
+namespace Co
+
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
+
+/-- Transporting the chosen equifier object along endpoint equalities and heterogeneous equalities
+of the parallel 2-cells. -/
+lemma equif_pt_eq_of_heq [HasChosenEquifiers.{u, v, w} Obj]
+    {a a' b : Obj} (ha : a = a') {f g : a ⟶ b} {f' g' : a' ⟶ b}
+    (hf : HEq f f') (hg : HEq g g') {η θ : f ⟶ g} {η' θ' : f' ⟶ g'}
+    (hη : HEq η η') (hθ : HEq θ θ') :
+    (HasChosenEquifiers.equif (Obj := Obj) η θ).pt =
+      (HasChosenEquifiers.equif (Obj := Obj) η' θ').pt := by
+  subst ha; cases eq_of_heq hf; cases eq_of_heq hg
+  cases eq_of_heq hη; cases eq_of_heq hθ
+  rfl
+
+/-- Transporting the chosen equifier 1-cell `e` along endpoint equalities and heterogeneous
+equalities of the parallel 2-cells. -/
+lemma equif_e_heq_of_heq [HasChosenEquifiers.{u, v, w} Obj]
+    {a a' b : Obj} (ha : a = a') {f g : a ⟶ b} {f' g' : a' ⟶ b}
+    (hf : HEq f f') (hg : HEq g g') {η θ : f ⟶ g} {η' θ' : f' ⟶ g'}
+    (hη : HEq η η') (hθ : HEq θ θ') :
+    HEq (HasChosenEquifiers.equif (Obj := Obj) η θ).e
+      (HasChosenEquifiers.equif (Obj := Obj) η' θ').e := by
+  subst ha; cases eq_of_heq hf; cases eq_of_heq hg
+  cases eq_of_heq hη; cases eq_of_heq hθ
+  rfl
 
 end Co
 

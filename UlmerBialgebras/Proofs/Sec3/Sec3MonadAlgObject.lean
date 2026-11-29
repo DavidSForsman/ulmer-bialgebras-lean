@@ -250,7 +250,7 @@ lemma em_two_iff (x : Obj) :
     obtain ⟨θ, hθ, hu⟩ := R h₁ h₂ (emHom u η hη β hβ)
     exact ⟨θ, hθ (), fun θ' h' => hu θ' fun _ => h'⟩
 
--- The binders are restated so that their order is that of the statement in `Challenge`.
+-- The binders are restated so that their order is that of the checked statement.
 end MonadAlgebras
 
 section MonadAlgebrasStatement

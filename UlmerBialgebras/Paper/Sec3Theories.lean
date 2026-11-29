@@ -10,8 +10,7 @@ public import UlmerBialgebras.Paper.Sec3DefsLaxLimit
 
 * Hopf algebras: for the Hopf model of a braided monoidal category `C`
   (`UlmerBialgebras/Paper/Sec3DefsHopfModel.lean`), the category `M^{T_Hopf}` is Mathlib's category
-  `Hopf C` of
-  Hopf monoids. The paper states this for symmetric monoidal `C`.
+  `Hopf C` of Hopf monoids. The paper states this for symmetric monoidal `C`.
 * Lax-limit theories: the theory `T_Lax` of a 2-signature is algebraic, and for the
   signatures of a monad, a monoidal category and a symmetric monoidal category it is the
   theory of monad algebras, monoids and commutative monoids
@@ -70,7 +69,7 @@ classical category $\Hopf_M$ of internal Hopf algebras.
 
 **Deviations.**
 - stronger: assumes only a braided monoidal category rather than symmetric (CHALLENGE.md,
-  *Differences of detail*).
+  *Stronger than the paper*).
 -/
 theorem ex_3_20_2 (C : Type (max u v)) [Category.{v} C] [MonoidalCategory C] [BraidedCategory C] :
     ∃ (F : HopfModel.ThyObj C ⥤ Hopf C) (G : Hopf C ⥤ HopfModel.ThyObj C),
@@ -96,8 +95,8 @@ cartesian (multivariable) setting.
 
 **Reading.**
 * "associated algebraic theory $T$ for $\Sigma$" ↦ `(LaxEx.theory Sg).IsAlgebraic`: the theory
-  satisfies `IsAlgebraic` (every equation in the theory is between a term-graph path and a function
-  symbol application).
+  satisfies `IsAlgebraic` (Definition 3.7: the codomain of every function symbol and of every
+  equation is a single sort).
 * "$2$-signature $\Sigma$" ↦ `(Sg : TwoSig.{uu₁, uu₂, uu₃})`: with sorts, operations and 2-cells in
   independent universe levels.
 
@@ -126,7 +125,8 @@ monoids, respectively.
   `F : LaxLimit.ThyObj (MndEx.model T) ⥤ T.Algebra` and
   `G : T.Algebra ⥤ LaxLimit.ThyObj (MndEx.model T)` (an isomorphism of categories).
 * "over $C$" ↦ `F` commutes with the forgetful functors to `C`:
-  `F ⋙ T.forget` equals the model projection.
+  `F ⋙ T.forget` equals the forgetful functor `M^T → M₀` (`thyForget`) followed by the
+  projection of `M₀` onto its only sort (`π ()`).
 * "monad algebras" ↦ Mathlib's `CategoryTheory.Monad.Algebra T`.
 
 **Deviations.** none recorded.
@@ -160,7 +160,8 @@ monoids, respectively.
   `F : LaxLimit.ThyObj (LaxLimit.monModel C) ⥤ Mon C` and
   `G : Mon C ⥤ LaxLimit.ThyObj (LaxLimit.monModel C)` (an isomorphism of categories).
 * "over $C$" ↦ `F` commutes with the forgetful functors to `C`:
-  `F ⋙ Mon.forget C` equals the model projection.
+  `F ⋙ Mon.forget C` equals the forgetful functor `M^T → M₀` (`thyForget`) followed by the
+  projection of `M₀` onto its only sort (`π ()`).
 * "monoids" ↦ Mathlib's `CategoryTheory.Mon C`.
 
 **Deviations.** none recorded.
@@ -195,7 +196,8 @@ monoids, respectively.
   `F : LaxLimit.ThyObj (Loc.smonModel C) ⥤ CommMon C` and
   `G : CommMon C ⥤ LaxLimit.ThyObj (Loc.smonModel C)` (an isomorphism of categories).
 * "over $C$" ↦ `F` commutes with the forgetful functors to `C`:
-  `F ⋙ CommMon.forget C` equals the model projection.
+  `F ⋙ CommMon.forget C` equals the forgetful functor `M^T → M₀` (`thyForget`) followed by the
+  projection of `M₀` onto its only sort (`π ()`).
 * "commutative monoids" ↦ Mathlib's `CategoryTheory.CommMon C`.
 
 **Deviations.** none recorded.

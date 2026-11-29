@@ -116,10 +116,6 @@ theorem isHopfIdeal_augIdealB [IsScalarTower k A B] : IsHopfIdeal k (augIdealB k
     intro x hx
     exact hle hx
 
-/-- The `Fact` instance needed to put the quotient Hopf algebra structure on `B / A⁺B`. -/
-lemma fact_isHopfIdeal_augIdealB [IsScalarTower k A B] : Fact (IsHopfIdeal k (augIdealB k A B)) :=
-  ⟨isHopfIdeal_augIdealB f halg⟩
-
 end HopfIdeal
 
 section QuotMap
@@ -129,7 +125,7 @@ variable {k A K H : Type*} [Field k] [CommRing A] [CommRing K] [CommRing H]
   [Algebra A K] [Algebra A H] [IsScalarTower k A K] [IsScalarTower k A H]
   (j : K →ₐc[k] H) (fAK : A →ₐc[k] K) (halgK : ∀ a, algebraMap A K a = fAK a)
   (halgH : ∀ a, algebraMap A H a = j (fAK a))
-  [Fact (IsHopfIdeal k (augIdealB k A K))] [Fact (IsHopfIdeal k (augIdealB k A H))]
+  [(augIdealB k A K).IsHopfIdeal k] [(augIdealB k A H).IsHopfIdeal k]
 
 include halgK halgH
 

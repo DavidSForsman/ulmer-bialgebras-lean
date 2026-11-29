@@ -1,15 +1,17 @@
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.GrpLimits
-public import Mathlib.CategoryTheory.Sites.Sieves.Basic
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
 
 /-!
 # Pullbacks of internal group objects
 
 Let `C` be a cartesian monoidal category with pullbacks.  We show that the category `Grp C`
 of internal group objects of `C` has pullbacks, computed as in `C`. Mathlib supplies the
-limit-existence instances; this file keeps an explicit pullback cone and its group structure
-for calculations with the underlying projections.
+limit-existence instances and the creation of limits by `Grp.forget C`; this file puts a group
+structure on the chosen pullback `pullback f g` of `C` itself, so that the explicit pullback cone
+in `Grp C` has `pullback f g` as underlying object and the pullback projections as legs.
 
 This is the technical input for the protomodularity of `Grp C`, which is the categorical heart
 of Proposition 3.1 of
@@ -20,10 +22,19 @@ the case `C = (CommAlgCat R)ᵒᵖ` being the category of affine group schemes o
 
 The group-object structure on the pullback is obtained through the Yoneda description of group
 objects (`GrpObj.ofRepresentableBy`): the pullback represents the presheaf of groups sending
-`T` to the subgroup of `(T ⟶ G) × (T ⟶ H)` of pairs which agree in `K`.
+`T` to the subgroup of `(T ⟶ G) × (T ⟶ H)` of pairs which agree in `K`.  The same presheaf is
+used for an arbitrary pullback square in `Foundations.CategoryTheory.Grp.GrpObjIsPullback`.
+That the cone is a limit, and that `Grp.forget C` preserves monomorphisms, both follow from
+Mathlib's creation of limits by `Grp.forget C`.
 
 ## Main results
 
+* `CategoryTheory.isMonHom_of_mul`, `CategoryTheory.isMonHom_of_mul'`: morphisms of monoid
+  (group) objects are recognised on generalized elements;
+* `CategoryTheory.homEquiv_mul`: the representing bijection of a presheaf of monoids is
+  multiplicative;
+* `CategoryTheory.pbPresheaf`: the presheaf of groups of pairs of generalized elements which
+  agree in `K`;
 * `CategoryTheory.grpObjPullback`: the group-object structure on the pullback of two morphisms of
   group objects;
 * `CategoryTheory.isMonHom_pullback_fst`, `CategoryTheory.isMonHom_pullback_snd`: the projections of
@@ -156,41 +167,17 @@ def pbVal {T : C} (x : (pbPresheaf f g ⋙ forget GrpCat).obj (op T)) : (T ⟶ G
 
 variable {f g}
 
-/-- Postcomposition with `pullback.fst f g` is multiplicative for the group structure on
-`pullback f g`. -/
-@[reassoc]
-lemma pullback_mul_fst {T : C} (u v : T ⟶ pullback f g) :
-    (u * v) ≫ pullback.fst f g = (u ≫ pullback.fst f g) * (v ≫ pullback.fst f g) :=
-  congr((pbVal (f := f) (g := g)
+/-- The first projection of the pullback of group objects is a morphism of group objects. -/
+instance isMonHom_pullback_fst : IsMonHom (pullback.fst f g) :=
+  isMonHom_of_mul' _ fun _ u v => congr((pbVal (f := f) (g := g)
     $(homEquiv_mul (pullback f g) (pbPresheaf f g ⋙ forget₂ GrpCat MonCat)
       (pbRepresentableBy f g) u v)).1)
 
-/-- Postcomposition with `pullback.snd f g` is multiplicative for the group structure on
-`pullback f g`. -/
-@[reassoc]
-lemma pullback_mul_snd {T : C} (u v : T ⟶ pullback f g) :
-    (u * v) ≫ pullback.snd f g = (u ≫ pullback.snd f g) * (v ≫ pullback.snd f g) :=
-  congr((pbVal (f := f) (g := g)
-    $(homEquiv_mul (pullback f g) (pbPresheaf f g ⋙ forget₂ GrpCat MonCat)
-      (pbRepresentableBy f g) u v)).2)
-
-/-- The first projection of the pullback of group objects is a morphism of group objects. -/
-instance isMonHom_pullback_fst : IsMonHom (pullback.fst f g) :=
-  isMonHom_of_mul' _ (fun _ u v => pullback_mul_fst u v)
-
 /-- The second projection of the pullback of group objects is a morphism of group objects. -/
 instance isMonHom_pullback_snd : IsMonHom (pullback.snd f g) :=
-  isMonHom_of_mul' _ (fun _ u v => pullback_mul_snd u v)
-
-/-- The morphism into a pullback induced by two morphisms of group objects is again a morphism
-of group objects. -/
-lemma isMonHom_pullback_lift {T : C} [GrpObj T] (a : T ⟶ G) (b : T ⟶ H) [IsMonHom a]
-    [IsMonHom b] (w : a ≫ f = b ≫ g) : IsMonHom (pullback.lift a b w) := by
-  refine isMonHom_of_mul' _ (fun S u v => pullback.hom_ext ?_ ?_)
-  · rw [Category.assoc, pullback.lift_fst, mul_comp, pullback_mul_fst]
-    simp
-  · rw [Category.assoc, pullback.lift_snd, mul_comp, pullback_mul_snd]
-    simp
+  isMonHom_of_mul' _ fun _ u v => congr((pbVal (f := f) (g := g)
+    $(homEquiv_mul (pullback f g) (pbPresheaf f g ⋙ forget₂ GrpCat MonCat)
+      (pbRepresentableBy f g) u v)).2)
 
 end Pullback
 
@@ -209,36 +196,16 @@ noncomputable def grpPullbackCone : PullbackCone φ ψ :=
     (by ext; exact pullback.condition)
 
 /-- The pullback cone of two morphisms of group objects is a limit cone: pullbacks in `Grp C`
-are computed in `C`. -/
-noncomputable def grpPullbackConeIsLimit : IsLimit (grpPullbackCone φ ψ) := by
-  refine PullbackCone.IsLimit.mk _
-    (fun s => ?_) (fun s => ?_) (fun s => ?_) (fun s m h₁ h₂ => ?_)
-  · have w : s.fst.hom.hom ≫ φ.hom.hom = s.snd.hom.hom ≫ ψ.hom.hom :=
-      congr(($(s.condition)).hom.hom)
-    haveI := isMonHom_pullback_lift s.fst.hom.hom s.snd.hom.hom w
-    exact @Grp.homMk _ _ _ _ (grpPullback φ ψ) (pullback.lift s.fst.hom.hom s.snd.hom.hom w) this
-  · ext; exact pullback.lift_fst _ _ _
-  · ext; exact pullback.lift_snd _ _ _
-  · ext
-    refine pullback.hom_ext ?_ ?_
-    · exact congr(($(h₁)).hom.hom).trans
-        (pullback.lift_fst (f := φ.hom.hom) (g := ψ.hom.hom) _ _ _).symm
-    · exact congr(($(h₂)).hom.hom).trans
-        (pullback.lift_snd (f := φ.hom.hom) (g := ψ.hom.hom) _ _ _).symm
+are computed in `C`. This follows from the pullback being a limit in `C`, since the forgetful
+functor `Grp C ⥤ C` creates, hence reflects, limits. -/
+noncomputable def grpPullbackConeIsLimit : IsLimit (grpPullbackCone φ ψ) :=
+  isLimitOfReflects (Grp.forget C)
+    ((isLimitMapConePullbackConeEquiv _ _).symm (pullbackIsPullback φ.hom.hom ψ.hom.hom))
 
-/-- Monomorphisms of group objects are monomorphisms of the underlying objects. -/
-lemma mono_hom_of_mono {A B : Grp C} (m : A ⟶ B) [Mono m] : Mono m.hom.hom := by
-  have key : pullback.fst m.hom.hom m.hom.hom = pullback.snd m.hom.hom m.hom.hom := by
-    have h : (@Grp.homMk _ _ _ (grpPullback m m) A (pullback.fst m.hom.hom m.hom.hom)
-          isMonHom_pullback_fst) ≫ m =
-        (@Grp.homMk _ _ _ (grpPullback m m) A (pullback.snd m.hom.hom m.hom.hom)
-          isMonHom_pullback_snd) ≫ m := by
-      ext; exact pullback.condition
-    exact congr(($((cancel_mono m).1 h)).hom.hom)
-  refine ⟨fun {W} a b hab => ?_⟩
-  have ha : pullback.lift a b hab ≫ pullback.fst m.hom.hom m.hom.hom = a := by simp
-  have hb : pullback.lift a b hab ≫ pullback.snd m.hom.hom m.hom.hom = b := by simp
-  rw [← ha, key, hb]
+/-- Monomorphisms of group objects are monomorphisms of the underlying objects: the forgetful
+functor `Grp C ⥤ C` preserves pullbacks, hence monomorphisms. -/
+lemma mono_hom_of_mono {A B : Grp C} (m : A ⟶ B) [Mono m] : Mono m.hom.hom :=
+  preserves_mono_of_preservesLimit (Grp.forget C) m
 
 end GrpPullbacks
 

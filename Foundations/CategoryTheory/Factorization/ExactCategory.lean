@@ -10,19 +10,28 @@ A category is *(Barr-)exact* if it is regular (`CategoryTheory.Regular`) and eve
 relation (`CategoryTheory.IsEquivalenceRelation`) is effective
 (`CategoryTheory.IsEffectiveEquivalenceRelation`), i.e. the kernel pair of its coequalizer.
 
-Mathlib provides regular categories and effective equivalence relations, but no class for exact
-categories. This file adds one, `CategoryTheory.BarrExact`, written in Mathlib's conventions so that
-it could be upstreamed. The name avoids a clash with the unrelated notion of a Quillen exact
-category, and with exactness of functors and of complexes.
+Mathlib provides regular categories (`CategoryTheory.Regular`), effective and universally effective
+equivalence relations, and `CategoryTheory.IsUniversallyEffectiveEquivalenceRelationCategory` (which
+in Mathlib v4.36.0 captures the section variables `{R A : C}` as class parameters rather than
+quantifying over them in its field). This file defines `CategoryTheory.BarrExact`, bundling
+`Regular C` and effectiveness of all equivalence relations into a single class on `C`, and proves
+it equivalent to `Regular C` together with Mathlib's class for all `R, A : C`. The name avoids a
+clash with the unrelated notion of a Quillen exact category, and with exactness of functors and of
+complexes.
 
 ## Main definitions and results
 
 * `CategoryTheory.BarrExact` — a regular category in which every equivalence relation is effective.
 * `CategoryTheory.Regular.isEffectiveEquivalenceRelation_of_isKernelPair` — in a regular category,
   a kernel pair is an effective equivalence relation.
+* `CategoryTheory.Regular.isUniversallyEffectiveEquivalenceRelation_iff_isEffective` — in a regular
+  category, an equivalence relation is universally effective iff it is effective.
 * `CategoryTheory.BarrExact.mk'` — a regular category is exact as soon as every equivalence relation
   is the kernel pair of *some* morphism (Barr's original definition).
 * `CategoryTheory.BarrExact.exists_isKernelPair` — the converse.
+* `CategoryTheory.barrExact_iff_regular_and_isUniversallyEffectiveEquivalenceRelationCategory` —
+  equivalence of `BarrExact C` with `Regular C` together with Mathlib's
+  `IsUniversallyEffectiveEquivalenceRelationCategory` for all `R, A : C`.
 
 ## References
 
@@ -93,6 +102,19 @@ lemma isEffectiveEquivalenceRelation_of_isKernelPair {R X Y : C} {f : X ⟶ Y} {
     isPushout := IsPushout.of_isColimit_cofork_of_reflexive (coequalizerIsCoequalizer p₁ p₂)
       e.r e.reflexivity₁ e.reflexivity₂ }⟩⟩
 
+/-- In a regular category, an equivalence relation is universally effective if and only if it is
+effective, because regular epimorphisms are effective and stable under base change. -/
+lemma isUniversallyEffectiveEquivalenceRelation_iff_isEffective {R X : C} (p₁ p₂ : R ⟶ X) :
+    IsUniversallyEffectiveEquivalenceRelation p₁ p₂ ↔ IsEffectiveEquivalenceRelation p₁ p₂ :=
+  ⟨fun ⟨⟨e⟩⟩ => ⟨⟨e.toEffectiveEquivalenceRelation⟩⟩, fun ⟨⟨e⟩⟩ =>
+    ⟨⟨{ e with
+      universally_effectiveEpi_π := fun _ _ _ _ f' hpb =>
+        have : IsRegularEpi f' :=
+          (MorphismProperty.regularEpi_iff f').1
+            (Regular.regularEpiIsStableUnderBaseChange.of_isPullback hpb.flip
+              ((MorphismProperty.regularEpi_iff e.π).2 inferInstance))
+        inferInstance }⟩⟩⟩
+
 end Regular
 
 namespace BarrExact
@@ -113,6 +135,42 @@ lemma exists_isKernelPair [BarrExact C] {R X : C} (p₁ p₂ : R ⟶ X) [IsEquiv
     (BarrExact.isEffectiveEquivalenceRelation p₁ p₂).nonempty_effectiveEquivalenceRelation
   exact ⟨e.B, e.π, e.isKernelPair⟩
 
+/-- Every Barr-exact category satisfies Mathlib's
+`IsUniversallyEffectiveEquivalenceRelationCategory` for every pair of objects `R, A : C`. -/
+instance isUniversallyEffectiveEquivalenceRelationCategory [BarrExact C] {R A : C} :
+    IsUniversallyEffectiveEquivalenceRelationCategory C (R := R) (A := A) where
+  isUniversallyEffectiveEquivalenceRelation p₁ p₂ _ :=
+    (Regular.isUniversallyEffectiveEquivalenceRelation_iff_isEffective p₁ p₂).2
+      (BarrExact.isEffectiveEquivalenceRelation p₁ p₂)
+
+/-- A regular category satisfying Mathlib's `IsUniversallyEffectiveEquivalenceRelationCategory` for
+all objects `R, A : C` is Barr-exact. -/
+lemma of_isUniversallyEffectiveEquivalenceRelationCategory [Regular C]
+    (h : ∀ (R A : C),
+      IsUniversallyEffectiveEquivalenceRelationCategory C (R := R) (A := A)) :
+    BarrExact C where
+  isEffectiveEquivalenceRelation p₁ p₂ _ :=
+    (Regular.isUniversallyEffectiveEquivalenceRelation_iff_isEffective p₁ p₂).1
+      ((h _ _).isUniversallyEffectiveEquivalenceRelation p₁ p₂)
+
 end BarrExact
+
+/-- A category is Barr-exact if and only if it is regular and satisfies Mathlib's
+`IsUniversallyEffectiveEquivalenceRelationCategory` for all objects `R, A : C`.
+
+In Mathlib v4.36.0 (`Mathlib/CategoryTheory/EquivalenceRelation.lean`),
+`IsUniversallyEffectiveEquivalenceRelationCategory` captures the section variables `{R A : C}` as
+class parameters instead of quantifying over them in its field, so stating the category-wide
+property via Mathlib's class requires quantifying over `R` and `A`. -/
+theorem barrExact_iff_regular_and_isUniversallyEffectiveEquivalenceRelationCategory :
+    BarrExact C ↔
+      Regular C ∧
+        ∀ (R A : C), IsUniversallyEffectiveEquivalenceRelationCategory C (R := R) (A := A) :=
+  ⟨fun h =>
+      ⟨h.toRegular, fun R A =>
+        BarrExact.isUniversallyEffectiveEquivalenceRelationCategory (R := R) (A := A)⟩,
+    fun ⟨hreg, huniv⟩ =>
+      have := hreg
+      BarrExact.of_isUniversallyEffectiveEquivalenceRelationCategory huniv⟩
 
 end CategoryTheory

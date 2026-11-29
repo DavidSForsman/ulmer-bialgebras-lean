@@ -69,6 +69,10 @@ structure OFS (C : Type u) [Category.{v} C] where
   /-- `E = ⊥M`. -/
   E_eq : E = leftOrth M
 
+-- `OFS.mk` takes mutually rewriting equality hypotheses `M_eq : M = rightOrth E` and
+-- `E_eq : E = leftOrth M`, so `simpNF`'s `simp only [*]` loops on the generated lemmas.
+attribute [nolint simpNF] OFS.mk.injEq OFS.mk.sizeOf_spec
+
 namespace OFS
 
 variable (S : OFS C)

@@ -8,9 +8,8 @@ public import Foundations.CategoryTheory.Factorization.ExactCriterion
 # Transfer of regularity and exactness along pullback-preserving functors
 
 Helper results for Lemma 6.5 (`lem_6_5` in `UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean`).
-The development's
-transfer lemma `isRegularCat_of_faithful` asks the functor to preserve finite limits; the
-paper's Lemma 6.5 only asks it to preserve pullbacks. The results here work under that weaker
+The development's transfer lemma `regular_of_faithful` asks the functor to preserve finite limits;
+the paper's Lemma 6.5 only asks it to preserve pullbacks. The results here work under that weaker
 hypothesis.
 
 ## Main results
@@ -128,7 +127,7 @@ lemma extremalEpi_of_map_extremalEpi [HasPullbacks D] (U : D ⥤ C)
 
 /-- In a regular category `C`: let `(U a, U b)` be a kernel pair of `U f`, let `e` coequalize
 `(a, b)` with `U e` left orthogonal to monos, and let `e ≫ m = f`. Then `U m` is a mono. -/
-lemma mono_map_of_isKernelPair (hC : IsRegularCat C) (U : D ⥤ C) {R x y Q : D} {f : x ⟶ y}
+lemma mono_map_of_isKernelPair (hC : Regular C) (U : D ⥤ C) {R x y Q : D} {f : x ⟶ y}
     {a b : R ⟶ x} (hk : IsKernelPair (U.map f) (U.map a) (U.map b)) {e : x ⟶ Q} {m : Q ⟶ y}
     (hw : a ≫ e = b ≫ e) (hfac : e ≫ m = f) (he : extremalEpi C (U.map e)) :
     Mono (U.map m) := by

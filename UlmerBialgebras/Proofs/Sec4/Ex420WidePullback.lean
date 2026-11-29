@@ -79,7 +79,7 @@ categories have cokernel pairs, `U : M^T → M₀` strictly creates the joint pu
 family of morphisms that `U` sends to regular monomorphisms. -/
 theorem thy_strictlyCreates_widePullbacks_of_regularMono (h : M.FinCosiftedLimitsComponentwise)
     (hc : M.HasCokernelPairs)
-    (K : Type v) [Finite K] (J : Cat.{v, u}) (e : WidePullbackShape K ≌ (J : Type u))
+    (K : Type w) [Finite K] (J : Cat.{v, u}) (e : WidePullbackShape K ≌ (J : Type u))
     (d : J ⟶ M.thyObj sg T)
     (hd : ∀ j, Nonempty (RegularMono ((d ≫ M.e sg T ≫ M.u sg).toFunctor.map
       (e.functor.map (WidePullbackShape.Hom.term j))))) :

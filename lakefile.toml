@@ -38,7 +38,7 @@ globs = ["AffineGroupSchemes", "AffineGroupSchemes.+"]
 
 [[lean_lib]]
 name = "Companion"
-globs = ["Companion.+"]
+globs = ["Companion", "Companion.+"]
 
 [[lean_lib]]
 name = "Palomar"

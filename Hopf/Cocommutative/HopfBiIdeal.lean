@@ -414,6 +414,21 @@ namespace LeftBiIdeal
 
 end LeftBiIdeal
 
+/-- Sub-Hopf algebras are ordered by inclusion of their underlying subalgebras. -/
+instance : PartialOrder (SubHopfAlg k H) :=
+  PartialOrder.lift SubHopfAlg.carrier fun _ _ h => SubHopfAlg.ext h
+
+/-- Left bi-ideals are ordered by inclusion of their underlying subspaces. -/
+instance : PartialOrder (LeftBiIdeal k H) :=
+  PartialOrder.lift LeftBiIdeal.carrier fun _ _ h => LeftBiIdeal.ext h
+
+/-- `K ≤ L` for sub-Hopf algebras iff their underlying subalgebras satisfy
+`K.carrier ≤ L.carrier`. -/
+lemma SubHopfAlg.le_def {K L : SubHopfAlg k H} : K ≤ L ↔ K.carrier ≤ L.carrier := Iff.rfl
+
+/-- `I ≤ J` for left bi-ideals iff their underlying subspaces satisfy `I.carrier ≤ J.carrier`. -/
+lemma LeftBiIdeal.le_def {I J : LeftBiIdeal k H} : I ≤ J ↔ I.carrier ≤ J.carrier := Iff.rfl
+
 /-- The quasi-cokernel map `τ : K ↦ H K⁺` from sub-Hopf algebras to left bi-ideals. -/
 noncomputable def tauMap (K : SubHopfAlg k H) : LeftBiIdeal k H :=
   ⟨tau K.carrier.toSubmodule, isLeftBiIdeal_tau K.isSubHopf.toIsSubBialg⟩

@@ -100,8 +100,8 @@ end
 /-- The inserter lift carries the specified natural transformation. -/
 theorem cat_inserter_lift_cell {a b x : Cat.{v, max u v}} {F G : a ⟶ b}
     (h : x ⟶ a) (α : h ≫ F ⟶ h ≫ G) :
-    (Ins.liftFunctor h.toFunctor α.toNatTrans).toCatHom ◁
-        (Ins.cellNat F.toFunctor G.toFunctor).toCatHom₂ =
+    (CategoryTheory.Inserter.lift h.toFunctor α.toNatTrans).toCatHom ◁
+        (CategoryTheory.Inserter.τ F.toFunctor G.toFunctor).toCatHom₂ =
       eqToHom rfl ≫ α ≫ eqToHom rfl := by
   apply Cat.Hom₂.ext
   apply NatTrans.ext
@@ -112,20 +112,22 @@ theorem cat_inserter_lift_cell {a b x : Cat.{v, max u v}} {F G : a ⟶ b}
 
 /-- A functor into the inserter is the lift specified by its projection and structure cell. -/
 theorem cat_inserter_lift_unique {a b x : Cat.{v, max u v}} {F G : a ⟶ b}
-    (k : x ⟶ Cat.of (Ins F.toFunctor G.toFunctor)) (h : x ⟶ a) (α : h ≫ F ⟶ h ≫ G)
-    (hu : k ≫ (Ins.forget F.toFunctor G.toFunctor).toCatHom = h)
-    (hφ : k ◁ (Ins.cellNat F.toFunctor G.toFunctor).toCatHom₂ =
+    (k : x ⟶ Cat.of (CategoryTheory.Inserter F.toFunctor G.toFunctor)) (h : x ⟶ a)
+    (α : h ≫ F ⟶ h ≫ G)
+    (hu : k ≫ (CategoryTheory.Inserter.proj F.toFunctor G.toFunctor).toCatHom = h)
+    (hφ : k ◁ (CategoryTheory.Inserter.τ F.toFunctor G.toFunctor).toCatHom₂ =
       eqToHom (congrArg (· ≫ F) hu) ≫ α ≫ eqToHom (congrArg (· ≫ G) hu).symm) :
-    k = (Ins.liftFunctor h.toFunctor α.toNatTrans).toCatHom := by
+    k = (CategoryTheory.Inserter.lift h.toFunctor α.toNatTrans).toCatHom := by
   subst h
   apply Cat.Hom.ext
   refine CategoryTheory.Functor.ext (fun x => ?_) (fun x y f => ?_)
-  · refine Ins.obj_ext rfl ?_
+  · refine CategoryTheory.Inserter.obj_ext rfl ?_
     have hx := NatTrans.congr_app congr(Cat.Hom₂.toNatTrans $hφ) x
     simp only [Cat.Hom₂.comp_app, Cat.eqToHom_app] at hx
     exact hx
-  · apply Ins.hom_ext
-    rw [Ins.comp_base, Ins.comp_base, Ins.eqToHom_base, Ins.eqToHom_base]
+  · apply CategoryTheory.Inserter.hom_ext
+    rw [CategoryTheory.Inserter.comp_hom, CategoryTheory.Inserter.comp_hom,
+        CategoryTheory.Inserter.eqToHom_hom, CategoryTheory.Inserter.eqToHom_hom]
     exact ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 /-- A commutative square with identity transports on its horizontal arrows commutes. -/
@@ -137,50 +139,54 @@ theorem cat_inserter_square_of_transport {C : Type u} [Category.{v} C] {W X Y Z 
 /-- A parallel pair of functors has a strict inserter in `CAT`: the underlying category is the
 ordinary inserter `Ins F G`, which stays in `Cat.{v, max u v}`. Its lifts use the functors and
 transformations of the ordinary inserter. -/
-def catInserter {a b : Cat.{v, max u v}} (F G : a ⟶ b) : Inserter F G where
-  pt := Cat.of (Ins F.toFunctor G.toFunctor)
-  u := (Ins.forget F.toFunctor G.toFunctor).toCatHom
-  φ := (Ins.cellNat F.toFunctor G.toFunctor).toCatHom₂
-  lift h α := (Ins.liftFunctor h.toFunctor α.toNatTrans).toCatHom
-  lift_u _ _ := rfl
-  lift_φ := cat_inserter_lift_cell
-  lift_uniq := cat_inserter_lift_unique
-  lift₂ {_ _ _} α h :=
-    { toNatTrans := {
-        app := fun x => ⟨α.toNatTrans.app x,
-          cat_inserter_square_of_transport (congr_app (congrArg Cat.Hom₂.toNatTrans h) x)⟩
-        naturality := fun _ _ f => Ins.hom_ext (α.toNatTrans.naturality f) } }
-  lift₂_u _ _ := rfl
-  lift₂_uniq _ _ h := Cat.Hom₂.ext (NatTrans.ext (funext fun x =>
-    Ins.hom_ext (congr_app (congrArg Cat.Hom₂.toNatTrans h) x)))
+def catInserter {a b : Cat.{v, max u v}} (F G : a ⟶ b) : Inserter F G :=
+  Inserter.StrictData.toInserter
+  { pt := Cat.of (CategoryTheory.Inserter F.toFunctor G.toFunctor)
+    u := (CategoryTheory.Inserter.proj F.toFunctor G.toFunctor).toCatHom
+    φ := (CategoryTheory.Inserter.τ F.toFunctor G.toFunctor).toCatHom₂
+    lift h α := (CategoryTheory.Inserter.lift h.toFunctor α.toNatTrans).toCatHom
+    lift_u _ _ := rfl
+    lift_φ := cat_inserter_lift_cell
+    lift_uniq := cat_inserter_lift_unique
+    lift₂ {_ _ _} α h :=
+      { toNatTrans := {
+          app := fun x => ⟨α.toNatTrans.app x,
+            (cat_inserter_square_of_transport
+              (congr_app (congrArg Cat.Hom₂.toNatTrans h) x)).symm⟩
+          naturality := fun _ _ f =>
+            CategoryTheory.Inserter.hom_ext (α.toNatTrans.naturality f) } }
+    lift₂_u _ _ := rfl
+    lift₂_uniq _ _ h := Cat.Hom₂.ext (NatTrans.ext (funext fun x =>
+      CategoryTheory.Inserter.hom_ext (congr_app (congrArg Cat.Hom₂.toNatTrans h) x))) }
 
 /-- The apex of `catInserter` is the ordinary inserter. -/
 lemma catInserter_pt {a b : Cat.{v, max u v}} (F G : a ⟶ b) :
-    (catInserter F G).pt = Cat.of (Ins F.toFunctor G.toFunctor) := rfl
+    (catInserter F G).pt = Cat.of (CategoryTheory.Inserter F.toFunctor G.toFunctor) := rfl
 
 /-- The 1-cell out of `catInserter` is the forgetful functor of the ordinary inserter. -/
 lemma catInserter_u {a b : Cat.{v, max u v}} (F G : a ⟶ b) :
-    (catInserter F G).u = (Ins.forget F.toFunctor G.toFunctor).toCatHom := rfl
+    (catInserter F G).u = (CategoryTheory.Inserter.proj F.toFunctor G.toFunctor).toCatHom := rfl
 
 /-! ## Equifiers -/
 
 /-- A functor into the equifier is the lift of its projection. -/
-theorem cat_equifier_lift_unique {a b x : Cat.{v, max u v}} {F G : a ⟶ b}
-    {η θ : F ⟶ G} (k : x ⟶ Cat.of (Equif η.toNatTrans θ.toNatTrans)) (h : x ⟶ a)
-    (H : h ◁ η = h ◁ θ) (hk : k ≫ (Equif.forget η.toNatTrans θ.toNatTrans).toCatHom = h) :
-    k = (Equif.liftFunctor h.toFunctor (congrArg Cat.Hom₂.toNatTrans H)).toCatHom := by
+theorem cat_equifier_lift_unique {a b x : Cat.{v, u}} {F G : a ⟶ b}
+    {η θ : F ⟶ G} (k : x ⟶ Cat.of (CategoryTheory.Equifier η.toNatTrans θ.toNatTrans)) (h : x ⟶ a)
+    (H : h ◁ η = h ◁ θ) (hk : k ≫
+        (CategoryTheory.Equifier.proj η.toNatTrans θ.toNatTrans).toCatHom = h) :
+    k = (CategoryTheory.Equifier.lift h.toFunctor (congrArg Cat.Hom₂.toNatTrans H)).toCatHom := by
   subst h
   cases k
   rfl
 
 /-- A parallel pair of natural transformations has a strict equifier in `CAT`: the underlying
-category is the full subcategory `Equif η θ`, which stays in `Cat.{v, max u v}`. The full
+category is the full subcategory `Equif η θ`, which stays in `Cat.{v, u}`. The full
 inclusion gives the lift of 2-cells. -/
-def catEquifier {a b : Cat.{v, max u v}} {F G : a ⟶ b} (η θ : F ⟶ G) : Equifier η θ where
-  pt := Cat.of (Equif η.toNatTrans θ.toNatTrans)
-  e := (Equif.forget η.toNatTrans θ.toNatTrans).toCatHom
+def catEquifier {a b : Cat.{v, u}} {F G : a ⟶ b} (η θ : F ⟶ G) : Equifier η θ where
+  pt := Cat.of (CategoryTheory.Equifier η.toNatTrans θ.toNatTrans)
+  e := (CategoryTheory.Equifier.proj η.toNatTrans θ.toNatTrans).toCatHom
   cond := Cat.Hom₂.ext (NatTrans.ext (funext fun x => x.property))
-  lift h H := (Equif.liftFunctor h.toFunctor (congrArg Cat.Hom₂.toNatTrans H)).toCatHom
+  lift h H := (CategoryTheory.Equifier.lift h.toFunctor (congrArg Cat.Hom₂.toNatTrans H)).toCatHom
   lift_e _ _ := rfl
   lift_uniq := cat_equifier_lift_unique
   full β :=
@@ -192,12 +198,12 @@ def catEquifier {a b : Cat.{v, max u v}} {F G : a ⟶ b} (η θ : F ⟶ G) : Equ
     ObjectProperty.hom_ext _ (congr_app (congrArg Cat.Hom₂.toNatTrans h) x)))
 
 /-- The apex of `catEquifier` is the full subcategory where the two transformations agree. -/
-lemma catEquifier_pt {a b : Cat.{v, max u v}} {F G : a ⟶ b} (η θ : F ⟶ G) :
-    (catEquifier η θ).pt = Cat.of (Equif η.toNatTrans θ.toNatTrans) := rfl
+lemma catEquifier_pt {a b : Cat.{v, u}} {F G : a ⟶ b} (η θ : F ⟶ G) :
+    (catEquifier η θ).pt = Cat.of (CategoryTheory.Equifier η.toNatTrans θ.toNatTrans) := rfl
 
 /-- The 1-cell out of `catEquifier` is the inclusion of the full subcategory. -/
-lemma catEquifier_e {a b : Cat.{v, max u v}} {F G : a ⟶ b} (η θ : F ⟶ G) :
-    (catEquifier η θ).e = (Equif.forget η.toNatTrans θ.toNatTrans).toCatHom := rfl
+lemma catEquifier_e {a b : Cat.{v, u}} {F G : a ⟶ b} (η θ : F ⟶ G) :
+    (catEquifier η θ).e = (CategoryTheory.Equifier.proj η.toNatTrans θ.toNatTrans).toCatHom := rfl
 
 /-- **`CAT` is PIE-complete_0**: `Cat.{v, max u v}` has products indexed by `Type`, inserters and
 equifiers, all strict (Remark 2.2 and Example 2.3 (1) of [forsman2026syntactic]). Instance search
@@ -219,11 +225,11 @@ example : (catHasChosenFinProducts : HasChosenFinProducts Cat.{v, max u v}) =
 
 /-- `catPIEComplete` at `Cat.{v, v}`: the same instance, for goals where instance search cannot
 solve `max ?u v = v` (for example `Cat.{u + 1, u + 1}`). -/
-instance catPIEComplete_self : PIEComplete.{0} Cat.{v, v} := catPIEComplete.{v, v}
+instance catPIECompleteSelf : PIEComplete.{0} Cat.{v, v} := catPIEComplete.{v, v}
 
 /-- `catPIEComplete` at `Cat.{v, v + 1}` (for example `Set = Type v`): the same instance, for
 goals where instance search cannot solve `max ?u v = v + 1`. -/
-instance catPIEComplete_succ : PIEComplete.{0} Cat.{v, v + 1} := catPIEComplete.{v + 1, v}
+instance catPIECompleteSucc : PIEComplete.{0} Cat.{v, v + 1} := catPIEComplete.{v + 1, v}
 
 /-- `CAT` (in universe `max s t`) has products of size `s`. Not an instance: an instance at a
 second size would compete with the products of `catPIEComplete` during instance search. -/

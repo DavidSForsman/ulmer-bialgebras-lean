@@ -1,6 +1,5 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -69,6 +68,6 @@ theorem isComonadic2_iff_monadic_co {a b : Obj} (g : a ⟶ b) :
         Monad.createsGSplitCoequalizersOfMonadic _ (Co.cell α) (Co.cell β)
       exact Co.postcompCreatesEqualizer x g α β
     exact (Comonad.comonadicOfCreatesFSplitEqualizers
-      ((Co.unadj (Obj := Obj) (f := g) (g := h) A).postcompAdj x)).eqv
+      (Bicategory.Adjunction.postcompAdj (Co.unadj (Obj := Obj) (f := g) (g := h) A) x)).eqv
 
 end UlmerBialgebras.Paper

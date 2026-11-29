@@ -1,15 +1,15 @@
 module
 
--- The Mathlib modules whose declarations this file uses, without those that another import
--- already brings.
+-- The Mathlib modules that this file uses. A module that another import already brings in
+-- is left out.
 public import Mathlib.CategoryTheory.Enriched.Ordinary.Basic
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 
 /-!
 # A Syntactic Approach to Ulmer's Bialgebras: Theorem A.5
 
-This file states results of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*,
-the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
+This file states results from D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*.
+The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
 
 ## What this file checks
 
@@ -17,32 +17,35 @@ the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
 
 ## How to read it
 
-* The definitions come first, in the order in which Lean needs them, grouped by topic:
-  each section heading says what the section defines. The statements come last, under
-  the heading *The statements*.
-* Each statement is proved by `sorry`. This is the format of a challenge: the
-  matching solution file proves the same statements, and Lean's Comparator checks
-  that it proves exactly these, with the axioms `propext`, `Quot.sound` and
-  `Classical.choice` only.
-* The docstring of each statement quotes the paper's statement, says how its notions are
-  read in Lean (*Reading*), and lists the differences from the paper (*Deviations*).
-* The other lemmas are stated with `sorry`: they are the properties that the definitions
-  need (the proof fields of a structure, the casts along `eqToHom`). They are not claims of
-  this file on their own: the solution file proves them, as part of the definitions.
-* Every notion used here and not defined here is Mathlib's.
+* The definitions come first, in the order that Lean needs them. They are grouped by
+  topic, and each section heading names the topic. The statements come last, under the
+  heading *The statements*.
+* Each statement is proved by `sorry`, because this file is a challenge. The matching
+  solution file proves the same statements. Lean's Comparator checks that it proves
+  exactly these statements, using only the axioms `propext`, `Quot.sound` and
+  `Classical.choice`.
+* The docstring of each statement states or quotes the paper's result. Its *Reading*
+  part, when present, says how the paper's notions are expressed in Lean, and its
+  *Deviations* part, when present, lists where the Lean statement differs from the paper.
+* A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
+  `references.bib` at the root of this repository.
+* Some other lemmas are also stated with `sorry`. They are properties that the definitions
+  need, such as the proof fields of a structure or the casts along `eqToHom`. They are not
+  results of this file. The solution file proves them as part of the definitions.
+* Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
 
-* Composition is diagrammatic: `f ≫ g` is g ∘ f and `F ⋙ G` is G ∘ F.
+* Composition is written in diagram order: `f ≫ g` is g ∘ f, and `F ⋙ G` is G ∘ F.
 * `k ◁ η` and `η ▷ k` are the whiskerings of a 2-cell `η` by a 1-cell `k`, on the left and on the
   right.
 * In `Cat`, `.toFunctor` views a 1-cell as a functor, and `.toCatHom` a functor as a 1-cell.
-* The `IsA…` predicates are about the hom-categories `K(a, -)` for `a ∈ A`; the `IsCalA…` ones also
-  ask for Kan extensions along 1-cells of `𝒜`.
+* The `IsA…` predicates are about the hom-categories `K(a, -)` for `a ∈ A`. The `IsCalA…` predicates
+  also require Kan extensions along the 1-cells of `𝒜`.
 * Universes: `Bicategory.{w, v}` on `Type u` has objects in `u`, 1-cells in `v` and 2-cells in `w`;
   `[Category.{v} C]` on `C : Type u` has objects in `u` and morphisms in `v`.
-* `appendix_local_density`, named in a *Reading*, is a statement of the formalization's full
-  challenge (the development repository's `Challenge/`) that this file does not include.
+* `appendix_linear_biDense`, named in a *Reading*, is a statement of the formalization's full
+  challenge that this file does not include.
 -/
 
 set_option autoImplicit false
@@ -177,9 +180,6 @@ are `eqToIso`. -/
   whisker_exchange η θ := (D.interchange η θ).symm
   pentagon {_ _ _ _ _} f g h i := toBicategory_pentagon D f g h i
   triangle {_ _ _} f g := toBicategory_triangle D f g
-
-/-- A presented strict 2-category is a strict bicategory. -/
-theorem strict : @Bicategory.Strict Obj D.toBicategory := sorry
 end TwoCategoryData
 end UlmerBialgebras
 end
@@ -461,10 +461,6 @@ abbrev vCatTwoCategoryData : TwoCategoryData (VCat.{w, v, u} V) where
 /-- The bicategory structure on enriched ordinary categories. -/
 instance vCatBicategory : CategoryTheory.Bicategory (VCat.{w, v, u} V) :=
   (vCatTwoCategoryData (V := V)).toBicategory
-
-/-- Enriched ordinary categories form a strict 2-category. -/
-instance vCatTwoCategory : CategoryTheory.Bicategory.Strict (VCat.{w, v, u} V) :=
-  (vCatTwoCategoryData (V := V)).strict
 end UlmerBialgebras
 end
 
@@ -638,9 +634,11 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
-
 /-! ### Pre- and post-composition functors -/
+
+section Composition
+
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- Pre-composition with `f : x ⟶ y` as a functor `K(y, c) ⥤ K(x, c)`. -/
 @[simps, implicit_reducible]
@@ -661,6 +659,7 @@ def postcompNat (x : Obj) {a b : Obj} {f g : a ⟶ b} (η : f ⟶ g) :
     postcomp x f ⟶ postcomp x g where
   app h := h ◁ η
   naturality _ _ α := Eq.symm <| Bicategory.whisker_exchange α η
+end Composition
 end UlmerBialgebras
 end
 
@@ -675,7 +674,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ### Families of 2-cells -/
 
@@ -690,8 +689,7 @@ structure ACellFamily (A : ObjectProperty Obj) {c d : Obj} (p q : c ⟶ d) where
   app : ∀ ⦃x : Obj⦄, A x → (postcomp x p ⟶ postcomp x q)
   /-- Compatibility with pre-composition. -/
   naturality : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ c),
-    u ◁ ((app hy).app k)
-      = eqToHom (Category.assoc u k p).symm ≫ (app hx).app (u ≫ k) ≫ eqToHom (Category.assoc u k q)
+    u ◁ ((app hy).app k) = (α_ u k p).inv ≫ (app hx).app (u ≫ k) ≫ (α_ u k q).hom
 
 /-- **The local half of density**: a 2-cell of `K` is the same thing as a compatible family
 of 2-cells on the `A`-representables. -/
@@ -715,17 +713,15 @@ structure AHomFamily (A : ObjectProperty Obj) (d c : Obj) where
   /-- The comparison isomorphism for pre-composition along `u : x ⟶ y`. -/
   nat : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y),
     precomp u d ⋙ fn hx ≅ fn hy ⋙ precomp u c
-  /-- The comparison for an identity is the identity. -/
+  /-- The comparison for an identity is the left unitor. -/
   nat_id : ∀ ⦃x : Obj⦄ (hx : A x) (k : x ⟶ d),
-    (nat hx hx (𝟙 x)).hom.app k
-      = eqToHom (by simp only [Functor.comp_obj, precomp_obj, Category.id_comp])
+    (nat hx hx (𝟙 x)).hom.app k = (fn hx).map (λ_ k).hom ≫ (λ_ ((fn hx).obj k)).inv
   /-- The comparisons compose. -/
   nat_comp : ∀ ⦃x y z : Obj⦄ (hx : A x) (hy : A y) (hz : A z) (u : x ⟶ y) (v : y ⟶ z)
       (k : z ⟶ d),
     (nat hx hz (u ≫ v)).hom.app k
-      = eqToHom (by simp only [Functor.comp_obj, precomp_obj, Category.assoc]) ≫
-          (nat hx hy u).hom.app (v ≫ k) ≫
-          (u ◁ (nat hy hz v).hom.app k) ≫ eqToHom (Category.assoc u v ((fn hz).obj k)).symm
+      = (fn hx).map (α_ u v k).hom ≫ (nat hx hy u).hom.app (v ≫ k) ≫
+          (u ◁ (nat hy hz v).hom.app k) ≫ (α_ u v ((fn hz).obj k)).inv
 
 namespace AHomFamily
 
@@ -740,10 +736,12 @@ structure Representation (G : AHomFamily A d c) where
   /-- The comparison is compatible with the pseudonaturality isomorphisms. -/
   iso_nat : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ d),
     (iso hx).hom.app (u ≫ k) ≫ (G.nat hx hy u).hom.app k
-      = eqToHom (Category.assoc u k g) ≫ (u ◁ (iso hy).hom.app k)
+      = (α_ u k g).hom ≫ (u ◁ (iso hy).hom.app k)
 end AHomFamily
 end UlmerBialgebras
 end
+
+/-! ## Section 7: bi-dense classes and `A`-relative notions -/
 
 section
 open scoped CategoryTheory.Bicategory
@@ -754,14 +752,14 @@ namespace UlmerBialgebras.Paper
 
 open CategoryTheory Limits
 
-/-! ## Definition 7.1: bi-density -/
+/-! ### Definition 7.1: bi-density -/
 
 section BiDense
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-/-- A pseudonatural transformation `K(-, d)|_{A^op} ⟹ K(-, c)|_{A^op}` between restricted
-representables, as a 2-functor on the full sub-2-category spanned by `A`: an
+/-- A pseudonatural transformation `K(-, d)|_{A^op} ⟹ K(-, c)|_{A^op}` between the
+representables restricted to the full sub-2-category spanned by `A`, written out componentwise: an
 `UlmerBialgebras.AHomFamily` (components and pseudonaturality isomorphisms for 1-cells, with the
 unit and cocycle conditions) whose pseudonaturality isomorphisms are moreover natural in the
 2-cells of `A`. -/
@@ -892,9 +890,9 @@ paper's
 def threeVCat (Z : MonoidalInitial V) (x y : V) : VCat.{w, v, u} V :=
   VCat.of (ForgetEnrichment V (ThreeObj.{w, v, u} Z x y))
 
-/-- The exact class of the first three linear probes (Definition A.4 of [forsman2026syntactic]; the
-class `A` of Theorem A.5),
-expressed in the existing library's tensor-order convention. -/
+/-- The class `A` of Theorem A.5 ([forsman2026syntactic]): the point `unitVCat V`, the arrows
+`arrowVCat Z x` and the three-object linear categories `threeVCat Z x y` (Definition A.4), in the
+library's tensor order. -/
 def IsLinearProbe (Z : MonoidalInitial V) (A : VCat.{w, v, u} V) : Prop :=
   A = unitVCat.{w, v, u} V ∨
     (∃ x : V, A = arrowVCat.{w, v, u} Z x) ∨
@@ -936,7 +934,7 @@ abbrev IsPaperLinearProbe (Z : MonoidalInitial V) (A : PaperVCat.{w, v, u} V) : 
 end UlmerBialgebras.Paper.Appendix
 end
 
-/-! ## The statements: Appendix A: Lemma A.3, Definition A.4 and Theorem A.5 -/
+/-! ## The statements: Appendix A -/
 
 section
 universe w v u
@@ -965,15 +963,14 @@ is bi-dense in the $2$-category $\K \coloneqq \V\text{-}\CAT$.
 * class $A \coloneqq \{\mathbf{1}, \mathbf{2}_x, \mathbf{3}_{x,y}\}$ ↦
   `Appendix.IsPaperLinearProbe Z`.
 * bi-dense in $\K$ ↦ `IsBiDense (Appendix.IsPaperLinearProbe Z)`.
-* the carrier universe stays `max u w` (chosen by the author): the proof identifies the carrier of
-  a `V`-category with its hom-category from the unit `V`-category, in `Type (max u w)`.
-  The local density statement `appendix_local_density` takes carriers in any `Type u`.
+* the carriers of the `V`-categories are in `Type (max u w)`. The bi-density statement
+  `appendix_linear_biDense` takes carriers in any `Type u`.
 
 **Deviations.**
-- different (size): the 2-category `V-CAT` is that of the `V`-categories with objects in
-  `Type (max u w)`, at least the universe `Type w` of `V`'s morphisms; a `V`-category with smaller
-  objects is isomorphic, through `ULift`, to one of them. The proof identifies the objects of a
-  `V`-category with the `V`-functors out of the unit `V`-category, which live in `Type (max u w)`.
+- size: the 2-category `V-CAT` is that of the `V`-categories with objects in
+  `Type (max u w)`, at least the universe `Type w` of `V`'s morphisms (the author's choice).
+  `appendix_linear_biDense` lifts this restriction: it states the bi-density for carriers in any
+  `Type u`, and this statement is its case `u := max u w`.
 -/
 theorem appendix_biDense (Z : MonoidalInitial V) :
     IsBiDense (Obj := Appendix.PaperVCat.{w, v, max u w} V)

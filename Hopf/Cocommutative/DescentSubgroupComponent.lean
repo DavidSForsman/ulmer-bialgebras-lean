@@ -49,7 +49,7 @@ theorem map_antipode_glComponent (d : GroupLike k H) :
     Submodule.map (antipode k : H →ₗ[k] H) (glComponent d) ≤ glComponent d⁻¹ := by
   have hcomul : _root_.TensorProduct.map (antipode k : H →ₗ[k] H) (antipode k : H →ₗ[k] H)
       ∘ₗ (comul : H →ₗ[k] H ⊗[k] H) = comul ∘ₗ (antipode k : H →ₗ[k] H) :=
-    (HopfAlgebra.Cocommutative.comul_comp_antipode_of_isCocomm (k := k) (H := H)).symm
+    (HopfAlgebra.comul_comp_antipode_of_isCocomm (k := k) (H := H)).symm
   refine le_trans (map_irrComponent_le hcomul _) (le_of_eq ?_)
   congr 1
   rw [Submodule.map_span]

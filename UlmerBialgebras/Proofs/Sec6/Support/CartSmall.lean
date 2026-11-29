@@ -54,8 +54,8 @@ def cartSmallIsTerminal : IsTerminal (𝟙_ (CartSmall.{w} B)) :=
 /-! The transported structure of `CartSmall B`, on the underlying morphisms of `B`. -/
 
 /-- Composition in `CartSmall B` is composition in `B`. -/
-@[simp] lemma cartSmall_comp_down {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
-    {X Y Z : CartSmall.{w} C} (f : X ⟶ Y) (g : Y ⟶ Z) : (f ≫ g).down = f.down ≫ g.down := rfl
+@[simp] lemma cartSmall_comp_down {C : Type u} [Category.{v} C] {X Y Z : CartSmall.{w} C}
+    (f : X ⟶ Y) (g : Y ⟶ Z) : (f ≫ g).down = f.down ≫ g.down := rfl
 
 /-- Left whiskering in `CartSmall B` is left whiskering in `B`. -/
 @[simp] lemma cartSmall_whiskerLeft_down (X : CartSmall.{w} B) {Y Z : CartSmall.{w} B}

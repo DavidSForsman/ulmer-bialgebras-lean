@@ -1,14 +1,18 @@
 module
 
-public import UlmerBialgebras.Proofs.Sec5.LaxNatLeftAdjoint
-public import UlmerBialgebras.Proofs.Sec5.ExtrasDoctrinal
-public import UlmerBialgebras.Proofs.Sec3.Sec3Ex
+public import UlmerBialgebras.Proofs.Sec5.ExtrasDoctrinalBicat
+public import UlmerBialgebras.Proofs.Sec5.BiDenseBridge
+public import UlmerBialgebras.Proofs.Sec5.MateNat
+public import UlmerBialgebras.Density.ACotensorAdjoint
 public import UlmerBialgebras.Models.CatPIE
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
+public import Mathlib.CategoryTheory.Bicategory.FunctorBicategory.Pseudo
 
 /-!
-# The compatible family of left adjoints, through `laxNat_adjunction`
+# The compatible family of left adjoints, through `laxTrans_adjunction`
 
-The local data of Theorem 7.4 lifts to a lax transformation. This file shows how.
+The local data of Theorem 7.4 lifts to a lax transformation. This file shows how, in any
+bicategory `K`.
 
 Take `g : d ⟶ c` such that every `K(x, g)`, `x ∈ A`, is a right adjoint, and the mates of the
 left adjoints are invertible. Their invertibility is the paper's oplax-comparison hom-set
@@ -16,13 +20,21 @@ argument (`leftMateHomEquiv`, `leftMateHomEquiv_apply`): the right Kan extension
 local adjunction at the codomain, preservation of the Kan extension, and the local adjunction
 at the domain supply four bijections. Here cotensor universality is precisely the right Kan
 extension universal property.
-Then `laxNat_adjunction` (Houston, Proposition 2.35) lifts the adjunctions `L_x ⊣ K(x, g)` of
-the local data to an adjunction `τ ⊣ K(−, g)` of lax transformations between the hom 2-functors
-on `𝒜ᵒᵖ`. The coherence of `τ` is the pseudonaturality of the family `(L_x)`, which yields the
-`ALeftAdjointFamily` of the proof of Theorem 7.4.
+
+Then `laxTrans_adjunction` (Houston, Proposition 2.35, in Mathlib's notions) lifts the
+adjunctions `L_x ⊣ K(x, g)` of the local data to an adjunction `τ ⊣ K(−, g)` of lax
+transformations between the restricted representables `K(ι−, c)` and `K(ι−, d)` on the full
+sub-bicategory spanned by `A`. The naturality cells of `τ` are the inverse mates, so `τ` is a
+strong transformation, and its coherence is the pseudonaturality of the family `(L_x)`, which
+yields the `ALeftAdjointFamily` of the proof of Theorem 7.4.
 
 ## Main results
 
+* `UlmerBialgebras.Paper.strongTransToLax`, `UlmerBialgebras.Paper.laxTransToStrong`: a strong
+  transformation of pseudofunctors as a lax one, and a lax one with invertible naturality cells
+  as a strong one.
+* `UlmerBialgebras.Paper.mate_postcompLax_app`: the mates of `K(−, g)` are the comparisons of the
+  left adjoints.
 * `UlmerBialgebras.Paper.nonempty_aLeftAdjointFamily`: under these hypotheses, the left adjoints
   form a compatible family of left adjoints.
 
@@ -41,21 +53,56 @@ universe w v u
 
 namespace UlmerBialgebras.Paper
 
-open CategoryTheory Bicategory TwoFun
+open CategoryTheory Bicategory Opposite BiDenseBridge Pseudofunctor StrongTrans
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
-variable {A : ObjectProperty Obj} {c d : Obj} {g : d ⟶ c}
+/-! ## Strong and lax transformations of pseudofunctors -/
 
-/-- The components of the inverse of an invertible 2-cell of `Cat` are the inverses of its
-components. -/
-lemma cat_inv_app {X Y : Cat.{w, v}} {F G : X ⟶ Y} (α : F ⟶ G) [IsIso α] (x : X) :
-    (inv α).toNatTrans.app x ≫ α.toNatTrans.app x = 𝟙 _ :=
-  congr(($(IsIso.inv_hom_id α)).toNatTrans.app x)
+section StrongLax
 
-/-- The components of an invertible 2-cell of `Cat`, followed by those of its inverse. -/
-lemma cat_hom_inv_app {X Y : Cat.{w, v}} {F G : X ⟶ Y} (α : F ⟶ G) [IsIso α] (x : X) :
-    α.toNatTrans.app x ≫ (inv α).toNatTrans.app x = 𝟙 _ :=
-  congr(($(IsIso.hom_inv_id α)).toNatTrans.app x)
+variable {B : Type*} [Bicategory B] {C : Type*} [Bicategory C] {F G : Pseudofunctor B C}
+
+/-- A strong transformation of pseudofunctors, as a lax transformation: its naturality cells are
+the inverses of the strong naturality isomorphisms. -/
+def strongTransToLax (η : Pseudofunctor.StrongTrans F G) : Lax.LaxTrans F.toLax G.toLax where
+  app := η.app
+  naturality f := (η.naturality f).inv
+  naturality_naturality θ := by
+    rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
+    exact η.naturality_naturality θ
+  naturality_id a := by
+    simp only [Pseudofunctor.toLax_mapId]
+    rw [Iso.comp_inv_eq, ← cancel_mono (η.app a ◁ (G.mapId a).hom), Category.assoc,
+      Category.assoc, η.naturality_id a]
+    simp
+  naturality_comp f g := by
+    simp only [Pseudofunctor.toLax_mapComp]
+    rw [Iso.comp_inv_eq, ← cancel_mono (η.app _ ◁ (G.mapComp f g).hom)]
+    simp
+
+/-- A lax transformation of pseudofunctors with invertible naturality cells, as a strong
+transformation: its naturality isomorphisms are the inverses of the lax naturality cells. -/
+noncomputable def laxTransToStrong (τ : Lax.LaxTrans F.toLax G.toLax)
+    [∀ {a b : B} (f : a ⟶ b), IsIso (τ.naturality f)] : Pseudofunctor.StrongTrans F G where
+  app := τ.app
+  naturality f := (asIso (τ.naturality f)).symm
+  naturality_naturality η := by
+    simp only [Iso.symm_hom, asIso_inv]
+    rw [IsIso.comp_inv_eq, Category.assoc, IsIso.eq_inv_comp]
+    exact τ.naturality_naturality η
+  naturality_id a := by
+    have h := τ.naturality_id a
+    simp only [Pseudofunctor.toLax_mapId] at h
+    simp only [Iso.symm_hom, asIso_inv]
+    rw [IsIso.inv_comp_eq, ← cancel_epi (τ.app a ◁ (G.mapId a).inv), reassoc_of% h]
+    simp
+  naturality_comp f g := by
+    have h := τ.naturality_comp f g
+    simp only [Pseudofunctor.toLax_mapComp] at h
+    simp only [Iso.symm_hom, asIso_inv]
+    rw [IsIso.inv_comp_eq, ← cancel_epi (τ.app _ ◁ (G.mapComp f g).inv), reassoc_of% h]
+    simp
+
+end StrongLax
 
 /-- A 2-cell of `Cat` whose components are invertible is invertible. -/
 lemma cat_isIso_of_app {X Y : Cat.{w, v}} {F G : X ⟶ Y} (α : F ⟶ G)
@@ -63,138 +110,77 @@ lemma cat_isIso_of_app {X Y : Cat.{w, v}} {F G : X ⟶ Y} (α : F ⟶ G)
   have : IsIso α.toNatTrans := NatIso.isIso_of_isIso_app _
   exact ⟨⟨⟨inv α.toNatTrans⟩, by ext x; simp, by ext x; simp⟩⟩
 
-/-- A morphism with a left inverse `m` agrees with every right inverse of `m`. -/
-lemma eq_of_left_inverse {C : Type*} [Category C] {X Y : C} {l r : X ⟶ Y} {m : Y ⟶ X}
-    (h₁ : m ≫ l = 𝟙 Y) (h₂ : r ≫ m = 𝟙 X) : l = r := by
-  calc l = (r ≫ m) ≫ l := by rw [h₂, Category.id_comp]
-    _ = r := by rw [Category.assoc, h₁, Category.comp_id]
+/-! ## Post-composition with `g` and its local left adjoints -/
 
-/-- **The composition law of a lax transformation into `Cat`, in components.** -/
-lemma laxNat_nat_comp_app {B : Type*} [Bicategory B] [Bicategory.Strict B]
-    {F G : StrictTwoFunctor Cat.{w, v} B} (τ : LaxNat F G) {a b c : B} (f : a ⟶ b) (f' : b ⟶ c)
-    (k : F.obj a) :
-    (τ.nat (f ≫ f')).toNatTrans.app k =
-      eqToHom (by rw [G.map_comp]; rfl) ≫ (G.map f').toFunctor.map ((τ.nat f).toNatTrans.app k) ≫
-        (τ.nat f').toNatTrans.app ((F.map f).toFunctor.obj k) ≫
-          eqToHom (by rw [F.map_comp]; rfl) := by
-  rw [τ.nat_comp]
-  simp
+variable {Obj : Type u} [Bicategory.{w, v} Obj] {A : ObjectProperty Obj}
+  {c d : AsBicat Obj} {g : d ⟶ c}
 
-/-- Composition coherence of `leftMateApp` deduced from the inverse lax natural
-transformation `τ` of `postcompLaxNat A g`. -/
-private lemma leftMateApp_comp_of_laxNat
-    (hrep : ∀ ⦃x : Obj⦄, A x → (postcomp x g).IsRightAdjoint)
-    (nat : ∀ {a b : FullSubOp A} (f : a ⟶ b),
-      homLeftAdj hrep a ≫ (homTwoFunctor A d).map f ⟶ (homTwoFunctor A c).map f ≫ homLeftAdj hrep b)
-    (hinv : ∀ {x y : FullSubOp A} (f : x ⟶ y) (k : FullSubOp.pt x ⟶ c),
-      (nat f).toNatTrans.app k ≫ leftMateApp (repLeftAdjunction hrep (FullSubOp.prop y))
-        (repLeftAdjunction hrep (FullSubOp.prop x)) (FullSubOp.hom f) k = 𝟙 _)
-    (hinv₂ : ∀ {x y : FullSubOp A} (f : x ⟶ y) (k : FullSubOp.pt x ⟶ c),
-      leftMateApp (repLeftAdjunction hrep (FullSubOp.prop y))
-        (repLeftAdjunction hrep (FullSubOp.prop x)) (FullSubOp.hom f) k ≫
-          (nat f).toNatTrans.app k = 𝟙 _)
-    {x y z : FullSubOp A} (f : x ⟶ y) (f' : y ⟶ z) (k : FullSubOp.pt x ⟶ c)
-    (h₂ : (nat (f ≫ f')).toNatTrans.app k = eqToHom (Category.assoc _ _ _) ≫
-      FullSubOp.hom f' ◁ (nat f).toNatTrans.app k ≫
-        (nat f').toNatTrans.app (FullSubOp.hom f ≫ k) ≫
-          eqToHom (congrArg (repLeftAdjoint hrep (FullSubOp.prop z)).obj
-            (Category.assoc _ _ _).symm)) :
-    leftMateApp (repLeftAdjunction hrep (FullSubOp.prop z))
-        (repLeftAdjunction hrep (FullSubOp.prop x)) (FullSubOp.hom f' ≫ FullSubOp.hom f) k =
-      eqToHom (by simp only [Category.assoc]) ≫
-        leftMateApp (repLeftAdjunction hrep (FullSubOp.prop z))
-          (repLeftAdjunction hrep (FullSubOp.prop y)) (FullSubOp.hom f')
-          (FullSubOp.hom f ≫ k) ≫
-        (FullSubOp.hom f' ◁ leftMateApp (repLeftAdjunction hrep (FullSubOp.prop y))
-          (repLeftAdjunction hrep (FullSubOp.prop x)) (FullSubOp.hom f) k) ≫
-        eqToHom (Category.assoc _ _ _).symm := by
-  refine eq_of_left_inverse (hinv (f ≫ f') k) ?_
-  rw [h₂]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  have hw : FullSubOp.hom f' ◁ leftMateApp (repLeftAdjunction hrep (FullSubOp.prop y))
-      (repLeftAdjunction hrep (FullSubOp.prop x)) (FullSubOp.hom f) k ≫
-        FullSubOp.hom f' ◁ (nat f).toNatTrans.app k = 𝟙 _ :=
-    (Bicategory.whiskerLeft_comp _ _ _).symm.trans
-      (congr(FullSubOp.hom f' ◁ $(hinv₂ f k)).trans (Bicategory.whiskerLeft_id _ _))
-  rw [reassoc_of% hw]
-  exact (eqToHom _ ≫= ((_ ≫= Category.id_comp _).trans
-    ((Category.assoc _ _ _).symm.trans
-      ((hinv₂ f' (FullSubOp.hom f ≫ k) =≫ eqToHom _).trans
-        (Category.id_comp _))))).trans ((eqToHom_trans _ _).trans (eqToHom_refl _ _))
+variable (A g) in
+/-- Post-composition with `g`, `K(−, g) : K(ι−, d) ⇒ K(ι−, c)`, as a lax transformation of the
+restricted representables. -/
+noncomputable abbrev postcompLax : Lax.LaxTrans (R A d).toLax (R A c).toLax :=
+  strongTransToLax ((Φ A d c).obj g)
 
-/-- Identity coherence for `leftMateApp` deduced from a lax natural transformation. -/
-private lemma leftMateApp_id_of_laxNat
-    (hrep : ∀ ⦃x : Obj⦄, A x → (postcomp x g).IsRightAdjoint)
-    (nat : ∀ {a b : FullSubOp A} (f : a ⟶ b),
-      homLeftAdj hrep a ≫ (homTwoFunctor A d).map f ⟶ (homTwoFunctor A c).map f ≫ homLeftAdj hrep b)
-    (hinv : ∀ {x y : FullSubOp A} (f : x ⟶ y) (k : FullSubOp.pt x ⟶ c),
-      (nat f).toNatTrans.app k ≫ leftMateApp (repLeftAdjunction hrep (FullSubOp.prop y))
-        (repLeftAdjunction hrep (FullSubOp.prop x)) (FullSubOp.hom f) k = 𝟙 _)
-    (x : FullSubOp A) (k : FullSubOp.pt x ⟶ c)
-    {p : homLeftAdj hrep x ≫ (homTwoFunctor A d).map (𝟙 x) =
-      (homTwoFunctor A c).map (𝟙 x) ≫ homLeftAdj hrep x}
-    (nat_id : nat (𝟙 x) = eqToHom p) :
-    leftMateApp (repLeftAdjunction hrep (FullSubOp.prop x))
-        (repLeftAdjunction hrep (FullSubOp.prop x)) (𝟙 (FullSubOp.pt x)) k =
-      eqToHom (by simp only [Category.id_comp]) := by
-  have hX := congr(($nat_id).toNatTrans.app k).trans (Cat.eqToHom_app _ _ _ _)
-  refine eq_of_left_inverse (hinv (𝟙 x) k) ?_
-  exact (eqToHom _ ≫= hX).trans ((eqToHom_trans _ _).trans (eqToHom_refl _ _))
+variable (hrep : ∀ ⦃x : Obj⦄, A x → (postcomp x g).IsRightAdjoint)
+
+/-- The chosen left adjoint `L_x` of `K(x, g)`, as a 1-cell of `Cat`. -/
+noncomputable abbrev repLeftAdjCat (a : (FullSubBicat A)ᵒᵖ) : (R A c).obj a ⟶ (R A d).obj a :=
+  (repLeftAdjoint hrep a.unop.2).toCatHom
+
+/-- The adjunction `L_x ⊣ K(x, g)` in `Cat`. -/
+noncomputable def repAdjCat (a : (FullSubBicat A)ᵒᵖ) :
+    Bicategory.Adjunction (repLeftAdjCat hrep a) ((postcompLax A g).app a) :=
+  (repLeftAdjunction hrep a.unop.2 : _ ⊣ ((postcompLax A g).app a).toFunctor).toCat
+
+/-- **The mates of `K(−, g)` are the comparisons of the left adjoints**: the component at `k` of
+the mate of the naturality cell of `K(−, g)` at `f : a ⟶ b` is `leftMateApp`. -/
+lemma mate_postcompLax_app {a b : (FullSubBicat A)ᵒᵖ} (f : a ⟶ b) (k : (a.unop.1 : Obj) ⟶ c) :
+    ((Bicategory.mateEquiv (repAdjCat hrep a) (repAdjCat hrep b)).symm
+        ((postcompLax A g).naturality f)).toNatTrans.app k =
+      leftMateApp (repLeftAdjunction hrep b.unop.2) (repLeftAdjunction hrep a.unop.2)
+        f.unop.hom k := by
+  apply leftMateApp_uniq
+  have h := congr(($(unit_mateEquiv_symm (repAdjCat hrep a) (repAdjCat hrep b)
+    ((postcompLax A g).naturality f))).toNatTrans.app k)
+  simp only [AsBicat.leftUnitor_inv, AsBicat.rightUnitor_inv, AsBicat.associator_hom,
+    AsBicat.associator_inv, eqToHom_refl, Category.id_comp, Category.comp_id] at h
+  simp only [Cat.Hom.toNatTrans_comp, Cat.whiskerRight_toNatTrans, Cat.whiskerLeft_toNatTrans,
+    toLax_toPrelaxFunctor, Cat.Hom.comp_toFunctor, Functor.toCatHom_toFunctor] at h
+  exact h.symm
 
 /-- **The local adjunctions lift to a compatible family of left adjoints**, through
-`laxNat_adjunction`. -/
-theorem nonempty_aLeftAdjointFamily
-    (hrep : ∀ ⦃x : Obj⦄, A x → (postcomp x g).IsRightAdjoint) (hd : IsACotensored A d)
-    (hg : RespectsACotensors A g) : Nonempty (ALeftAdjointFamily A g) := by
-  -- The mates of the naturality cells of `postcompLaxNat` are invertible (`hd`, `hg`), so the
-  -- lax adjunction gives a lax transformation `τ` of left adjoints with the inverse cells.
-  have : ∀ {x y : FullSubOp A} (f : x ⟶ y), IsIso
-      ((Bicategory.mateEquiv (homAdj hrep x) (homAdj hrep y)).symm
-        ((postcompLaxNat A g).nat f)) := fun {x y} f =>
-    cat_isIso_of_app _ fun k => (mate_postcompLaxNat_app hrep f k).symm ▸
-      isIso_leftMateApp _ _ (FullSubOp.prop y) (FullSubOp.prop x) hd hg k
-  obtain ⟨e, he, he', -⟩ := ex_3_12_lax (homTwoFunctor A d) (homTwoFunctor A c)
-  obtain ⟨e', he₂, he₂', -⟩ := ex_3_12_lax (homTwoFunctor A c) (homTwoFunctor A d)
+`laxTrans_adjunction`. -/
+theorem nonempty_aLeftAdjointFamily (hrep : ∀ ⦃x : Obj⦄, A x → (postcomp x g).IsRightAdjoint)
+    (hd : IsACotensored A d) (hg : RespectsACotensors A g) : Nonempty (ALeftAdjointFamily A g) := by
+  -- The mates of the naturality cells of `K(−, g)` are invertible (`hd`, `hg`), so the lax
+  -- adjunction gives a lax transformation `τ` of left adjoints with the inverse cells.
+  have : ∀ {a b : (FullSubBicat A)ᵒᵖ} (f : a ⟶ b), IsIso
+      ((Bicategory.mateEquiv (repAdjCat hrep a) (repAdjCat hrep b)).symm
+        ((postcompLax A g).naturality f)) := fun {a b} f =>
+    cat_isIso_of_app _ fun k => (mate_postcompLax_app hrep f k).symm ▸
+      isIso_leftMateApp _ _ b.unop.2 a.unop.2 hd hg k
   obtain ⟨τ, happ, hnat, -⟩ :=
-    laxNat_adjunction (postcompLaxNat A g) (homLeftAdj hrep) (homAdj hrep) e he he' e' he₂ he₂'
+    laxTrans_adjunction (postcompLax A g) (repLeftAdjCat hrep) (repAdjCat hrep)
   revert happ hnat
-  obtain ⟨app, nat, nat_cell, nat_comp, nat_id⟩ := τ
+  obtain ⟨app, nat, nat_nat, nat_id, nat_comp⟩ := τ
   intro happ hnat
-  obtain rfl : app = homLeftAdj hrep := funext happ
-  replace hnat : ∀ {x y : FullSubOp A} (f : x ⟶ y), nat f =
-      inv ((Bicategory.mateEquiv (homAdj hrep x) (homAdj hrep y)).symm
-        ((postcompLaxNat A g).nat f)) := fun f => eq_of_heq (hnat f)
-  have hinv : ∀ {x y : FullSubOp A} (f : x ⟶ y) (k : FullSubOp.pt x ⟶ c),
-      (nat f).toNatTrans.app k ≫ leftMateApp (repLeftAdjunction hrep (FullSubOp.prop y))
-        (repLeftAdjunction hrep (FullSubOp.prop x)) (FullSubOp.hom f) k = 𝟙 _ := fun f k => by
-    have h := cat_inv_app ((Bicategory.mateEquiv (homAdj hrep _ ) (homAdj hrep _)).symm
-      ((postcompLaxNat A g).nat f)) k
-    rwa [← hnat, mate_postcompLaxNat_app] at h
-  have hinv₂ : ∀ {x y : FullSubOp A} (f : x ⟶ y) (k : FullSubOp.pt x ⟶ c),
-      leftMateApp (repLeftAdjunction hrep (FullSubOp.prop y))
-        (repLeftAdjunction hrep (FullSubOp.prop x)) (FullSubOp.hom f) k ≫
-          (nat f).toNatTrans.app k = 𝟙 _ := fun f k => by
-    have h := cat_hom_inv_app ((Bicategory.mateEquiv (homAdj hrep _) (homAdj hrep _)).symm
-      ((postcompLaxNat A g).nat f)) k
-    rwa [← hnat, mate_postcompLaxNat_app] at h
-  -- Read off the family: the left adjoints, their mate isomorphisms, and the coherence of `τ`.
-  let pt : ∀ ⦃x : Obj⦄, A x → FullSubOp A := fun x hx => Opposite.op (show FullSub A from ⟨x, hx⟩)
-  let op₁ : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y), (x ⟶ y) → (pt hy ⟶ pt hx) :=
-    fun _ _ _ _ u => Quiver.Hom.op (InducedBicategory.mkHom u)
-  exact ⟨{
-    fn := repLeftAdjoint hrep
-    nat := fun _ _ hx hy r => leftMateIso hrep hd hg hx hy r
-    nat_id := fun x hx k => by
-      rw [leftMateIso_hom_app]
-      exact leftMateApp_id_of_laxNat hrep nat hinv (pt hx) k (nat_id (pt hx))
-    nat_comp := fun x y z hx hy hz u v k => by
-      rw [leftMateIso_hom_app, leftMateIso_hom_app, leftMateIso_hom_app]
-      exact leftMateApp_comp_of_laxNat hrep nat hinv hinv₂ (op₁ hy hz v) (op₁ hx hy u) k
-        (laxNat_nat_comp_app ⟨homLeftAdj hrep, nat, nat_cell, nat_comp, nat_id⟩
-          (op₁ hy hz v) (op₁ hx hy u) k)
-    adj := fun _ hx => repLeftAdjunction hrep hx
-    unit_nat := fun x y hx hy u k => by
-      rw [leftMateIso_hom_app]
-      exact leftMateApp_unit (repLeftAdjunction hrep hx) (repLeftAdjunction hrep hy) k }⟩
+  obtain rfl : app = repLeftAdjCat hrep := funext happ
+  replace hnat : ∀ {a b : (FullSubBicat A)ᵒᵖ} (f : a ⟶ b), nat f =
+      inv ((Bicategory.mateEquiv (repAdjCat hrep a) (repAdjCat hrep b)).symm
+        ((postcompLax A g).naturality f)) := fun f => eq_of_heq (hnat f)
+  have : ∀ {a b : (FullSubBicat A)ᵒᵖ} (f : a ⟶ b), IsIso (nat f) := fun f => by
+    rw [hnat f]
+    infer_instance
+  -- `τ` is a strong transformation, and so a pseudonatural family, whose comparisons are the
+  -- mates; their compatibility with the units is the defining property of the mates.
+  let P := ofStrongTrans (laxTransToStrong ⟨repLeftAdjCat hrep, nat, nat_nat, nat_id, nat_comp⟩)
+  refine ⟨⟨P.toAHomFamily, fun x hx => repLeftAdjunction hrep hx, fun x y hx hy u k => ?_⟩⟩
+  have hm : (P.nat hx hy u).hom.app k =
+      leftMateApp (repLeftAdjunction hrep hx) (repLeftAdjunction hrep hy) u k := by
+    have h0 : (P.nat hx hy u).hom.app k = (inv (nat (hm hx hy u).op)).toNatTrans.app k := rfl
+    simp only [h0, hnat, IsIso.inv_inv]
+    exact mate_postcompLax_app hrep (hm hx hy u).op k
+  rw [hm]
+  exact leftMateApp_unit (repLeftAdjunction hrep hx) (repLeftAdjunction hrep hy) k
 
 end UlmerBialgebras.Paper

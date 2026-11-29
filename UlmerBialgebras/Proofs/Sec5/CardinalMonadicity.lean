@@ -1,7 +1,9 @@
 module
 
 public import Foundations.CategoryTheory.Presentable.StrongGeneratorAdjunction
-public import UlmerBialgebras.Basic.AccInsEq
+public import Foundations.CategoryTheory.Presentable.Inserter
+public import Foundations.CategoryTheory.Presentable.Equifier
+public import UlmerBialgebras.Basic.InsEqCat
 public import UlmerBialgebras.Proofs.Sec5.Sec7Sharp
 public import UlmerBialgebras.Proofs.Sec5.EquifJointEpi
 public import UlmerBialgebras.Proofs.Sec3.TransposedDatum
@@ -19,9 +21,8 @@ let `κ_a` be a regular cardinal such that
 
 Then, for the **same** `κ_a`, each `K(a, Bialg(B))` is locally `κ_a`-presentable and each
 `K(a, u_B)` is `κ_a`-accessible; if `A` is bi-dense and `c` has right Kan extensions along `𝒜`,
-`u_B` is monadic. This is the fixed-cardinal form of the sharpened Theorems 7.6 and 7.7 (1)
-(the development repository's `Solution/BoundedMonadicity.lean`), and its case `K = CAT`, `A = {1}`
-is the fixed-cardinal
+`u_B` is monadic. This is the fixed-cardinal form of the sharpened Theorems 7.6 and 7.7 (1),
+and its case `K = CAT`, `A = {1}` is the fixed-cardinal
 Theorem 5.7 (`UlmerBialgebras/Proofs/Sec5/CatCardinalMonadicity.lean`).
 
 The proof is the hom-wise form of the one in `CAT`:
@@ -30,8 +31,7 @@ The proof is the hom-wise form of the one in `CAT`:
    (Remark 3.2, `UlmerBialgebras.Paper.Rem32.transposedIns`), whose forgetful functor is
    `κ_a`-accessible, and the equifier is closed under its `κ_a`-filtered colimits since `K(a, f')`
    preserves their joint epicness (`UlmerBialgebras.Paper.equifCreatesColimitOfJointEpi`).
-2. `K(a, Bialg(B))` is cocomplete, by the sharpened Theorem 7.6
-   (`UlmerBialgebras.Paper.isMonadic2_uB_of_relLeftAdj2_sizeLE`) at the regular cardinals
+2. `K(a, Bialg(B))` is cocomplete, by the sharpened Theorem 7.6 at the regular cardinals
    `μ_b ≥ κ_b`; this also gives the monadicity of `u_B`.
 3. `K(a, u_B)` is monadic (Definition 5.1) and `κ_a`-accessible, so its domain is locally
    `κ_a`-presentable (`CategoryTheory.MonadicRightAdjoint.isCardinalLocallyPresentable`).
@@ -43,8 +43,7 @@ The proof is the hom-wise form of the one in `CAT`:
 * `UlmerBialgebras.Paper.BialgDatum.postcomp_uB_isCardinalAccessible_of_relLeftAdj2`:
   `K(a, u_B)` is `κ`-accessible.
 
-Steps 2 and 3, the cocompleteness and the local `κ_a`-presentability of `K(a, Bialg(B))`, are in
-the companion file the development repository's `Solution/CardinalMonadicityExtra.lean`.
+This file proves step 1, the accessibility of postcomposition with `u_B`.
 
 ## References
 

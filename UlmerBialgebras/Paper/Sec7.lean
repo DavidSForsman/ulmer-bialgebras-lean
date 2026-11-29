@@ -3,7 +3,6 @@ module
 public import Mathlib.CategoryTheory.Presentable.PreservesCardinalPresentable
 public import Mathlib.CategoryTheory.Endofunctor.Algebra
 public import Mathlib.CategoryTheory.Limits.Shapes.SplitCoequalizer
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -13,58 +12,26 @@ public import Foundations.CategoryTheory.Factorization.ExactCategory
 public import UlmerBialgebras.Kan.SiftedModel
 public import Mathlib.CategoryTheory.EssentiallySmall
 public import Mathlib.CategoryTheory.Limits.Creates
-public import UlmerBialgebras.Basic.AccClosure
+public import Foundations.CategoryTheory.Presentable.PIE
 public import UlmerBialgebras.Kan.SiftedApplications
 
 /-!
-# Challenge: Sections 5, 6 and 7
+# Section 7: bi-density and 2-categorical monadicity (statements)
 
-Statements of the numbered results of Sections 5–7, with proofs left as `sorry`.
-
-Definition 5.1 (monadicity in a 2-category) is `UlmerBialgebras.Paper.IsMonadic2` in
-`UlmerBialgebras/Paper/Sec3Defs2.lean`.
+Checked statements for Section 7 of [forsman2026syntactic]: Yoneda bi-density, the
+2-categorical adjoint functor theorem, and `A`-relative monadicity and accessibility.
 
 ## Main results
 
-* `UlmerBialgebras.Paper.lem_5_2`: `g : d ⟶ c` is monadic iff it is a right adjoint and each
-  `g_x : K(x, d) → K(x, c)` creates the coequalizers of `g_x`-split pairs (Lemma 5.2).
-* `UlmerBialgebras.Paper.thm_5_7`: under its hypotheses on a bialgebraic datum in `CAT`, `u_B` is
-  monadic, `Bialg(B)` has colimits of size at most `κ`, and `Bialg(B)` has the left Kan extensions
-  along `k` of `d` for which `d u_B` and `d u_B L₁` have them (Theorem 5.7).
-* `UlmerBialgebras.Paper.thm_5_10_1`: a colimit-preserving functor out of a locally presentable
-  category into a locally small category is a left adjoint (Theorem 5.10 (1)).
-* `UlmerBialgebras.Paper.thm_6_6_1`: under the orthogonality hypotheses on the supports,
-  `(U_B⁻¹E', U_B⁻¹M')` is the unique orthogonal factorization system on `Bialg(B)` preserved by
-  `U_B` (Theorem 6.6 (1)).
-* `UlmerBialgebras.Paper.cor_6_9`: under its hypotheses, if `M^{T₁}` is Barr-exact then so is
-  `M^{T₂}` (Corollary 6.9).
-* `UlmerBialgebras.Paper.thm_7_4`: if `A` is bi-dense, `d` has and `g` preserves right Kan
-  extensions along 1-cells of `𝒜`, and `g` is an `A`-right adjoint, then `g` is a right adjoint
-  (Theorem 7.4).
+* `UlmerBialgebras.Paper.yoneda_biDense`
+* `UlmerBialgebras.Paper.thm_7_4`, `UlmerBialgebras.Paper.cor_7_5`
+* `UlmerBialgebras.Paper.thm_7_6`, `UlmerBialgebras.Paper.thm_7_6_monadic`
+* `UlmerBialgebras.Paper.thm_7_7`, `UlmerBialgebras.Paper.thm_7_7_monadic`
 
 ## References
 
 * [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic],
-  Sections 5, 6, 7
-* [F. Ulmer, *Properties of dense and relative adjoint functors*][ulmerPropertiesDenseRelative1968]
-* [J. Adámek, *Free algebras and automata realizations in the language of categories*]
-  [Adamek1974]
-* [F. E. J. Linton, *Coequalizers in categories of algebras*][Linton1969]
-* [M. Barr, *Coequalizers and free triples*][barrCoequalizersFreeTriples1970]
-* [J. Adámek, *Colimits of algebras revisited*][adamekColimitsAlgebrasRevisited1977]
-* [S. Mac Lane, *Categories for the Working Mathematician*][MacLane1998]
-* [J. Adámek, J. Rosický, *Locally Presentable and Accessible Categories*][LPC]
-* [M. Makkai, R. Paré, *Accessible categories: The foundations of categorical model theory*]
-  [MakkaiPare1989AccessibleCategories]
-* [E. Riehl, *Categorical homotopy theory*][Riehl2014CategoricalHomotopyTheory], Lemma 11.2.3
-* [T. Wißmann, *Minimality notions via factorization systems and examples*]
-  [Wissmann2022Minimality], Proposition 3.7
-* [G. M. Kelly, *A note on relations relative to a factorization system*][Kelly1991],
-  Proposition 2.2(b)
-* [R. Street, *Fibrations in bicategories*][Street1980FibrationsBicategories], (1.9)
-* [R. Houston, *Linear Logic without Units*][houstonLinearLogicUnits2013], Proposition 2.35
-* [R. Street, *The formal theory of monads*][STREET1972149]
-* [S. Lack, R. Street, *The formal theory of monads II*][lackFormalTheoryMonads2002]
+  Section 7
 -/
 
 @[expose] public section
@@ -79,7 +46,7 @@ open CategoryTheory Limits
 
 section Sec7
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- **The bicategorical Yoneda lemma** ([forsman2026syntactic], §7).
 
@@ -90,7 +57,7 @@ of all objects of a $2$-category $\K$ is bi-dense.
 
 **Reading.**
 * "class of all objects is bi-dense" ↦ `IsBiDense (⊤ : ObjectProperty Obj)`.
-* bicategory setting ↦ `[Bicategory.{w, v} Obj] [Bicategory.Strict Obj]`.
+* bicategory setting ↦ `[Bicategory.{w, v} Obj]`.
 
 **Deviations.** none recorded.
 -/
@@ -106,19 +73,21 @@ extensions along morphisms in $\A$. If $g$ is an $A$-right adjoint, then $g$ is 
 **Reading.**
 * standing bi-density hypothesis ↦ `hA : IsBiDense A`.
 * "$\A$-right adjoint" ↦ `IsARightAdjoint A g`.
-* "$d$ has and $g$ preserves right Kan extensions along $\A$" ↦ `HasARightKan A d` and
-  preservation of right Kan extensions `PreservesRightKan k e g` for all morphisms `k` in `A`.
-* "$g$ is a right adjoint" ↦ `∃ f : c ⟶ d, Nonempty (TwoAdj f g)`.
+* "$d$ has and $g$ preserves right Kan extensions along $\A$" ↦
+  `HasTerminal (Bicategory.RightExtension k e)` and `PreservesRightKan k e g` for all morphisms `k`
+  in `A`.
+* "$g$ is a right adjoint" ↦ `∃ f : c ⟶ d, Nonempty (Bicategory.Adjunction f g)`.
 
 **Deviations.**
-- stronger: holds in any strict 2-category; the paper's Section 7 assumes `K` PIE-complete, which
-  the proof does not use.
+- stronger: holds in any bicategory; the paper's Section 7 assumes `K` a PIE-complete 2-category,
+  which the proof does not use.
 -/
 theorem thm_7_4 (A : ObjectProperty Obj) (hA : IsBiDense A) {c d : Obj} (g : d ⟶ c)
-    (hd : HasARightKan A d)
+    (hd : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d),
+      HasTerminal (Bicategory.RightExtension k e))
     (hg : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ d), PreservesRightKan k e g)
     (hadj : IsARightAdjoint A g) :
-    ∃ f : c ⟶ d, Nonempty (TwoAdj f g) := sorry
+    ∃ f : c ⟶ d, Nonempty (Bicategory.Adjunction f g) := sorry
 
 /-- **Corollary 7.5** ([forsman2026syntactic], §7).
 
@@ -133,19 +102,21 @@ then $g$ is a left adjoint.
 * "$d$ has and $g$ preserves $\A$-(co)limits" ↦ `IsRightALocPres A d` (`IsLeftALocPres A d`) and
   `IsCalAContinuous A g` (`IsCalACocontinuous A g`); `IsRightALocPres A d` is
   `IsAAccessibleObj A d ∧ IsCalAComplete A d`, whose accessibility part follows from `hacc`.
-* right/left adjoint conclusions ↦ `(∃ f, Nonempty (TwoAdj f g)) ∧ (∃ h, Nonempty (TwoAdj g h))`.
+* right, left adjoint ↦ `∃ f, Nonempty (Bicategory.Adjunction f g)`, `∃ h, Nonempty (… g h)`.
 
 **Deviations.**
-- stronger: holds in any strict 2-category with a bi-dense class `A`; the paper's Section 7
-  assumes `K` PIE-complete.
+- stronger: holds in any bicategory with a bi-dense class `A`; the paper's Section 7 assumes `K`
+  a PIE-complete 2-category.
 -/
 theorem cor_7_5 (A : ObjectProperty Obj) (hA : IsBiDense A) {c d : Obj} (g : d ⟶ c)
     (hacc : IsAAccessibleMor'.{w₀} A g) :
     (IsRightALocPres.{w₀} A d → IsCalAContinuous.{w₀} A g →
-        ∃ f : c ⟶ d, Nonempty (TwoAdj f g)) ∧
+        ∃ f : c ⟶ d, Nonempty (Bicategory.Adjunction f g)) ∧
       (IsLeftALocPres.{w₀} A d → IsCalACocontinuous.{w₀} A g →
-        ∃ h : c ⟶ d, Nonempty (TwoAdj g h)) :=
+        ∃ h : c ⟶ d, Nonempty (Bicategory.Adjunction g h)) :=
   sorry
+
+variable [Bicategory.Strict Obj]
 
 /-- **Theorem 7.6, Kan extension and cocompleteness** ([forsman2026syntactic], §7).
 
@@ -181,8 +152,8 @@ exists along $k$. In particular, $\BialgB$ is $A$-cocomplete.
 -/
 theorem thm_7_6 (A : ObjectProperty Obj)
     (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
-    (hcoc : IsACocomplete.{w₀} A B.c)
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g')) (hcoc : IsACocomplete.{w₀} A B.c)
     (κ : ∀ a, A a → Cardinal.{w₀}) (hκ : ∀ a ha, Cardinal.aleph0 ≤ κ a ha)
     (hf : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f))
     (hf' : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f')) :
@@ -211,9 +182,9 @@ Then $u_\B\colon \BialgB\to c$ is monadic.
 
 **Reading.**
 * "bi-dense class $A$" ↦ `hA : IsBiDense A`.
-* "$g, g'$ right adjoints" ↦ `TwoAdj l B.g`, `TwoAdj l B.g'`.
+* "$g, g'$ right adjoints" ↦ `Bicategory.Adjunction l B.g`, `Bicategory.Adjunction l B.g'`.
 * "$c$ is $A$-cocomplete and has right Kan extensions along $\A$" ↦
-  `IsACocomplete A B.c`, `HasARightKan A B.c`.
+  `IsACocomplete A B.c` and `HasTerminal (Bicategory.RightExtension k e)` for all `k` in `A`.
 * "$f_a, f_a'$ preserve $\kappa_a$-colimits" ↦
   preservation of $\kappa_a$-colimits for `postcomp a B.f` and `postcomp a B.f'`.
 * "$u_\B$ is monadic" ↦ `IsMonadic2 (B.uB E)`.
@@ -224,8 +195,10 @@ Then $u_\B\colon \BialgB\to c$ is monadic.
 -/
 theorem thm_7_6_monadic (A : ObjectProperty Obj) (hA : IsBiDense A)
     (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
-    (hcoc : IsACocomplete.{w₀} A B.c) (hRan : HasARightKan A B.c)
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g')) (hcoc : IsACocomplete.{w₀} A B.c)
+    (hRan : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c),
+      HasTerminal (Bicategory.RightExtension k e))
     (κ : ∀ a, A a → Cardinal.{w₀}) (hκ : ∀ a ha, Cardinal.aleph0 ≤ κ a ha)
     (hf : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f))
     (hf' : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f')) :
@@ -256,7 +229,7 @@ $f,f',g,g'$ are $A$-accessible. Then the following hold:
 
 **Deviations.**
 - stronger: does not assume bi-density of $\A$ (CHALLENGE.md, *Same content, different form*).
-- different (size): the (co)limit size `w₁` is independent of the accessibility size `w₀`; the
+- size: the (co)limit size `w₁` is independent of the accessibility size `w₀`; the
   paper's single size is `w₁ = w₀` (CHALLENGE.md, *Size migration*).
 - stronger: holds in any strict 2-category; the paper's Section 7 assumes `K` PIE-complete, and
   the statement takes the inserter and the equifier it uses as data (`B.ins`, `E`).

@@ -68,14 +68,14 @@ theorem postcomp_comp_precomp {x y : Obj} (F : x ⟶ y) {c d : Obj} (u : c ⟶ d
 category, is post-composition with the structural 1-cell. -/
 theorem Inserter.homFunctor_comp_forget {a b : Obj} {f g : a ⟶ b} (I : Inserter f g)
     (x : Obj) :
-    Inserter.homFunctor I x ⋙ Ins.forget (postcomp x f) (postcomp x g)
+    Inserter.homFunctor I x ⋙ CategoryTheory.Inserter.proj (postcomp x f) (postcomp x g)
       = postcomp x I.u := rfl
 
 /-- The comparison functor of an equifier, followed by the inclusion of the equifier
 category, is post-composition with the structural 1-cell. -/
 theorem Equifier.homFunctor_comp_forget {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g}
     (E : Equifier η θ) (x : Obj) :
-    Equifier.homFunctor E x ⋙ Equif.forget (postcompNat x η) (postcompNat x θ)
+    Equifier.homFunctor E x ⋙ CategoryTheory.Equifier.proj (postcompNat x η) (postcompNat x θ)
       = postcomp x E.e := rfl
 
 end UlmerBialgebras

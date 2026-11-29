@@ -1,7 +1,6 @@
 module
 
 public import UlmerBialgebras.Paper.Sec3Defs
-public import UlmerBialgebras.Paper.Sec4Defs
 public import UlmerBialgebras.Paper.Sec7Defs
 public import Mathlib.CategoryTheory.Bicategory.Kan.IsKan
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
@@ -18,8 +17,8 @@ right-extension category for the same 1-cells.
   is equivalent to Mathlib's `Bicategory.RightExtension k d`.
 * `UlmerBialgebras.RightExt.isTerminal_iff_isKan`: a right extension is terminal iff its image is a
   Kan extension in Mathlib's sense.
-* `UlmerBialgebras.RightExt.isAbsoluteRightKan_iff`: the project's absolute right Kan predicate
-  holds iff the extension and each of its post-compositions are Kan in Mathlib's sense.
+* `UlmerBialgebras.RightExt.isAbsoluteRightKan_iff`: terminality of an extension and all its
+  post-compositions agrees with Mathlib's `Bicategory.RightExtension.IsAbsKan`.
 
 ## References
 
@@ -36,7 +35,7 @@ namespace UlmerBialgebras
 open CategoryTheory
 
 variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
-variable {I X c : AsBicat.{u, v, w} Obj} (k : I ⟶ X) (d : I ⟶ c)
+variable {I X c : AsBicat Obj} (k : I ⟶ X) (d : I ⟶ c)
 
 /-- Regard a local right extension as Mathlib's bicategorical right extension. -/
 def RightExt.toBicat : RightExt (Obj := Obj) k d ⥤ Bicategory.RightExtension k d where
@@ -79,22 +78,27 @@ theorem RightExt.isTerminal_iff_isKan (R : RightExt (Obj := Obj) k d) :
       Nonempty (Bicategory.RightExtension.IsKan ((RightExt.toBicat k d).obj R)) :=
   (Limits.IsTerminal.isTerminalIffObj (RightExt.toBicat k d) R).nonempty_congr
 
-/-- The local absolute right Kan predicate in terms of Mathlib's Kan predicate for
-itself and for each local post-composition. -/
+/-- Translating a whiskered right extension agrees with bicategorical whiskering. -/
+lemma RightExt.toBicat_push (R : RightExt (Obj := Obj) k d) {c' : Obj} (f : c ⟶ c') :
+    (RightExt.toBicat k (d ≫ f)).obj (R.whisker f) =
+      ((RightExt.toBicat k d).obj R).whisker f := rfl
+
+/-- Terminality of `R` and all its post-whiskerings agrees with Mathlib's bicategorical
+`Bicategory.RightExtension.IsAbsKan`. -/
 theorem RightExt.isAbsoluteRightKan_iff (R : RightExt (Obj := Obj) k d) :
-    Paper.IsAbsoluteRightKan k d R ↔
-      Nonempty (Bicategory.RightExtension.IsKan ((RightExt.toBicat k d).obj R)) ∧
-      ∀ ⦃c' : Obj⦄ (f : c.down ⟶ c'),
-        Nonempty (Bicategory.RightExtension.IsKan
-          ((RightExt.toBicat k (d ≫ f)).obj ((RightExt.push k d f).obj R))) := by
+    (Nonempty (Limits.IsTerminal R) ∧ ∀ ⦃c' : Obj⦄ (f : c ⟶ c'),
+        Nonempty (Limits.IsTerminal (R.whisker f))) ↔
+      Nonempty (Bicategory.RightExtension.IsAbsKan ((RightExt.toBicat k d).obj R)) := by
   constructor
   · intro h
-    refine ⟨(RightExt.isTerminal_iff_isKan k d R).mp h.1, ?_⟩
+    classical
+    refine ⟨fun f => ?_⟩
+    rw [← RightExt.toBicat_push]
+    exact ((RightExt.isTerminal_iff_isKan k (d ≫ f) (R.whisker f)).mp (h.2 f)).some
+  · rintro ⟨h⟩
+    refine ⟨(RightExt.isTerminal_iff_isKan k d R).mpr ⟨h.isKan⟩, ?_⟩
     intro c' f
-    exact (RightExt.isTerminal_iff_isKan k (d ≫ f) ((RightExt.push k d f).obj R)).mp (h.2 f)
-  · intro h
-    refine ⟨(RightExt.isTerminal_iff_isKan k d R).mpr h.1, ?_⟩
-    intro c' f
-    exact (RightExt.isTerminal_iff_isKan k (d ≫ f) ((RightExt.push k d f).obj R)).mpr (h.2 f)
+    exact (RightExt.isTerminal_iff_isKan k (d ≫ f) (R.whisker f)).mpr
+      ⟨by simpa only [RightExt.toBicat_push] using h f⟩
 
 end UlmerBialgebras

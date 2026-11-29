@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.CategoryTheory.Presentable.LocallyPresentable
+public import Mathlib.CategoryTheory.Bicategory.Kan.HasKan
 public import UlmerBialgebras.Models.Induced
 public import UlmerBialgebras.Models.LaxComp
 public import UlmerBialgebras.Models.OplaxComp
@@ -21,62 +22,22 @@ public import UlmerBialgebras.Kan.KanModel
 open scoped CategoryTheory.Bicategory
 
 /-!
-# Challenge: definitions
+# Section 3: bialgebraic data and relative left adjoints
 
-Definitions of *A Syntactic Approach to Ulmer's Bialgebras* (version 2 of the paper)
-that the library `UlmerBialgebras/` does not provide, or provides in a form that differs from
-the current paper.
-
-All other notions are taken from `UlmerBialgebras/`:
-
-* strict 2-categories (Mathlib's `CategoryTheory.Bicategory` with `Bicategory.Strict`), PIE limits
-  `UlmerBialgebras.Product`,
-  `UlmerBialgebras.Inserter`, `UlmerBialgebras.Equifier`, and PIE-complete_s
-  `UlmerBialgebras.PIEComplete.{s}`: chosen products of `Type s`-indexed families
-  (`UlmerBialgebras.HasChosenProductsOfSize.{s}`), chosen finite products, inserters and equifiers
-  (Definition 2.1 of the paper);
-* the syntax `UlmerBialgebras.TwoSig`, `UlmerBialgebras.OneSig`, the term graph
-  `UlmerBialgebras.OneSig.Arr`, `UlmerBialgebras.OneSig.Path`, theories `UlmerBialgebras.Theory`
-  (Section 3.2);
-* models `UlmerBialgebras.Model`, lax morphisms `UlmerBialgebras.LaxMor`, `M^σ`
-  (`UlmerBialgebras.Model.sigObj`) and `M^T` (`UlmerBialgebras.Model.thyObj`) (Section 3.3);
-* categories of extensions `UlmerBialgebras.LeftExt`, `UlmerBialgebras.RightExt` and the
-  preservation and strict creation predicates of Section 4;
-* the inserter and equifier categories `UlmerBialgebras.Ins`, `UlmerBialgebras.Equif` in `CAT`;
-* orthogonal factorization systems `UlmerBialgebras.OFS` (Section 6).
-
-Regular and exact categories (Definition 6.4) are Mathlib's regular categories
-`CategoryTheory.Regular` and the Barr-exact categories `CategoryTheory.BarrExact` of
-`Foundations/CategoryTheory/Factorization/ExactCategory.lean` (a regular category in which every
-Mathlib
-equivalence relation `CategoryTheory.IsEquivalenceRelation` is effective). The checked statements
-`def_6_4_regular` and `def_6_4_exact` show that they agree with the paper's definitions through
-orthogonal factorization systems, which the proofs use (`UlmerBialgebras.IsRegularCat`,
-`UlmerBialgebras.IsExactCat`).
-
-These files are the trusted base of the challenge: every definition used in a statement of
-`Challenge/Statements*.lean` must be reviewed against the paper.
+Definitions for Section 3 of [forsman2026syntactic]: candidate hom-functors for PIE
+limits, bialgebraic data (`BialgDatum`, `BialgDatum.uB`), relative left adjoints
+(`RelLeftAdj2`), and the bialgebraic datum of a model and theory (`modelDatum`).
 
 ## Main results
 
-* `UlmerBialgebras.Paper.BialgDatum`: a bialgebraic datum on an object `c` (Definition 3.1).
-* `UlmerBialgebras.Paper.RelLeftAdj2`: `r : c ⟶ c` is an `f`-relative left adjoint of `g : c ⟶ x`
-  (Remark 3.2).
-* `UlmerBialgebras.Paper.modelDatum`: the bialgebraic datum `B_{M,T}` of Proposition 3.15.
-* `UlmerBialgebras.Paper.IsBiDense`: bi-density of a class `A` of objects (Definition 7.1).
-* `UlmerBialgebras.Paper.IsAComplete`, `UlmerBialgebras.Paper.IsARightAdjoint`,
-  `UlmerBialgebras.Paper.IsCalAComplete`, `UlmerBialgebras.Paper.IsRightALocPres`,
-  `UlmerBialgebras.Paper.IsLeftALocPres`: the `A`-properties and `𝒜`-local presentability of
-  Definitions 7.2 and 7.3.
+* `UlmerBialgebras.Paper.BialgDatum`, `UlmerBialgebras.Paper.BialgDatum.uB`
+* `UlmerBialgebras.Paper.RelLeftAdj2`
+* `UlmerBialgebras.Paper.modelDatum`
 
 ## References
 
 * [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic],
-  Definitions 2.1, 3.1, 4.2–4.4, 7.1–7.3, Remark 3.2, Proposition 3.15
-* [F. Ulmer, *Bialgebras in locally presentable categories*][Ulmer1977Bialgebras]
-* [P. Hofstra, M. Karvonen, *Inner autoequivalences in general and those of monoidal categories
-  in particular*][hofstraInnerAutoequivalencesGeneral2024], Definition 6.2
-* [R. Street, *Fibrations in bicategories*][Street1980FibrationsBicategories], (1.9)
+  Definition 3.1, Remark 3.2 and Proposition 3.15
 -/
 
 universe u v w u₁ v₁ u₂ v₂ uu₁ uu₂ uu₃ sι s₁ s₂ s₃
@@ -87,7 +48,7 @@ open CategoryTheory Limits
 
 section TwoCat
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## Section 2.2: PIE reflection candidate functors -/
 
@@ -108,20 +69,21 @@ namespace Inserter
 
 variable {a b : Obj} {f g : a ⟶ b}
 
-/-- The structure 2-cell of a candidate inserter cone, transported to the hom-category. -/
+/-- The structure 2-cell of a candidate inserter cone, transported to the hom-category through the
+associators. -/
 def candHomCell {pt : Obj} (u : pt ⟶ a) (φ : u ≫ f ⟶ u ≫ g) (x : Obj) (k : x ⟶ pt) :
     (postcomp x f).obj (k ≫ u) ⟶ (postcomp x g).obj (k ≫ u) :=
-  eqToHom (Category.assoc k u f) ≫ (k ◁ φ) ≫ eqToHom (Category.assoc k u g).symm
+  (α_ k u f).hom ≫ (k ◁ φ) ≫ (α_ k u g).inv
 
 /-- The candidate comparison functor `K(x, pt) ⥤ Ins(f ∘ -, g ∘ -)` for a candidate inserter cone.
 -/
 @[simps]
 def candHomFunctor (pt : Obj) (u : pt ⟶ a) (φ : u ≫ f ⟶ u ≫ g) (x : Obj) :
-    (x ⟶ pt) ⥤ Ins (postcomp x f) (postcomp x g) where
-  obj k := ⟨k ≫ u, candHomCell u φ x k⟩
-  map α := ⟨α ▷ u, UlmerBialgebras.Inserter.cell_naturality x u φ α⟩
-  map_id k := Ins.hom_ext (Bicategory.id_whiskerRight k u)
-  map_comp α β := Ins.hom_ext (Bicategory.comp_whiskerRight α β u)
+    (x ⟶ pt) ⥤ CategoryTheory.Inserter (postcomp x f) (postcomp x g) where
+  obj k := { obj := k ≫ u, hom := candHomCell u φ x k }
+  map α := { hom := α ▷ u, comm := (UlmerBialgebras.Inserter.assocCell_naturality u φ α).symm }
+  map_id k := CategoryTheory.Inserter.hom_ext (Bicategory.id_whiskerRight k u)
+  map_comp α β := CategoryTheory.Inserter.hom_ext (Bicategory.comp_whiskerRight α β u)
 
 end Inserter
 
@@ -132,7 +94,7 @@ variable {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g}
 /-- The candidate comparison functor `K(x, pt) ⥤ Eq(η ∘ -, θ ∘ -)` for a candidate equifier cone. -/
 @[simps]
 def candHomFunctor (pt : Obj) (e : pt ⟶ a) (hcond : e ◁ η = e ◁ θ) (x : Obj) :
-    (x ⟶ pt) ⥤ Equif (postcompNat x η) (postcompNat x θ) where
+    (x ⟶ pt) ⥤ CategoryTheory.Equifier (postcompNat x η) (postcompNat x θ) where
   obj k := ⟨k ≫ e, UlmerBialgebras.Equifier.equifProp_comp x e hcond k⟩
   map α := ObjectProperty.homMk (α ▷ e)
   map_id k := ObjectProperty.hom_ext _ (Bicategory.id_whiskerRight k e)
@@ -173,9 +135,17 @@ datum `B` is an equifier `E` of `α, β`; the canonical morphism `u_B : Bialg(B)
 abbrev BialgDatum.uB (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β) : E.pt ⟶ B.c :=
   E.e ≫ B.ins.u
 
+end TwoCat
+
+section RelAdj
+
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
+
 /-- **Remark 3.2**, footnote ([forsman2026syntactic]): `r : c ⟶ c` is an `f`-relative left adjoint
 of `g : c ⟶ x` in `K`: the hom-functors `K(z, c)(r ∘ -, -)` and `K(z, x)(f ∘ -, g ∘ -)` are
-naturally isomorphic, naturally in `z` (defined via representables). -/
+naturally isomorphic, naturally in `z`. This is the paper's definition, read in the
+hom-categories `K(z, c)` and `K(z, x)`. It is stated for any
+bicategory: the naturality in `z` goes through the associators. -/
 structure RelLeftAdj2 {c x : Obj} (f g : c ⟶ x) (r : c ⟶ c) where
   /-- The bijection on 2-cells, for 1-cells `p, q : z ⟶ c`. -/
   equiv : ∀ {z : Obj} (p q : z ⟶ c), (p ≫ r ⟶ q) ≃ (p ≫ f ⟶ q ≫ g)
@@ -185,12 +155,12 @@ structure RelLeftAdj2 {c x : Obj} (f g : c ⟶ x) (r : c ⟶ c) where
   /-- Naturality in the second variable. -/
   nat_right : ∀ {z : Obj} {p q q' : z ⟶ c} (γ : p ≫ r ⟶ q) (τ : q ⟶ q'),
     equiv p q' (γ ≫ τ) = equiv p q γ ≫ (τ ▷ g)
-  /-- Naturality in `z` (pre-composition with a 1-cell). -/
+  /-- Naturality in `z` (pre-composition with a 1-cell), through the associators. -/
   nat_z : ∀ {z z' : Obj} (h : z' ⟶ z) {p q : z ⟶ c} (γ : p ≫ r ⟶ q),
-    equiv (h ≫ p) (h ≫ q) (eqToHom (Category.assoc h p r) ≫ (h ◁ γ))
-      = eqToHom (Category.assoc h p f) ≫ (h ◁ equiv p q γ) ≫ eqToHom (Category.assoc h q g).symm
+    equiv (h ≫ p) (h ≫ q) ((α_ h p r).hom ≫ (h ◁ γ))
+      = (α_ h p f).hom ≫ (h ◁ equiv p q γ) ≫ (α_ h q g).inv
 
-end TwoCat
+end RelAdj
 
 /-! ## Proposition 3.15: the bialgebraic datum `B_{M,T}` -/
 

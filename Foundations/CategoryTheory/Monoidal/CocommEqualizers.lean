@@ -7,7 +7,6 @@ public import Mathlib.CategoryTheory.Monad.Comonadicity
 public import Mathlib.CategoryTheory.Monoidal.Comon_
 public import Mathlib.CategoryTheory.Monoidal.CommComon_
 public import Foundations.CategoryTheory.Monoidal.CocommProducts
-public import Foundations.CategoryTheory.Exact.CoreflexiveTransport
 
 /-!
 # Coreflexive equalizers of cocommutative comonoids

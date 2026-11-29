@@ -34,6 +34,8 @@ stabilizers (intersections, preimages, the graph of a homomorphism) rest on.
 
 @[expose] public section
 
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
+
 universe v u
 
 open CategoryTheory MonoidalCategory Limits MonObj
@@ -53,18 +55,18 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 /-- **The restriction of a module map along a homomorphism** `φ : H ⟶ G`: the `H`-module map
 `H ⟶ φ^* V`, `h ↦ q (φ h)`. -/
 noncomputable def restrictUnder {H G : Grp C} (φ : H ⟶ G)
-    (q : Under (selfMod (grpToAugMon.obj G).X)) : Under (selfMod (grpToAugMon.obj H).X) :=
+    (q : Under (Mod.regular (grpToAugMon.obj G).X)) : Under (Mod.regular (grpToAugMon.obj H).X) :=
   haveI : IsMonHom φ.hom.hom := φ.hom.isMonHom_hom
   Under.mk (selfModComap φ.hom.hom ≫ (CategoryTheory.Mod.comap φ.hom.hom).map q.hom)
 
 /-- The underlying morphism of the restricted module map is `φ ≫ q`. -/
 lemma restrictUnder_hom_hom {H G : Grp C} (φ : H ⟶ G)
-    (q : Under (selfMod (grpToAugMon.obj G).X)) :
+    (q : Under (Mod.regular (grpToAugMon.obj G).X)) :
     (restrictUnder φ q).hom.hom = φ.hom.hom ≫ q.hom.hom := rfl
 
 /-- **The restricted module map kills `g` iff the original one kills `g ≫ φ`.** -/
 lemma killsOf_restrictUnder {H G : Grp C} (φ : H ⟶ G)
-    (q : Under (selfMod (grpToAugMon.obj G).X)) {T : C} (g : T ⟶ H.X) :
+    (q : Under (Mod.regular (grpToAugMon.obj G).X)) {T : C} (g : T ⟶ H.X) :
     KillsOf (G := H.X) (V := (restrictUnder φ q).right.X) (restrictUnder φ q).hom.hom g ↔
       KillsOf (G := G.X) (V := q.right.X) q.hom.hom (g ≫ φ.hom.hom) := by
   have : IsMonHom φ.hom.hom := φ.hom.isMonHom_hom
@@ -80,9 +82,9 @@ lemma killsOf_restrictUnder {H G : Grp C} (φ : H ⟶ G)
 of the identity for the twisted action of `H` on `K`. It kills exactly the generalized elements on
 which `f` and `g` agree (`killsOf_twistedUnder`). -/
 noncomputable def twistedUnder {H K : C} [GrpObj H] [GrpObj K] (f g : H ⟶ K) [IsMonHom f]
-    [IsMonHom g] : Under (selfMod H) :=
+    [IsMonHom g] : Under (Mod.regular H) :=
   letI := twistedModObj f g
-  Under.mk (CategoryTheory.Mod.Hom.mk' (M := selfMod H) (N := ⟨K⟩) (twistedOrbit f g)
+  Under.mk (CategoryTheory.Mod.Hom.mk' (M := Mod.regular H) (N := ⟨K⟩) (twistedOrbit f g)
     (isModHom_twistedOrbit f g).smul_hom)
 
 /-- **The twisted module map kills `x` iff `x ≫ f = x ≫ g`.** -/
@@ -99,7 +101,7 @@ variable [HasPullbacks C]
 /-- **A monomorphism of `Grp C` is a stabilizer** if the generalized elements of its codomain that
 factor through it are exactly those killed by a module map. -/
 theorem grpIsStabilizer_of_factors_iff_killsOf {G X : Grp C} (m : X ⟶ G) [Mono m.hom.hom]
-    (q : Under (selfMod (grpToAugMon.obj G).X))
+    (q : Under (Mod.regular (grpToAugMon.obj G).X))
     (h : ∀ {T : C} (g : T ⟶ G.X),
       (∃ k : T ⟶ X.X, k ≫ m.hom.hom = g) ↔ KillsOf (G := G.X) (V := q.right.X) q.hom.hom g) :
     GrpIsStabilizer m := by
@@ -120,10 +122,12 @@ theorem grpIsStabilizer_of_factors_iff_killsOf {G X : Grp C} (m : X ⟶ G) [Mono
     rw [Category.assoc, ha, hb, Category.id_comp])
   have haMon : IsMonHom a := by
     have : IsMonHom (a ≫ s.i) := by rw [ha]; infer_instance
-    exact Internal.isMonHom_of_comp_mono a s.i
+    exact isMonHom_of_comp_mono a s.i
+      inferInstance inferInstance inferInstance
   have hbMon : IsMonHom b := by
     have : IsMonHom (b ≫ m.hom.hom) := by rw [hb]; exact s.isMonHom_i
-    exact Internal.isMonHom_of_comp_mono b m.hom.hom
+    exact isMonHom_of_comp_mono b m.hom.hom
+      inferInstance inferInstance inferInstance
   let e : X ≅ s.toGrp :=
     { hom := Grp.homMk' (A := X) (B := s.toGrp) { hom := a, isMonHom_hom := haMon }
       inv := Grp.homMk' (A := s.toGrp) (B := X) { hom := b, isMonHom_hom := hbMon }
@@ -156,19 +160,19 @@ noncomputable def toTrivialMod (M : CategoryTheory.Mod C A) : M ⟶ trivialMod (
 
 /-- **The pairing of two module maps** `q₁ : A ⟶ V₁` and `q₂ : A ⟶ V₂`, into the product
 `V₁ × V₂` with the diagonal action (the pullback of modules over the trivial module). -/
-noncomputable def pairUnder (q₁ q₂ : Under (selfMod A)) : Under (selfMod A) :=
+noncomputable def pairUnder (q₁ q₂ : Under (Mod.regular A)) : Under (Mod.regular A) :=
   Under.mk ((Mod_.pullbackConeIsLimit (toTrivialMod q₁.right) (toTrivialMod q₂.right)).lift
     (PullbackCone.mk q₁.hom q₂.hom (by ext; exact toUnit_unique _ _)))
 
 /-- The underlying morphism of the pairing, followed by the first projection, is `q₁`. -/
-lemma pairUnder_hom_fst (q₁ q₂ : Under (selfMod A)) :
+lemma pairUnder_hom_fst (q₁ q₂ : Under (Mod.regular A)) :
     (pairUnder q₁ q₂).hom.hom ≫ (pullback.fst (toTrivialMod q₁.right).hom
       (toTrivialMod q₂.right).hom : (pairUnder q₁ q₂).right.X ⟶ q₁.right.X) = q₁.hom.hom :=
   congr(($(PullbackCone.IsLimit.lift_fst
     (Mod_.pullbackConeIsLimit (toTrivialMod q₁.right) (toTrivialMod q₂.right)) _ _ _)).hom)
 
 /-- The underlying morphism of the pairing, followed by the second projection, is `q₂`. -/
-lemma pairUnder_hom_snd (q₁ q₂ : Under (selfMod A)) :
+lemma pairUnder_hom_snd (q₁ q₂ : Under (Mod.regular A)) :
     (pairUnder q₁ q₂).hom.hom ≫ (pullback.snd (toTrivialMod q₁.right).hom
       (toTrivialMod q₂.right).hom : (pairUnder q₁ q₂).right.X ⟶ q₂.right.X) = q₂.hom.hom :=
   congr(($(PullbackCone.IsLimit.lift_snd
@@ -177,7 +181,7 @@ lemma pairUnder_hom_snd (q₁ q₂ : Under (selfMod A)) :
 end Pair
 
 /-- **The pairing of two module maps kills `g` iff both do.** -/
-lemma killsOf_pairUnder {G : C} [GrpObj G] (q₁ q₂ : Under (selfMod G)) {T : C} (g : T ⟶ G) :
+lemma killsOf_pairUnder {G : C} [GrpObj G] (q₁ q₂ : Under (Mod.regular G)) {T : C} (g : T ⟶ G) :
     KillsOf (G := G) (V := (pairUnder q₁ q₂).right.X) (pairUnder q₁ q₂).hom.hom g ↔
       KillsOf (G := G) (V := q₁.right.X) q₁.hom.hom g ∧
         KillsOf (G := G) (V := q₂.right.X) q₂.hom.hom g := by
@@ -206,7 +210,7 @@ lemma killsOf_pairUnder {G : C} [GrpObj G] (q₁ q₂ : Under (selfMod G)) {T : 
 /-- **A stabilizer factors exactly the generalized elements killed by its module map.** -/
 theorem GrpIsStabilizer.exists_factors_iff_killsOf {G X : Grp C} {m : X ⟶ G}
     (hm : GrpIsStabilizer m) :
-    ∃ q : Under (selfMod (grpToAugMon.obj G).X), ∀ {T : C} (g : T ⟶ G.X),
+    ∃ q : Under (Mod.regular (grpToAugMon.obj G).X), ∀ {T : C} (g : T ⟶ G.X),
       (∃ k : T ⟶ X.X, k ≫ m.hom.hom = g) ↔ KillsOf (G := G.X) (V := q.right.X) q.hom.hom g := by
   obtain ⟨q, e, he⟩ := hm
   refine ⟨q, fun {T} g => ?_⟩
@@ -296,8 +300,8 @@ theorem grpIsStabilizer_of_regularMono {I H : Grp C} (m : I ⟶ H) (hm : Regular
   let g := hm.right.hom.hom
   let := InternalGroups.twistedModObj f g
   let := InternalGroups.isModHom_twistedOrbit f g
-  let q : Under (selfMod H.X) :=
-    Under.mk (CategoryTheory.Mod.Hom.mk' (M := selfMod H.X) (N := ⟨hm.Z.X⟩)
+  let q : Under (Mod.regular H.X) :=
+    Under.mk (CategoryTheory.Mod.Hom.mk' (M := Mod.regular H.X) (N := ⟨hm.Z.X⟩)
       (InternalGroups.twistedOrbit f g) (InternalGroups.isModHom_twistedOrbit f g).smul_hom)
   let s := InternalGroups.stabOf (G := H.X) (V := hm.Z.X) (InternalGroups.twistedOrbit f g)
   have hk : ∀ {T : C} (x : T ⟶ H.X),

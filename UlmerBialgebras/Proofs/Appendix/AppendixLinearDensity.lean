@@ -44,8 +44,8 @@ variable {V : Type v} [Category.{w} V] [MonoidalCategory V]
 /-- Regard an object and an ordinary morphism as a functor and transformation
 out of the unit enriched category. -/
 @[simps]
-def unitLift (D : VCat.{w, v, max u w} V) :
-    D.carrier ⥤ (unitVCat.{w, v, max u w} V ⟶ D) where
+def unitLift (D : VCat.{w, v, u} V) :
+    D.carrier ⥤ (unitVCat.{w, v, u} V ⟶ D) where
   obj d := unitPt d
   map f := unitCell f
   map_id d := by apply VNatTrans.ext; funext a; rfl
@@ -53,16 +53,16 @@ def unitLift (D : VCat.{w, v, max u w} V) :
 
 /-- Evaluation of a functor or transformation at a vertex. -/
 @[simps]
-def vertexEval {A : VCat.{w, v, max u w} V} (a : A.carrier)
-    (D : VCat.{w, v, max u w} V) : (A ⟶ D) ⥤ D.carrier where
+def vertexEval {A : VCat.{w, v, u} V} (a : A.carrier)
+    (D : VCat.{w, v, u} V) : (A ⟶ D) ⥤ D.carrier where
   obj k := k.obj a
   map β := β.app a
   map_id _ := rfl
   map_comp _ _ := rfl
 
 /-- Evaluation followed by the unit lift agrees with precomposition by a point. -/
-def pointPrecompIso {A : VCat.{w, v, max u w} V} (a : A.carrier)
-    (D : VCat.{w, v, max u w} V) :
+def pointPrecompIso {A : VCat.{w, v, u} V} (a : A.carrier)
+    (D : VCat.{w, v, u} V) :
     vertexEval a D ⋙ unitLift D ≅ precomp (unitPt a) D :=
   NatIso.ofComponents (fun k => eqToIso (unitPt_comp₁ a k).symm) (by
     intro k k' β
@@ -75,15 +75,15 @@ def pointPrecompIso {A : VCat.{w, v, max u w} V} (a : A.carrier)
     simp only [Category.comp_id, Category.id_comp])
 
 /-- The component of `pointPrecompIso a D` at `k` is the `eqToHom` of `unitPt_comp₁ a k`. -/
-lemma pointPrecompIso_hom_app {A : VCat.{w, v, max u w} V} (a : A.carrier)
-    (D : VCat.{w, v, max u w} V) (k : A ⟶ D) :
+lemma pointPrecompIso_hom_app {A : VCat.{w, v, u} V} (a : A.carrier)
+    (D : VCat.{w, v, u} V) (k : A ⟶ D) :
     (pointPrecompIso a D).hom.app k = eqToHom (unitPt_comp₁ a k).symm := rfl
 
 /-- The naturality square of `pointPrecompIso` in the vertex: for `f : a ⟶ b`,
 `unitCell (k.map f) ≫ (pointPrecompIso b D).hom.app k =
 (pointPrecompIso a D).hom.app k ≫ (unitCell f ▷ k)`. -/
-theorem pointPrecompIso_vertex_naturality {A : VCat.{w, v, max u w} V}
-    {a b : A.carrier} (f : a ⟶ b) (D : VCat.{w, v, max u w} V) (k : A ⟶ D) :
+theorem pointPrecompIso_vertex_naturality {A : VCat.{w, v, u} V}
+    {a b : A.carrier} (f : a ⟶ b) (D : VCat.{w, v, u} V) (k : A ⟶ D) :
     unitCell (k.map f) ≫ (pointPrecompIso b D).hom.app k =
       (pointPrecompIso a D).hom.app k ≫ (unitCell f ▷ k) := by
   apply VNatTrans.ext
@@ -95,12 +95,12 @@ theorem pointPrecompIso_vertex_naturality {A : VCat.{w, v, max u w} V}
   simp only [Category.comp_id, Category.id_comp]
 
 /-- Composing point restriction with unit evaluation is vertex evaluation. -/
-theorem pointPrecompEval {A : VCat.{w, v, max u w} V} (a : A.carrier)
-    (D : VCat.{w, v, max u w} V) :
+theorem pointPrecompEval {A : VCat.{w, v, u} V} (a : A.carrier)
+    (D : VCat.{w, v, u} V) :
     precomp (unitPt a) D ⋙ unitVCatEval D = vertexEval a D := rfl
 
 /-- Enriched functor maps related by an isomorphism differ by conjugation. -/
-theorem emap_eq_conjugate {A B : VCat.{w, v, max u w} V}
+theorem emap_eq_conjugate {A B : VCat.{w, v, u} V}
     {F G : A ⟶ B} (α : F ≅ G) (a b : A.carrier) :
     F.emap a b = G.emap a b ≫ eHomConj₂ (vNatIsoApp α a) (vNatIsoApp α b) := by
   have hb : α.hom.app b ≫ α.inv.app b = 𝟙 (F.obj b) :=
@@ -110,21 +110,21 @@ theorem emap_eq_conjugate {A B : VCat.{w, v, max u w} V}
     Category.comp_id, eHomConj₂, vNatIsoApp_hom, vNatIsoApp_inv] using h
 
 /-- Postcomposition of an arrow functor reads as postcomposition of its generic map. -/
-theorem arrowVFunctor_comp {A D : VCat.{w, v, max u w} V}
+theorem arrowVFunctor_comp {A D : VCat.{w, v, u} V}
     (Z : MonoidalInitial V) (x : V) (a b : A.carrier)
     (f : x ⟶ (a ⟶[V] b)) (k : A ⟶ D) :
     (arrowVFunctor Z x a b f :
-      VFunctor V (ForgetEnrichment V (ArrowObj.{w, v, max u w} Z x)) A.carrier).comp k =
+      VFunctor V (ForgetEnrichment V (ArrowObj.{w, v, u} Z x)) A.carrier).comp k =
       (arrowVFunctor Z x (k.obj a) (k.obj b) (f ≫ k.emap a b) :
-        VFunctor V (ForgetEnrichment V (ArrowObj.{w, v, max u w} Z x)) D.carrier) := by
+        VFunctor V (ForgetEnrichment V (ArrowObj.{w, v, u} Z x)) D.carrier) := by
   exact arrowVFunctor_reconstruct Z x D
-    ((arrowVFunctor Z x a b f : arrowVCat.{w, v, max u w} Z x ⟶ A) ≫ k)
+    ((arrowVFunctor Z x a b f : arrowVCat.{w, v, u} Z x ⟶ A) ≫ k)
 
 section Family
 
-variable {P : VCat.{w, v, max u w} V → Prop}
-    {D C : VCat.{w, v, max u w} V}
-    (Φ : AHomFamily P D C) (h1 : P (unitVCat.{w, v, max u w} V))
+variable {P : VCat.{w, v, u} V → Prop}
+    {D C : VCat.{w, v, u} V}
+    (Φ : AHomFamily P D C) (h1 : P (unitVCat.{w, v, u} V))
 
 /-- The ordinary functor determined by the component at the unit probe. -/
 def underlyingFunctor : D.carrier ⥤ C.carrier :=
@@ -134,7 +134,7 @@ def underlyingFunctor : D.carrier ⥤ C.carrier :=
 ordinary functor reconstructed from the unit component. The target is vertex evaluation
 after `Φ.fn hA`, written as restriction to the point followed by unit evaluation
 (`pointPrecompEval`). -/
-def pointComparison {A : VCat.{w, v, max u w} V} (hA : P A) (a : A.carrier) :
+def pointComparison {A : VCat.{w, v, u} V} (hA : P A) (a : A.carrier) :
     vertexEval a D ⋙ underlyingFunctor Φ h1 ≅
       Φ.fn hA ⋙ precomp (unitPt a) C ⋙ unitVCatEval C :=
   (Functor.associator (vertexEval a D) (unitLift D)
@@ -145,12 +145,12 @@ def pointComparison {A : VCat.{w, v, max u w} V} (hA : P A) (a : A.carrier) :
   Functor.associator (Φ.fn hA) (precomp (unitPt a) C) (unitVCatEval C)
 
 /-- The comparison at one vertex of one probe. -/
-def pointIso {A : VCat.{w, v, max u w} V} (hA : P A) (k : A ⟶ D) (a : A.carrier) :
+def pointIso {A : VCat.{w, v, u} V} (hA : P A) (k : A ⟶ D) (a : A.carrier) :
     (underlyingFunctor Φ h1).obj (k.obj a) ≅ ((Φ.fn hA).obj k).obj a :=
   (pointComparison Φ h1 hA a).app k
 
 /-- Component formula with only the point transport and pseudonaturality. -/
-theorem pointIso_hom {A : VCat.{w, v, max u w} V} (hA : P A)
+theorem pointIso_hom {A : VCat.{w, v, u} V} (hA : P A)
     (k : A ⟶ D) (a : A.carrier) :
     (pointIso Φ h1 hA k a).hom =
       ((Φ.fn h1).map ((pointPrecompIso a D).hom.app k)).app (UnitVCat.star V) ≫
@@ -164,14 +164,14 @@ theorem pointIso_hom {A : VCat.{w, v, max u w} V} (hA : P A)
   exact whisker_eq _ (Category.comp_id _)
 
 /-- The comparison is natural in transformations between functors out of a probe. -/
-theorem pointIso_naturality {A : VCat.{w, v, max u w} V} (hA : P A)
+theorem pointIso_naturality {A : VCat.{w, v, u} V} (hA : P A)
     {k k' : A ⟶ D} (β : k ⟶ k') (a : A.carrier) :
     (underlyingFunctor Φ h1).map (β.app a) ≫ (pointIso Φ h1 hA k' a).hom =
       (pointIso Φ h1 hA k a).hom ≫ ((Φ.fn hA).map β).app a :=
   (pointComparison Φ h1 hA a).hom.naturality β
 
 /-- A family's functor sends equality transport to equality transport, componentwise. -/
-theorem family_map_eqToHom {A : VCat.{w, v, max u w} V} (hA : P A)
+theorem family_map_eqToHom {A : VCat.{w, v, u} V} (hA : P A)
     {k k' : A ⟶ D} (e : k = k') (a : A.carrier) :
     ((Φ.fn hA).map (eqToHom e)).app a =
       eqToHom (congrArg (fun m => ((Φ.fn hA).obj m).obj a) e) := by
@@ -179,7 +179,7 @@ theorem family_map_eqToHom {A : VCat.{w, v, max u w} V} (hA : P A)
   exact congr(($((Φ.fn hA).map_id k)).app a)
 
 /-- The point comparisons intertwine the family's precomposition isomorphisms. -/
-theorem pointIso_precomp {A B : VCat.{w, v, max u w} V} (hA : P A) (hB : P B)
+theorem pointIso_precomp {A B : VCat.{w, v, u} V} (hA : P A) (hB : P B)
     (u : A ⟶ B) (k : B ⟶ D) (a : A.carrier) :
     (pointIso Φ h1 hA (u ≫ k) a).hom ≫ ((Φ.nat hA hB u).hom.app k).app a =
       (pointIso Φ h1 hB k (u.obj a)).hom := by
@@ -189,7 +189,7 @@ theorem pointIso_precomp {A B : VCat.{w, v, max u w} V} (hA : P A) (hB : P B)
   have h := hc.symm.trans (he.trans (whisker_eq _ (Category.comp_id _)))
   have e : unitPt (k.obj (u.obj a)) = (unitPt a ≫ u) ≫ k := by
     rw [unitPt_comp₁, unitPt_comp₁]
-  have E := eqToHom (congrArg (fun m : unitVCat.{w, v, max u w} V ⟶ D =>
+  have E := eqToHom (congrArg (fun m : unitVCat.{w, v, u} V ⟶ D =>
     ((Φ.fn h1).obj m).obj (UnitVCat.star V)) e) ≫= h
   simp only [eqToHom_trans_assoc] at E
   rw [pointIso_hom, pointIso_hom]
@@ -199,21 +199,21 @@ theorem pointIso_precomp {A B : VCat.{w, v, max u w} V} (hA : P A) (hB : P B)
   exact (Category.assoc _ _ _).trans (E.trans (eqToHom_trans_assoc _ _ _))
 
 /-- The family's hom map transported to the objects of the reconstructed functor. -/
-def transportedEmap {A : VCat.{w, v, max u w} V} (hA : P A)
+def transportedEmap {A : VCat.{w, v, u} V} (hA : P A)
     (k : A ⟶ D) (a b : A.carrier) :
     (a ⟶[V] b) ⟶ ((underlyingFunctor Φ h1).obj (k.obj a) ⟶[V]
       (underlyingFunctor Φ h1).obj (k.obj b)) :=
   ((Φ.fn hA).obj k).emap a b ≫ eHomConj₂ (pointIso Φ h1 hA k a) (pointIso Φ h1 hA k b)
 
 /-- Transported hom maps respect equality of the test functor, including their codomains. -/
-theorem transportedEmap_heq {A : VCat.{w, v, max u w} V} (hA : P A)
+theorem transportedEmap_heq {A : VCat.{w, v, u} V} (hA : P A)
     {k k' : A ⟶ D} (e : k = k') (a b : A.carrier) :
     HEq (transportedEmap Φ h1 hA k a b) (transportedEmap Φ h1 hA k' a b) := by
   subst e
   rfl
 
 /-- Transport of the hom maps preserves enriched composition. -/
-theorem transportedEmap_comp {A : VCat.{w, v, max u w} V} (hA : P A)
+theorem transportedEmap_comp {A : VCat.{w, v, u} V} (hA : P A)
     (k : A ⟶ D) (a b c : A.carrier) :
     eComp V a b c ≫ transportedEmap Φ h1 hA k a c =
       (transportedEmap Φ h1 hA k a b ⊗ₘ transportedEmap Φ h1 hA k b c) ≫
@@ -225,7 +225,7 @@ theorem transportedEmap_comp {A : VCat.{w, v, max u w} V} (hA : P A)
     ← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom]
 
 /-- Transported hom maps respect precomposition between probes. -/
-theorem transportedEmap_precomp {A B : VCat.{w, v, max u w} V}
+theorem transportedEmap_precomp {A B : VCat.{w, v, u} V}
     (hA : P A) (hB : P B) (u : A ⟶ B) (k : B ⟶ D) (a b : A.carrier) :
     transportedEmap Φ h1 hA (u ≫ k) a b =
       u.emap a b ≫ transportedEmap Φ h1 hB k (u.obj a) (u.obj b) := by
@@ -246,7 +246,7 @@ theorem transportedEmap_precomp {A B : VCat.{w, v, max u w} V}
 
 /-- The proposed global hom map is read from the generic arrow of the source. -/
 def reconstructedEmap (Z : MonoidalInitial V)
-    (harr : ∀ x : V, P (arrowVCat.{w, v, max u w} Z x)) (d d' : D.carrier) :
+    (harr : ∀ x : V, P (arrowVCat.{w, v, u} Z x)) (d d' : D.carrier) :
     (d ⟶[V] d') ⟶ ((underlyingFunctor Φ h1).obj d ⟶[V]
       (underlyingFunctor Φ h1).obj d') :=
   transportedEmap Φ h1 (harr (d ⟶[V] d'))
@@ -254,14 +254,14 @@ def reconstructedEmap (Z : MonoidalInitial V)
 
 /-- Changing an arrow label computes the proposed hom map on any generalized element. -/
 theorem reconstructedEmap_arrow (Z : MonoidalInitial V)
-    (harr : ∀ x : V, P (arrowVCat.{w, v, max u w} Z x))
+    (harr : ∀ x : V, P (arrowVCat.{w, v, u} Z x))
     (x : V) (d d' : D.carrier) (f : x ⟶ (d ⟶[V] d')) :
     f ≫ reconstructedEmap Φ h1 Z harr d d' =
       transportedEmap Φ h1 (harr x) (arrowVFunctor Z x d d' f) .src .tgt := by
   let y := (d ⟶[V] d')
-  let u : arrowVCat.{w, v, max u w} Z x ⟶ arrowVCat.{w, v, max u w} Z y :=
+  let u : arrowVCat.{w, v, u} Z x ⟶ arrowVCat.{w, v, u} Z y :=
     arrowVFunctor Z x (arrowSrc Z y) (arrowTgt Z y) f
-  let k : arrowVCat.{w, v, max u w} Z y ⟶ D :=
+  let k : arrowVCat.{w, v, u} Z y ⟶ D :=
     arrowVFunctor Z y d d' (𝟙 _)
   have hu : u ≫ k = arrowVFunctor Z x d d' f := by
     have h := arrowVFunctor_comp Z x (arrowSrc Z y) (arrowTgt Z y) f k
@@ -273,12 +273,12 @@ theorem reconstructedEmap_arrow (Z : MonoidalInitial V)
 
 /-- Every hom map supplied by the family is read from the same global hom map. -/
 theorem reconstructedEmap_read (Z : MonoidalInitial V)
-    (harr : ∀ x : V, P (arrowVCat.{w, v, max u w} Z x))
-    {A : VCat.{w, v, max u w} V} (hA : P A) (k : A ⟶ D) (a b : A.carrier) :
+    (harr : ∀ x : V, P (arrowVCat.{w, v, u} Z x))
+    {A : VCat.{w, v, u} V} (hA : P A) (k : A ⟶ D) (a b : A.carrier) :
     k.emap a b ≫ reconstructedEmap Φ h1 Z harr (k.obj a) (k.obj b) =
       transportedEmap Φ h1 hA k a b := by
   let x := (a ⟶[V] b)
-  let u : arrowVCat.{w, v, max u w} Z x ⟶ A :=
+  let u : arrowVCat.{w, v, u} Z x ⟶ A :=
     arrowVFunctor Z x a b (𝟙 _)
   have hu : u ≫ k = arrowVFunctor Z x (k.obj a) (k.obj b) (k.emap a b) := by
     have hc := arrowVFunctor_comp Z x a b (𝟙 _) k
@@ -295,8 +295,8 @@ theorem reconstructedEmap_read (Z : MonoidalInitial V)
 
 /-- The three-object linear probe forces the reconstructed hom maps to preserve composition. -/
 theorem reconstructedEmap_comp (Z : MonoidalInitial V)
-    (harr : ∀ x : V, P (arrowVCat.{w, v, max u w} Z x))
-    (hthree : ∀ x y : V, P (threeVCat.{w, v, max u w} Z x y))
+    (harr : ∀ x : V, P (arrowVCat.{w, v, u} Z x))
+    (hthree : ∀ x y : V, P (threeVCat.{w, v, u} Z x y))
     (d₀ d₁ d₂ : D.carrier) :
     eComp V d₀ d₁ d₂ ≫ reconstructedEmap Φ h1 Z harr d₀ d₂ =
       (reconstructedEmap Φ h1 Z harr d₀ d₁ ⊗ₘ reconstructedEmap Φ h1 Z harr d₁ d₂) ≫
@@ -304,7 +304,7 @@ theorem reconstructedEmap_comp (Z : MonoidalInitial V)
           ((underlyingFunctor Φ h1).obj d₁) ((underlyingFunctor Φ h1).obj d₂) := by
   let x := (d₀ ⟶[V] d₁)
   let y := (d₁ ⟶[V] d₂)
-  let k : threeVCat.{w, v, max u w} Z x y ⟶ D :=
+  let k : threeVCat.{w, v, u} Z x y ⟶ D :=
     threeVFunctor Z x y d₀ d₁ d₂ (𝟙 _) (𝟙 _)
   have h01 := reconstructedEmap_read Φ h1 Z harr (hthree x y) k
     (.zero) (.one)
@@ -331,10 +331,10 @@ end Family
 /-- The point comparisons are natural in ordinary morphisms of a probe.
 This is the step that uses compatibility of the family with 2-cells. -/
 theorem pointIso_vertex_naturality
-    {P : VCat.{w, v, max u w} V → Prop}
-    {D C : VCat.{w, v, max u w} V} (Ψ : PsFamily P D C)
-    (h1 : P (unitVCat.{w, v, max u w} V))
-    {A : VCat.{w, v, max u w} V} (hA : P A) (k : A ⟶ D)
+    {P : VCat.{w, v, u} V → Prop}
+    {D C : VCat.{w, v, u} V} (Ψ : PsFamily P D C)
+    (h1 : P (unitVCat.{w, v, u} V))
+    {A : VCat.{w, v, u} V} (hA : P A) (k : A ⟶ D)
     {a b : A.carrier} (f : a ⟶ b) :
     (underlyingFunctor Ψ.toAHomFamily h1).map (k.map f) ≫
         (pointIso Ψ.toAHomFamily h1 hA k b).hom =
@@ -360,10 +360,10 @@ theorem pointIso_vertex_naturality
 
 /-- The transported enrichment computes the ordinary functor on every named morphism. -/
 theorem transportedEmap_hom
-    {P : VCat.{w, v, max u w} V → Prop}
-    {D C : VCat.{w, v, max u w} V} (Ψ : PsFamily P D C)
-    (h1 : P (unitVCat.{w, v, max u w} V))
-    {A : VCat.{w, v, max u w} V} (hA : P A) (k : A ⟶ D)
+    {P : VCat.{w, v, u} V → Prop}
+    {D C : VCat.{w, v, u} V} (Ψ : PsFamily P D C)
+    (h1 : P (unitVCat.{w, v, u} V))
+    {A : VCat.{w, v, u} V} (hA : P A) (k : A ⟶ D)
     {a b : A.carrier} (f : a ⟶ b) :
     eHomEquiv V f ≫ transportedEmap Ψ.toAHomFamily h1 hA k a b =
       eHomEquiv V ((underlyingFunctor Ψ.toAHomFamily h1).map (k.map f)) := by
@@ -377,18 +377,18 @@ theorem transportedEmap_hom
 
 /-- The generic arrow gives compatibility of the global hom map with ordinary morphisms. -/
 theorem reconstructedEmap_hom
-    {P : VCat.{w, v, max u w} V → Prop}
-    {D C : VCat.{w, v, max u w} V} (Ψ : PsFamily P D C)
-    (h1 : P (unitVCat.{w, v, max u w} V)) (Z : MonoidalInitial V)
-    (harr : ∀ x : V, P (arrowVCat.{w, v, max u w} Z x))
+    {P : VCat.{w, v, u} V → Prop}
+    {D C : VCat.{w, v, u} V} (Ψ : PsFamily P D C)
+    (h1 : P (unitVCat.{w, v, u} V)) (Z : MonoidalInitial V)
+    (harr : ∀ x : V, P (arrowVCat.{w, v, u} Z x))
     {d d' : D.carrier} (f : d ⟶ d') :
     eHomEquiv V f ≫ reconstructedEmap Ψ.toAHomFamily h1 Z harr d d' =
       eHomEquiv V ((underlyingFunctor Ψ.toAHomFamily h1).map f) := by
   let x := (d ⟶[V] d')
-  let k : arrowVCat.{w, v, max u w} Z x ⟶ D :=
+  let k : arrowVCat.{w, v, u} Z x ⟶ D :=
     arrowVFunctor Z x d d' (𝟙 _)
   let t : (arrowSrc Z x) ⟶ (arrowTgt Z x) :=
-    (eHomEquiv V (C := (arrowVCat.{w, v, max u w} Z x).carrier)
+    (eHomEquiv V (C := (arrowVCat.{w, v, u} Z x).carrier)
       (X := arrowSrc Z x) (Y := arrowTgt Z x)).symm (eHomEquiv V (C := D.carrier) f)
   have ht : eHomEquiv V t = eHomEquiv V (C := D.carrier) f :=
     Equiv.apply_symm_apply _ _
@@ -404,11 +404,11 @@ theorem reconstructedEmap_hom
 /-- The functor reconstructed using only the unit, arrow and three-object linear probes. -/
 @[simps]
 def toVFunctor
-    {P : VCat.{w, v, max u w} V → Prop}
-    {D C : VCat.{w, v, max u w} V} (Ψ : PsFamily P D C)
-    (h1 : P (unitVCat.{w, v, max u w} V)) (Z : MonoidalInitial V)
-    (harr : ∀ x : V, P (arrowVCat.{w, v, max u w} Z x))
-    (hthree : ∀ x y : V, P (threeVCat.{w, v, max u w} Z x y)) : D ⟶ C where
+    {P : VCat.{w, v, u} V → Prop}
+    {D C : VCat.{w, v, u} V} (Ψ : PsFamily P D C)
+    (h1 : P (unitVCat.{w, v, u} V)) (Z : MonoidalInitial V)
+    (harr : ∀ x : V, P (arrowVCat.{w, v, u} Z x))
+    (hthree : ∀ x y : V, P (threeVCat.{w, v, u} Z x y)) : D ⟶ C where
   toFunctor := underlyingFunctor Ψ.toAHomFamily h1
   emap := reconstructedEmap Ψ.toAHomFamily h1 Z harr
   emap_comp := reconstructedEmap_comp Ψ.toAHomFamily h1 Z harr hthree
@@ -416,15 +416,15 @@ def toVFunctor
 
 section Reconstruction
 
-variable {P : VCat.{w, v, max u w} V → Prop}
-    {D C : VCat.{w, v, max u w} V} (Ψ : PsFamily P D C)
-    (h1 : P (unitVCat.{w, v, max u w} V)) (Z : MonoidalInitial V)
-    (harr : ∀ x : V, P (arrowVCat.{w, v, max u w} Z x))
-    (hthree : ∀ x y : V, P (threeVCat.{w, v, max u w} Z x y))
+variable {P : VCat.{w, v, u} V → Prop}
+    {D C : VCat.{w, v, u} V} (Ψ : PsFamily P D C)
+    (h1 : P (unitVCat.{w, v, u} V)) (Z : MonoidalInitial V)
+    (harr : ∀ x : V, P (arrowVCat.{w, v, u} Z x))
+    (hthree : ∀ x y : V, P (threeVCat.{w, v, u} Z x y))
 
 /-- Point comparisons assemble into an enriched natural transformation. -/
 @[simps]
-def comparisonCell {A : VCat.{w, v, max u w} V} (hA : P A) (k : A ⟶ D) :
+def comparisonCell {A : VCat.{w, v, u} V} (hA : P A) (k : A ⟶ D) :
     k ≫ toVFunctor Ψ h1 Z harr hthree ⟶ (Ψ.fn hA).obj k where
   app a := (pointIso Ψ.toAHomFamily h1 hA k a).hom
   vnaturality a b := by
@@ -439,7 +439,7 @@ def comparisonCell {A : VCat.{w, v, max u w} V} (hA : P A) (k : A ⟶ D) :
       eHomWhiskerLeft_id, Category.comp_id]
 
 /-- The comparison is invertible because every point comparison is invertible. -/
-noncomputable def comparisonIso {A : VCat.{w, v, max u w} V} (hA : P A) (k : A ⟶ D) :
+noncomputable def comparisonIso {A : VCat.{w, v, u} V} (hA : P A) (k : A ⟶ D) :
     k ≫ toVFunctor Ψ h1 Z harr hthree ≅ (Ψ.fn hA).obj k := by
   haveI := VNatTrans.isIso_of_app (comparisonCell Ψ h1 Z harr hthree hA k)
     (fun a => (pointIso Ψ.toAHomFamily h1 hA k a).isIso_hom)
@@ -467,7 +467,7 @@ end Reconstruction
 
 /-- Full bi-density for the exact linear class, in the library tensor convention. -/
 theorem isBiDense_linear (Z : MonoidalInitial V) :
-    IsBiDense (Obj := VCat.{w, v, max u w} V) (IsLinearProbe.{w, v, max u w} Z) := by
+    IsBiDense (Obj := VCat.{w, v, u} V) (IsLinearProbe.{w, v, u} Z) := by
   refine ⟨isACellDense_of_probes Z _ (Or.inl rfl)
     (fun x => Or.inr (Or.inl ⟨x, rfl⟩)), ?_⟩
   intro D C Ψ
@@ -477,7 +477,7 @@ theorem isBiDense_linear (Z : MonoidalInitial V) :
 
 /-- The exact linear class is bi-dense with the paper's tensor convention. -/
 theorem isBiDense_paperLinear (Z : MonoidalInitial V) :
-    IsBiDense (Obj := PaperVCat.{w, v, max u w} V) (IsPaperLinearProbe.{w, v, max u w} Z) :=
+    IsBiDense (Obj := PaperVCat.{w, v, u} V) (IsPaperLinearProbe.{w, v, u} Z) :=
   isBiDense_linear (reverseInitial Z)
 
 end UlmerBialgebras.Paper.Appendix.Linear

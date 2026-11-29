@@ -305,7 +305,7 @@ variable {d₁ : H →ₐc[k] R} (hsmul : ∀ (h : H) (r : R), h • r = d₁ (a
 
 include hsmul in
 /-- `hopfModuleEquiv` sends `x ⊗ n` to `d₁ x · n`. -/
-@[simp] lemma hopfModuleEquiv_tmul (x : H) (n : ↥(HopfAlgebra.coinv k H R)) :
+lemma hopfModuleEquiv_tmul (x : H) (n : ↥(HopfAlgebra.coinv k H R)) :
     hopfModuleEquiv k H R (x ⊗ₜ[k] n) = d₁ x * (n : R) := by
   simp [hopfModuleEquiv, antipodeLinearEquiv, HopfAlgebra.hopfModuleEquiv_tmul, hsmul,
     HopfAlgebra.antipode_antipode]

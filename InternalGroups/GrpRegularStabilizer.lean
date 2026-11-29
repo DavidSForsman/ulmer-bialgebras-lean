@@ -50,7 +50,7 @@ open CategoryTheory MonoidalCategory Limits MonObj CartesianMonoidalCategory
 open scoped MonoidalLeftAction ModObj Obj
 
 namespace InternalGroups
-open CategoryTheory CategoryTheory.LiftedOFS
+open CategoryTheory
 
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [HasFiniteLimits C]
 
@@ -87,62 +87,9 @@ effectivity of coset relations). -/
 theorem le_grpImage_of_isPullback_of_grpIsStabilizer (hcomp : RegularEpiCosetCompHom C)
     {X Y N P : Grp C} {f : X ⟶ Y} {n : N ⟶ Y} {p₁ : P ⟶ X} {p₂ : P ⟶ N}
     (hf : IsRegularEpi f) [Mono n] (hn : GrpIsStabilizer n) (hsq : IsPullback p₁ p₂ f n) :
-    ∃ w : N.X ⟶ (grpImage (p₁ ≫ f)).N, w ≫ (grpImage (p₁ ≫ f)).i = n.hom.hom := by
-  have := hf
-  have : Mono n.hom.hom := mono_hom_of_mono n
-  -- the coset quotient of the subgroup object `N ≤ Y`, packaged by the three properties used
-  obtain ⟨q, hqreg, hqn, hqfac⟩ : ∃ q : QuotMod Y.X, IsRegularEpi (f.hom.hom ≫ q.p.hom) ∧
-      Kills q n.hom.hom ∧
-      ∀ {T : C} {g : T ⟶ Y.X}, Kills q g → ∃ k : T ⟶ N.X, k ≫ n.hom.hom = g :=
-    ⟨(⟨N.X, n.hom.hom⟩ : SubGrp Y.X).quot,
-      hcomp hf _, kills_quot_i _,
-      fun {_T _g} hg => factors_of_kills_quot _
-        (stab_quot_le_of_grpIsStabilizer _ (hn.of_iso (Iso.refl _) (Category.id_comp _))) hg⟩
-  -- the quotient of `Y` by the image of `p₁ ≫ f`
-  obtain ⟨q', hq'kill, hq'fac⟩ : ∃ q' : QuotMod Y.X, Kills q' (p₁ ≫ f).hom.hom ∧
-      ∀ {T : C} {g : T ⟶ Y.X}, Kills q' g →
-        ∃ k : T ⟶ (grpImage (p₁ ≫ f)).N, k ≫ (grpImage (p₁ ≫ f)).i = g :=
-    ⟨homQuot isTerminalTensorUnit (p₁ ≫ f).hom.hom, kills_grpImage (p₁ ≫ f),
-      fun {_T g} hg => (kills_iff_factors _ g).1 hg⟩
-  -- `U f ≫ p` is a regular epimorphism of `C`, hence the coequalizer of its kernel pair
-  have hv : IsRegularEpi (f.hom.hom ≫ q.p.hom) := hqreg
-  obtain ⟨R, a, b, hkp⟩ : ∃ (R : C) (a b : R ⟶ X.X), IsKernelPair (f.hom.hom ≫ q.p.hom) a b :=
-    ⟨_, _, _, IsKernelPair.of_hasPullback _⟩
-  have hcolim : IsColimit (Cofork.ofπ (f.hom.hom ≫ q.p.hom) hkp.w) := hkp.toCoequalizer'
-  have halbe : (a ≫ f.hom.hom) ≫ q.p.hom = (b ≫ f.hom.hom) ≫ q.p.hom := by
-    rw [Category.assoc, Category.assoc]; exact hkp.w
-  -- the difference of the two legs is killed by the coset quotient, so it factors through `N`
-  obtain ⟨psi, hpsi⟩ := hqfac ((kills_inv_mul_iff q _ _).2 halbe)
-  have hdeX : (a⁻¹ * b : R ⟶ X.X) ≫ f.hom.hom = (a ≫ f.hom.hom)⁻¹ * (b ≫ f.hom.hom) := by
-    rw [MonObj.mul_comp, GrpObj.inv_comp]
-  have hsqC : IsPullback p₁.hom.hom p₂.hom.hom f.hom.hom n.hom.hom := hsq.map (Grp.forget C)
-  obtain ⟨d, hd₁⟩ : ∃ d : R ⟶ P.X, d ≫ p₁.hom.hom = a⁻¹ * b :=
-    ⟨hsqC.lift (a⁻¹ * b) psi (hdeX.trans hpsi.symm), hsqC.lift_fst _ _ _⟩
-  -- hence it is also killed by the quotient by the image of `p₁ ≫ f`
-  have hdeq' : Kills q' ((a ≫ f.hom.hom)⁻¹ * (b ≫ f.hom.hom)) := by
-    have hk := hq'kill.comp d
-    have hdd : d ≫ (p₁ ≫ f).hom.hom = (a ≫ f.hom.hom)⁻¹ * (b ≫ f.hom.hom) := by
-      rw [show (p₁ ≫ f).hom.hom = p₁.hom.hom ≫ f.hom.hom from rfl, ← Category.assoc, hd₁, hdeX]
-    rwa [hdd] at hk
-  have hab : a ≫ (f.hom.hom ≫ q'.p.hom) = b ≫ (f.hom.hom ≫ q'.p.hom) := by
-    rw [← Category.assoc, ← Category.assoc]
-    exact (kills_inv_mul_iff q' _ _).1 hdeq'
-  -- descend along the coequalizer
-  have hdesc : (f.hom.hom ≫ q.p.hom) ≫ hcolim.desc (Cofork.ofπ (f.hom.hom ≫ q'.p.hom) hab)
-      = f.hom.hom ≫ q'.p.hom := Cofork.IsColimit.π_desc hcolim
-  have := isRegularEpi_hom_of_isRegularEpi f hf
-  have : Epi f.hom.hom := inferInstance
-  have hpp : q.p.hom ≫ hcolim.desc (Cofork.ofπ (f.hom.hom ≫ q'.p.hom) hab) = q'.p.hom := by
-    refine (cancel_epi f.hom.hom).1 ?_
-    rw [← Category.assoc]
-    exact hdesc
-  -- so `n` is killed by the quotient by the image of `p₁ ≫ f`
-  have hqn' : n.hom.hom ≫ q.p.hom = pt q N.X := hqn
-  refine hq'fac (?_ : n.hom.hom ≫ q'.p.hom = pt q' N.X)
-  rw [← hpp, ← Category.assoc, hqn', pt, pt, Category.assoc]
-  congr 1
-  rw [QuotMod.basePoint, QuotMod.basePoint, Category.assoc, hpp]
-
+    ∃ w : N.X ⟶ (grpImage (p₁ ≫ f)).N, w ≫ (grpImage (p₁ ≫ f)).i = n.hom.hom :=
+  le_grpImage_of_isPullback_of_closed hcomp hf hsq
+    (fun [_] => stab_quot_le_of_grpIsStabilizer _ (hn.of_iso (Iso.refl _) (Category.id_comp _)))
 
 /-- **The base change of a regular epimorphism along a stabilizer is stabilizer-extremal**, in
 the form used by the graph reduction: if `p₂ = k ≫ s` and `s ≫ n` is a stabilizer of `Y`, then `s`
@@ -232,7 +179,7 @@ section Graph
 variable {D : Type*} [Category D] [CartesianMonoidalCategory D]
 
 /-- **The pullback of `f` along `g` is the pullback of `f ⊗ Z` along the graph `⟨g, 𝟙⟩`**
-(`CategoryTheory.isPullback_prodMap_graph`, for the cartesian product). -/
+(for the cartesian product). -/
 theorem isPullback_whiskerRight_graph {A B Z P : D} {f : A ⟶ B} {g : Z ⟶ B} {p₁ : P ⟶ A}
     {p₂ : P ⟶ Z} (h : IsPullback p₁ p₂ f g) :
     IsPullback (lift p₁ p₂) p₂ (f ▷ Z) (lift g (𝟙 Z)) := by
@@ -310,7 +257,7 @@ monomorphisms and coset relations are equivalent
 `CosetInjective`, `InternalGroups.isBarrExact_grp_of_regularEpiCosetCompHom_of_monos`. -/
 theorem isBarrExact_grp_of_monos_are_stabilizers (hinj : CosetInjective C)
     (hcomp : RegularEpiCosetCompHom C)
-    (hmono : ∀ {A B : Grp C} (m : A ⟶ B), Mono m → GrpIsStabilizer m) : IsBarrExact (Grp C) :=
+    (hmono : ∀ {A B : Grp C} (m : A ⟶ B), Mono m → GrpIsStabilizer m) : BarrExact (Grp C) :=
   isBarrExact_grp_of_cosetInjective_of_stableRegularEpi
     (regular_grp_of_monos_are_stabilizers hcomp hasCoequalizersOfKernelPairs_grp
       hmono).regularEpiIsStableUnderBaseChange hinj

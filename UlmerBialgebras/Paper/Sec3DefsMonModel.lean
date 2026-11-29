@@ -26,7 +26,7 @@ different functions on `Fin 2`. The components `assocApp`, `runitApp`, `lunitApp
 are therefore composed with the identity morphisms `eqToHom` along these equalities of objects.
 These are the identifications that the paper makes implicitly.
 
-The examples in `UlmerBialgebrasTest.NonVacuity.MonModelOps` check that, for the monoidal model
+For the monoidal model
 `UlmerBialgebras.MonEx.monModel C` of a monoidal category `C`, this notation gives the tensor
 product, the unit object, the associator and the unitors of `C`, and the structure morphisms of an
 object of `M^σ`.
@@ -124,23 +124,25 @@ def lunitApp (x : (M.obj () : Type (max u v))) : tensObj (unitObj M) x ⟶ x :=
 
 /-! ## The objects of `M^σ` -/
 
-/-- The underlying object `x` of an object `z` of `M^σ`, the inserter
-`Ins((M(s□s), M(I)), (M(s), M(s)))`: the component of `u_M(z) ∈ M₀ = ∏_{s} M_c` at the unique
-sort `s`. -/
-def ob (z : (M.sigObj MonEx.oneSig : Type (max u v))) : (M.obj () : Type (max u v)) := Ins.pt z ()
+/-- The underlying object `x` of an object `z` of `M^σ`, the inserter of the pair of 1-cells
+`M₀ → M_c × M_c` sending `x` to `(x ⊗ x, I)` and to `(x, x)` (the domains and codomains of `µ` and
+`u`): the component of `u_M(z) ∈ M₀ = ∏_{s} M_c` at the unique sort `s`. -/
+def ob (z : (M.sigObj MonEx.oneSig : Type (max u v))) : (M.obj () : Type (max u v)) :=
+  CategoryTheory.Inserter.obj z ()
 
 /-- The multiplication `m : x ⊗ x ⟶ x` of an object `z = (x, m, e)` of `M^σ`: the component at
 the function symbol `µ` of its structure morphism, whose source `M(s□s)(x)` equals `x ⊗ x`. -/
 def mul (z : (M.sigObj MonEx.oneSig : Type (max u v))) : tensObj (ob z) (ob z) ⟶ ob z :=
   eqToHom (congrArg (M.fn MonEx.FunSym.tens).toFunctor.obj
       (funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩)) :
-    tensObj (ob z) (ob z) = (M.domCell MonEx.oneSig).toFunctor.obj z.pt MonEx.FnSym.mul) ≫
-    Ins.cell z MonEx.FnSym.mul
+    tensObj (ob z) (ob z) =
+      (M.domCell MonEx.oneSig).toFunctor.obj (CategoryTheory.Inserter.obj z) MonEx.FnSym.mul) ≫
+    CategoryTheory.Inserter.hom z MonEx.FnSym.mul
 
 /-- The unit `e : I ⟶ x` of an object `z = (x, m, e)` of `M^σ`: the component at the function
 symbol `u` of its structure morphism, whose source `M(I)(x)` equals `I`. -/
 def one (z : (M.sigObj MonEx.oneSig : Type (max u v))) : unitObj M ⟶ ob z :=
   eqToHom (congrArg (M.fn MonEx.FunSym.unit).toFunctor.obj (funext fun j => j.elim0)) ≫
-    Ins.cell z MonEx.FnSym.one
+    CategoryTheory.Inserter.hom z MonEx.FnSym.one
 
 end UlmerBialgebras.Paper.MonModel

@@ -24,7 +24,7 @@ factorizations that the earlier development *assumed* are automatic.
 For a morphism of monoid objects `u : A ⟶ m` — not assumed monic — the pair of adjoint transposes
 
 ```
-(freeMod m).obj A  ⇉  selfMod m ,      (x, a) ↦ x · u a  and  (x, a) ↦ x
+(freeMod m).obj A  ⇉  Mod.regular m ,      (x, a) ↦ x · u a  and  (x, a) ↦ x
 ```
 
 is reflexive, so it has a coequalizer `homQuot u : QuotMod m`, the quotient of `m` by the image of
@@ -74,15 +74,15 @@ morphism is epimorphic in `C` is an isomorphism (`InternalGroups.isIso_of_mono_o
 
 @[expose] public section
 
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
+
 universe v u
 
 open CategoryTheory MonoidalCategory Limits MonObj CartesianMonoidalCategory
 open scoped MonoidalLeftAction ModObj Obj
 
 namespace InternalGroups
-open CategoryTheory CategoryTheory.LiftedOFS
-
-open CategoryTheory.LiftedOFS
+open CategoryTheory
 
 
 /-! ## The quotient of a monoid object by the image of a morphism -/
@@ -94,33 +94,33 @@ variable {A B : C}
 
 /-- The adjoint transpose `m ⊗ A ⟶ m`, `(x, a) ↦ x · u a`, of a morphism `u : A ⟶ m`.  For a
 subgroup object this is the coset relation, `InternalGroups.SubMon.mulTranspose`. -/
-noncomputable def homMulTranspose (u : A ⟶ m) : (freeMod m).obj A ⟶ selfMod m :=
-  ((freeModAdj m).homEquiv A (selfMod m)).symm u
+noncomputable def homMulTranspose (u : A ⟶ m) : (freeMod m).obj A ⟶ Mod.regular m :=
+  ((freeModAdj m).homEquiv A (Mod.regular m)).symm u
 
 /-- The adjoint transpose `m ⊗ A ⟶ m`, `(x, a) ↦ x`, of the trivial morphism `A ⟶ 𝟙_ C ⟶ m`. -/
 noncomputable def homOneTranspose (hunit : IsTerminal (𝟙_ C)) (A : C) :
-    (freeMod m).obj A ⟶ selfMod m :=
-  ((freeModAdj m).homEquiv A (selfMod m)).symm (hunit.from A ≫ η[m])
+    (freeMod m).obj A ⟶ Mod.regular m :=
+  ((freeModAdj m).homEquiv A (Mod.regular m)).symm (hunit.from A ≫ η[m])
 
 /-- The underlying morphism of `homMulTranspose u` is `m ◁ u ≫ μ[m]`. -/
 @[simp] lemma homMulTranspose_hom (u : A ⟶ m) : (homMulTranspose u).hom = m ◁ u ≫ μ[m] := by
-  exact freeModAdj_homEquiv_symm_hom m (M := selfMod m) u
+  exact freeModAdj_homEquiv_symm_hom m (M := Mod.regular m) u
 
 /-- The underlying morphism of `homOneTranspose hunit A` is `m ◁ (hunit.from A ≫ η[m]) ≫ μ[m]`. -/
 @[simp] lemma homOneTranspose_hom (hunit : IsTerminal (𝟙_ C)) :
     (homOneTranspose (m := m) hunit A).hom = m ◁ (hunit.from A ≫ η[m]) ≫ μ[m] := by
-  exact freeModAdj_homEquiv_symm_hom m (M := selfMod m) (hunit.from A ≫ η[m])
+  exact freeModAdj_homEquiv_symm_hom m (M := Mod.regular m) (hunit.from A ≫ η[m])
 
 /-- Naturality: `homMulTranspose (g ≫ v) = (freeMod m).map g ≫ homMulTranspose v`. -/
 lemma homMulTranspose_comp (g : A ⟶ B) (v : B ⟶ m) :
     homMulTranspose (g ≫ v) = (freeMod m).map g ≫ homMulTranspose v :=
-  (freeModAdj m).homEquiv_naturality_left_symm (Y := selfMod m) g v
+  (freeModAdj m).homEquiv_naturality_left_symm (Y := Mod.regular m) g v
 
 /-- Naturality: `homOneTranspose hunit A = (freeMod m).map g ≫ homOneTranspose hunit B`. -/
 lemma homOneTranspose_comp (hunit : IsTerminal (𝟙_ C)) (g : A ⟶ B) :
     homOneTranspose (m := m) hunit A = (freeMod m).map g ≫ homOneTranspose hunit B := by
   rw [homOneTranspose, homOneTranspose,
-    ← (freeModAdj m).homEquiv_naturality_left_symm (Y := selfMod m) g]
+    ← (freeModAdj m).homEquiv_naturality_left_symm (Y := Mod.regular m) g]
   congr 1
   rw [hunit.hom_ext (hunit.from A) (g ≫ hunit.from B)]
   exact Category.assoc _ _ _
@@ -128,7 +128,7 @@ lemma homOneTranspose_comp (hunit : IsTerminal (𝟙_ C)) (g : A ⟶ B) :
 variable [MonObj A] [MonObj B]
 
 /-- The common section of the two transposes, given by the unit of `A`. -/
-noncomputable def homCommonSection (A : C) [MonObj A] : selfMod m ⟶ (freeMod m).obj A where
+noncomputable def homCommonSection (A : C) [MonObj A] : Mod.regular m ⟶ (freeMod m).obj A where
   hom := (ρ_ m).inv ≫ m ◁ η[A]
   isModHom := ⟨by
     change μ[m] ≫ (ρ_ m).inv ≫ m ◁ η[A] =
@@ -271,7 +271,8 @@ lemma grpImageHom_comp (f : X ⟶ Y) : grpImageHom f ≫ (grpImage f).i = f.hom.
 instance isMonHom_grpImageHom (f : X ⟶ Y) : IsMonHom (grpImageHom f) := by
   have : IsMonHom (grpImageHom f ≫ (grpImage f).i) := by
     rw [grpImageHom_comp]; infer_instance
-  exact Internal.isMonHom_of_comp_mono (grpImageHom f) (grpImage f).i
+  exact isMonHom_of_comp_mono (grpImageHom f) (grpImage f).i
+    inferInstance inferInstance inferInstance
 
 /-- **The corestriction of a morphism of group objects to its image.** -/
 noncomputable def grpImageFactor (f : X ⟶ Y) : X ⟶ grpImageObj f := Grp.homMk (grpImageHom f)
@@ -286,7 +287,7 @@ lemma grpImageFactor_comp_ι (f : X ⟶ Y) : grpImageFactor f ≫ grpImageι f =
 monomorphic factorization of it produces a smaller subgroup object of the target through which the
 morphism factors, and the image is the smallest one. -/
 theorem isExtremalEpi_grpImageFactor (hinj : CosetInjective C) (f : X ⟶ Y) :
-    IsExtremalEpi (grpImageFactor f) := by
+    ExtremalEpi (grpImageFactor f) := by
   refine ExtremalEpi.mk_of_hasEqualizers _ fun {J} e' n hfac hn => ?_
   have := hn
   have : Mono (n ≫ grpImageι f) := mono_comp _ _
@@ -320,14 +321,13 @@ section Balanced
 
 /-- An extremal epimorphism followed by an isomorphism is an extremal epimorphism. -/
 lemma isExtremalEpi_comp_isIso {D : Type u} [Category.{v} D] {X I Y : D} {e : X ⟶ I} {m : I ⟶ Y}
-    (he : IsExtremalEpi e) [IsIso m] : IsExtremalEpi (e ≫ m) := by
-  have := he.epi
-  refine IsExtremalEpi.mk inferInstance (fun {Z} a n hn hfac => ?_)
-  have := hn
+    (he : ExtremalEpi e) [IsIso m] : ExtremalEpi (e ≫ m) := by
+  have := he.toEpi
+  refine { toEpi := inferInstance, isIso := fun {Z} a n hfac _ => ?_ }
   have : Mono (n ≫ inv m) := mono_comp _ _
   have hfac' : a ≫ (n ≫ inv m) = e := by
     rw [← Category.assoc, hfac, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
-  have := he.isIso_of_mono a (n ≫ inv m) inferInstance hfac'
+  have := he.isIso a (n ≫ inv m) hfac'
   have hn' : n = (n ≫ inv m) ≫ m := by simp
   rw [hn']
   infer_instance

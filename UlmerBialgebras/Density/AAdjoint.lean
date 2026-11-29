@@ -60,7 +60,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## Compatible families of right adjoints -/
 
@@ -76,7 +76,7 @@ structure ARightAdjointFamily (A : ObjectProperty Obj) {c d : Obj} (f : c ⟶ d)
   counits. -/
   counit_nat : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ d),
     ((nat hx hy u).inv.app k ▷ f) ≫ (adj hx).counit.app (u ≫ k)
-      = eqToHom (Category.assoc u ((fn hy).obj k) f) ≫ (u ◁ (adj hy).counit.app k)
+      = (α_ u ((fn hy).obj k) f).hom ≫ (u ◁ (adj hy).counit.app k)
 
 /-! ## Transporting an adjunction along an isomorphism of right adjoints -/
 
@@ -89,12 +89,18 @@ lemma counit_ofNatIsoRight (adj : L ⊣ R) (h : R ≅ R') (X : D) :
     (adj.ofNatIsoRight h).counit.app X = L.map (h.inv.app X) ≫ adj.counit.app X := by
   simp [Adjunction.ofNatIsoRight]
 
-/-- Transporting the counit of an adjunction along an equality of objects. -/
-lemma counit_app_congr (adj : L ⊣ R) {X Y : D} (e : X = Y) :
-    adj.counit.app Y = eqToHom (by rw [e]) ≫ adj.counit.app X ≫ eqToHom e := by
-  subst e; simp
-
 end Transport
+
+/-- A whiskered triangle identity, through the associators: if `η ▷ f ≫ ε = 𝟙`, the same holds
+after whiskering by `u` on the left, up to the coherence isomorphisms. -/
+lemma whiskerLeft_zigzag_eq_id {x y c d : Obj} (u : x ⟶ y) (k : y ⟶ c) (f : c ⟶ d) (g : d ⟶ c)
+    (η : k ⟶ (k ≫ f) ≫ g) (ε : ((k ≫ f) ≫ g) ≫ f ⟶ k ≫ f) (tri : η ▷ f ≫ ε = 𝟙 (k ≫ f)) :
+    (u ◁ η) ▷ f ≫ (α_ u (k ≫ f) g).inv ▷ f ≫ (α_ u (k ≫ f) g).hom ▷ f ≫
+        (α_ u ((k ≫ f) ≫ g) f).hom ≫ u ◁ ε ≫ (α_ u k f).inv = 𝟙 ((u ≫ k) ≫ f) := by
+  calc _ = 𝟙 _ ⊗≫ (u ◁ (η ▷ f ≫ ε)) ⊗≫ 𝟙 _ := by bicategory
+    _ = _ := by
+        rw [tri]
+        bicategory
 
 /-! ## From a representation to an adjunction in `K` -/
 
@@ -131,70 +137,66 @@ lemma counit_adjRep_app ⦃x : Obj⦄ (hx : A x) (k : x ⟶ d) :
 pseudonaturality isomorphism. -/
 lemma iso_hom_app_comp ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ d) :
     (P.iso hx).hom.app (u ≫ k)
-      = eqToHom (Category.assoc u k P.g) ≫ (u ◁ (P.iso hy).hom.app k) ≫
-          (F.nat hx hy u).inv.app k := by
-  rw [← Category.assoc, ← P.iso_nat hx hy u k, Category.assoc]
-  simp
+      = (α_ u k P.g).hom ≫ (u ◁ (P.iso hy).hom.app k) ≫ (F.nat hx hy u).inv.app k := by
+  rw [← Category.assoc, ← P.iso_nat hx hy u k, Category.assoc, Iso.hom_inv_id_app]
+  exact (Category.comp_id _).symm
 
 /-- The counits of the transported adjunctions are compatible with pre-composition. -/
 theorem counit_adjRep ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ d) :
     u ◁ ((F.adjRep P hy).counit.app k)
-      = eqToHom (show ((u ≫ k) ≫ P.g) ≫ f = u ≫ ((k ≫ P.g) ≫ f) by
-          simp only [Category.assoc]).symm ≫ (F.adjRep P hx).counit.app (u ≫ k) := by
+      = (α_ u (k ≫ P.g) f).inv ≫ ((α_ u k P.g).inv ▷ f) ≫
+          (F.adjRep P hx).counit.app (u ≫ k) := by
   rw [counit_adjRep_app, counit_adjRep_app, F.iso_hom_app_comp P hx hy u k,
-    Bicategory.comp_whiskerRight, Bicategory.comp_whiskerRight]
-  simp only [Category.assoc]
-  rw [F.counit_nat hx hy u k, Bicategory.Strict.whisker_assoc' u ((P.iso hy).hom.app k) f]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-    Bicategory.eqToHom_whiskerRight, ← Bicategory.whiskerLeft_comp]
+    Bicategory.comp_whiskerRight, Bicategory.comp_whiskerRight, Category.assoc,
+    Category.assoc, F.counit_nat hx hy u k]
+  bicategory
 
 /-- The units of the transported adjunctions are compatible with pre-composition. -/
 theorem unit_adjRep ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ c) :
-    (u ◁ ((F.adjRep P hy).unit.app k)) ≫
-        eqToHom (show u ≫ ((k ≫ f) ≫ P.g) = ((u ≫ k) ≫ f) ≫ P.g by
-          simp only [Category.assoc])
-      = (F.adjRep P hx).unit.app (u ≫ k) := by
+    (F.adjRep P hx).unit.app (u ≫ k)
+      = (u ◁ (F.adjRep P hy).unit.app k) ≫ (α_ u (k ≫ f) P.g).inv ≫ ((α_ u k f).inv ▷ P.g) := by
   refine ((F.adjRep P hx).homEquiv (u ≫ k) ((u ≫ k) ≫ f)).symm.injective ?_
-  have h1 : ((F.adjRep P hx).homEquiv (u ≫ k) ((u ≫ k) ≫ f)).symm
-      ((F.adjRep P hx).unit.app (u ≫ k)) = 𝟙 ((u ≫ k) ≫ f) := by
-    rw [Adjunction.homEquiv_counit]
-    exact (F.adjRep P hx).left_triangle_components _
-  have hcounit : (F.adjRep P hx).counit.app (u ≫ (k ≫ f))
-      = eqToHom (show ((u ≫ (k ≫ f)) ≫ P.g) ≫ f
-          = u ≫ (((k ≫ f) ≫ P.g) ≫ f) by simp only [Category.assoc]) ≫
-          (u ◁ ((F.adjRep P hy).counit.app (k ≫ f))) := by
+  rw [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit]
+  have hn := (F.adjRep P hx).counit.naturality (α_ u k f).inv
+  simp only [Functor.comp_map, Functor.id_map, postcomp_map] at hn
+  have hc : (F.adjRep P hx).counit.app (u ≫ k ≫ f)
+      = ((α_ u (k ≫ f) P.g).hom ▷ f) ≫ (α_ u ((k ≫ f) ≫ P.g) f).hom ≫
+          (u ◁ (F.adjRep P hy).counit.app (k ≫ f)) := by
     rw [F.counit_adjRep P hx hy u (k ≫ f)]
     simp
-  rw [h1, Adjunction.homEquiv_counit, counit_app_congr (F.adjRep P hx)
-      (show u ≫ (k ≫ f) = (u ≫ k) ≫ f from (Category.assoc u k f).symm), hcounit]
-  simp only [postcomp_map, Bicategory.comp_whiskerRight, Bicategory.eqToHom_whiskerRight,
-    Category.assoc,
-    eqToHom_trans_assoc]
-  rw [Bicategory.Strict.whisker_assoc' u ((F.adjRep P hy).unit.app k) f]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [← Category.assoc (u ◁ ((F.adjRep P hy).unit.app k ▷ f)), ← Bicategory.whiskerLeft_comp,
-    F.adjRep_left_triangle P hy k]
-  simp
+  simp only [postcomp_map, Bicategory.comp_whiskerRight, Category.assoc, hn, hc]
+  rw [F.adjRep_left_triangle P hx (u ≫ k)]
+  have tri := F.adjRep_left_triangle P hy k
+  obtain ⟨η, hη⟩ : ∃ η : k ⟶ (k ≫ f) ≫ P.g, (F.adjRep P hy).unit.app k = η := ⟨_, rfl⟩
+  obtain ⟨ε, hε⟩ : ∃ ε : ((k ≫ f) ≫ P.g) ≫ f ⟶ k ≫ f,
+      (F.adjRep P hy).counit.app (k ≫ f) = ε := ⟨_, rfl⟩
+  rw [hη, hε] at tri ⊢
+  exact (whiskerLeft_zigzag_eq_id u k f P.g η ε tri).symm
 
 /-- The counits, as a family of 2-cells on the `A`-representables. -/
 def counitFamily : ACellFamily A (P.g ≫ f) (𝟙 d) where
-  app _ hx := eqToHom (postcomp_comp₁ _ P.g f) ≫ (F.adjRep P hx).counit ≫
-    eqToHom (postcomp_id₁ _ d).symm
+  app _ hx := (postcompCompAssocIso _ P.g f).hom ≫ (F.adjRep P hx).counit ≫
+    (postcompIdIso _ d).inv
   naturality := fun _ _ hx hy u k => by
-    simp only [NatTrans.comp_app, eqToHom_app, Bicategory.whiskerLeft_comp,
-      Bicategory.whiskerLeft_eqToHom,
-      Category.assoc, F.counit_adjRep P hx hy u k]
-    simp
+    simp only [NatTrans.comp_app, postcompCompAssocIso_hom_app, postcompIdIso_inv_app,
+      Functor.id_obj, Functor.comp_obj, postcomp_obj, Bicategory.whiskerLeft_comp,
+      F.counit_adjRep P hx hy u k]
+    obtain ⟨ε, hε⟩ : ∃ ε : ((u ≫ k) ≫ P.g) ≫ f ⟶ u ≫ k,
+        (F.adjRep P hx).counit.app (u ≫ k) = ε := ⟨_, rfl⟩
+    rw [hε]
+    bicategory
 
 /-- The units, as a family of 2-cells on the `A`-representables. -/
 def unitFamily : ACellFamily A (𝟙 c) (f ≫ P.g) where
-  app _ hx := eqToHom (postcomp_id₁ _ c) ≫ (F.adjRep P hx).unit ≫
-    eqToHom (postcomp_comp₁ _ f P.g).symm
+  app _ hx := (postcompIdIso _ c).hom ≫ (F.adjRep P hx).unit ≫
+    (postcompCompAssocIso _ f P.g).inv
   naturality := fun _ _ hx hy u k => by
-    simp only [NatTrans.comp_app, eqToHom_app, Bicategory.whiskerLeft_comp,
-      Bicategory.whiskerLeft_eqToHom,
-      Category.assoc, ← F.unit_adjRep P hx hy u k]
-    simp
+    simp only [NatTrans.comp_app, postcompCompAssocIso_inv_app, postcompIdIso_hom_app,
+      Functor.id_obj, Functor.comp_obj, postcomp_obj, Bicategory.whiskerLeft_comp,
+      F.unit_adjRep P hx hy u k]
+    obtain ⟨η, hη⟩ : ∃ η : k ⟶ (k ≫ f) ≫ P.g, (F.adjRep P hy).unit.app k = η := ⟨_, rfl⟩
+    rw [hη]
+    bicategory
 
 end ARightAdjointFamily
 
@@ -203,51 +205,58 @@ locally dense (`UlmerBialgebras.IsACellDense`) and the compatible family of repr
 adjoints of `f` is induced by a 1-cell `g`, then `f ⊣ g` in `K`. -/
 theorem exists_twoAdj_of_isACellDense_of_representation {A : ObjectProperty Obj}
     (hA : IsACellDense A) {c d : Obj} {f : c ⟶ d} (F : ARightAdjointFamily A f)
-    (P : F.toAHomFamily.Representation) : Nonempty (TwoAdj f P.g) := by
+    (P : F.toAHomFamily.Representation) : Nonempty (Bicategory.Adjunction f P.g) := by
   -- Local density glues the units and counits of the representable adjunctions into 2-cells
   -- `η` and `ε`, whose whiskerings `hu`, `hc` are those units and counits.
   obtain ⟨ε, hε, -⟩ := hA (F.counitFamily P)
   obtain ⟨η, hη, -⟩ := hA (F.unitFamily P)
-  have hu : ∀ ⦃x : Obj⦄ (hx : A x) (k : x ⟶ c), k ◁ η
-      = eqToHom (Category.comp_id k) ≫ (F.adjRep P hx).unit.app k ≫
-        eqToHom (Category.assoc k f P.g) := by
-    intro x hx k
-    have h := NatTrans.congr_app (hη hx) k
-    simp only [ARightAdjointFamily.unitFamily, postcompNat_app, NatTrans.comp_app,
-      eqToHom_app] at h
-    exact h
-  have hc : ∀ ⦃x : Obj⦄ (hx : A x) (k : x ⟶ d), k ◁ ε
-      = eqToHom (Category.assoc k P.g f).symm ≫ (F.adjRep P hx).counit.app k ≫
-          eqToHom (Category.comp_id k).symm := by
-    intro x hx k
-    have h := NatTrans.congr_app (hε hx) k
-    simp only [ARightAdjointFamily.counitFamily, postcompNat_app, NatTrans.comp_app,
-      eqToHom_app] at h
-    exact h
+  have hu : ∀ ⦃x : Obj⦄ (hx : A x) (k : x ⟶ c),
+      k ◁ η = (ρ_ k).hom ≫ (F.adjRep P hx).unit.app k ≫ (α_ k f P.g).hom := fun x hx k => by
+    simpa [ARightAdjointFamily.unitFamily] using NatTrans.congr_app (hη hx) k
+  have hc : ∀ ⦃x : Obj⦄ (hx : A x) (k : x ⟶ d),
+      k ◁ ε = (α_ k P.g f).inv ≫ (F.adjRep P hx).counit.app k ≫ (ρ_ k).inv := fun x hx k => by
+    simpa [ARightAdjointFamily.counitFamily] using NatTrans.congr_app (hε hx) k
   -- The triangle identities hold after whiskering by every `k`, so they hold by local density.
-  refine ⟨TwoAdj.mk' η ε ?_ ?_⟩
-  · refine hA.cell_ext ?_
-    intro x hx
-    ext k
-    simp only [postcompNat_app, Bicategory.whiskerLeft_comp, Bicategory.whiskerLeft_eqToHom]
-    rw [Bicategory.Strict.whisker_assoc k η f, Bicategory.Strict.comp_whiskerLeft' k f ε, hu hx k,
-      hc hx (k ≫ f)]
-    simp only [Bicategory.comp_whiskerRight, Bicategory.eqToHom_whiskerRight, Category.assoc,
-      eqToHom_trans_assoc,
-      eqToHom_refl, Category.id_comp]
-    rw [F.adjRep_left_triangle_assoc P hx k]
-    simp
-  · refine hA.cell_ext ?_
-    intro x hx
-    ext k
-    simp only [postcompNat_app, Bicategory.whiskerLeft_comp, Bicategory.whiskerLeft_eqToHom]
-    rw [Bicategory.Strict.comp_whiskerLeft' k P.g η, Bicategory.Strict.whisker_assoc k ε P.g,
-      hu hx (k ≫ P.g),
-      hc hx k]
-    simp only [Bicategory.comp_whiskerRight, Bicategory.eqToHom_whiskerRight, Category.assoc,
-      eqToHom_trans_assoc,
-      eqToHom_refl, Category.id_comp]
-    rw [F.adjRep_right_triangle_assoc P hx k]
-    simp
+  refine ⟨⟨η, ε, hA.cell_ext fun x hx => ?_, hA.cell_ext fun x hx => ?_⟩⟩
+  · ext k
+    have tri := F.adjRep_left_triangle P hx k
+    have hu' := hu hx k
+    have hc' := hc hx (k ≫ f)
+    obtain ⟨U, hU⟩ : ∃ U : k ⟶ (k ≫ f) ≫ P.g, (F.adjRep P hx).unit.app k = U := ⟨_, rfl⟩
+    obtain ⟨C, hC⟩ : ∃ C : ((k ≫ f) ≫ P.g) ≫ f ⟶ k ≫ f,
+        (F.adjRep P hx).counit.app (k ≫ f) = C := ⟨_, rfl⟩
+    rw [hU, hC] at tri
+    rw [hU] at hu'
+    rw [hC] at hc'
+    simp only [postcompNat_app]
+    calc k ◁ Bicategory.leftZigzag η ε = 𝟙 _ ⊗≫ (k ◁ η) ▷ f ⊗≫ (k ≫ f) ◁ ε ⊗≫ 𝟙 _ := by
+          simp only [Bicategory.leftZigzag]
+          bicategory
+      _ = 𝟙 _ ⊗≫ (U ▷ f ≫ C) ⊗≫ 𝟙 _ := by
+          rw [hu', hc']
+          bicategory
+      _ = _ := by
+          rw [tri]
+          bicategory
+  · ext k
+    have tri := F.adjRep_right_triangle P hx k
+    have hu' := hu hx (k ≫ P.g)
+    have hc' := hc hx k
+    obtain ⟨U, hU⟩ : ∃ U : k ≫ P.g ⟶ ((k ≫ P.g) ≫ f) ≫ P.g,
+        (F.adjRep P hx).unit.app (k ≫ P.g) = U := ⟨_, rfl⟩
+    obtain ⟨C, hC⟩ : ∃ C : (k ≫ P.g) ≫ f ⟶ k, (F.adjRep P hx).counit.app k = C := ⟨_, rfl⟩
+    rw [hU, hC] at tri
+    rw [hU] at hu'
+    rw [hC] at hc'
+    simp only [postcompNat_app]
+    calc k ◁ Bicategory.rightZigzag η ε = 𝟙 _ ⊗≫ (k ≫ P.g) ◁ η ⊗≫ (k ◁ ε) ▷ P.g ⊗≫ 𝟙 _ := by
+          simp only [Bicategory.rightZigzag]
+          bicategory
+      _ = 𝟙 _ ⊗≫ (U ≫ C ▷ P.g) ⊗≫ 𝟙 _ := by
+          rw [hu', hc']
+          bicategory
+      _ = _ := by
+          rw [tri]
+          bicategory
 
 end UlmerBialgebras

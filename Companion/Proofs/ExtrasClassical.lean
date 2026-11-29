@@ -1,13 +1,13 @@
 module
 
-public import Companion.Statements.DefsClassical
-public import Companion.Proofs.ClassicalModelsCMonGrp
+public import UlmerBialgebras.Paper.Sec6DefsClassical
+public import UlmerBialgebras.Proofs.Sec6.ClassicalModelsCMonGrp
 public import Mathlib.CategoryTheory.Monoidal.CommMon_
 public import Mathlib.CategoryTheory.Monoidal.Grp
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
 
 /-!
-# Solution: classical theories against Mathlib's internal monoids and groups
+# Proofs: classical theories against Mathlib's internal monoids and groups
 
 Not a result of the paper; a check of the definitions of `MSLanguage`, `Theory.ModelCat` and
 `Theory.cartThy` against Mathlib's independent definitions. For a cartesian monoidal category

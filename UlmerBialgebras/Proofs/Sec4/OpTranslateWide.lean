@@ -12,7 +12,9 @@ public import Mathlib.CategoryTheory.Limits.Shapes.WidePullbacks
 
 The generic translations live in `OpTranslate.lean`. This file adds the paper's
 regular-epi predicates and the regular-mono wide-pullback interfaces, after their defining
-modules are available, to keep the product-limit layer independent of `Challenge.Defs2`.
+modules are available, to keep the product-limit layer independent of
+`UlmerBialgebras.Paper.Sec4Defs2`, `UlmerBialgebras.Paper.Sec5Defs2`,
+`UlmerBialgebras.Paper.Sec6Defs2`.
 
 ## Main results
 
@@ -48,12 +50,12 @@ lemma regularMonos_coreflexive_iff_op :
   · intro h a c m hm
     obtain ⟨q, f, g, hfg, w, ⟨hl⟩⟩ := h m.unop
       ((isRegularMono_unop_iff_isRegularEpi m).2 ⟨hm⟩)
-    have w' : f.op ≫ m = g.op ≫ m := by simpa using congrArg Quiver.Hom.op w
+    have w' : f.op ≫ m = g.op ≫ m := by simpa using congr(($(w)).op)
     refine ⟨Opposite.op q, f.op, g.op, (isCoreflexivePair_iff_op f g).1 hfg, w', ⟨?_⟩⟩
     exact Fork.isLimitOfιEquivIsColimitOp m.unop m.unop w w' rfl hl
   · intro h a c m hm
     obtain ⟨q, f, g, hfg, w, ⟨hl⟩⟩ := h m.op ((isRegularMono_iff_op m).1 hm).regularEpi
-    have w' : m ≫ f.unop = m ≫ g.unop := by simpa using congrArg Quiver.Hom.unop w
+    have w' : m ≫ f.unop = m ≫ g.unop := by simpa using congr(($(w)).unop)
     refine ⟨q.unop, f.unop, g.unop, (isCoreflexivePair_iff_op f.unop g.unop).2 hfg,
       w', ⟨?_⟩⟩
     exact Cofork.isColimitOfπEquivIsLimitUnop m.op m.op w w' rfl hl
@@ -76,14 +78,13 @@ lemma wideSpanUnop_op {K : Type w} (D : WidePushoutShape K ⥤ Cᵒᵖ) :
 /-- Regular-mono wide-pullback preservation is regular-epi wide-pushout preservation in
 opposites. -/
 lemma preservesWidePullbacks_iff_op_in {K : Type w} {E : Type*} [Category E] (F : C ⥤ E) :
-    RegMonoWide.PreservesWidePullbacksIn K (RegMonoWide.regMono C) F ↔
+    RegMonoWide.PreservesWidePullbacksIn K (MorphismProperty.regularMono C) F ↔
       RegEpiWide.PreservesWidePushoutsIn K (RegEpiWide.regEpi Cᵒᵖ) F.op := by
   constructor
   · intro h D hD
     have : PreservesLimit (wideSpanUnop D) F := by
       apply h
       intro k
-      change IsRegularMono ((D.map (WidePushoutShape.Hom.init k)).unop)
       exact (isRegularMono_unop_iff_isRegularEpi _).2 (hD k)
     have : PreservesColimit (wideSpanUnop D).op F.op :=
       (preservesLimit_iff_op (wideSpanUnop D) F).1 inferInstance
@@ -95,7 +96,6 @@ lemma preservesWidePullbacks_iff_op_in {K : Type w} {E : Type*} [Category E] (F 
     have : PreservesColimit ((widePullbackShapeOpEquiv K).inverse ⋙ D.op) F.op := by
       apply h (wideCospanOp D)
       intro k
-      change IsRegularEpi (D.map (WidePullbackShape.Hom.term k)).op
       exact (isRegularMono_iff_op _).1 (hD k)
     have : PreservesColimit D.op F.op :=
       Functor.Final.preservesColimit_of_comp (widePullbackShapeOpEquiv K).inverse
@@ -132,7 +132,6 @@ lemma isRegularMono_of_components {ι : Type*} (A : ι → Type u) [∀ i, Categ
     RegEpiWide.isRegularEpi_of_piRegEpi _
       (fun i => (isRegularMono_iff_op (m i)).1 (hm i))
   have hout := isRegularEpi_map (piOpFrom A) ((piOpTo A).map m.op)
-  change IsRegularEpi m.op at hout
   exact (isRegularMono_iff_op m).2 hout
 
 /-- The componentwise preservation hypotheses commute with the product/opposite equivalence. -/
@@ -140,7 +139,7 @@ lemma componentwise_op_preservesWide {K : Type w} {ι : Type*} [DecidableEq ι]
     (A : ι → Type u) [∀ i, Category.{v} (A i)] {E : Type*} [Category E]
     (F : (∀ i, A i) ⥤ E)
     (hF : ∀ i (x : ∀ j, A j), RegMonoWide.PreservesWidePullbacksIn K
-      (RegMonoWide.regMono (A i)) (updateFunctor x i ⋙ F)) :
+      (MorphismProperty.regularMono (A i)) (updateFunctor x i ⋙ F)) :
     ∀ i (x : ∀ j, (A j)ᵒᵖ), RegEpiWide.PreservesWidePushoutsIn K
       (RegEpiWide.regEpi (A i)ᵒᵖ) (updateFunctor x i ⋙ (piOpFrom A ⋙ F.op)) := by
   intro i x
@@ -159,8 +158,8 @@ lemma preservesWidePullbacks_and_regularMonos_pi_of_op {K : Type w} [Nontrivial 
     {E : Type*} [Category E] (F : (∀ i, A i) ⥤ E)
     (hA : ∀ i, RegMonoWide.RegularMonosAreCoreflexiveEqualizers (A i))
     (hF : ∀ i (x : ∀ j, A j), RegMonoWide.PreservesWidePullbacksIn K
-      (RegMonoWide.regMono (A i)) (updateFunctor x i ⋙ F)) :
-    RegMonoWide.PreservesWidePullbacksIn K (RegMonoWide.regMono (∀ i, A i)) F ∧
+      (MorphismProperty.regularMono (A i)) (updateFunctor x i ⋙ F)) :
+    RegMonoWide.PreservesWidePullbacksIn K (MorphismProperty.regularMono (∀ i, A i)) F ∧
       ∀ ⦃x y : ∀ i, A i⦄ (m : x ⟶ y), IsRegularMono m → IsRegularMono (F.map m) := by
   have h := RegEpiWide.preservesWidePushouts_and_regularEpis_pi (piOpFrom A ⋙ F.op)
     (fun i => (regularMonos_coreflexive_iff_op (C := A i)).1 (hA i))
@@ -174,7 +173,6 @@ lemma preservesWidePullbacks_and_regularMonos_pi_of_op {K : Type w} [Nontrivial 
     have : IsRegularEpi m.op := (isRegularMono_iff_op m).1 hm
     have hm' := isRegularEpi_map (piOpTo A) m.op
     have hout : IsRegularEpi ((F.map m).op) := by
-      change IsRegularEpi ((piOpFrom A ⋙ F.op).map ((piOpTo A).map m.op))
       exact ⟨h.2 ((piOpTo A).map m.op) hm'.regularEpi⟩
     exact (isRegularEpi_op_iff_isRegularMono (F.map m)).1 hout
 

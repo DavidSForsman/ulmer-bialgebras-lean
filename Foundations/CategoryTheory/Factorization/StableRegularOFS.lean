@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.CategoryTheory.RegularCategory.Basic
-public import Foundations.CategoryTheory.Factorization.LiftedFactorizationSystem
 public import Foundations.CategoryTheory.Factorization.RegularExact
 public import Foundations.CategoryTheory.Factorization.OFS
 
@@ -12,10 +11,9 @@ Mathlib defines a **regular category** as a category with finite limits in which
 pair has a coequalizer and regular epimorphisms are stable under base change
 (`CategoryTheory.Regular`).  The paper's Definition 6.4 defines a regular category as a category
 with finite limits carrying a stable orthogonal factorization system whose right class is the class
-of monomorphisms (`UlmerBialgebras.IsRegularCat`).
+of monomorphisms.
 
-This file proves that the two definitions agree in the direction needed for Newman's
-theorem: a Mathlib-regular category is regular in the sense of Definition 6.4.  The
+This file proves that a Mathlib-regular category is regular in the sense of Definition 6.4.  The
 factorization system is the (extremal epimorphism, monomorphism) system; extremal epimorphisms
 coincide with regular epimorphisms, and the stability of the latter gives the stability of the
 former.
@@ -26,7 +24,8 @@ former.
 * `UlmerBialgebras.isRegularEpi_iff_isExtremalEpi` — in a regular category regular and extremal
   epimorphisms coincide;
 * `UlmerBialgebras.extremalOFS` — the (extremal epi, mono) orthogonal factorization system;
-* `UlmerBialgebras.isRegularCat_of_regular` — `Regular 𝒞 → IsRegularCat 𝒞`.
+* `CategoryTheory.Regular.hasFiniteLimits`, `CategoryTheory.Regular.exists_ofs`,
+  `CategoryTheory.Regular.stable` — a regular category has the data of Definition 6.4.
 
 ## References
 
@@ -41,7 +40,7 @@ universe v u
 
 namespace UlmerBialgebras
 
-open CategoryTheory Limits CategoryTheory.LiftedOFS
+open CategoryTheory Limits
 
 variable {𝒞 : Type u} [Category.{v} 𝒞]
 
@@ -172,16 +171,26 @@ end RegularCategory
 
 /-! ## Definition 6.4 from Mathlib's regular categories -/
 
-section IsRegularCat
+section Characterization
 
-variable [Regular 𝒞]
+/-- **Definition 6.4, the finite limits of a regular category.** -/
+theorem _root_.CategoryTheory.Regular.hasFiniteLimits (h : Regular 𝒞) : HasFiniteLimits 𝒞 :=
+  h.toHasFiniteLimits
 
-/-- **A Mathlib-regular category is regular in the sense of Definition 6.4.** -/
-theorem isRegularCat_of_regular : IsRegularCat 𝒞 where
-  hasFiniteLimits := inferInstance
-  exists_ofs := ⟨extremalOFS, rfl⟩
-  stable := extremalEpi_isStableUnderBaseChange
+/-- **Definition 6.4, the factorization system of a regular category:** a regular category has an
+orthogonal factorization system whose right class is the class of monomorphisms. -/
+theorem _root_.CategoryTheory.Regular.exists_ofs (h : Regular 𝒞) :
+    ∃ S : OFS 𝒞, S.M = MorphismProperty.monomorphisms 𝒞 := by
+  have := h
+  exact ⟨extremalOFS, rfl⟩
 
-end IsRegularCat
+/-- **Definition 6.4, stability:** in a regular category the extremal epimorphisms, the left
+class of that factorization system, are stable under pullback. -/
+theorem _root_.CategoryTheory.Regular.stable (h : Regular 𝒞) :
+    (extremalEpi 𝒞).IsStableUnderBaseChange := by
+  have := h
+  exact extremalEpi_isStableUnderBaseChange
+
+end Characterization
 
 end UlmerBialgebras

@@ -56,7 +56,7 @@ open scoped MonObj ComonObj MonoidalLeftAction HopfAlgebra.Cocommutative.GrpDict
 
 namespace UlmerBialgebras.CocommComon.Internal
 
-open HopfAlgebra.Cocommutative.GrpDict
+open HopfAlgebra.Cocommutative.GrpDict UlmerBialgebras.GrpHopf
 
 variable {k : Type u} [Field k]
 
@@ -118,7 +118,7 @@ end UlmerBialgebras.CocommComon.Internal
 
 namespace InternalGroups
 
-open HopfAlgebra.Cocommutative.GrpDict UlmerBialgebras
+open HopfAlgebra.Cocommutative.GrpDict UlmerBialgebras.GrpHopf UlmerBialgebras
 
 /-! ## Kernels as submodules -/
 
@@ -219,18 +219,20 @@ lemma exists_subcoalgebra_hom (X : CategoryTheory.CommComon (ModuleCat.{u} k))
 
 end Subcoalgebra
 
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
+
 /-! ## Bi-ideals are left bi-ideals -/
 
 variable {k : Type u} [Field k] {H : Grp (CategoryTheory.CommComon (ModuleCat.{u} k))}
 
 /-- The underlying linear map of a morphism of `H`-modules out of `H`. -/
 noncomputable abbrev modLinearMap {M : Mod (CategoryTheory.CommComon (ModuleCat.{u} k)) H.X}
-    (f : selfMod H.X ⟶ M) : (H.X.X : ModuleCat.{u} k) →ₗ[k] (M.X.X : ModuleCat.{u} k) :=
+    (f : Mod.regular H.X ⟶ M) : (H.X.X : ModuleCat.{u} k) →ₗ[k] (M.X.X : ModuleCat.{u} k) :=
   (modHomA f).hom
 
 /-- **A morphism of `H`-modules out of `H` is `H`-linear**: `f (a * x) = a • f x`. -/
 lemma modLinearMap_mul {M : Mod (CategoryTheory.CommComon (ModuleCat.{u} k)) H.X}
-    (f : selfMod H.X ⟶ M) (a x : (H.X.X : ModuleCat.{u} k)) :
+    (f : Mod.regular H.X ⟶ M) (a x : (H.X.X : ModuleCat.{u} k)) :
     modLinearMap f (a * x) =
       (ModObj.smul (M := H.X) (X := M.X)).hom.hom.hom (a ⊗ₜ modLinearMap f x) := by
   have h1 := IsModHom.smul_hom (A := H.X) (f := f.hom)
@@ -246,7 +248,7 @@ lemma modLinearMap_mul {M : Mod (CategoryTheory.CommComon (ModuleCat.{u} k)) H.X
 /-- **The kernel of a morphism of `H`-modules out of `H` is a left bi-ideal** of the Hopf
 algebra `H`. -/
 theorem isLeftBiIdeal_ker_modLinearMap {M : Mod (CategoryTheory.CommComon (ModuleCat.{u} k)) H.X}
-    (f : selfMod H.X ⟶ M) :
+    (f : Mod.regular H.X ⟶ M) :
     HopfAlgebra.Cocommutative.IsLeftBiIdeal (LinearMap.ker (modLinearMap f)) where
   mul_mem a x hx := by
     rw [LinearMap.mem_ker, modLinearMap_mul, LinearMap.mem_ker.1 hx, TensorProduct.tmul_zero]

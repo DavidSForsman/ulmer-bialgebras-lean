@@ -39,8 +39,8 @@ variable (V : Type u) [Category.{v} V] [MonoidalCategory V] [SymmetricCategory V
 
 /-- Fox's products and created coreflexive equalizers give finite limits. -/
 theorem cocomm_hasFiniteLimits [HasCoreflexiveEqualizers V]
-    [∀ Z : V, PreservesCoreflexiveEq (tensorLeft Z)]
-    [∀ Z : V, PreservesCoreflexiveEq (tensorRight Z)] :
+    [∀ Z : V, Comonad.PreservesLimitOfIsCoreflexivePair (tensorLeft Z)]
+    [∀ Z : V, Comonad.PreservesLimitOfIsCoreflexivePair (tensorRight Z)] :
     HasFiniteLimits (CategoryTheory.CommComon V) :=
   hasFiniteLimits_of_coreflexive
 
@@ -73,5 +73,18 @@ theorem cocomm_productRight_preservesWalkingReflexivePair [HasReflexiveCoequaliz
   let : BraidedCategory (CategoryTheory.CommComon V) :=
     BraidedCategory.ofCartesianMonoidalCategory
   exact preservesColimitsOfShape_of_natIso (BraidedCategory.tensorLeftIsoTensorRight X)
+
+/-- The standing hypothesis transported to `Comon^coc`: finite limits, reflexive coequalizers,
+and the product preserving the latter in each variable. -/
+theorem cocomm_standing [HasReflexiveCoequalizers V]
+    [∀ Z : V, CategoryTheory.PreservesReflexiveCoeq (tensorLeft Z)]
+    (A : CategoryTheory.CommComon V) :
+    CategoryTheory.PreservesReflexiveCoeq (tensorLeft A) ∧
+      CategoryTheory.PreservesReflexiveCoeq (tensorRight A) := by
+  have := UlmerBialgebras.CommComon.hasReflexiveCoequalizers (V := V)
+  have := cocomm_productRight_preservesWalkingReflexivePair V A
+  refine ⟨cocomm_product_preservesReflexiveCoeq V A, ⟨fun _ _ u v h => ?_⟩⟩
+  have := h
+  exact preservesColimit_parallelPair_of_reflexive _ u v
 
 end UlmerBialgebras.Paper.Cor611

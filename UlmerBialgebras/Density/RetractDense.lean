@@ -3,6 +3,7 @@ module
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Mathlib.CategoryTheory.ExtremalEpi
 public import UlmerBialgebras.Density.ADense
+public import Mathlib.Tactic.CategoryTheory.Bicategory.Basic
 
 /-!
 # Constructing non-trivial dense classes: retracts
@@ -58,7 +59,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## Retracts -/
 
@@ -78,42 +79,30 @@ namespace Retract
 def refl (c : Obj) : Retract c c where
   sec := 𝟙 c
   ret := 𝟙 c
-  iso := eqToIso (Category.id_comp _)
+  iso := λ_ (𝟙 c)
 
 variable {a c : Obj} (R : Retract a c)
 
 /-- The retraction isomorphism whiskered by a 1-cell `k : y ⟶ c`. -/
-@[simps]
-def keyIso {y : Obj} (k : y ⟶ c) : k ≫ (R.ret ≫ R.sec) ≅ k where
-  hom := (k ◁ R.iso.hom) ≫ eqToHom (Category.comp_id k)
-  inv := eqToHom (Category.comp_id k).symm ≫ (k ◁ R.iso.inv)
-  hom_inv_id := by
-    rw [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-      ← Bicategory.whiskerLeft_comp, R.iso.hom_inv_id, Bicategory.whiskerLeft_id]
-  inv_hom_id := by
-    rw [Category.assoc, ← Category.assoc (k ◁ R.iso.inv), ← Bicategory.whiskerLeft_comp,
-      R.iso.inv_hom_id, Bicategory.whiskerLeft_id, Category.id_comp, eqToHom_trans, eqToHom_refl]
+@[simps!]
+def keyIso {y : Obj} (k : y ⟶ c) : k ≫ (R.ret ≫ R.sec) ≅ k :=
+  Bicategory.whiskerLeftIso k R.iso ≪≫ ρ_ k
 
 /-- The retraction isomorphism whiskered by a 1-cell `k : y ⟶ c`, in the form of an
 isomorphism `(k ≫ r) ≫ s ≅ k`. -/
 def factorIso {y : Obj} (k : y ⟶ c) : (k ≫ R.ret) ≫ R.sec ≅ k :=
-  eqToIso (Category.assoc k R.ret R.sec) ≪≫ R.keyIso k
+  α_ k R.ret R.sec ≪≫ R.keyIso k
 
 /-- The **conjugate by the retraction** of a 2-cell `s ≫ p ⟶ s ≫ q`: a 2-cell `p ⟶ q`. -/
 def conj {d : Obj} {p q : c ⟶ d} (β : R.sec ≫ p ⟶ R.sec ≫ q) : p ⟶ q :=
-  eqToHom (Category.id_comp p).symm ≫ (R.iso.inv ▷ p) ≫ eqToHom (Category.assoc R.ret R.sec p) ≫
-    (R.ret ◁ β) ≫ eqToHom (Category.assoc R.ret R.sec q).symm ≫ (R.iso.hom ▷ q) ≫
-      eqToHom (Category.id_comp q)
+  (λ_ p).inv ≫ (R.iso.inv ▷ p) ≫ (α_ R.ret R.sec p).hom ≫ (R.ret ◁ β) ≫
+    (α_ R.ret R.sec q).inv ≫ (R.iso.hom ▷ q) ≫ (λ_ q).hom
 
 /-- Conjugating the whiskering of a 2-cell by the section gives the 2-cell back: a 2-cell
 `p ⟶ q` is determined by its whiskering `s ≫ p ⟶ s ≫ q` by the section. -/
 lemma conj_whiskerLeft {d : Obj} {p q : c ⟶ d} (α : p ⟶ q) : R.conj (R.sec ◁ α) = α := by
-  rw [conj, Bicategory.Strict.comp_whiskerLeft' R.ret R.sec α]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [← Category.assoc ((R.ret ≫ R.sec) ◁ α), Bicategory.whisker_exchange,
-    Bicategory.Strict.id_whiskerLeft α]
-  simp only [← Category.assoc, ← Bicategory.comp_whiskerRight, Iso.inv_hom_id,
-    Bicategory.id_whiskerRight]
+  rw [conj, ← Bicategory.associator_naturality_right_assoc, Iso.hom_inv_id_assoc,
+    ← Bicategory.whisker_exchange_assoc, Bicategory.inv_hom_whiskerRight_assoc]
   simp
 
 /-- Whiskering a conjugate by a 1-cell `k : y ⟶ c`: the result is, up to the canonical
@@ -121,18 +110,20 @@ isomorphism `(k ≫ r) ≫ s ≅ k`, the whiskering of the original 2-cell by `k
 lemma whiskerLeft_conj {d : Obj} {p q : c ⟶ d} (β : R.sec ≫ p ⟶ R.sec ≫ q) {y : Obj}
     (k : y ⟶ c) :
     ((R.factorIso k).hom ▷ p) ≫ (k ◁ R.conj β)
-      = eqToHom (Category.assoc (k ≫ R.ret) R.sec p) ≫ ((k ≫ R.ret) ◁ β) ≫
-        eqToHom (Category.assoc (k ≫ R.ret) R.sec q).symm ≫ ((R.factorIso k).hom ▷ q) := by
-  rw [conj, factorIso]
-  simp only [Iso.trans_hom, eqToIso.hom, keyIso_hom, Category.assoc, Bicategory.whiskerLeft_comp,
-    Bicategory.whiskerLeft_eqToHom, Bicategory.comp_whiskerRight, Bicategory.eqToHom_whiskerRight]
-  rw [Bicategory.Strict.whisker_assoc k R.iso.inv p, Bicategory.Strict.comp_whiskerLeft' k R.ret β,
-    Bicategory.Strict.whisker_assoc k R.iso.hom q]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [← Category.assoc ((k ◁ R.iso.hom) ▷ p), ← Bicategory.comp_whiskerRight,
-    ← Bicategory.whiskerLeft_comp,
-    R.iso.hom_inv_id, Bicategory.whiskerLeft_id, Bicategory.id_whiskerRight, Category.id_comp]
-  simp
+      = (α_ (k ≫ R.ret) R.sec p).hom ≫ ((k ≫ R.ret) ◁ β) ≫
+        (α_ (k ≫ R.ret) R.sec q).inv ≫ ((R.factorIso k).hom ▷ q) := by
+  have h : (R.factorIso k).hom ▷ p ≫ k ◁ (λ_ p).inv ≫ k ◁ (R.iso.inv ▷ p) =
+      (α_ (k ≫ R.ret) R.sec p).hom ≫ (α_ k R.ret (R.sec ≫ p)).hom ≫
+        k ◁ (α_ R.ret R.sec p).inv := by
+    rw [← cancel_mono (k ◁ (R.iso.hom ▷ p)), Category.assoc, Category.assoc,
+      ← Bicategory.whiskerLeft_comp, Bicategory.inv_hom_whiskerRight, Bicategory.whiskerLeft_id,
+      Category.comp_id]
+    simp only [factorIso, keyIso_hom, Iso.trans_hom]
+    bicategory
+  rw [conj, Bicategory.whiskerLeft_comp, Bicategory.whiskerLeft_comp, ← Category.assoc,
+    ← Category.assoc, Category.assoc _ _ (k ◁ (R.iso.inv ▷ p)), h]
+  simp only [factorIso, keyIso_hom, Iso.trans_hom]
+  bicategory
 
 end Retract
 

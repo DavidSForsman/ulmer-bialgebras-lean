@@ -44,7 +44,7 @@ lemma comp_of_conjEq_id {C : Type*} [Category C] {X Y Z X' Z' : C} {u : X ⟶ Y}
   obtain ⟨p, q, rfl⟩ := hu
   simpa using hv.eqToHom_comp (p.trans q)
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
   [HasChosenFinProducts.{u, v, w} Obj]
   {c : Obj} (t : c ⟶ c) (m : t ≫ t ⟶ t) (e : 𝟙 c ⟶ t)
 
@@ -53,6 +53,8 @@ chosen unary product. -/
 def preModel : PreModel mndSig Obj where
   obj _ := c
   fn _ := (HasChosenFinProducts.finProd (fun _ : Fin 1 => c)).π 0 ≫ t
+
+variable [Bicategory.Strict Obj]
 
 /-- The interpretation of `T(s₀)` is `t` after the interpretation of `s₀`. -/
 lemma preModel_interp_app {V : Type} {vty : V → Unit} {x : Obj}
@@ -115,6 +117,7 @@ lemma appCell_T_conjEq {x : Obj} {g g' : ∀ i, x ⟶ (model t m e).obj (mndSig.
 /-- The interpretation of `μ` at an environment `ρ` is `ρ₀ ◁ m`. -/
 lemma trAt_mu_conjEq {x : Obj} (ρ : ∀ i, x ⟶ (model t m e).obj (mndSig.trt MndTr.mu i)) :
     ConjEq ((model t m e).trAt MndTr.mu ρ) (ρ 0 ◁ m) := by
+  rw [Model.trAt_eq_eqToHom]
   let P := (model t m e).Pctx MndTr.mu
   have h1 : ConjEq ((model t m e).tr MndTr.mu) (P.π 0 ◁ m) := ConjEq.conj _ _ _
   exact (ConjEq.conj _ _ _).trans ((ConjEq.whiskerLeft (P.lift ρ) h1).trans
@@ -123,6 +126,7 @@ lemma trAt_mu_conjEq {x : Obj} (ρ : ∀ i, x ⟶ (model t m e).obj (mndSig.trt 
 /-- The interpretation of `η` at an environment `ρ` is `ρ₀ ◁ e`. -/
 lemma trAt_eta_conjEq {x : Obj} (ρ : ∀ i, x ⟶ (model t m e).obj (mndSig.trt MndTr.eta i)) :
     ConjEq ((model t m e).trAt MndTr.eta ρ) (ρ 0 ◁ e) := by
+  rw [Model.trAt_eq_eqToHom]
   let P := (model t m e).Pctx MndTr.eta
   have h1 : ConjEq ((model t m e).tr MndTr.eta) (P.π 0 ◁ e) := ConjEq.conj _ _ _
   exact (ConjEq.conj _ _ _).trans ((ConjEq.whiskerLeft (P.lift ρ) h1).trans

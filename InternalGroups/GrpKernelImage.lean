@@ -31,8 +31,6 @@ morphisms of the regular epimorphisms of `Grp C`.
 * `InternalGroups.isExtremalEpi_of_isPullback_of_mono`: given effective coset relations and
   `RegularEpiCosetCompHom C`, the base change of a regular epimorphism of `Grp C` along a
   monomorphism is an extremal epimorphism.
-* `InternalGroups.isBarrExact_grp_of_comp`: given effective coset relations and
-  `RegularEpiCosetCompHom C`, `Grp C` is Barr exact.
 
 ## The argument
 
@@ -54,7 +52,7 @@ by the image of `p₁ ≫ f`.
 * By the hypothesis, `v := U f ≫ p` is a regular epimorphism of `C`, hence the coequalizer of its
   kernel pair `a, b : R ⇉ U X`.
 * The "difference" `δ := (a ≫ U f)⁻¹ * (b ≫ U f)` is killed by `p`
-  (`InternalGroups.kills_inv_mul_iff`), so — and this is the only place where the effectivity of
+  (`InternalGroups.Kills.inv_mul_iff`), so — and this is the only place where the effectivity of
   the coset relations enters — it factors through `N`; the pullback square then lifts it to
   `R ⟶ U P`, so it is also killed by `p'`.
 * Therefore `a` and `b` agree after `U f ≫ p'`, which descends along the coequalizer `v` to a map
@@ -66,14 +64,12 @@ by the image of `p₁ ≫ f`.
 
 ## Consequences
 
-Kernels are monomorphisms, so regular epimorphisms of `Grp C` are stable along kernels
-(`InternalGroups.regularEpiStableAlongKernels_grp_of_comp`) and hence **closed under
-composition**; extremal epimorphisms are then regular
-(`InternalGroups.isRegularEpi_of_isExtremalEpi_grp_of_comp`), sections are monomorphisms, and the
-reduction of the development repository's `InternalGroups/GrpRegularFromCoset.lean` applies:
-
-* `InternalGroups.extremalEpiStableAlongSections_grp_of_comp`;
-* `InternalGroups.isBarrExact_grp_of_comp`: **`Grp C` is Barr exact** (in particular regular).
+Kernels are
+monomorphisms, so regular epimorphisms of `Grp C` are stable along kernels and hence **closed
+under composition**; extremal epimorphisms are then regular, sections are monomorphisms, and the
+reduction of exactness to the base change of extremal epimorphisms along sections applies:
+given effective coset relations and `RegularEpiCosetCompHom C`, **`Grp C` is Barr exact** (in
+particular regular).
 
 Whether the regularity of `Grp C` gives back `RegularEpiCompHom C` — a statement about regular
 epimorphisms of `C` that need not be of the form `U f` — is not settled here, so
@@ -82,10 +78,8 @@ epimorphisms of `C` that need not be of the form `U f` — is not settled here, 
 Everything below is in fact run on the weaker hypothesis `InternalGroups.RegularEpiCosetCompHom C`,
 which asks the same only of the composites of `U f` with the *coset quotients* of `C`; these are
 the only regular epimorphisms of `C` the argument ever composes with.  That weakening matters,
-because the coset form *is* equivalent to the exactness of `Grp C`; the converse (not formalized)
-is discussed in the development repository's `InternalGroups/GrpExactMainTheorem.lean`, where the
-main theorem is also
-assembled into a single statement.
+because the coset form *is* equivalent to the exactness of `Grp C`; the converse is not
+formalized.
 
 ## References
 
@@ -101,10 +95,10 @@ universe v u
 open CategoryTheory MonoidalCategory Limits MonObj CartesianMonoidalCategory
 open scoped MonoidalLeftAction ModObj Obj
 
-namespace InternalGroups
-open CategoryTheory CategoryTheory.LiftedOFS
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
 
-open CategoryTheory.LiftedOFS
+namespace InternalGroups
+open CategoryTheory
 
 /-! ## Composition of regular epimorphisms from stable epimorphy -/
 
@@ -114,27 +108,6 @@ variable {D : Type u} [Category.{v} D] [HasPullbacks D]
 
 end RegularEpiComp
 
-
-/-! ## Differences and the quotient map -/
-
-section Difference
-
-variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
-variable {G : C} [GrpObj G]
-
-/-- **Two generalized elements have the same image in a quotient module exactly when their
-"difference" is killed.** -/
-lemma kills_inv_mul_iff (q : QuotMod G) {T : C} (x y : T ⟶ G) :
-    Kills q (x⁻¹ * y) ↔ x ≫ q.p.hom = y ≫ q.p.hom := by
-  constructor
-  · intro h
-    conv_rhs => rw [show y = x * (x⁻¹ * y) from (mul_inv_cancel_left x y).symm]
-    rw [comp_p_eq_act, comp_p_eq_act, act_mul, (kills_iff_act q _).1 h]
-  · intro h
-    rw [kills_iff_act, act_mul, ← comp_p_eq_act, ← h, comp_p_eq_act, ← act_mul, inv_mul_cancel,
-      act_one]
-
-end Difference
 
 /-! ## The coset quotient as a regular epimorphism of `C` -/
 
@@ -177,8 +150,7 @@ regular epimorphism `f : X ⟶ Y` of `Grp C` and a subgroup object `s ≤ Y`, th
 with the coset quotient `U Y ⟶ U Y / s` is a regular epimorphism of `C`.
 
 Unlike `InternalGroups.RegularEpiCompHom`, this condition is *equivalent* to the exactness of
-`Grp C`; see the discussion of the (unformalized) converse in
-the development repository's `InternalGroups/GrpExactMainTheorem.lean`. -/
+`Grp C` (the converse is not formalized). -/
 def RegularEpiCosetCompHom : Prop :=
   ∀ ⦃X Y : Grp C⦄ {f : X ⟶ Y}, IsRegularEpi f → ∀ s : SubGrp Y.X,
     IsRegularEpi (f.hom.hom ≫ (s.quot).p.hom)
@@ -200,9 +172,10 @@ image of the other projection.**
 Concretely: if `f : X ⟶ Y` is a regular epimorphism of `Grp C`, `n : N ⟶ Y` a monomorphism and
 `p₁, p₂` a pullback of `f` along `n`, then `N`, viewed as a subgroup object of `Y`, is contained
 in the image of `p₁ ≫ f`.  This is the heart of the file. -/
-theorem le_grpImage_of_isPullback (hinj : CosetInjective C) (hcomp : RegularEpiCosetCompHom C)
+theorem le_grpImage_of_isPullback_of_closed (hcomp : RegularEpiCosetCompHom C)
     {X Y N P : Grp C} {f : X ⟶ Y} {n : N ⟶ Y} {p₁ : P ⟶ X} {p₂ : P ⟶ N}
-    (hf : IsRegularEpi f) [Mono n] (hsq : IsPullback p₁ p₂ f n) :
+    (hf : IsRegularEpi f) [Mono n] (hsq : IsPullback p₁ p₂ f n)
+    (hclosed : ∀ [Mono n.hom.hom], stab (SubGrp.ofGrpHom n).quot ≤ SubGrp.ofGrpHom n) :
     ∃ w : N.X ⟶ (grpImage (p₁ ≫ f)).N, w ≫ (grpImage (p₁ ≫ f)).i = n.hom.hom := by
   have := hf
   have : Mono n.hom.hom := mono_hom_of_mono n
@@ -212,7 +185,7 @@ theorem le_grpImage_of_isPullback (hinj : CosetInjective C) (hcomp : RegularEpiC
       ∀ {T : C} {g : T ⟶ Y.X}, Kills q g → ∃ k : T ⟶ N.X, k ≫ n.hom.hom = g :=
     ⟨(⟨N.X, n.hom.hom⟩ : SubGrp Y.X).quot,
       hcomp hf _, kills_quot_i _,
-      fun {_T _g} hg => factors_of_kills_quot _ (hinj Y.X _) hg⟩
+      fun {_T _g} hg => factors_of_kills_quot _ hclosed hg⟩
   -- the quotient of `Y` by the image of `p₁ ≫ f`
   obtain ⟨q', hq'kill, hq'fac⟩ : ∃ q' : QuotMod Y.X, Kills q' (p₁ ≫ f).hom.hom ∧
       ∀ {T : C} {g : T ⟶ Y.X}, Kills q' g →
@@ -227,7 +200,7 @@ theorem le_grpImage_of_isPullback (hinj : CosetInjective C) (hcomp : RegularEpiC
   have halbe : (a ≫ f.hom.hom) ≫ q.p.hom = (b ≫ f.hom.hom) ≫ q.p.hom := by
     rw [Category.assoc, Category.assoc]; exact hkp.w
   -- the difference of the two legs is killed by the coset quotient, so it factors through `N`
-  obtain ⟨psi, hpsi⟩ := hqfac ((kills_inv_mul_iff q _ _).2 halbe)
+  obtain ⟨psi, hpsi⟩ := hqfac ((Kills.inv_mul_iff q _ _).2 halbe)
   have hdeX : (a⁻¹ * b : R ⟶ X.X) ≫ f.hom.hom = (a ≫ f.hom.hom)⁻¹ * (b ≫ f.hom.hom) := by
     rw [MonObj.mul_comp, GrpObj.inv_comp]
   have hsqC : IsPullback p₁.hom.hom p₂.hom.hom f.hom.hom n.hom.hom := hsq.map (Grp.forget C)
@@ -241,7 +214,7 @@ theorem le_grpImage_of_isPullback (hinj : CosetInjective C) (hcomp : RegularEpiC
     rwa [hdd] at hk
   have hab : a ≫ (f.hom.hom ≫ q'.p.hom) = b ≫ (f.hom.hom ≫ q'.p.hom) := by
     rw [← Category.assoc, ← Category.assoc]
-    exact (kills_inv_mul_iff q' _ _).1 hdeq'
+    exact (Kills.inv_mul_iff q' _ _).1 hdeq'
   -- descend along the coequalizer
   have hdesc : (f.hom.hom ≫ q.p.hom) ≫ hcolim.desc (Cofork.ofπ (f.hom.hom ≫ q'.p.hom) hab)
       = f.hom.hom ≫ q'.p.hom := Cofork.IsColimit.π_desc hcolim
@@ -258,12 +231,19 @@ theorem le_grpImage_of_isPullback (hinj : CosetInjective C) (hcomp : RegularEpiC
   congr 1
   rw [QuotMod.basePoint, QuotMod.basePoint, Category.assoc, hpp]
 
+/-- A pullback along a mono has image containing that mono when coset subgroups are recovered. -/
+theorem le_grpImage_of_isPullback (hinj : CosetInjective C) (hcomp : RegularEpiCosetCompHom C)
+    {X Y N P : Grp C} {f : X ⟶ Y} {n : N ⟶ Y} {p₁ : P ⟶ X} {p₂ : P ⟶ N}
+    (hf : IsRegularEpi f) [Mono n] (hsq : IsPullback p₁ p₂ f n) :
+    ∃ w : N.X ⟶ (grpImage (p₁ ≫ f)).N, w ≫ (grpImage (p₁ ≫ f)).i = n.hom.hom :=
+  le_grpImage_of_isPullback_of_closed hcomp hf hsq (fun [_] => hinj Y.X _)
+
 /-- **The base change of a regular epimorphism of `Grp C` along a monomorphism is an extremal
 epimorphism**, granting effective coset relations and `InternalGroups.RegularEpiCompHom`. -/
 theorem isExtremalEpi_of_isPullback_of_mono (hinj : CosetInjective C)
     (hcomp : RegularEpiCosetCompHom C)
     {X Y N P : Grp C} {f : X ⟶ Y} {n : N ⟶ Y} {p₁ : P ⟶ X} {p₂ : P ⟶ N}
-    (hf : IsRegularEpi f) [Mono n] (hsq : IsPullback p₁ p₂ f n) : IsExtremalEpi p₂ := by
+    (hf : IsRegularEpi f) [Mono n] (hsq : IsPullback p₁ p₂ f n) : ExtremalEpi p₂ := by
   have : Mono n.hom.hom := mono_hom_of_mono n
   obtain ⟨w, hw⟩ := le_grpImage_of_isPullback hinj hcomp hf hsq
   have hp₂ : p₂.hom.hom ≫ n.hom.hom = (p₁ ≫ f).hom.hom :=
@@ -284,7 +264,8 @@ theorem isExtremalEpi_of_isPullback_of_mono (hinj : CosetInjective C)
   have : IsIso gg := ⟨w, hgw, hwg⟩
   have : IsMonHom gg := by
     have : IsMonHom (gg ≫ n.hom.hom) := by rw [hgn]; infer_instance
-    exact Internal.isMonHom_of_comp_mono gg n.hom.hom
+    exact isMonHom_of_comp_mono gg n.hom.hom
+      inferInstance inferInstance inferInstance
   have : IsIso (Grp.homMk gg : grpImageObj (p₁ ≫ f) ⟶ N) :=
     isIso_of_isIso_hom _ (id (inferInstance : IsIso gg))
   have hfac : grpImageFactor (p₁ ≫ f) ≫ (Grp.homMk gg : grpImageObj (p₁ ≫ f) ⟶ N) = p₂ := by

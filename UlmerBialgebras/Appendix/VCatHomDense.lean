@@ -77,13 +77,14 @@ def probeCmp {S T : Type max u w} [IsVProbeIndex.{w, v, u} P S] [IsVProbeIndex.{
 
 /-- Componentwise form of the composition law of `Φ.nat`: at a composite `u ≫ p`, the component
 is the composite of the components at `u` and at `p`, up to `eqToHom`. -/
-lemma nat_comp_app {x y z : VCat.{w, v, max u w} V} (hx : P x) (hy : P y) (hz : P z)
+lemma nat_comp_app {P : VCat.{w, v, u} V → Prop} {D C : VCat.{w, v, u} V} (Φ : AHomFamily P D C)
+    {x y z : VCat.{w, v, u} V} (hx : P x) (hy : P y) (hz : P z)
     (u : x ⟶ y) (p : y ⟶ z) (m : z ⟶ D) (a : x.carrier) :
     ((Φ.nat hx hz (u ≫ p)).hom.app m).app a
       = eqToHom (by simp only [Functor.comp_obj, precomp_obj, Category.assoc])
           ≫ ((Φ.nat hx hy u).hom.app (p ≫ m)).app a
           ≫ ((Φ.nat hy hz p).hom.app m).app (u.obj a) := by
-  have h := congr(VNatTrans.app $(Φ.nat_comp hx hy hz u p m) a)
+  have h := congr(VNatTrans.app $(Φ.nat_comp_eqToHom hx hy hz u p m) a)
   simp only [vCat_vcomp_app, VNatTrans.eqToHom_app, vCat_whiskerLeft_app] at h
   -- the last transport of `h` is along a definitional equality of objects
   rw [h]
@@ -91,7 +92,8 @@ lemma nat_comp_app {x y z : VCat.{w, v, max u w} V} (hx : P x) (hy : P y) (hz : 
   exact Category.comp_id _
 
 /-- Componentwise congruence of `Φ.nat` in the 1-cell `q`, up to `eqToHom`. -/
-lemma nat_congr_app {x z : VCat.{w, v, max u w} V} (hx : P x) (hz : P z) {q q' : x ⟶ z}
+lemma nat_congr_app {P : VCat.{w, v, u} V → Prop} {D C : VCat.{w, v, u} V} (Φ : AHomFamily P D C)
+    {x z : VCat.{w, v, u} V} (hx : P x) (hz : P z) {q q' : x ⟶ z}
     (h : q = q') (m : z ⟶ D)
     (a : x.carrier) :
     ((Φ.nat hx hz q).hom.app m).app a
@@ -99,7 +101,8 @@ lemma nat_congr_app {x z : VCat.{w, v, max u w} V} (hx : P x) (hz : P z) {q q' :
   subst h; simp
 
 /-- Componentwise congruence of `Φ.nat` in the object `m`, up to `eqToHom`. -/
-lemma nat_app_congr_app {x z : VCat.{w, v, max u w} V} (hx : P x) (hz : P z) (q : x ⟶ z)
+lemma nat_app_congr_app {P : VCat.{w, v, u} V → Prop} {D C : VCat.{w, v, u} V}
+    (Φ : AHomFamily P D C) {x z : VCat.{w, v, u} V} (hx : P x) (hz : P z) (q : x ⟶ z)
     {m m' : z ⟶ D} (h : m = m')
     (a : x.carrier) :
     ((Φ.nat hx hz q).hom.app m).app a

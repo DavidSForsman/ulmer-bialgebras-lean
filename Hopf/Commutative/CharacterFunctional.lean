@@ -1,12 +1,13 @@
 module
 
 public import Hopf.Commutative.AugSpanPow
-public import Hopf.Commutative.AugSpanCases
+public import Hopf.Basic.IsSubHopfAlgebra
 public import Hopf.Commutative.PointSpan
 public import Hopf.Commutative.WeightDecomposition
 public import Hopf.Commutative.FrobeniusSubHopf
 public import Hopf.Commutative.PointDensity
 public import Hopf.CharZero.Reduced
+public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-!
 # Takeuchi's Lemma 4.15: the character functional
@@ -55,6 +56,22 @@ namespace HopfAlgebra.Commutative
 open Coalgebra.Comodule
 
 universe u
+
+/-- `H` is a sub-Hopf algebra of itself. -/
+instance isSubHopfAlgebra_top {k H : Type*} [CommSemiring k] [Semiring H] [HopfAlgebra k H] :
+    IsSubHopfAlgebra k (⊤ : Subalgebra k H) where
+  comul_mem := by
+    intro x _
+    have h : Function.Surjective ((⊤ : Subalgebra k H).toSubmodule.subtype) := fun y =>
+      ⟨⟨y, Submodule.mem_top⟩, rfl⟩
+    have hsurj : Function.Surjective
+        (TensorProduct.map (⊤ : Subalgebra k H).toSubmodule.subtype
+          (⊤ : Subalgebra k H).toSubmodule.subtype) := by
+      apply TensorProduct.map_surjective <;> exact h
+    exact hsurj (comul (R := k) x)
+  antipode_mem := by
+    intro x _
+    exact Algebra.mem_top
 
 variable {k H : Type u} [Field k] [CommRing H] [HopfAlgebra k H]
 
@@ -169,8 +186,8 @@ private lemma translSpan_eq_top_of_span_translPoint {x : H} {N : ℕ} {U : Fin N
 
 /-- Replacing the character of a relatively invariant element by one that is group-like
 modulo `I` (taking `1` when the element is `0`). -/
-private lemma exists_groupLike_weight_of_isRelInvMod [IsAlgClosed k]
-    {I : Ideal H} [Fact (IsHopfIdeal k I)]
+private lemma exists_groupLike_weight_of_isRelInvMod
+    {I : Ideal H} [I.IsHopfIdeal k]
     {V : Type u} [AddCommGroup V] [Module k V] [RightComodule k H V] [Module.Projective k V]
     {v : V} {a : H} (hv : IsRelInvMod k I v a) :
     ∃ c : H, IsGroupLikeElem k (Ideal.Quotient.mk I c) ∧ IsRelInvMod k I v c := by
@@ -190,7 +207,7 @@ theorem hasCharacterFunctionalPow_of_isAlgClosed [IsAlgClosed k] [Algebra.Finite
   classical
   intro I hI g hgc hgcomul
   -- a power `x = g ^ q` lies in a reduced sub-Hopf algebra `K`, and is group-like modulo `I`
-  have : Fact (IsHopfIdeal k I) := ⟨hI.toIsHopfIdeal⟩
+  have : I.IsHopfIdeal k := hI.toIsHopfIdeal
   have : Nontrivial H := HopfAlgebra.Commutative.nontrivial_of_hopfAlgebra k H
   obtain ⟨q, K, hq, hKsub, hKred, hxK⟩ := exists_isReduced_subHopf_pow_mem (k := k) (H := H) g
   have := hKsub

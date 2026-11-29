@@ -1,32 +1,28 @@
 module
 
 public import UlmerBialgebras.Paper.Sec3Defs
-public import UlmerBialgebras.Paper.Sec4Defs
 public import UlmerBialgebras.Paper.Sec7Defs
 public import UlmerBialgebras.Appendix.VCatTinyDense
 
 /-!
 # Definitions for the appendix
 
-Graphs are encoded by their fibres of edges. This is equivalent to a set
-of edges with source and target maps. Forest means at most one directed
+The paper's directed graphs (Definition A.1) are Mathlib's quivers: a type `G` of vertices with
+`[Quiver.{t} G]`, edges `a ⟶ b` and paths `Quiver.Path a b`. A forest has at most one directed
 path between any two vertices, including the empty paths.
 
-The existing enriched-category library composes in the order
-`Hom(a,b) ⊗ Hom(b,c)`. The paper writes the factors in the opposite
-order. The point and arrow probes below do not involve two nonidentity
-factors; the general forest and three-object constructions must account
-for this convention explicitly.
+The existing enriched-category library composes in the order `Hom(a,b) ⊗ Hom(b,c)`. The paper writes
+the factors in the opposite order. The point and arrow `V`-categories (`unitVCat`, `arrowVCat`, from
+the library) do not involve two nonidentity factors; the general forest and three-object
+constructions must account for this convention explicitly.
 
 ## Main results
 
-* `UlmerBialgebras.Paper.Appendix.DirectedGraph`: a directed graph, encoded by its edge fibres
-  (Definition A.1).
-* `UlmerBialgebras.Paper.Appendix.DirectedGraph.IsForest`: at most one directed path between any two
-  vertices (Definition A.1).
+* `UlmerBialgebras.Paper.Appendix.IsForest`: at most one directed path between any two vertices
+  of a quiver (Definition A.1).
 * `UlmerBialgebras.Paper.Appendix.EnrichedGraph`: the enriched graphs of Definition A.1.
-* `UlmerBialgebras.Paper.Appendix.DirectedGraph.Labelling`: a labelling of the edges by objects of
-  the monoidal base (Definition A.2).
+* `UlmerBialgebras.Paper.Appendix.Labelling`: a labelling of the edges by objects of the monoidal
+  base (Definition A.2).
 
 ## References
 
@@ -36,32 +32,25 @@ for this convention explicitly.
 
 @[expose] public section
 
-universe w v u
+universe t w v u
 
 namespace UlmerBialgebras.Paper.Appendix
 
 open CategoryTheory MonoidalCategory
 
-/-- Definition A.1 ([forsman2026syntactic]): a directed graph, encoded by its edge fibres. -/
-structure DirectedGraph where
-  Vertex : Type u
-  Edge : Vertex → Vertex → Type u
+/-- Definition A.1 ([forsman2026syntactic]): a directed graph, here Mathlib's quiver `G`, is a
+forest if it has at most one directed path between any two vertices. Mathlib has no such notion;
+its `Quiver.Arborescence` is a rooted tree. -/
+def IsForest (G : Type u) [Quiver.{t} G] : Prop :=
+  ∀ a b : G, Subsingleton (Quiver.Path a b)
 
-/-- Paths in the free category on a directed graph. -/
-abbrev DirectedGraph.Path (G : DirectedGraph.{u}) (a b : G.Vertex) :=
-  @Quiver.Path G.Vertex ⟨G.Edge⟩ a b
-
-/-- Definition A.1 ([forsman2026syntactic]): a forest has at most one directed path between
-vertices. -/
-def DirectedGraph.IsForest (G : DirectedGraph.{u}) : Prop :=
-  ∀ a b : G.Vertex, Subsingleton (G.Path a b)
-
-/-- The enriched graphs of Definition A.1. -/
+/-- The `V`-graphs of Definition A.1: an object of `V` for each ordered pair of vertices. -/
 abbrev EnrichedGraph (V : Type v) (Vertices : Type u) :=
   Vertices → Vertices → V
 
-/-- Definition A.2 ([forsman2026syntactic]): an object of the monoidal base labels each edge. -/
-abbrev DirectedGraph.Labelling (G : DirectedGraph.{u}) (V : Type v) :=
-  ∀ ⦃a b : G.Vertex⦄, G.Edge a b → V
+/-- Definition A.2 ([forsman2026syntactic]): an object of the monoidal base labels each edge of the
+quiver `G`. -/
+abbrev Labelling (G : Type u) [Quiver.{t} G] (V : Type v) :=
+  ∀ ⦃a b : G⦄, (a ⟶ b) → V
 
 end UlmerBialgebras.Paper.Appendix

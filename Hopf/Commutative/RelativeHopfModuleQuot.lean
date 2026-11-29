@@ -134,7 +134,7 @@ noncomputable def quotCoact : (M ⧸ W) →ₗ[k] (M ⧸ W) ⊗[k] C :=
       simp)
 
 /-- `quotCoact [m] = (π ⊗ id) (coact m)`, for the quotient map `π : M → M ⧸ W`. -/
-@[simp] lemma quotCoact_mk (m : M) :
+lemma quotCoact_mk (m : M) :
     quotCoact hW (W.mkQ m) = LinearMap.rTensor C (W.mkQ.restrictScalars k)
       (Coalgebra.RightComodule.coact (R := k) (C := C) m) := rfl
 

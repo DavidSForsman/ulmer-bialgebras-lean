@@ -1,6 +1,7 @@
 module
 
 public import InternalGroups.GrpObjSubgroupCorrespondenceBiIdeal
+public import Foundations.CategoryTheory.Monoidal.CommComonClosed
 
 /-!
 # Epimorphisms of modules in cocommutative comonoids
@@ -51,39 +52,13 @@ section EpiTransfer
 variable {A : Type u} [Category.{v} A] [Abelian A] [MonoidalCategory.{v} A] [SymmetricCategory A]
   [∀ X : A, PreservesFiniteColimits (tensorLeft X)]
 
-omit [Abelian A] [∀ X : A, PreservesFiniteColimits (tensorLeft X)] in
-/-- The forgetful functor from cocommutative comonoids preserves the colimits that `A` has:
-they are computed on underlying objects. -/
-lemma preservesColimitsOfShape_forgetV (J : Type) [SmallCategory J] [HasColimitsOfShape J A] :
-    PreservesColimitsOfShape J (UlmerBialgebras.CommComon.forgetV A) := by
-  have : PreservesColimitsOfShape J (CategoryTheory.CommComon.forget₂Comon A) :=
-    ⟨fun {_} => inferInstance⟩
-  exact comp_preservesColimitsOfShape _ _
-
-attribute [local instance] preservesColimitsOfShape_forgetV
-
-/-- **Tensoring with a cocommutative comonoid preserves pushouts**, as soon as tensoring in `A`
-preserves finite colimits. -/
-lemma preservesColimitsOfShape_walkingSpan_tensorLeft (Z : CommComon A) :
-    PreservesColimitsOfShape WalkingSpan (tensorLeft Z : CommComon A ⥤ CommComon A) := by
-  have : PreservesColimitsOfShape WalkingSpan
-      (UlmerBialgebras.CommComon.forgetV A ⋙ tensorLeft Z.X) := inferInstance
-  have : PreservesColimitsOfShape WalkingSpan
-      (tensorLeft Z ⋙ UlmerBialgebras.CommComon.forgetV A) :=
-    preservesColimitsOfShape_of_natIso (UlmerBialgebras.CommComon.tensorLeftForgetIso Z).symm
-  have : ReflectsColimitsOfShape WalkingSpan (UlmerBialgebras.CommComon.forgetV A) :=
-    reflectsColimitsOfShape_of_reflectsIsomorphisms
-  exact preservesColimitsOfShape_of_reflects_of_preserves (tensorLeft Z)
-    (UlmerBialgebras.CommComon.forgetV A)
-
-attribute [local instance] preservesColimitsOfShape_walkingSpan_tensorLeft
-
 variable {h : CommComon A} [MonObj h]
 
 /-- **The forgetful functor from `h`-modules in `CommComon A` to `A` preserves pushouts.** -/
 lemma preservesColimitsOfShape_walkingSpan_forget :
     PreservesColimitsOfShape WalkingSpan
       (Mod.forget h ⋙ UlmerBialgebras.CommComon.forgetV A) := by
+  have : ∀ X : A, PreservesColimitsOfShape WalkingSpan (tensorLeft X) := fun _ => inferInstance
   have : PreservesColimitsOfShape WalkingSpan (Mod.forget (D := CommComon A) h) :=
     ⟨fun {K} =>
       have := Mod_.createsColimitForget K (fun _ => inferInstance)

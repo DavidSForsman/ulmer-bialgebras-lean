@@ -2,7 +2,7 @@ module
 
 public import Companion.Statements.DefsAlgTranslations
 public import Mathlib.ModelTheory.Semantics
-public import Companion.Proofs.ExtrasTheoryMorphism
+public import UlmerBialgebras.Proofs.Sec6.ExtrasTheoryMorphism
 
 /-!
 # Single-sorted equational theories as first-order theories (proofs)

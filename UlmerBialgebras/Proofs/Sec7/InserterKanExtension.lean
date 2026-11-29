@@ -254,20 +254,22 @@ instance reflectsColimitsOfShape_proj {J : Type*} [Category J] [IsConnected J] :
   infer_instance
 
 /-- Pushing extensions forward along `f` commutes with the projections:
-`push k d f ⋙ proj = proj ⋙ K(X, f)` (definitionally). -/
+`whiskering f ⋙ proj = proj ⋙ K(X, f)` (definitionally). -/
 lemma push_comp_proj :
-    LeftExt.push k d f ⋙ proj k (d ≫ f) = proj k d ⋙ postcomp X f := rfl
+    Bicategory.LeftExtension.whiskering (f := k) (g := d) f ⋙ proj k (d ≫ f) =
+      proj k d ⋙ postcomp X f := rfl
 
 /-- For connected `J`, if `K(X, f)` preserves `J`-colimits then so does
-`LeftExt.push k d f : LeftExt k d ⥤ LeftExt k (d f)`, since `proj` preserves and reflects them. -/
+`Bicategory.LeftExtension.whiskering f`, since `proj` preserves and reflects them. -/
 instance preservesColimitsOfShape_push {J : Type*} [Category J] [IsConnected J]
     [PreservesColimitsOfShape J (postcomp X f)] :
-    PreservesColimitsOfShape J (LeftExt.push k d f) := by
+    PreservesColimitsOfShape J (Bicategory.LeftExtension.whiskering (f := k) (g := d) f) := by
   have : PreservesColimitsOfShape J (proj k d ⋙ postcomp X f) := inferInstance
-  have : PreservesColimitsOfShape J (LeftExt.push k d f ⋙ proj k (d ≫ f)) := by
+  have : PreservesColimitsOfShape J
+      (Bicategory.LeftExtension.whiskering (f := k) (g := d) f ⋙ proj k (d ≫ f)) := by
     rwa [push_comp_proj k d f]
   exact Limits.preservesColimitsOfShape_of_reflects_of_preserves
-    (LeftExt.push k d f) (proj k (d ≫ f))
+    (Bicategory.LeftExtension.whiskering (f := k) (g := d) f) (proj k (d ≫ f))
 
 /-- When `LeftExt k d` has an initial object `L₀` and `X ⟶ c` has pushouts, `LeftExt k d` has
 binary coproducts (constructed as pushouts under `L₀.ext`). -/
@@ -323,18 +325,19 @@ variable (k : I ⟶ X) (d : I ⟶ I₀.pt)
 -- `UlmerBialgebras/Paper/Sec4DefsExt.lean` and
 -- `UlmerBialgebras/Proofs/Sec4/ExtensionCategories.lean`.
 
-variable {l : b ⟶ a} (Adj : TwoAdj l g)
+variable {l : b ⟶ a} (Adj : Bicategory.Adjunction l g)
   (L₁ : LeftExt k (d ≫ I₀.u)) (hL₁ : IsInitial L₁)
   (L₂ : LeftExt k ((d ≫ I₀.u) ≫ f)) (hL₂ : IsInitial L₂)
 
 /-- The transpose `L₂.ext ≫ l ⟶ L₁.ext` of the structure cell of `d`. -/
 noncomputable def kanBaseHom : L₂.ext ≫ l ⟶ L₁.ext :=
-  ((Adj.postcompAdj X).homEquiv L₂.ext L₁.ext).symm (LeftExt.homCell (hL₂.to (kanTarget I₀ k d L₁)))
+  ((Adj.postcompAdj X).homEquiv L₂.ext L₁.ext).symm
+    (LeftExt.homCell (hL₂.to (kanTarget I₀ k d L₁)))
 
 /-- The comparison map `L₂.ext ≫ l ⟶ (S.ext ≫ f) ≫ l` for an extension `S` of `d ≫ u`. -/
 noncomputable def kanCompHom (S : LeftExt k (d ≫ I₀.u)) :
     L₂.ext ≫ l ⟶ (S.ext ≫ f) ≫ l :=
-  (LeftExt.homCell (hL₂.to ((LeftExt.push k (d ≫ I₀.u) f).obj S))) ▷ l
+  (LeftExt.homCell (hL₂.to (S.whisker f))) ▷ l
 
 /-- `kanCompHom` is natural in the extension `S`: for `α : S ⟶ S'`,
 `kanCompHom S ≫ ((α ▷ f) ▷ l) = kanCompHom S'`. -/
@@ -344,25 +347,25 @@ lemma kanCompHom_naturality {S S' : LeftExt k (d ≫ I₀.u)} (α : S ⟶ S') :
   rw [← Bicategory.comp_whiskerRight]
   congr 1
   exact congr(LeftExt.homCell $(hL₂.hom_ext
-    (hL₂.to ((LeftExt.push k (d ≫ I₀.u) f).obj S) ≫
-      (LeftExt.push k (d ≫ I₀.u) f).map α)
-    (hL₂.to ((LeftExt.push k (d ≫ I₀.u) f).obj S'))))
+    (hL₂.to (S.whisker f) ≫
+      (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ I₀.u) f).map α)
+    (hL₂.to (S'.whisker f))))
 
 /-- For extensions `S, T` of `d u` along `k` and `γ : S f ⟶ T g`, `γ` is a morphism of extensions
 `f_* S ⟶ g_* T` (Lemma 4.6 (2)) iff `kanBaseHom ≫ !_T = kanCompHom S ≫ γ♭`, where `!_T` is the map
 out of the initial `L₁` and `γ♭ : S f l ⟶ T` is the transpose of `γ` under `l ⊣ g`. -/
 lemma kanAdj_compat_iff (S T : LeftExt k (d ≫ I₀.u))
     (γ : S.ext ≫ f ⟶ T.ext ≫ g) :
-    (((LeftExt.push k (d ≫ I₀.u) f).obj S).unit ≫ (k ◁ γ) = (kanTarget I₀ k d T).unit) ↔
+    ((S.whisker f).unit ≫ (k ◁ γ) = (kanTarget I₀ k d T).unit) ↔
       kanBaseHom I₀ k d Adj L₁ L₂ hL₂ ≫ LeftExt.homCell (hL₁.to T) =
         kanCompHom I₀ k d L₂ hL₂ S ≫
           ((Adj.postcompAdj X).homEquiv (S.ext ≫ f) T.ext).symm γ := by
   -- Rewrite both sides through the units of the extensions and the initial maps.
-  have hpush : (((LeftExt.push k (d ≫ I₀.u) f).obj S).unit ≫ (k ◁ γ) = (kanTarget I₀ k d T).unit) ↔
-      L₂.unit ≫ (k ◁ ((LeftExt.homCell (hL₂.to ((LeftExt.push k (d ≫ I₀.u) f).obj S))) ≫ γ))
+  have hpush : ((S.whisker f).unit ≫ (k ◁ γ) = (kanTarget I₀ k d T).unit) ↔
+      L₂.unit ≫ (k ◁ ((LeftExt.homCell (hL₂.to (S.whisker f))) ≫ γ))
         = (kanTarget I₀ k d T).unit := by
     rw [Bicategory.whiskerLeft_comp, ← Category.assoc (obj := _ ⟶ _),
-      LeftExt.w (hL₂.to ((LeftExt.push k (d ≫ I₀.u) f).obj S))]
+      LeftExt.w (hL₂.to (S.whisker f))]
   have hunitL₁ : (kanTarget I₀ k d L₁).unit ≫ (k ◁ (LeftExt.homCell (hL₁.to T) ▷ g)) =
       (kanTarget I₀ k d T).unit :=
     LeftExt.w ((I₀.twistedPush k d).map (hL₁.to T))
@@ -375,22 +378,22 @@ lemma kanAdj_compat_iff (S T : LeftExt k (d ≫ I₀.u))
       (LeftExt.w (hL₂.to (kanTarget I₀ k d L₁)))
     exact (hcomp.trans ((Category.assoc _ _ _).symm.trans hunit)).trans hunitL₁
   have hcomp₂ :
-      (L₂.unit ≫ (k ◁ ((LeftExt.homCell (hL₂.to ((LeftExt.push k (d ≫ I₀.u) f).obj S))) ≫ γ))
+      (L₂.unit ≫ (k ◁ ((LeftExt.homCell (hL₂.to (S.whisker f))) ≫ γ))
       = (kanTarget I₀ k d T).unit) ↔
-        (LeftExt.homCell (hL₂.to ((LeftExt.push k (d ≫ I₀.u) f).obj S))) ≫ γ
+        (LeftExt.homCell (hL₂.to (S.whisker f))) ≫ γ
           = LeftExt.homCell (hL₂.to (kanTarget I₀ k d L₁)) ≫ (LeftExt.homCell (hL₁.to T) ▷ g) := by
     refine ⟨fun h => congr(LeftExt.homCell $(hL₂.hom_ext (LeftExt.homMk (L' := kanTarget I₀ k d T)
       _ h) (LeftExt.homMk (L' := kanTarget I₀ k d T) _ hunitL₂))), fun h => by rw [h, hunitL₂]⟩
   rw [hpush, hcomp₂, ← ((Adj.postcompAdj X).homEquiv L₂.ext T.ext).symm.injective.eq_iff]
   -- Transpose along the adjunction and compare the two sides.
   have lhs_eq : ((Adj.postcompAdj X).homEquiv L₂.ext T.ext).symm
-        ((LeftExt.homCell (hL₂.to ((LeftExt.push k (d ≫ I₀.u) f).obj S))) ≫ γ)
+        ((LeftExt.homCell (hL₂.to (S.whisker f))) ≫ γ)
       = kanCompHom I₀ k d L₂ hL₂ S ≫
           ((Adj.postcompAdj X).homEquiv (S.ext ≫ f) T.ext).symm γ := by
     apply ((Adj.postcompAdj X).homEquiv L₂.ext T.ext).injective
     rw [Equiv.apply_symm_apply]
     have hnat := (Adj.postcompAdj X).homEquiv_naturality_left
-      (LeftExt.homCell (hL₂.to ((LeftExt.push k (d ≫ I₀.u) f).obj S)))
+      (LeftExt.homCell (hL₂.to (S.whisker f)))
       (((Adj.postcompAdj X).homEquiv (S.ext ≫ f) T.ext).symm γ)
     dsimp [postcomp, kanCompHom] at hnat ⊢
     rw [hnat, Equiv.apply_symm_apply]
@@ -411,7 +414,7 @@ lemma kanAdj_compat_iff (S T : LeftExt k (d ≫ I₀.u))
 variable [HasPushouts (X ⟶ a)]
 
 /-- The relative left adjoint `LeftExt k (d ≫ I₀.u) ⥤ LeftExt k (d ≫ I₀.u)` of
-`I₀.twistedPush k d` relative to `LeftExt.push k (d ≫ I₀.u) f`. -/
+`I₀.twistedPush k d` relative to `Bicategory.LeftExtension.whiskering f`. -/
 @[simps]
 noncomputable def kanRelLeftAdjoint :
     LeftExt k (d ≫ I₀.u) ⥤ LeftExt k (d ≫ I₀.u) where
@@ -465,14 +468,14 @@ private noncomputable abbrev kanRelLeftAdjointHom {S T : LeftExt k (d ≫ I₀.u
     pushout (kanBaseHom I₀ k d Adj L₁ L₂ hL₂) (kanCompHom I₀ k d L₂ hL₂ S) ⟶ T.ext :=
   LeftExt.homCell m
 
-/-- `kanRelLeftAdjoint` is a `LeftExt.push k (d ≫ I₀.u) f`-relative left adjoint of
+/-- `kanRelLeftAdjoint` is a `Bicategory.LeftExtension.whiskering f`-relative left adjoint of
 `I₀.twistedPush k d`. -/
 noncomputable def isRelLeftAdjointKanRelLeftAdjoint :
-    RelLeftAdjoint (LeftExt.push k (d ≫ I₀.u) f) (I₀.twistedPush k d)
-      (kanRelLeftAdjoint I₀ k d Adj L₁ L₂ hL₂) where
+    RelLeftAdjoint (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ I₀.u) f)
+      (I₀.twistedPush k d) (kanRelLeftAdjoint I₀ k d Adj L₁ L₂ hL₂) where
   homEquiv S T :=
     { toFun := fun m =>
-        LeftExt.homMk (((Adj.postcompAdj X).homEquiv (S.ext ≫ f) T.ext)
+        LeftExt.homMk (((Adj.postcompAdj X).homEquiv (S.extension ≫ f) T.extension)
           (pushout.inr (kanBaseHom I₀ k d Adj L₁ L₂ hL₂) (kanCompHom I₀ k d L₂ hL₂ S) ≫
             LeftExt.homCell m))
          ((kanAdj_compat_iff I₀ k d Adj L₁ hL₁ L₂ hL₂ S T _).mpr (by
@@ -482,7 +485,8 @@ noncomputable def isRelLeftAdjointKanRelLeftAdjoint :
                 (whisker_eq _ (inl_comp_kanRelLeftAdjoint_hom I₀ k d Adj L₁ hL₁ L₂ hL₂ m))))).symm))
       invFun := fun γ =>
         LeftExt.homMk (pushout.desc (LeftExt.homCell (hL₁.to T))
-          (((Adj.postcompAdj X).homEquiv (S.ext ≫ f) T.ext).symm (LeftExt.homCell γ))
+          (((Adj.postcompAdj X).homEquiv (S.extension ≫ f) T.extension).symm
+            (LeftExt.homCell γ))
           ((kanAdj_compat_iff I₀ k d Adj L₁ hL₁ L₂ hL₂ S T (LeftExt.homCell γ)).mp
             (LeftExt.w γ)))
          ((Category.assoc _ _ _).trans ((L₁.unit ≫= (Bicategory.whiskerLeft_comp _ _ _).symm).trans
@@ -493,33 +497,35 @@ noncomputable def isRelLeftAdjointKanRelLeftAdjoint :
           (inl_comp_kanRelLeftAdjoint_hom I₀ k d Adj L₁ hL₁ L₂ hL₂ m).symm)
         ((pushout.inr_desc _ _ _).trans (Equiv.symm_apply_apply _ _)))
       right_inv := fun γ => LeftExt.hom_ext
-        (congr((Adj.postcompAdj X).homEquiv (S.ext ≫ f) T.ext $(pushout.inr_desc _ _ _)).trans
-          (((Adj.postcompAdj X).homEquiv (S.ext ≫ f) T.ext).apply_symm_apply
+        (congr((Adj.postcompAdj X).homEquiv (S.extension ≫ f) T.extension
+          $(pushout.inr_desc _ _ _)).trans
+          (((Adj.postcompAdj X).homEquiv (S.extension ≫ f) T.extension).apply_symm_apply
             (LeftExt.homCell γ))) }
   homEquiv_naturality_left {S S' T} α m := LeftExt.hom_ext (by
     let m' := kanRelLeftAdjointHom I₀ k d Adj L₁ L₂ hL₂ m
-    exact (congr((Adj.postcompAdj X).homEquiv (S'.ext ≫ f) T.ext
+    exact (congr((Adj.postcompAdj X).homEquiv (S'.extension ≫ f) T.extension
       $(((Category.assoc _ _ _).symm.trans (pushout.inr_desc _ _ _ =≫ m')).trans
         (Category.assoc _ _ _)))).trans
       ((Adj.postcompAdj X).homEquiv_naturality_left (LeftExt.homCell α ▷ f) _))
   homEquiv_naturality_right {S T T'} m β := LeftExt.hom_ext (by
     let m' := kanRelLeftAdjointHom I₀ k d Adj L₁ L₂ hL₂ m
-    exact (congr((Adj.postcompAdj X).homEquiv (S.ext ≫ f) T'.ext
+    exact (congr((Adj.postcompAdj X).homEquiv (S.extension ≫ f) T'.extension
       $((Category.assoc (pushout.inr _ _) m' (LeftExt.homCell β)).symm)).trans
       ((Adj.postcompAdj X).homEquiv_naturality_right _ (LeftExt.homCell β))))
 
 /-- **Inserter Kan-extension theorem** (generalizing Lemma 5.6 to any `g` with a left adjoint):
 if `g` has a left adjoint in `K`, `X ⟶ a` has pushouts and `κ_≤`-chain colimits,
 `postcomp X f` preserves `κ`-chain colimits, and `d ≫ I₀.u` and `(d ≫ I₀.u) ≫ f` have
-left Kan extensions along `k`, then `LeftExt.push k d I₀.u` has a left adjoint and `d` has a
-left Kan extension along `k`. -/
+left Kan extensions along `k`, then `Bicategory.LeftExtension.whiskering I₀.u` has a left adjoint
+and `d` has a left Kan extension along `k`. -/
 theorem push_isRightAdjoint_and_exists_leftKan
-    (hg : ∃ l, Nonempty (TwoAdj l g)) {κ : Cardinal.{w₀}} (hκ : Cardinal.aleph0 ≤ κ)
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l g)) {κ : Cardinal.{w₀}} (hκ : Cardinal.aleph0 ≤ κ)
     (hch : HasChainColimitsLE κ (X ⟶ a))
     (hf : PreservesColimitsOfShape κ.ord.ToType (postcomp X f))
     (h1 : ∃ L : LeftExt k (d ≫ I₀.u), Nonempty (IsInitial L))
     (h2 : ∃ L : LeftExt k ((d ≫ I₀.u) ≫ f), Nonempty (IsInitial L)) :
-    (LeftExt.push k d I₀.u).IsRightAdjoint ∧ ∃ L : LeftExt k d, Nonempty (IsInitial L) := by
+    (Bicategory.LeftExtension.whiskering (f := k) (g := d) I₀.u).IsRightAdjoint ∧
+      ∃ L : LeftExt k d, Nonempty (IsInitial L) := by
   obtain ⟨l, ⟨Adj⟩⟩ := hg
   obtain ⟨L₁, ⟨hL₁⟩⟩ := h1
   obtain ⟨L₂, ⟨hL₂⟩⟩ := h2
@@ -535,19 +541,23 @@ theorem push_isRightAdjoint_and_exists_leftKan
     ⟨⊥⟩
   have : IsConnected (Kappa.shape κ) := isConnected_of_nonempty_linearOrder (Kappa.shape κ)
   have : PreservesColimitsOfShape (Kappa.shape κ) (postcomp X f) := hf
-  have hF_ext : PreservesColimitsOfShape (Kappa.shape κ) (LeftExt.push k (d ≫ I₀.u) f) :=
+  have hF_ext : PreservesColimitsOfShape (Kappa.shape κ)
+      (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ I₀.u) f) :=
     LeftExt.preservesColimitsOfShape_push k (d ≫ I₀.u) f
   let ra := isRelLeftAdjointKanRelLeftAdjoint I₀ k d Adj L₁ hL₁ L₂ hL₂
-  have : (Ins.forget (LeftExt.push k (d ≫ I₀.u) f) (I₀.twistedPush k d)).IsRightAdjoint :=
+  have : (Ins.forget (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ I₀.u) f)
+      (I₀.twistedPush k d)).IsRightAdjoint :=
     Ins.forget_isRightAdjoint_of_rel_binary hκ ra hch_ext hF_ext
   have : (leftExtToIns I₀ k d).IsRightAdjoint := inferInstance
-  have hadj : (LeftExt.push k d I₀.u).IsRightAdjoint := by
+  have hadj : (Bicategory.LeftExtension.whiskering (f := k) (g := d) I₀.u).IsRightAdjoint := by
     rw [← leftExtToIns_comp_forget I₀ k d]
     infer_instance
   have := hadj
-  let adjPush := Adjunction.ofIsRightAdjoint (LeftExt.push k d I₀.u)
-  exact ⟨hadj, ⟨(LeftExt.push k d I₀.u).leftAdjoint.obj L₁,
-    ⟨isInitialLeftAdjointObj adjPush hL₁⟩⟩⟩
+  let adjPush := Adjunction.ofIsRightAdjoint
+    (Bicategory.LeftExtension.whiskering (f := k) (g := d) I₀.u)
+  exact ⟨hadj,
+    ⟨(Bicategory.LeftExtension.whiskering (f := k) (g := d) I₀.u).leftAdjoint.obj L₁,
+      ⟨isInitialLeftAdjointObj adjPush hL₁⟩⟩⟩
 
 end Inserter
 
@@ -574,29 +584,32 @@ theorem exists_leftKan_of_isRightAdjoint {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.
   -- `L₀` is initial: maps out of it correspond to maps out of `L'` under the adjunction.
   refine ⟨L₀, ⟨IsInitial.ofUniqueHom
     (fun S => LeftExt.homMk ((adjE.homEquiv L'.ext S.ext).symm
-      (LeftExt.homCell (hL'.to ((LeftExt.push k d E.e).obj S)))) ?_)
+      (LeftExt.homCell (hL'.to (S.whisker E.e)))) ?_)
     (fun S μ => LeftExt.hom_ext ?_)⟩⟩
-  · set φ := hL'.to ((LeftExt.push k d E.e).obj S)
+  · set φ := hL'.to (S.whisker E.e)
     set ψ₀ : m₀ ⟶ S.ext := (adjE.homEquiv L'.ext S.ext).symm (LeftExt.homCell φ)
     have hψ₀ : u₀ ≫ (ψ₀ ▷ E.e) = LeftExt.homCell φ := by
       have h := (adjE.homEquiv L'.ext S.ext).apply_symm_apply (LeftExt.homCell φ)
       rwa [Adjunction.homEquiv_unit] at h
     have hφ : L'.unit ≫ (k ◁ LeftExt.homCell φ) =
-        (S.unit ▷ E.e) ≫ eqToHom (Category.assoc k S.ext E.e) := LeftExt.w φ
+        (S.unit ▷ E.e) ≫ eqToHom (Category.assoc k S.ext E.e) := by
+      have h : L'.unit ≫ (k ◁ LeftExt.homCell φ) = (S.whisker E.e).unit := LeftExt.w φ
+      rw [Bicategory.leftExtension_whisker_unit_strict] at h
+      exact h
     refine E.faithful _ _ ?_
     simp only [L₀, LeftExt.mk_unit]
     rw [Bicategory.comp_whiskerRight, hunit₀, Bicategory.Strict.whisker_assoc' k ψ₀ E.e]
     simp only [Category.assoc (obj := _ ⟶ _), eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
     rw [← Category.assoc (obj := _ ⟶ _) (k ◁ u₀), ← Bicategory.whiskerLeft_comp, hψ₀]
     rw [reassoc_of% hφ, eqToHom_trans, eqToHom_refl, Category.comp_id]
-  · set φ := hL'.to ((LeftExt.push k d E.e).obj S)
+  · set φ := hL'.to (S.whisker E.e)
     dsimp only [LeftExt.homCell_homMk]
     apply (adjE.homEquiv L'.ext S.ext).injective
     rw [Equiv.apply_symm_apply]
     rw [Adjunction.homEquiv_unit]
     have hμ : unit₀ ≫ (k ◁ (LeftExt.homCell μ)) = S.unit := LeftExt.w μ
-    have hcompat : L'.unit ≫ (k ◁ (u₀ ≫ (LeftExt.homCell μ ▷ E.e)))
-        = (S.unit ▷ E.e) ≫ eqToHom (Category.assoc k S.ext E.e) := by
+    have hcompat : L'.unit ≫ (k ◁ (u₀ ≫ (LeftExt.homCell μ ▷ E.e))) = (S.whisker E.e).unit := by
+      rw [Bicategory.leftExtension_whisker_unit_strict]
       have h1 := congrArg (fun α => (α ▷ E.e) ≫ eqToHom (Category.assoc k S.ext E.e)) hμ
       rw [Bicategory.comp_whiskerRight, hunit₀,
         Bicategory.Strict.whisker_assoc' k (LeftExt.homCell μ) E.e] at h1
@@ -606,7 +619,7 @@ theorem exists_leftKan_of_isRightAdjoint {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.
       rw [Bicategory.whiskerLeft_comp]
       exact h1
     exact congr(LeftExt.homCell $(hL'.hom_ext
-      (LeftExt.homMk (L' := (LeftExt.push k d E.e).obj S) (u₀ ≫ (LeftExt.homCell μ ▷ E.e)) hcompat)
+      (LeftExt.homMk (L' := S.whisker E.e) (u₀ ≫ (LeftExt.homCell μ ▷ E.e)) hcompat)
       φ))
 
 end Equifier
@@ -643,7 +656,8 @@ variable (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)
 /-- For any `a`, if `B.g` has a left adjoint in `K`, `a ⟶ B.c` is cocomplete, and
 `postcomp a B.f` preserves `κ`-chain colimits, then `postcomp a B.ins.u` is a right adjoint,
 preserves `κ`-chain colimits, and `a ⟶ B.ins.pt` is cocomplete. -/
-theorem postcomp_insU_isRightAdjoint_and_cocomplete (hg : ∃ l, Nonempty (TwoAdj l B.g))
+theorem postcomp_insU_isRightAdjoint_and_cocomplete
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
     {a : Obj} (hcoc : HasColimitsOfSize.{w₀, w₀} (a ⟶ B.c))
     {κ : Cardinal.{w₀}} (hκ : Cardinal.aleph0 ≤ κ)
     (hf : PreservesColimitsOfShape κ.ord.ToType (postcomp a B.f)) :
@@ -678,7 +692,8 @@ theorem postcomp_insU_isRightAdjoint_and_cocomplete (hg : ∃ l, Nonempty (TwoAd
 /-- If `a ⟶ B.c` is cocomplete, then `postcomp a E.e` and `postcomp a (B.uB E)` are
 right adjoints and `a ⟶ E.pt` is cocomplete. -/
 theorem postcomp_e_isRightAdjoint_and_cocomplete
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g'))
     {a : Obj} (hcoc : HasColimitsOfSize.{w₀, w₀} (a ⟶ B.c))
     {κ : Cardinal.{w₀}} (hκ : Cardinal.aleph0 ≤ κ)
     (hf : PreservesColimitsOfShape κ.ord.ToType (postcomp a B.f))
@@ -733,8 +748,11 @@ theorem postcomp_e_isRightAdjoint_and_cocomplete
 /-- Proof of `thm_7_6_monadic`: Theorem 5.5 (2) supplies the local equifier adjunctions;
 Theorem 7.4 lifts them, and the bialgebraic monadicity criterion gives monadicity. -/
 theorem isMonadic2_uB_of_isBiDense (hA : IsBiDense A)
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
-    (hcoc : IsACocomplete.{w₀} A B.c) (hRan : HasARightKan A B.c)
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g'))
+    (hcoc : IsACocomplete.{w₀} A B.c)
+    (hRan : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c),
+      HasTerminal (Bicategory.RightExtension k e))
     (κ : ∀ a, A a → Cardinal.{w₀}) (hκ : ∀ a ha, Cardinal.aleph0 ≤ κ a ha)
     (hf : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f))
     (hf' : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f')) :
@@ -745,7 +763,8 @@ theorem isMonadic2_uB_of_isBiDense (hA : IsBiDense A)
 
 /-- Proof of `thm_7_6`. -/
 theorem exists_initial_leftExt_and_isACocomplete
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g'))
     (hcoc : IsACocomplete.{w₀} A B.c)
     (κ : ∀ a, A a → Cardinal.{w₀}) (hκ : ∀ a ha, Cardinal.aleph0 ≤ κ a ha)
     (hf : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f))

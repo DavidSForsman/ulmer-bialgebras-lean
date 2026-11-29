@@ -23,7 +23,7 @@ with colimits computed on underlying modules.
 
 * `UlmerBialgebras.Comon.hasColimitsOfShape` and
   `UlmerBialgebras.Comon.forget_preservesColimitsOfShape`;
-* `UlmerBialgebras.CommComon.createsColimit_forget₂Comon` and
+* `UlmerBialgebras.CommComon.createsColimitForget₂Comon` and
   `UlmerBialgebras.CommComon.hasColimitsOfShape`;
 * in particular, `CommComon C` has the reflexive coequalizers of `C` (by
   `UlmerBialgebras.CommComon.hasColimitsOfShape`), one of the standing hypotheses of Newman's
@@ -159,12 +159,12 @@ noncomputable instance comonObjCpt : ComonObj (cpt F) where
 
 /-- The comultiplication of `cpt F` satisfies
 `cinc F j ≫ Δ[cpt F] = Δ[(F.obj j).X] ≫ (cinc F j ⊗ₘ cinc F j)`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma cinc_comul (j : J) :
     cinc F j ≫ Δ[cpt F] = Δ[(F.obj j).X] ≫ (cinc F j ⊗ₘ cinc F j) := cinc_ccomul F j
 
 /-- The counit of `cpt F` satisfies `cinc F j ≫ ε[cpt F] = ε[(F.obj j).X]`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma cinc_counit (j : J) : cinc F j ≫ ε[cpt F] = ε[(F.obj j).X] := cinc_ccounit F j
 
 /-- The colimit inclusions `cinc F j` are morphisms of comonoid objects. -/
@@ -292,7 +292,7 @@ noncomputable abbrev colimitCommComon : CategoryTheory.CommComon C :=
 /-- **The inclusion of the cocommutative comonoid objects into all comonoid objects creates
 colimits**: the colimit of a diagram of cocommutative comonoid objects, formed in `Comon C`, is
 again cocommutative. -/
-noncomputable instance createsColimit_forget₂Comon :
+noncomputable instance createsColimitForget₂Comon :
     CreatesColimit F (CategoryTheory.CommComon.forget₂Comon C) := by
   haveI : HasColimit (F ⋙ CategoryTheory.CommComon.forget₂Comon C) :=
     ⟨_, Comon.colimitCoconeIsColimit (toComonDiagram F)⟩

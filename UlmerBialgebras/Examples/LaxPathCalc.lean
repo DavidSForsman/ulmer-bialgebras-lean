@@ -34,7 +34,7 @@ namespace UlmerBialgebras.LaxEx
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
   [HasChosenFinProducts.{u, v, w} Obj]
 variable {Sg : TwoSig}
 
@@ -133,6 +133,14 @@ lemma arrCellAlg_app_spec (M : Model Sg Obj) (sg : OneSig Sg) {x₀ : Obj}
   refine ⟨_, Model.arrCellAlg_app M sg ρ ψ B i args args' hne g, ConjEq.of_eq ?_,
     fun j hj => ⟨_, dite_eq_right hj⟩⟩
   simp
+
+/-- The canonical path `f_s : s → s` of a sort (a variable) evaluates to the identity. -/
+lemma pathCellAlg_termPath_var (M : Model Sg Obj) {x₀ : Obj}
+    (ρ : ∀ s : Sg.Cat, x₀ ⟶ M.obj s)
+    (ψ : ∀ f : (LaxEx.oneSig Sg).Fn, M.interp ρ ((LaxEx.oneSig Sg).fndom f) ⟶
+      M.interp ρ ((LaxEx.oneSig Sg).fncod f)) (c : Sg.Cat) :
+    M.pathCellAlg (LaxEx.oneSig Sg) ρ ψ (LaxEx.termPath (Trm.var c)) = 𝟙 _ := by
+  simp [LaxEx.termPath]
 
 /-- The evaluation of the image `B(t₀, …, p, …, tₙ)` of a path in one slot: the image under
 `B` of a family of 2-cells which is the evaluation of `p` in the slot and an `eqToHom`
@@ -285,14 +293,6 @@ theorem pathCellAlg_pathApp (M : Model Sg Obj) (sg : OneSig Sg) {x₀ : Obj}
     rw [← hγ]
     exact pathCellAlg_transport_conjEq M sg ρ ψ _ _ _
   exact (h1.trans (appCell_conjEq M B fun j => (hγj j).1 j.is_lt)).eq
-
-/-- The canonical path `f_s : s → s` of a sort (a variable) evaluates to the identity. -/
-lemma pathCellAlg_termPath_var (M : Model Sg Obj) {x₀ : Obj}
-    (ρ : ∀ s : Sg.Cat, x₀ ⟶ M.obj s)
-    (ψ : ∀ f : (LaxEx.oneSig Sg).Fn, M.interp ρ ((LaxEx.oneSig Sg).fndom f) ⟶
-      M.interp ρ ((LaxEx.oneSig Sg).fncod f)) (c : Sg.Cat) :
-    M.pathCellAlg (LaxEx.oneSig Sg) ρ ψ (LaxEx.termPath (Trm.var c)) = 𝟙 _ := by
-  simp [LaxEx.termPath]
 
 /-- **The canonical path of `B(t₁, …, tₙ)`** evaluates to the image under `B` of the
 canonical paths of the `tᵢ`, followed by the 2-cell of the function symbol `f_B`. -/

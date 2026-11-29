@@ -54,8 +54,8 @@ theorem preservesWidePullbacks_and_regularMonos_pi {K : Type w} [Nontrivial K]
     {E : Type*} [Category E] (F : (∀ j, C j) ⥤ E)
     (hC : ∀ i, RegularMonosAreCoreflexiveEqualizers (C i))
     (hF : ∀ (i : ι) (x : ∀ j, C j),
-      PreservesWidePullbacksIn K (regMono (C i)) (updateFunctor x i ⋙ F)) :
-    PreservesWidePullbacksIn K (regMono (∀ j, C j)) F ∧
+      PreservesWidePullbacksIn K (MorphismProperty.regularMono (C i)) (updateFunctor x i ⋙ F)) :
+    PreservesWidePullbacksIn K (MorphismProperty.regularMono (∀ j, C j)) F ∧
       ∀ ⦃x y : ∀ i, C i⦄ (f : x ⟶ y), IsRegularMono f → IsRegularMono (F.map f) :=
   OpTranslate.preservesWidePullbacks_and_regularMonos_pi_of_op C F hC hF
 

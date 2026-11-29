@@ -64,7 +64,7 @@ lemma _root_.UlmerBialgebras.ConjEq.whiskerRight_congr' {a b c : Obj} {f g : a �
   subst e
   exact ConjEq.of_eq rfl
 
-variable [Bicategory.Strict Obj] [HasChosenFinProducts.{u, v, w} Obj]
+variable [HasChosenFinProducts.{u, v, w} Obj]
 variable {Sg : TwoSig.{u₁, u₂, u₃}}
 
 namespace PreModel
@@ -84,6 +84,7 @@ namespace Model
 
 variable (M : Model Sg Obj) (sg : OneSig.{u₁, u₂, u₃, s₁, s₂} Sg)
 
+
 /-- `trAt` respects equal environments, up to `ConjEq`. -/
 lemma trAt_conjEq (a : Sg.Tr) {x : Obj} {ρ ρ' : ∀ i, x ⟶ M.obj (Sg.trt a i)}
     (e : ∀ i, ρ i = ρ' i) : ConjEq (M.trAt a ρ) (M.trAt a ρ') := by
@@ -94,6 +95,8 @@ lemma trAt_conjEq (a : Sg.Tr) {x : Obj} {ρ ρ' : ∀ i, x ⟶ M.obj (Sg.trt a i
 /-! ### Precomposition -/
 
 section Precomp
+
+variable [Bicategory.Strict Obj]
 
 variable {a x : Obj} (h : x ⟶ a) (ρ : ∀ s : sg.Srt, a ⟶ M.obj (sg.sty s))
   (ψ : ∀ f : sg.Fn, M.interp ρ (sg.fndom f) ⟶ M.interp ρ (sg.fncod f))
@@ -156,6 +159,7 @@ lemma pathCellAlg_congr {a : Obj} {ρ ρ' : ∀ s : sg.Srt, a ⟶ M.obj (sg.sty 
   subst this
   exact ConjEq.of_eq rfl
 
+variable [Bicategory.Strict Obj] in
 /-- Whiskering the interpretation of a term on the right by a 2-cell `α : h ⇒ h'` is the
 interpretation of the whiskered environment. -/
 lemma whiskerRight_interp_env {V : Type uᵥ} {vty : V → Sg.Cat} {a y : Obj}
@@ -172,6 +176,7 @@ lemma whiskerRight_interp_env {V : Type uᵥ} {vty : V → Sg.Cat} {a y : Obj}
         (funext fun i => (M.toPreModel.interp_comp h ρ (args i)).symm)
         (funext fun i => (M.toPreModel.interp_comp h' ρ (args i)).symm) ih
 
+variable [Bicategory.Strict Obj] in
 /-- Left whiskering commutes with the interpretation of a family of 2-cells. -/
 lemma whiskerLeft_interpCell {V : Type uᵥ} {vty : V → Sg.Cat} {x y : Obj}
     {ρ ρ' : ∀ v, x ⟶ M.obj (vty v)} (γ : ∀ v, ρ v ⟶ ρ' v) (k : y ⟶ x) {c : Sg.Cat}
@@ -216,6 +221,7 @@ lemma ext' {a : Obj} {A B : M.Alg sg T a} (he : A.env = B.env)
   subst this
   rfl
 
+variable [Bicategory.Strict Obj] in
 /-- **Precomposition of a `T`-algebra with `h : x → a`**: the environment `h ≫ ρ` and the
 2-cells `h ◁ ψ`. -/
 def precomp {a x : Obj} (A : M.Alg sg T a) (h : x ⟶ a) : M.Alg sg T x where
@@ -225,6 +231,7 @@ def precomp {a x : Obj} (A : M.Alg sg T a) (h : x ⟶ a) : M.Alg sg T x where
     ((ConjEq.of_eq (congrArg (h ◁ ·) (A.eqn r))).trans
       (M.pathCellAlg_precomp sg h A.env A.cell (T.rhs r)).symm)).eq
 
+variable [Bicategory.Strict Obj] in
 /-- Precomposing twice is precomposing with the composite. -/
 lemma precomp_precomp {a x y : Obj} (A : M.Alg sg T a) (h : x ⟶ a) (k : y ⟶ x) :
     (A.precomp h).precomp k = A.precomp (k ≫ h) := by
@@ -239,6 +246,15 @@ structure Hom {a : Obj} (A B : M.Alg sg T a) where
   app : ∀ s : sg.Srt, A.env s ⟶ B.env s
   comm : ∀ f : sg.Fn,
     A.cell f ≫ M.interpCell app (sg.fncod f) = M.interpCell app (sg.fndom f) ≫ B.cell f
+
+/-- Two 2-cells between `T`-algebras with equal components are equal. -/
+@[ext] lemma Hom.ext {a : Obj} {A B : M.Alg sg T a} {β β' : Hom A B} (h : β.app = β'.app) :
+    β = β' := by
+  cases β; cases β'
+  subst h
+  rfl
+
+variable [Bicategory.Strict Obj]
 
 /-- **The universal property of a `T`-algebra `A` over `E`, at an object `x`** (Remark 3.17 (1)
 and (2) of [forsman2026syntactic]):
@@ -264,15 +280,11 @@ def whiskerHom {E x : Obj} (A : M.Alg sg T E) {h₁ h₂ : x ⟶ E} (θ : h₁ �
         (M.whiskerRight_interp_env A.env θ _).symm (ConjEq.conj _ _ _))).mpr ?_
     exact Bicategory.whisker_exchange θ (A.cell f)
 
-/-- Two 2-cells between `T`-algebras with equal components are equal. -/
-@[ext] lemma Hom.ext {a : Obj} {A B : M.Alg sg T a} {β β' : Hom A B} (h : β.app = β'.app) :
-    β = β' := by
-  cases β; cases β'
-  subst h
-  rfl
-
 end Alg
 
+variable [Bicategory.Strict Obj]
+
+omit [Bicategory.Strict Obj] in
 /-- `interpCell` respects `ConjEq` families over equal environments. -/
 lemma _root_.UlmerBialgebras.PreModel.interpCell_conjEq (N : PreModel Sg Obj) {V : Type uᵥ}
     {vty : V → Sg.Cat} {x : Obj} {ρ₁ ρ₁' ρ₂ ρ₂' : ∀ v, x ⟶ N.obj (vty v)} (e : ρ₁ = ρ₂)
@@ -380,7 +392,7 @@ lemma algIns_env (s : sg.Srt) : M.algIns sg T P₀ Pfn I B ≫ (I.u ≫ P₀.π 
 lemma algIns_cell (f : sg.Fn) :
     ConjEq (M.algIns sg T P₀ Pfn I B ◁ M.insCellOf sg P₀ Pfn I f) (B.cell f) := by
   refine (M.whiskerLeft_insCellOf sg P₀ Pfn I _ f).trans ?_
-  rw [algIns, I.lift_φ]
+  rw [algIns, I.lift_φ_eqToHom]
   refine (ConjEq.whiskerRight (ConjEq.conj _ _ _) _).trans ?_
   rw [algCell, Pfn.lift₂_π]
   exact ConjEq.conj _ _ _
@@ -455,6 +467,7 @@ private lemma canonAlg_isUniversal_full_faithful {x : Obj} {h₁ h₂ : x ⟶ Q.
     apply Pfn.cell_ext
     intro f
     simp only [Bicategory.comp_whiskerRight]
+    rw [I.phiAt_eq_eqToHom, I.phiAt_eq_eqToHom]
     refine (ConjEq.eq_iff (ConjEq.comp ?_ (hcod f)) (ConjEq.comp (hdom f) ?_)).mpr (β.comm f)
     · exact (ConjEq.whiskerRight (ConjEq.conj _ _ _) _).trans (hcell h₁ f)
     · exact (ConjEq.whiskerRight (ConjEq.conj _ _ _) _).trans (hcell h₂ f)
@@ -478,7 +491,7 @@ theorem canonAlg_isUniversal : (M.canonAlg sg T P₀ Pfn I Peq Q).IsUniversal :=
     M.canonAlg_precomp_algLift sg T P₀ Pfn I Peq Q B, fun h' hh => ?_⟩,
     fun h₁ h₂ β => M.canonAlg_isUniversal_full_faithful sg T P₀ Pfn I Peq Q β⟩
   subst hh
-  refine Q.lift_uniq _ _ _ (I.lift_uniq _ _ _ ?_ ?_)
+  refine Q.lift_uniq _ _ _ (I.lift_uniq_eqToHom _ _ _ ?_ ?_)
   · exact P₀.hom_ext fun s => by
       rw [algP0, P₀.lift_π]
       simp only [Category.assoc]

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.CategoryTheory.Bicategory.EqToHom
 public import Mathlib.CategoryTheory.Bicategory.Strict.Basic
 public import Mathlib.CategoryTheory.EqToHom
 
@@ -19,8 +20,9 @@ corresponding general lemmas of `CategoryTheory.Bicategory`:
 
 and the converse forms, primed; and the same five as heterogeneous equalities, with the suffix
 `_heq` (`Bicategory.Strict.id_whiskerLeft_heq`: `HEq (𝟙 a ◁ η) η`, and so on).
-`Bicategory.whiskerLeft_congr` and `Bicategory.whiskerRight_congr` transport a whiskering along an
-equality of the whiskering 1-cell, in any bicategory.
+`Bicategory.whiskerLeft_congr` transports a left whiskering along an equality of the whiskering
+1-cell, in any bicategory; for a right whiskering, Mathlib's `Bicategory.whiskerRight_congr`
+(`Mathlib/CategoryTheory/Bicategory/EqToHom.lean`) does the same.
 
 ## References
 
@@ -49,11 +51,6 @@ lemma whiskerLeft_congr {f f' : a ⟶ b} (e : f = f') {g h : b ⟶ c} (η : g �
 form of `Bicategory.whiskerLeft_congr`. -/
 lemma whiskerLeft_congr' {f f' : a ⟶ b} (e : f = f') {g h : b ⟶ c} (η : g ⟶ h) :
     f ◁ η = eqToHom (by rw [e]) ≫ f' ◁ η ≫ eqToHom (by rw [e]) := by
-  subst e; simp
-
-/-- Transporting a right whiskering along an equality of the whiskering 1-cell. -/
-lemma whiskerRight_congr {f g : a ⟶ b} (η : f ⟶ g) {h h' : b ⟶ c} (e : h = h') :
-    η ▷ h' = eqToHom (by rw [e]) ≫ η ▷ h ≫ eqToHom (by rw [e]) := by
   subst e; simp
 
 namespace Strict

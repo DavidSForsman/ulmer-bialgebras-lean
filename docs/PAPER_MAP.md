@@ -1,364 +1,191 @@
 # Paper ↔ Lean map
 
-One row per numbered result of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*
-(`paper/sections/*.tex`, current numbering). The columns are:
+One row for each numbered result of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*,
+section by section, with its place in Lean. The numbering is that of `paper/`.
+[`PAPER_LINKS.md`](../PAPER_LINKS.md) links every Lean declaration.
 
-- **Checked theorem**: the statements in `UlmerBialgebras/Paper/` and `Companion/Statements/` that are listed in the three Comparator configurations.
-  `scripts/check_compiled_types.lean` checks that `UlmerBialgebras/Proofs/` and `Companion/Proofs/` proves exactly these statements, and
-  `scripts/check_axioms.py` that the proofs use only `propext`, `Quot.sound` and
-  `Classical.choice`.
-- **Proof**: the file of the proof in `UlmerBialgebras/Proofs/` and `Companion/Proofs/`.
-- **Main declarations**: library declarations that the proof calls directly. This is a pointer,
-  not a complete list.
-- **Fidelity**: how the Lean statement compares with the paper's, computed from the ledger
-  (`fidelity` in `docs/STATE.yml`, the vocabulary of the statement prose): *exact*, *stronger*,
-  *weaker*, *different* or *scope* (parts omitted).
-- **Status**: computed from the development build: *formal* (every
-  checked theorem of the row is proved with the standard axioms), *cond{X}* (proved from a
-  hypothesis `X` that stands for a cited result), *stated* (a
-  checked theorem is not proved yet) or *definition* (formalized as definitions, with no statement
-  to check). A remark in brackets is hand-written; it says *partial* exactly when the ledger has
-  `scope: partial`.
+## How to read a row
 
-The three lists contain 175 checked statements, and every one appears below. File paths may change
-when files are moved; the declaration names are stable.
+- **Checked theorem:** the result's Lean statements, which end with `sorry` (Lean's placeholder
+  for an omitted proof): the paper's results in `UlmerBialgebras/Paper/`. A dash: the
+  result is a definition, with nothing to prove.
+- **Proof:** the file of the full proof, in `UlmerBialgebras/Proofs/`.
+- **Main declarations:** the library declarations the proof uses directly, a place to start
+  reading rather than a complete list. For a definition, where it is defined.
+- **Fidelity:** the Lean statement against the paper's.
+  - *exact:* the same.
+  - *stronger:* it implies the paper's, for example by assuming less.
+  - *weaker:* the paper's implies it.
+  - *different:* another form.
+  - *scope:* part of the result is left out.
+
+  Size is not a fidelity word. The paper does not handle sizes, so a statement whose only
+  difference from the paper is size (independent universes, signatures or products of any size,
+  comparisons after `Cardinal.lift`) is *exact*; [`docs/STATE.yml`](STATE.yml) keeps the size as a
+  `size:` note.
+
+  [`CHALLENGE.md`](../CHALLENGE.md#how-the-statements-compare-with-the-paper) explains each
+  difference, and [`docs/STATE.yml`](STATE.yml) records it.
+- **Status:**
+  - *formal:* every checked theorem of the row is proved with Lean's three standard axioms only.
+  - *definition:* formalized as definitions, with no statement to check.
+
+  A remark in parentheses or after a semicolon adds context. *partial*: part of the result is not
+  formalized. *fills in*: a step the paper leaves to the reader, written out in Lean; the last
+  section lists these steps, each with its declaration.
+
+## How the rows are checked
+
+- `scripts/check_compiled_types.lean`: each proof proves exactly its statement.
+- `scripts/check_axioms.py`: each proof uses only `propext`, `Quot.sound` and `Classical.choice`.
+- `comparator.all.json` lists the 125 checked statements; each appears below.
+
+File paths may change between releases; declaration names do not. The fingerprint fields
+(`stmt_hash`, `cone_hash`, `approved_hash`, and `approved_cone_hash`) in `docs/STATE.yml`
+record internal review metadata. The shipped checks verify the statements and proofs.
+
+## Known issues in the statements
+
+`issue: true` in `docs/STATE.yml` marks a deviation that is a known issue, not a remark (tinted
+purple in the coloured paper). These entries have it:
+
+- 3.17 — `rem_3_17_em` takes the monad data without the monad laws; the paper's case is the
+  `MonObj` test.
+- 3.20 — (2) assumes only a braided monoidal category (the paper: symmetric); (1), (3) and (4) are
+  exact.
+- 4.20 — each statement assumes only the part of the paper's hypotheses it needs (braided, not
+  symmetric; no completeness or cocompleteness).
+- 5.8 — size: stated in `Cat.{v, u}` for signatures in any universes, with the size
+  bounds compared after `Cardinal.lift`.
+- 5.9 — size: takes any `[Category.{v} C]`, so it applies to `Set = Type v`.
+- 6.9 — size: stated in `Cat.{v, max u v}`, with objects and morphisms in independent
+  universes, so it applies to `ModuleCat R`.
+- 6.11 — stronger: the reduction step takes any symmetric monoidal `A`, and the paper's case is
+  recovered.
+- 3.4 — the definition row: `Σ_A` is defined for any bicategory `A` (the paper: a small
+  2-category), and it needs no chosen products.
 
 ## 2. 2-Categorical Preliminaries and PIE Limits
 
 | Result | Title | Checked theorem | Proof | Main declarations | Fidelity | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Definition 2.1 | PIE Limits in a 2-Category | — | — | `Foundations/CategoryTheory/Bicategory/PIE.lean` | exact | definition |
-| Remark 2.2 | PIE Limits in CAT | `rem_2_2_ins`, `rem_2_2_equif` | `UlmerBialgebras/Proofs/Sec2/Sec2.lean` |  | scope | formal (partial: products of categories not stated separately) |
-| Example 2.3 |  | `ex_2_3_1`, `ex_2_3_2_prod`, `ex_2_3_2_prod_lift`, `ex_2_3_2_ins`, `ex_2_3_2_equif` | `UlmerBialgebras/Proofs/Sec2/Sec2.lean` | `isAccessibleCategory`, `eval_isAccessible`, `pi'_isAccessible`, `forget_isAccessible` | scope | formal (partial: Lack–Tendas V-ACC omitted) |
+| Definition 2.1 | PIE Limits in a 2-Category | — | — | [`Foundations/CategoryTheory/Bicategory/PIE.lean`](../Foundations/CategoryTheory/Bicategory/PIE.lean) | exact | definition |
+| Remark 2.2 | PIE Limits in CAT | [`rem_2_2_prod`](../UlmerBialgebras/Paper/Sec2.lean#L55), [`rem_2_2_ins`](../UlmerBialgebras/Paper/Sec2.lean#L62), [`rem_2_2_equif`](../UlmerBialgebras/Paper/Sec2.lean#L70) | [`UlmerBialgebras/Proofs/Sec2/Sec2.lean`](../UlmerBialgebras/Proofs/Sec2/Sec2.lean#L58) | [`exists_product_cat_eq_pi`](../UlmerBialgebras/Models/CatPIE.lean#L88) | exact | formal |
+| Example 2.3 |  | [`ex_2_3_1`](../UlmerBialgebras/Paper/Sec2.lean#L46), [`ex_2_3_2_prod`](../UlmerBialgebras/Paper/Sec2.lean#L84), [`ex_2_3_2_prod_lift`](../UlmerBialgebras/Paper/Sec2.lean#L98), [`ex_2_3_2_ins`](../UlmerBialgebras/Paper/Sec2.lean#L117), [`ex_2_3_2_equif`](../UlmerBialgebras/Paper/Sec2.lean#L135) | [`UlmerBialgebras/Proofs/Sec2/Sec2.lean`](../UlmerBialgebras/Proofs/Sec2/Sec2.lean#L48) | `isAccessibleCategory`, `Pi.isAccessible_eval`, `Pi.isAccessible_pi'`, `Inserter.isAccessible_proj`, `Equifier.isAccessible_proj` | stronger, scope | formal (partial: ordinary ACC only; Lack–Tendas V-ACC omitted) |
 
 ## 3. Bialgebras
 
 | Result | Title | Checked theorem | Proof | Main declarations | Fidelity | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Definition 3.1 | Bialgebraic Data and Their Bialgebras | — | — | `UlmerBialgebras/Paper/Sec3Defs.lean` | exact | definition |
-| Remark 3.2 |  | `rem_3_2_adj`, `rem_3_2_rel` | `UlmerBialgebras/Proofs/Sec3/Sec3.lean`, `UlmerBialgebras/Proofs/Sec3/TransposedDatum.lean` | `Rem32.comparison_iso_and_isoOver_transposed`, `comparisonInv`, `equifOfTransposed`, `isoOver_transposed` | exact | formal |
-| Definition 3.3 | The 2-Signature Sigma | — | — | `UlmerBialgebras/Examples/SignatureEx.lean`, `UlmerBialgebras/Syntax/Syntax.lean` | exact | definition |
-| Example 3.4 |  | — | — | `UlmerBialgebras/Paper/Sec3DefsTwoFun.lean`, `UlmerBialgebras/Paper/Sec3DefsPsFun.lean`, `UlmerBialgebras/Paper/Sec3Ex.lean` | stronger | definition |
-| Definition 3.5 | The 1-Signature sigma | — | — | `UlmerBialgebras/Syntax/Syntax.lean` | exact | definition |
-| Definition 3.6 | The Term Graph | — | — | `UlmerBialgebras/Syntax/Syntax.lean` | exact | definition |
-| Definition 3.7 | Arity, Coarity, and Bialgebraic Theories | — | — | `UlmerBialgebras/Syntax/Syntax.lean` | exact | definition |
-| Definition 3.8 | Sigma-Models | — | — | `UlmerBialgebras/Models/CoModel.lean`, `UlmerBialgebras/Models/Semantics.lean` | exact | definition |
-| Example 3.9 |  | — | — | `UlmerBialgebras/Paper/Sec3DefsTwoFun.lean`, `UlmerBialgebras/Paper/Sec3DefsPsFun.lean` | stronger | definition |
-| Definition 3.10 | Lax, Oplax, and Strong Morphisms | — | — | `UlmerBialgebras/Models/Lax.lean`, `UlmerBialgebras/Models/Oplax.lean` | exact | definition |
-| Proposition 3.11 |  | `prop_3_11_lax`, `prop_3_11_strong`, `prop_3_11_oplax` | `UlmerBialgebras/Proofs/Sec3/Sec3.lean` | `comp_str_isIso` | exact | formal |
-| Example 3.12 |  | `ex_3_12_lax`, `ex_3_12_oplax`, `ex_3_12_lax_bicat`, `ex_3_12_oplax_bicat` | `UlmerBialgebras/Proofs/Sec3/Sec3Ex.lean`, `UlmerBialgebras/Proofs/Sec3/Sec3ExBicat.lean` | `laxEquiv`, `laxModifEquiv`, `laxIsPseudo_iff`, `laxIsStrict_iff`, `PsFun.laxEquiv`, `PsFun.oplaxEquiv` | stronger | formal; gap: explicit modification 2-cell coherence and round-trip equivalences (`TwoFun.laxModifEquiv`, `PsFun.laxEquiv` in `UlmerBialgebras/Proofs/Sec3/Sec3Ex.lean`, `UlmerBialgebras/Proofs/Sec3/Sec3ExBicat.lean`) |
-| Definition 3.13 | The Object of Operations M^sigma | — | — | `UlmerBialgebras/Models/Bialgebra.lean`, `UlmerBialgebras/Examples/FieldCalc.lean` | exact | definition |
-| Definition 3.14 | Path Evaluation and the Object of Bialgebras M^T | — | — | `UlmerBialgebras/Models/Bialgebra.lean`, `UlmerBialgebras/Models/CoBialgebra.lean` | exact | definition |
-| Proposition 3.15 |  | `prop_3_15` | `UlmerBialgebras/Proofs/Sec3/Sec3.lean` | `thyEquif` | exact | formal |
-| Definition 3.16 |  | — | — | `UlmerBialgebras/Kan/KanModel.lean` (also `UlmerBialgebras/Factorization/RepModel.lean`, `UlmerBialgebras/Factorization/RepTerm.lean`) | exact | definition |
-| Remark 3.17 |  | `rem_3_17_unique` (uniqueness, Yoneda), `rem_3_17_exists` (`M^T` from given limits represents `K(-, M)^T`), `rem_3_17_em` (the Eilenberg–Moore example, as an iff) | `UlmerBialgebras/Proofs/Sec3/Sec3MonadAlgObject.lean` | `IsThyRep`, `Model.thyObjOf`, `Model.canonAlg`, `Model.algComparison`, `Model.homThyMap`, `MndK.model`, `MndK.IsAlg`, `MndK.emAlg` | exact | formal; isomorphism of categories as bijective on objects, full and faithful; uniqueness on objects; gap: strict 2-Yoneda uniqueness and Eilenberg–Moore iff (`rem_3_17_unique`, `rem_3_17_em` in `UlmerBialgebras/Proofs/Sec3/Sec3MonadAlgObject.lean`) |
-| Lemma 3.18 |  | `lem_3_18_1`, `lem_3_18_2` | `UlmerBialgebras/Proofs/Sec3/Sec3.lean` | `interp_subst`, `eta_subst` | stronger | formal |
-| Examples 3.19 | Examples of 2-Signatures | — | — | `UlmerBialgebras/Paper/Sec5DefsCart.lean`, `UlmerBialgebras/Examples/SignatureEx.lean` | exact | definition (`Σ_Cart`, `Σ_Mon`, `Σ_SMon`, `Σ_Adj`, `Σ_Mnd`, `Σ_Distr`) |
-| Examples 3.20 |  | `ex_3_20_1`, `ex_3_20_1_magma`, `ex_3_20_1_iff`, `ex_3_20_3`, `ex_3_20_2`, `ex_3_20_4_algebraic`, `ex_3_20_4_mnd`, `ex_3_20_4_mon`, `ex_3_20_4_smon` | `UlmerBialgebras/Proofs/Sec3/Sec3.lean`, `UlmerBialgebras/Proofs/Sec3/Sec3Theories.lean` | `comparison_comp_inverseFunctor`, `inverseFunctor_comp_comparison`, `sigObj_bijective`, `hom_base_injective` | stronger | formal; gap: explicit round-trip functor equivalences for monoids, monoidal categories, and fields (`mem_thy_iff` in `UlmerBialgebras/Proofs/Sec3/MonModelCalc.lean`, `comparison_comp_inverseFunctor` in `UlmerBialgebras/Examples/FieldCalc.lean`, `UlmerBialgebras/Proofs/Sec3/LaxLimitEquiv.lean`) |
-| Lemma 3.21 |  | `lem_3_21_1`, `lem_3_21_2` | `UlmerBialgebras/Proofs/Sec3/Sec3.lean` | `sigMor`, `sigMor_u`, `sigIns`, `theta_path` | exact | formal |
-| Theorem 3.22 | Induced Functor of Algebras Theorem | `thm_3_22` | `UlmerBialgebras/Proofs/Sec3/Sec3.lean` | `exists_unique_thyMor` | exact | formal |
-| Corollary 3.23 |  | `cor_3_23_1`, `cor_3_23_2`, `cor_3_23_3` | `UlmerBialgebras/Proofs/Sec3/Sec3.lean` | `exists_unique_thyMor_of_algebraic`, `exists_thyMor_of_co`, `exists_unique_thyMor_of_strong` | exact | formal |
-| Corollary 3.24 |  | `cor_3_24` | `UlmerBialgebras/Proofs/Sec3/Sec3.lean` |  | different | formal |
+| Definition 3.1 | Bialgebraic Data and Their Bialgebras | — | — | `BialgDatum`, `BialgDatum.uB` ([`UlmerBialgebras/Paper/Sec3Defs.lean`](../UlmerBialgebras/Paper/Sec3Defs.lean)) | exact | definition |
+| Remark 3.2 |  | [`rem_3_2_adj`](../UlmerBialgebras/Paper/Sec3.lean#L59), [`rem_3_2_rel`](../UlmerBialgebras/Paper/Sec3.lean#L78) | [`UlmerBialgebras/Proofs/Sec2/Sec2.lean`](../UlmerBialgebras/Proofs/Sec2/Sec2.lean), [`UlmerBialgebras/Proofs/Sec3/Sec3.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3.lean#L59), [`UlmerBialgebras/Proofs/Sec3/TransposedDatum.lean`](../UlmerBialgebras/Proofs/Sec3/TransposedDatum.lean) | `Rem32.comparison_iso_and_isoOver_transposed`, [`comparisonInv`](../UlmerBialgebras/Proofs/Sec3/TransposedDatum.lean#L227), [`equifOfTransposed`](../UlmerBialgebras/Proofs/Sec3/TransposedDatum.lean#L302), [`isoOver_transposed`](../UlmerBialgebras/Proofs/Sec3/TransposedDatum.lean#L336) | exact | formal |
+| Definition 3.3 | The 2-Signature Sigma | — | — | [`UlmerBialgebras/Examples/SignatureEx.lean`](../UlmerBialgebras/Examples/SignatureEx.lean), [`UlmerBialgebras/Syntax/Syntax.lean`](../UlmerBialgebras/Syntax/Syntax.lean) | exact | definition |
+| Example 3.4 |  | — | — | [`UlmerBialgebras/Paper/Sec3DefsPsFun.lean`](../UlmerBialgebras/Paper/Sec3DefsPsFun.lean) | stronger | definition |
+| Definition 3.5 | The 1-Signature sigma | — | — | [`UlmerBialgebras/Syntax/Syntax.lean`](../UlmerBialgebras/Syntax/Syntax.lean) | exact | definition |
+| Definition 3.6 | The Term Graph | — | — | [`UlmerBialgebras/Syntax/Syntax.lean`](../UlmerBialgebras/Syntax/Syntax.lean) | exact | definition |
+| Definition 3.7 | Arity, Coarity, and Bialgebraic Theories | — | — | [`UlmerBialgebras/Syntax/Syntax.lean`](../UlmerBialgebras/Syntax/Syntax.lean) | exact | definition |
+| Definition 3.8 | Sigma-Models | — | — | [`UlmerBialgebras/Models/CoModel.lean`](../UlmerBialgebras/Models/CoModel.lean), [`UlmerBialgebras/Models/Semantics.lean`](../UlmerBialgebras/Models/Semantics.lean) | exact | definition |
+| Example 3.9 |  | — | — | [`UlmerBialgebras/Paper/Sec3DefsPsFun.lean`](../UlmerBialgebras/Paper/Sec3DefsPsFun.lean) | stronger | definition |
+| Definition 3.10 | Lax, Oplax, and Strong Morphisms | — | — | [`UlmerBialgebras/Models/Lax.lean`](../UlmerBialgebras/Models/Lax.lean), [`UlmerBialgebras/Models/Oplax.lean`](../UlmerBialgebras/Models/Oplax.lean) | exact | definition |
+| Proposition 3.11 |  | [`prop_3_11_lax`](../UlmerBialgebras/Paper/Sec3.lean#L94), [`prop_3_11_strong`](../UlmerBialgebras/Paper/Sec3.lean#L120), [`prop_3_11_oplax`](../UlmerBialgebras/Paper/Sec3.lean#L99) | [`UlmerBialgebras/Proofs/Sec2/Sec2.lean`](../UlmerBialgebras/Proofs/Sec2/Sec2.lean), [`UlmerBialgebras/Proofs/Sec3/Sec3.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3.lean#L96) | [`comp_str_isIso`](../UlmerBialgebras/Models/LaxComp.lean#L102) | exact | formal |
+| Example 3.12 |  | [`ex_3_12_lax_bicat`](../UlmerBialgebras/Paper/Sec3ExBicat.lean#L51), [`ex_3_12_oplax_bicat`](../UlmerBialgebras/Paper/Sec3ExBicat.lean#L102) | [`UlmerBialgebras/Proofs/Sec3/Sec3ExBicat.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3ExBicat.lean#L51) | `laxEquiv`, `laxModifEquiv`, [`laxIsPseudo_iff`](../UlmerBialgebras/Proofs/Sec3/TwoFunctorModel.lean#L546), `laxIsStrict_iff`, `PsFun.laxEquiv`, `PsFun.oplaxEquiv` | stronger | formal; fills in: explicit modification 2-cell coherence and round-trip equivalences (`PsFun.laxEquiv` in `UlmerBialgebras/Proofs/Sec3/Sec3ExBicat.lean`) |
+| Definition 3.13 | The Object of Operations M^sigma | — | — | [`UlmerBialgebras/Models/Bialgebra.lean`](../UlmerBialgebras/Models/Bialgebra.lean), [`UlmerBialgebras/Examples/FieldCalc.lean`](../UlmerBialgebras/Examples/FieldCalc.lean) | exact | definition |
+| Definition 3.14 | Path Evaluation and the Object of Bialgebras M^T | — | — | [`UlmerBialgebras/Models/Bialgebra.lean`](../UlmerBialgebras/Models/Bialgebra.lean), [`UlmerBialgebras/Models/CoBialgebra.lean`](../UlmerBialgebras/Models/CoBialgebra.lean) | exact | definition |
+| Proposition 3.15 |  | [`prop_3_15`](../UlmerBialgebras/Paper/Sec3.lean#L103) | [`UlmerBialgebras/Proofs/Sec2/Sec2.lean`](../UlmerBialgebras/Proofs/Sec2/Sec2.lean), [`UlmerBialgebras/Proofs/Sec3/Sec3.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3.lean#L105) | [`thyEquif`](../UlmerBialgebras/Models/Bialgebra.lean#L483) | exact | formal |
+| Definition 3.16 |  | — | — | [`UlmerBialgebras/Kan/KanModel.lean`](../UlmerBialgebras/Kan/KanModel.lean) (also [`UlmerBialgebras/Factorization/RepModel.lean`](../UlmerBialgebras/Factorization/RepModel.lean), [`UlmerBialgebras/Factorization/RepTerm.lean`](../UlmerBialgebras/Factorization/RepTerm.lean)) | exact | definition |
+| Remark 3.17 |  | [`rem_3_17_unique`](../UlmerBialgebras/Paper/Sec3MonadAlgObject.lean#L49) (uniqueness, Yoneda), [`rem_3_17_exists`](../UlmerBialgebras/Paper/Sec3MonadAlgObject.lean#L78) (`M^T` from given limits represents `K(-, M)^T`), [`rem_3_17_em`](../UlmerBialgebras/Paper/Sec3MonadAlgObject.lean#L113) (the Eilenberg–Moore example, as an iff) | [`UlmerBialgebras/Proofs/Sec3/Sec3MonadAlgObject.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3MonadAlgObject.lean#L57) | `IsThyRep`, `Model.thyObjOf`, `Model.canonAlg`, `Model.algComparison`, `Model.homThyMap`, `MndK.model`, `MndK.IsAlg`, `MndK.emAlg` | stronger | formal; isomorphism of categories as bijective on objects, full and faithful; uniqueness on objects; fills in: strict 2-Yoneda uniqueness and Eilenberg–Moore iff (`rem_3_17_unique`, `rem_3_17_em` in `UlmerBialgebras/Proofs/Sec3/Sec3MonadAlgObject.lean`) |
+| Lemma 3.18 |  | [`lem_3_18_1`](../UlmerBialgebras/Paper/Sec3.lean#L125), [`lem_3_18_2`](../UlmerBialgebras/Paper/Sec3.lean#L133) | [`UlmerBialgebras/Proofs/Sec2/Sec2.lean`](../UlmerBialgebras/Proofs/Sec2/Sec2.lean), [`UlmerBialgebras/Proofs/Sec3/Sec3.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3.lean#L132) | [`interp_subst`](../UlmerBialgebras/Models/Semantics.lean#L101), [`eta_subst`](../UlmerBialgebras/Models/Lax.lean#L112) | stronger | formal |
+| Examples 3.19 | Examples of 2-Signatures | — | — | [`UlmerBialgebras/Paper/Sec5DefsCart.lean`](../UlmerBialgebras/Paper/Sec5DefsCart.lean), [`UlmerBialgebras/Examples/SignatureEx.lean`](../UlmerBialgebras/Examples/SignatureEx.lean) | exact | definition (`Σ_Cart`, `Σ_Mon`, `Σ_SMon`, `Σ_Adj`, `Σ_Mnd`, `Σ_Distr`) |
+| Examples 3.20 |  | [`ex_3_20_1`](../UlmerBialgebras/Paper/Sec3.lean#L273), [`ex_3_20_1_magma`](../UlmerBialgebras/Paper/Sec3.lean#L291), [`ex_3_20_1_iff`](../UlmerBialgebras/Paper/Sec3.lean#L307), [`ex_3_20_3`](../UlmerBialgebras/Paper/Sec3.lean#L324), [`ex_3_20_2`](../UlmerBialgebras/Paper/Sec3Theories.lean#L48), [`ex_3_20_4_algebraic`](../UlmerBialgebras/Paper/Sec3Theories.lean#L81), [`ex_3_20_4_mnd`](../UlmerBialgebras/Paper/Sec3Theories.lean#L107), [`ex_3_20_4_mon`](../UlmerBialgebras/Paper/Sec3Theories.lean#L142), [`ex_3_20_4_smon`](../UlmerBialgebras/Paper/Sec3Theories.lean#L177) | [`UlmerBialgebras/Proofs/Sec3/Sec3.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3.lean#L255), [`UlmerBialgebras/Proofs/Sec3/Sec3Theories.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3Theories.lean#L50) | `comparison_comp_inverseFunctor`, `inverseFunctor_comp_comparison`, [`sigObj_bijective`](../UlmerBialgebras/Proofs/Sec3/MonModelCalc.lean#L195), [`hom_base_injective`](../UlmerBialgebras/Proofs/Sec3/MonModelCalc.lean#L233) | stronger | formal; fills in: explicit round-trip functor equivalences for monoids, monoidal categories, and fields (`mem_thy_iff` in `UlmerBialgebras/Proofs/Sec3/MonModelCalc.lean`, `comparison_comp_inverseFunctor` in `UlmerBialgebras/Examples/FieldCalc.lean`, `UlmerBialgebras/Proofs/Sec3/LaxLimitEquiv.lean`) |
+| Lemma 3.21 |  | [`lem_3_21_1`](../UlmerBialgebras/Paper/Sec3.lean#L154), [`lem_3_21_2`](../UlmerBialgebras/Paper/Sec3.lean#L166) | [`UlmerBialgebras/Proofs/Sec3/Sec3.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3.lean#L155) | `sigMor`, [`sigMor_u`](../UlmerBialgebras/Models/Induced.lean#L138), [`sigIns`](../UlmerBialgebras/Models/Bialgebra.lean#L287), [`theta_path`](../UlmerBialgebras/Models/Induced.lean#L260) | exact | formal |
+| Theorem 3.22 | Induced Functor of Algebras Theorem | [`thm_3_22`](../UlmerBialgebras/Paper/Sec3.lean#L177) | [`UlmerBialgebras/Proofs/Sec3/Sec3.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3.lean#L183) | [`exists_unique_thyMor`](../UlmerBialgebras/Models/Induced.lean#L273) | exact | formal |
+| Corollary 3.23 |  | [`cor_3_23_1`](../UlmerBialgebras/Paper/Sec3.lean#L218), [`cor_3_23_2`](../UlmerBialgebras/Paper/Sec3.lean#L229), [`cor_3_23_3`](../UlmerBialgebras/Paper/Sec3.lean#L243) | [`UlmerBialgebras/Proofs/Sec3/Sec3.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3.lean#L194) | [`exists_unique_thyMor_of_algebraic`](../UlmerBialgebras/Models/Induced.lean#L317), [`exists_thyMor_of_co`](../UlmerBialgebras/Models/CoInduced.lean#L227), [`exists_unique_thyMor_of_strong`](../UlmerBialgebras/Models/Induced.lean#L328) | exact | formal |
+| Corollary 3.24 |  | [`cor_3_24`](../UlmerBialgebras/Paper/Sec3.lean#L256) | [`UlmerBialgebras/Proofs/Sec3/Sec3.lean`](../UlmerBialgebras/Proofs/Sec3/Sec3.lean#L241) |  | exact | formal |
 
 ## 4. Lifting Limits and Colimits
 
 | Result | Title | Checked theorem | Proof | Main declarations | Fidelity | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Definition 4.1 |  | — | — | `UlmerBialgebras/Kan/Kan.lean` | exact | definition |
-| Definition 4.2 | Kan Extensions | — | — | `UlmerBialgebras/Kan/Kan.lean`, `UlmerBialgebras/Paper/Sec4DefsExt.lean` | exact | definition |
-| Definition 4.3 |  | — | — | `UlmerBialgebras/Kan/Kan.lean` | exact | definition ((1)–(4), for a functor and jointly, with the duals) |
-| Definition 4.4 | Preservation and Strict Creation of Kan Extensions | — | — | `UlmerBialgebras/Kan/Kan.lean` | exact | definition (preserves, reflects, strictly creates, creates; left and right) |
-| Remark 4.5 |  | `rem_4_5` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `toUnder`, `toUnder_obj_bijective`, `exists_isInitial_of_equivalence_under` | exact | formal |
-| Lemma 4.6 |  | `lem_4_6_1`, `lem_4_6_2`, `lem_4_6_3` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `existsUnique_leftExt`, `kanFunctorLeft`, `leftExtToIns_obj_bijective`, `leftExtToEquif_obj_bijective` | exact | formal; gap: product Kan extension construction and morphism-level extension category equivalences (`existsUnique_leftExt` in `UlmerBialgebras/Kan/KanProduct.lean`, `leftExtToIns`, `leftExtToEquif` in `UlmerBialgebras/Proofs/Sec4/ExtensionCategories.lean`) |
-| Theorem 4.7 | Lifting Kan Extensions Along PIE Limits | `thm_4_7_1_preserves`, `thm_4_7_1_creates`, `thm_4_7_1_quotient`, `thm_4_7_2_left`, `thm_4_7_2_right`, `thm_4_7_3_left`, `thm_4_7_3_right` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `preserves_leftKan`, `preservesLeftKan_iff`, `product`, `jointlyStrictlyCreates_leftKan` | exact | formal |
-| Corollary 4.8 |  | `cor_4_8_left`, `cor_4_8_right` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `Equifier`, `PreservesLeftKan`, `LeftExt`, `QuotientInitial` | exact | formal |
-| Definition 4.9 | relatively algebraic and coalgebraic data | `def_4_9_algebraic_datum`, `def_4_9_coalgebraic_datum`, `def_4_9_theories` | `UlmerBialgebras/Proofs/Sec4/Sec4RelativelyAlgebraic.lean` | `BialgDatum.IsRelativelyAlgebraic`, `BialgDatum.IsRelativelyCoalgebraic` | exact | formal |
-| Corollary 4.10 |  | `cor_4_10` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `Equifier`, `LeftExt`, `StrictlyCreatesLeftKan`, `RightExt` | exact | formal |
-| Corollary 4.11 |  | `cor_4_11_left`, `cor_4_11_right`, `rem_4_11` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `left_of_bialgebraic`, `transport_hom_property`, `LeftCreation`, `right_of_bialgebraic` | exact | formal; gap: explicit coalgebraic dual and isomorphism-transport proofs (`right_of_bialgebraic`, `transport_hom_property` in `UlmerBialgebras/Proofs/Sec4/ModelKanRoute.lean`) |
-| Corollary 4.12 |  | `cor_4_12`, `cor_4_12_right` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `tm_preserves_leftKan`, `thy_strictlyCreates_leftKan_of_fn` | stronger | formal; gap: variable/constant base cases in the term induction and explicit coalgebraic dual (`tm_preserves_leftKan`, `thy_strictlyCreates_rightKan_of_fn` in `UlmerBialgebras/Kan/KanModel.lean`) |
-| Corollary 4.13 |  | `cor_4_13` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `monadDatum`, `monadEquif`, `toOne`, `preservesRightKan_of_preservesLimitsOfShape` | exact | formal; gap: componentwise-to-product preservation step for algebraic theory terms (`cor_4_13` in `UlmerBialgebras/Proofs/Sec4/Sec4.lean`) |
-| Corollary 4.14 |  | `cor_4_14` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `strictlyCreates_leftKan`, `commaIns`, `toOne`, `preservesLeftKan_comp` | exact | formal |
-| Corollary 4.15 |  | `cor_4_15` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `strictlyCreates_leftKan`, `overIns`, `toOne`, `preservesLeftKan_of_preservesColimitsOfShape` | exact | formal |
-| Lemma 4.16 |  | `lem_4_16` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `preservesColimit_pi_of_componentwise` | exact | formal; gap: general finite-arity induction from binary products to `Fin n`-indexed products (`preservesColimit_pi_of_componentwise` in `UlmerBialgebras/Kan/SiftedPi.lean`) |
-| Corollary 4.17 |  | `cor_4_17` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `thy_strictlyCreates_colimits` | exact | formal |
-| Corollary 4.18 |  | `cor_4_18` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `preservesWidePushouts_and_regularEpis_pi` | exact | formal; gap: explicit sifted replacement category $\bar{I}$, proof of siftedness, and colimit comparison (`preservesWidePushouts_and_regularEpis_pi` in `UlmerBialgebras/Proofs/Sec4/RegEpiWidePushoutPi.lean`) |
-| Theorem 4.19 |  | `thm_4_19` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `thy_strictlyCreates_widePushouts` | exact | formal |
-| Example 4.20 |  | `ex_4_20_1_coeq`, `ex_4_20_1_eq`, `ex_4_20_2_pushout`, `ex_4_20_2_pullback`, `ex_4_20_3`, `ex_4_20_3_small`, `ex_4_20_2_vect`, `ex_4_20_general`, `ex_4_20_general_2` | `UlmerBialgebras/Proofs/Sec4/Sec4Hopf.lean`, `UlmerBialgebras/Proofs/Sec4/Sec4Ex420.lean` | `thy_strictlyCreates_reflexiveCoequalizers`, `colimitsComponentwise`, `thy_strictlyCreates_coreflexiveEqualizers`, `limitsComponentwise`, `nonempty_createsColimitsOfShape_of_strictlyCreatesLeftKan`, `thy_strictlyCreates_widePushouts_of_regularEpi`, `thy_strictlyCreates_widePullbacks_of_regularMono`, `preservesWidePushoutsOfRegEpis_of_kernelPairs` | stronger, different | formal |
-| Corollary 4.21 |  | `cor_4_21` | `UlmerBialgebras/Proofs/Sec4/Sec4.lean` | `fieldCat_isAccessibleCategory`, `fieldUnits_createsConnectedLimits_and_siftedColimits` | exact | formal |
+| Definition 4.1 |  | — | — | [`UlmerBialgebras/Kan/Kan.lean`](../UlmerBialgebras/Kan/Kan.lean) | exact | definition |
+| Definition 4.2 | Kan Extensions | — | — | [`UlmerBialgebras/Kan/Kan.lean`](../UlmerBialgebras/Kan/Kan.lean), [`UlmerBialgebras/Paper/Sec4DefsExt.lean`](../UlmerBialgebras/Paper/Sec4DefsExt.lean) | exact | definition |
+| Definition 4.3 |  | — | — | [`UlmerBialgebras/Kan/Kan.lean`](../UlmerBialgebras/Kan/Kan.lean) | exact | definition ((1)–(4), for a functor and jointly, with the duals) |
+| Definition 4.4 | Preservation and Strict Creation of Kan Extensions | — | — | [`UlmerBialgebras/Kan/Kan.lean`](../UlmerBialgebras/Kan/Kan.lean) | exact | definition (preserves, reflects, strictly creates, creates; left and right) |
+| Remark 4.5 |  | [`rem_4_5`](../UlmerBialgebras/Paper/Sec4.lean#L62) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L70) | [`toUnder`](../UlmerBialgebras/Proofs/Sec4/ExtensionCategories.lean#L80), [`toUnder_obj_bijective`](../UlmerBialgebras/Proofs/Sec4/ExtensionCategories.lean#L108), [`exists_isInitial_of_equivalence_under`](../UlmerBialgebras/Proofs/Sec4/ExtensionCategories.lean#L136) | exact | formal |
+| Lemma 4.6 |  | [`lem_4_6_1`](../UlmerBialgebras/Paper/Sec4.lean#L87), [`lem_4_6_2`](../UlmerBialgebras/Paper/Sec4.lean#L115), [`lem_4_6_3`](../UlmerBialgebras/Paper/Sec4.lean#L153) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L83) | [`existsUnique_leftExt`](../UlmerBialgebras/Kan/KanProduct.lean#L89), [`kanFunctorLeft`](../UlmerBialgebras/Kan/KanProduct.lean#L57), [`leftExtToIns_obj_bijective`](../UlmerBialgebras/Proofs/Sec4/ExtensionCategories.lean#L247), [`leftExtToEquif_obj_bijective`](../UlmerBialgebras/Proofs/Sec4/ExtensionCategories.lean#L327) | exact | formal; fills in: product Kan extension construction and morphism-level extension category equivalences (`existsUnique_leftExt` in `UlmerBialgebras/Kan/KanProduct.lean`, `leftExtToIns`, `leftExtToEquif` in `UlmerBialgebras/Proofs/Sec4/ExtensionCategories.lean`) |
+| Theorem 4.7 | Lifting Kan Extensions Along PIE Limits | [`thm_4_7_1_preserves`](../UlmerBialgebras/Paper/Sec4.lean#L183), [`thm_4_7_1_creates`](../UlmerBialgebras/Paper/Sec4.lean#L207), [`thm_4_7_1_quotient`](../UlmerBialgebras/Paper/Sec4.lean#L235), [`thm_4_7_2_left`](../UlmerBialgebras/Paper/Sec4.lean#L267), [`thm_4_7_2_right`](../UlmerBialgebras/Paper/Sec4.lean#L296), [`thm_4_7_3_left`](../UlmerBialgebras/Paper/Sec4.lean#L325), [`thm_4_7_3_right`](../UlmerBialgebras/Paper/Sec4.lean#L350) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L119) | [`preserves_leftKan`](../UlmerBialgebras/Kan/KanProduct.lean#L118), `preservesLeftKan_iff`, `product`, [`jointlyStrictlyCreates_leftKan`](../UlmerBialgebras/Kan/KanProduct.lean#L208) | stronger | formal |
+| Corollary 4.8 |  | [`cor_4_8_left`](../UlmerBialgebras/Paper/Sec4.lean#L376), [`cor_4_8_right`](../UlmerBialgebras/Paper/Sec4.lean#L398) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L214) | `Equifier`, [`PreservesLeftKan`](../UlmerBialgebras/Kan/Kan.lean#L515), [`LeftExt`](../UlmerBialgebras/Kan/Kan.lean#L348), [`QuotientInitial`](../UlmerBialgebras/Kan/Kan.lean#L65) | exact | formal |
+| Definition 4.9 | relatively algebraic and coalgebraic data | [`def_4_9_algebraic_datum`](../UlmerBialgebras/Paper/Sec4RelativelyAlgebraic.lean#L34), [`def_4_9_coalgebraic_datum`](../UlmerBialgebras/Paper/Sec4RelativelyAlgebraic.lean#L40), [`def_4_9_theories`](../UlmerBialgebras/Paper/Sec4RelativelyAlgebraic.lean#L56) | [`UlmerBialgebras/Proofs/Sec4/Sec4RelativelyAlgebraic.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4RelativelyAlgebraic.lean#L34) | `BialgDatum.IsRelativelyAlgebraic`, `BialgDatum.IsRelativelyCoalgebraic` | exact | formal |
+| Corollary 4.10 |  | [`cor_4_10`](../UlmerBialgebras/Paper/Sec4.lean#L420) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L233) | `Equifier`, [`LeftExt`](../UlmerBialgebras/Kan/Kan.lean#L348), [`StrictlyCreatesLeftKan`](../UlmerBialgebras/Kan/Kan.lean#L525), [`RightExt`](../UlmerBialgebras/Kan/Kan.lean#L352) | exact | formal |
+| Corollary 4.11 |  | [`cor_4_11_left`](../UlmerBialgebras/Paper/Sec4.lean#L454), [`cor_4_11_right`](../UlmerBialgebras/Paper/Sec4.lean#L478), [`rem_4_11`](../UlmerBialgebras/Paper/Sec4.lean#L502) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L260) | [`left_of_bialgebraic`](../UlmerBialgebras/Proofs/Sec4/ModelKanRoute.lean#L70), [`transport_hom_property`](../UlmerBialgebras/Proofs/Sec4/ModelKanRoute.lean#L39), [`LeftCreation`](../UlmerBialgebras/Proofs/Sec4/ModelKanRoute.lean#L54), [`right_of_bialgebraic`](../UlmerBialgebras/Proofs/Sec4/ModelKanRoute.lean#L85) | exact | formal; fills in: explicit coalgebraic dual and isomorphism-transport proofs (`right_of_bialgebraic`, `transport_hom_property` in `UlmerBialgebras/Proofs/Sec4/ModelKanRoute.lean`) |
+| Corollary 4.12 |  | [`cor_4_12`](../UlmerBialgebras/Paper/Sec4.lean#L524), [`cor_4_12_right`](../UlmerBialgebras/Paper/Sec4.lean#L546) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L294) | [`tm_preserves_leftKan`](../UlmerBialgebras/Kan/KanModel.lean#L111), [`thy_strictlyCreates_leftKan_of_fn`](../UlmerBialgebras/Kan/KanModel.lean#L214) | stronger | formal; fills in: variable/constant base cases in the term induction and explicit coalgebraic dual (`tm_preserves_leftKan`, `thy_strictlyCreates_rightKan_of_fn` in `UlmerBialgebras/Kan/KanModel.lean`) |
+| Corollary 4.13 |  | [`cor_4_13`](../UlmerBialgebras/Paper/Sec4.lean#L574) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L319) | [`monadDatum`](../UlmerBialgebras/Proofs/Sec4/MonadEquifier.lean#L112), [`monadEquif`](../UlmerBialgebras/Proofs/Sec4/MonadEquifier.lean#L125), [`toOne`](../UlmerBialgebras/Kan/ColimKan.lean#L52), [`preservesRightKan_of_preservesLimitsOfShape`](../UlmerBialgebras/Kan/LimKan.lean#L126) | exact | formal; fills in: componentwise-to-product preservation step for algebraic theory terms (`cor_4_13` in `UlmerBialgebras/Proofs/Sec4/Sec4.lean`) |
+| Corollary 4.14 |  | [`cor_4_14`](../UlmerBialgebras/Paper/Sec4.lean#L605) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L377) | `strictlyCreates_leftKan`, [`commaIns`](../UlmerBialgebras/Proofs/Sec4/ConcreteInserters.lean#L175), [`toOne`](../UlmerBialgebras/Kan/ColimKan.lean#L52), [`preservesLeftKan_comp`](../UlmerBialgebras/Kan/KanComp.lean#L243) | exact | formal |
+| Corollary 4.15 |  | [`cor_4_15`](../UlmerBialgebras/Paper/Sec4.lean#L633) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L407) | `strictlyCreates_leftKan`, [`overIns`](../UlmerBialgebras/Proofs/Sec4/ConcreteInserters.lean#L46), [`toOne`](../UlmerBialgebras/Kan/ColimKan.lean#L52), [`preservesLeftKan_of_preservesColimitsOfShape`](../UlmerBialgebras/Kan/ColimKan.lean#L147) | exact | formal |
+| Lemma 4.16 |  | [`lem_4_16`](../UlmerBialgebras/Paper/Sec4.lean#L664) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L435) | [`preservesColimit_pi_of_componentwise`](../UlmerBialgebras/Proofs/Sec4/SiftedSingle.lean#L103) | exact | formal; fills in: general finite-arity induction from binary products to `Fin n`-indexed products (`preservesColimit_pi_of_componentwise` in `UlmerBialgebras/Kan/SiftedPi.lean`) |
+| Corollary 4.17 |  | [`cor_4_17`](../UlmerBialgebras/Paper/Sec4.lean#L690) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L446) | [`thy_strictlyCreates_colimits`](../UlmerBialgebras/Kan/SiftedModel.lean#L76) | exact | formal |
+| Corollary 4.18 |  | [`cor_4_18`](../UlmerBialgebras/Paper/Sec4.lean#L714) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L457) | [`preservesWidePushouts_and_regularEpis_pi`](../UlmerBialgebras/Proofs/Sec4/RegEpiWidePushoutPi.lean#L199) | exact | formal; fills in: explicit sifted replacement category $\bar{I}$, proof of siftedness, and colimit comparison (`preservesWidePushouts_and_regularEpis_pi` in `UlmerBialgebras/Proofs/Sec4/RegEpiWidePushoutPi.lean`) |
+| Theorem 4.19 |  | [`thm_4_19`](../UlmerBialgebras/Paper/Sec4.lean#L741) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L469) | [`thy_strictlyCreates_widePushouts`](../UlmerBialgebras/Proofs/Sec4/RegEpiWidePushoutModel.lean#L119) | exact | formal |
+| Example 4.20 |  | [`ex_4_20_1_coeq`](../UlmerBialgebras/Paper/Sec4Hopf.lean#L44), [`ex_4_20_1_eq`](../UlmerBialgebras/Paper/Sec4Hopf.lean#L79), [`ex_4_20_2_pushout`](../UlmerBialgebras/Paper/Sec4Hopf.lean#L112), [`ex_4_20_2_pullback`](../UlmerBialgebras/Paper/Sec4Hopf.lean#L152), [`ex_4_20_3`](../UlmerBialgebras/Paper/Sec4Hopf.lean#L195), [`ex_4_20_3_small`](../UlmerBialgebras/Paper/Sec4Hopf.lean#L225), [`ex_4_20_2_vect`](../UlmerBialgebras/Paper/Sec4Ex420.lean#L46), [`ex_4_20_general`](../UlmerBialgebras/Paper/Sec4Ex420.lean#L80), [`ex_4_20_general_2`](../UlmerBialgebras/Paper/Sec4Ex420.lean#L139) | [`UlmerBialgebras/Proofs/Sec4/Sec4Hopf.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4Hopf.lean#L48), [`UlmerBialgebras/Proofs/Sec4/Sec4Ex420.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4Ex420.lean#L41) | [`thy_strictlyCreates_reflexiveCoequalizers`](../UlmerBialgebras/Kan/SiftedApplications.lean#L76), [`colimitsComponentwise`](../UlmerBialgebras/Proofs/Sec4/HopfModelLimits.lean#L56), [`thy_strictlyCreates_coreflexiveEqualizers`](../UlmerBialgebras/Kan/SiftedApplications.lean#L96), [`limitsComponentwise`](../UlmerBialgebras/Proofs/Sec4/HopfModelLimits.lean#L80), [`nonempty_createsColimitsOfShape_of_strictlyCreatesLeftKan`](../UlmerBialgebras/Kan/ColimKanCreates.lean#L90), [`thy_strictlyCreates_widePushouts_of_regularEpi`](../UlmerBialgebras/Proofs/Sec4/Ex420WidePushout.lean#L102), [`thy_strictlyCreates_widePullbacks_of_regularMono`](../UlmerBialgebras/Proofs/Sec4/Ex420WidePullback.lean#L77), [`preservesWidePushoutsOfRegEpis_of_kernelPairs`](../UlmerBialgebras/Proofs/Sec4/WidePushoutSifted.lean#L33) | stronger, different | formal |
+| Corollary 4.21 |  | [`cor_4_21`](../UlmerBialgebras/Paper/Sec4.lean#L779) | [`UlmerBialgebras/Proofs/Sec4/Sec4.lean`](../UlmerBialgebras/Proofs/Sec4/Sec4.lean#L491) | [`fieldCat_isAccessibleCategory`](../UlmerBialgebras/Proofs/Sec4/FieldAccessibility.lean#L154), [`fieldUnits_createsConnectedLimits_and_siftedColimits`](../UlmerBialgebras/Proofs/Sec4/FieldUnitsCreation.lean#L157) | exact | formal |
 
 ## 5. Detection of Colimits and Monadicity
 
 | Result | Title | Checked theorem | Proof | Main declarations | Fidelity | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Definition 5.1 |  | — | — | `UlmerBialgebras/Paper/Sec3Defs2.lean`, `UlmerBialgebras/Paper/Sec5.lean` | exact | definition |
-| Lemma 5.2 |  | `lem_5_2` | `UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean` | `postcomp`, `postcompAdj` | exact | formal |
-| Corollary 5.3 |  | `cor_5_3`, `cor_5_3_bialg` | `UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean` | `subst`, `postcomp`, `postcompCompIso`, `Equifier` | stronger | formal |
-| Definition 5.4 |  | — | — | `UlmerBialgebras/Paper/Sec3Defs2.lean` | exact | definition |
-| Theorem 5.5 |  | `thm_5_5_1`, `thm_5_5_2` | `UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean` | `monadicRightAdjointForget`, `hasChainColimitsLE_of_upTo`, `monadicRightAdjointForgetOfJointEpi` | exact | formal; gap: transfinite free-algebra iteration and Beck reflexive-coequalizer verification (`monadicRightAdjointForget` in `UlmerBialgebras/Monadicity/BigMonadicity.lean`, `monadicRightAdjointForgetOfJointEpi` in `UlmerBialgebras/Proofs/Sec5/EquifJointEpi.lean`) |
-| Lemma 5.6 |  | `lem_5_6`, `lem_5_6_iso` | `UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean` | `isRightAdjoint_push_and_exists_initial_leftExt`, `exists_leftExt_iso_algebra_pushoutStep` | exact | formal; gap: lifting of the pushout 2-cell to the inserter and fiber initiality (`isRightAdjoint_push_and_exists_initial_leftExt` in `UlmerBialgebras/Proofs/Sec7/InserterKanExtension.lean`) |
-| Theorem 5.7 |  | `thm_5_7` | `UlmerBialgebras/Proofs/Sec5/Sec5_7.lean` | `ColimitsOfAlgebras.hasColimitsOfSizeLE_and_leftKan_of_relLeftAdjoint`, `ConcreteBialg.concreteMonadic` | different | formal |
-| Corollary 5.8 |  | `cor_5_8` | `UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean` | `hasLeftKanExtension_of_thyForget` | different | formal; gap: structural induction on terms showing $M(t)$ preserves $\gamma$-chain colimits and admits relative left adjoints (`hasLeftKanExtension_of_thyForget` in `UlmerBialgebras/Proofs/Sec5/ModelDatumMonadicity.lean`) |
-| Corollary 5.9 |  | `modelCat_monadic`, `modelCat_strictlyCreates`, `cor_5_9_small` | `UlmerBialgebras/Proofs/Sec5/UniversalAlgebra/Monadicity.lean`, `UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean` | `cartThy_monadic` (Σ_Cart form), `modelCat_iso_cartThy_univ`, `strictlyCreatesLeftKan_of_inv`, `hasLeftKanExtension_of_thyForget`, `thy_strictlyCreates_colimits`, `nonempty_createsColimitsOfShape_of_strictlyCreatesLeftKan` | stronger, different | formal |
-| Theorem 5.10 | Accessible Adjoint Functor Theorem | `thm_5_10_1`, `thm_5_10_2`, `thm_5_10_2_cardinal` | `UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean` | `functor`, `isLeftAdjoint_of_preservesColimits_of_isLocallyPresentable`, `hasLimitsOfSize_of_isLocallyPresentable`, `isRightAdjoint_of_isAccessible_of_preservesLimits` | stronger | formal |
-| Theorem 5.11 |  | `thm_5_11`, `thm_5_11_1_cardinal`, `thm_5_11_acc_cardinal` | `UlmerBialgebras/Proofs/Sec5/Sec5_7.lean` | `uB_comonadic_monadic_of_jointMono_cat`, `isMonadic2_uB_of_jointMono` | stronger | formal; gap: closure of accessible categories under inserters and equifiers cited from [LPC] 2.72/2.76 (`UlmerBialgebras/Basic/AccessibleInserter.lean`, `UlmerBialgebras/Basic/AccessibleEquifier.lean`, `UlmerBialgebras/Basic/AccClosure.lean`) |
+| Definition 5.1 |  | — | — | `IsMonadic2`, `IsComonadic2` ([`UlmerBialgebras/Paper/Sec5Defs2.lean`](../UlmerBialgebras/Paper/Sec5Defs2.lean)) | exact | definition |
+| Lemma 5.2 |  | [`lem_5_2`](../UlmerBialgebras/Paper/Sec5.lean#L58) | [`UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean`](../UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean#L100) | [`postcomp`](../UlmerBialgebras/Basic/HomCat.lean#L66), [`postcompAdj`](../UlmerBialgebras/Density/AAdjointRep.lean#L114) | stronger | formal |
+| Corollary 5.3 |  | [`cor_5_3`](../UlmerBialgebras/Paper/Sec5.lean#L82), [`cor_5_3_bialg`](../UlmerBialgebras/Paper/Sec5.lean#L119) | [`UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean`](../UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean#L119) | `subst`, [`postcomp`](../UlmerBialgebras/Basic/HomCat.lean#L66), [`postcompCompIso`](../UlmerBialgebras/Factorization/RepGlue.lean#L73), `Equifier` | stronger | formal |
+| Definition 5.4 |  | — | — | `HasChainColimitsUpTo` ([`UlmerBialgebras/Paper/Sec5Defs2.lean`](../UlmerBialgebras/Paper/Sec5Defs2.lean)) | exact | definition |
+| Theorem 5.5 |  | [`thm_5_5_1`](../UlmerBialgebras/Paper/Sec5.lean#L162), [`thm_5_5_2`](../UlmerBialgebras/Paper/Sec5.lean#L190) | [`UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean`](../UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean#L215) | [`monadicRightAdjointForget`](../UlmerBialgebras/Monadicity/BigMonadicity.lean#L154), [`hasChainColimitsLE_of_upTo`](../UlmerBialgebras/Proofs/Sec5/ChainCofinality.lean#L40), [`monadicRightAdjointForgetOfJointEpi`](../UlmerBialgebras/Proofs/Sec5/EquifJointEpi.lean#L166) | exact | formal; fills in: transfinite free-algebra iteration and Beck reflexive-coequalizer verification (`monadicRightAdjointForget` in `UlmerBialgebras/Monadicity/BigMonadicity.lean`, `monadicRightAdjointForgetOfJointEpi` in `UlmerBialgebras/Proofs/Sec5/EquifJointEpi.lean`) |
+| Lemma 5.6 |  | [`lem_5_6`](../UlmerBialgebras/Paper/Sec5.lean#L227), [`lem_5_6_iso`](../UlmerBialgebras/Paper/Sec5.lean#L271) | [`UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean`](../UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean#L239) | [`isRightAdjoint_push_and_exists_initial_leftExt`](../UlmerBialgebras/Proofs/Sec5/InsKanAbstract.lean#L255), [`exists_leftExt_iso_algebra_pushoutStep`](../UlmerBialgebras/Proofs/Sec5/InsKanIso.lean#L91) | exact | formal; fills in: lifting of the pushout 2-cell to the inserter and fiber initiality (`isRightAdjoint_push_and_exists_initial_leftExt` in `UlmerBialgebras/Proofs/Sec7/InserterKanExtension.lean`) |
+| Theorem 5.7 |  | [`thm_5_7`](../UlmerBialgebras/Paper/Sec5.lean#L321) | [`UlmerBialgebras/Proofs/Sec5/Sec5_7.lean`](../UlmerBialgebras/Proofs/Sec5/Sec5_7.lean#L37) | `ColimitsOfAlgebras.hasColimitsOfSizeLE_and_leftKan_of_relLeftAdjoint`, `ConcreteBialg.concreteMonadic` | exact | formal |
+| Corollary 5.8 |  | [`cor_5_8`](../UlmerBialgebras/Paper/Sec5.lean#L371) | [`UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean`](../UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean#L278) | [`hasLeftKanExtension_of_thyForget`](../UlmerBialgebras/Proofs/Sec5/ModelDatumMonadicity.lean#L185) | exact | formal; fills in: structural induction on terms showing $M(t)$ preserves $\gamma$-chain colimits and admits relative left adjoints (`hasLeftKanExtension_of_thyForget` in `UlmerBialgebras/Proofs/Sec5/ModelDatumMonadicity.lean`) |
+| Corollary 5.9 |  | [`modelCat_monadic`](../UlmerBialgebras/Paper/Sec5UniversalAlgebra.lean#L49), [`modelCat_strictlyCreates`](../UlmerBialgebras/Paper/Sec5UniversalAlgebra.lean#L86), [`cor_5_9_small`](../UlmerBialgebras/Paper/Sec5.lean#L421) | [`UlmerBialgebras/Proofs/Sec5/UniversalAlgebra/Monadicity.lean`](../UlmerBialgebras/Proofs/Sec5/UniversalAlgebra/Monadicity.lean#L65), [`UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean`](../UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean#L387) | [`cartThy_monadic`](../UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean#L332) (Σ_Cart form), [`modelCat_iso_cartThy_univ`](../UlmerBialgebras/Proofs/Sec5/ExtrasAlgTheory.lean#L41), [`strictlyCreatesLeftKan_of_inv`](../UlmerBialgebras/Kan/KanInverse.lean#L126), [`hasLeftKanExtension_of_thyForget`](../UlmerBialgebras/Proofs/Sec5/ModelDatumMonadicity.lean#L185), [`thy_strictlyCreates_colimits`](../UlmerBialgebras/Kan/SiftedModel.lean#L76), [`nonempty_createsColimitsOfShape_of_strictlyCreatesLeftKan`](../UlmerBialgebras/Kan/ColimKanCreates.lean#L90) | stronger, different | formal |
+| Theorem 5.10 | Accessible Adjoint Functor Theorem | [`thm_5_10_1`](../UlmerBialgebras/Paper/Sec5.lean#L462), [`thm_5_10_2`](../UlmerBialgebras/Paper/Sec5.lean#L484), [`thm_5_10_2_cardinal`](../UlmerBialgebras/Paper/Sec5.lean#L563) | [`UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean`](../UlmerBialgebras/Proofs/Sec5/Sec5Proofs.lean#L412) | `functor`, `Functor.isLeftAdjoint_of_preservesColimits_of_isLocallyPresentable`, `IsLocallyPresentable.hasLimitsOfSize`, `Functor.isRightAdjoint_of_isAccessible_of_preservesLimits` | stronger | formal |
+| Theorem 5.11 |  | [`thm_5_11`](../UlmerBialgebras/Paper/Sec5.lean#L510), [`thm_5_11_1_cardinal`](../UlmerBialgebras/Paper/Sec5.lean#L591), [`thm_5_11_acc_cardinal`](../UlmerBialgebras/Paper/Sec5.lean#L631) | [`UlmerBialgebras/Proofs/Sec5/Sec5_7.lean`](../UlmerBialgebras/Proofs/Sec5/Sec5_7.lean#L60) | [`uB_comonadic_monadic_of_jointMono_cat`](../UlmerBialgebras/Proofs/Sec5/CatAccessibleMonadicity.lean#L193), [`isMonadic2_uB_of_jointMono`](../UlmerBialgebras/Proofs/Sec5/Sec7Sharp.lean#L326) | stronger, different | formal; fills in: closure of accessible categories under inserters and equifiers cited from [LPC] 2.72/2.76 (`Foundations/CategoryTheory/Presentable/Inserter.lean`, `Foundations/CategoryTheory/Presentable/Equifier.lean`, `Foundations/CategoryTheory/Presentable/PIE.lean`) |
 
 ## 6. Factorization Systems, Regularity, and Exactness
 
 | Result | Title | Checked theorem | Proof | Main declarations | Fidelity | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Definition 6.1 | Orthogonal Factorization System | — | — | `Foundations/CategoryTheory/Factorization/OFS.lean` | exact | definition |
-| Remark 6.2 |  | `rem_6_2` | `UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean` | `orth`, `e_isStableUnderRetracts`, `m_isStableUnderRetracts` | exact | formal |
-| Theorem 6.3 | Lifting OFS Along PIE Limits | `thm_6_3_1`, `thm_6_3_2`, `thm_6_3_3` | `UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean` | `prodOFS`, `prodOFS_unique`, `ext_of_le` | exact | formal |
-| Definition 6.4 |  | `def_6_4_regular`, `def_6_4_exact` | `UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean` | `isRegularCat_iff_regular`, `e_eq_extremalEpi`, `BarrExact.mk'`, `isEquivRel_iff_isEquivalenceRelation` | exact | formal |
-| Lemma 6.5 |  | `lem_6_5` | `UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean` | `regular_exact_transfer_of_preservesPullbacks`, `isRegularCat_iff_regular`, `isExactCat_iff_barrExact`, `e_eq_extremalEpi` | exact | formal |
-| Theorem 6.6 |  | `thm_6_6_1`, `thm_6_6_2`, `thm_6_6_3`, `thm_6_6_3_coeq` | `UlmerBialgebras/Proofs/Sec6/Sec6Bialgebra.lean` | `Equifier`, `Orthogonal`, `ext_of_le`, `isRegularCat_iff_regular`, `isExactCat_iff_barrExact` | stronger, different | formal |
-| Corollary 6.7 |  | `cor_6_7` | `UlmerBialgebras/Proofs/Sec6/Sec6Proofs.lean` | `fn_repPreservesLeft`, `hasUniqueLiftedOFS_of_rep`, `tm_repPreservesLeft`, `tm_repPreservesRight_of_isVar` | different | formal |
-| Corollary 6.8 |  | `cor_6_8` | `UlmerBialgebras/Proofs/Sec6/Sec6Proofs.lean` | `Equifier`, `isExactCat_iff_barrExact`, `down` | different | formal |
-| Corollary 6.9 |  | `cor_6_9` | `UlmerBialgebras/Proofs/Sec6/Sec6Proofs.lean` | `thyObj`, `thySubSigForget`, `hasFiniteLimits_hom_thyObj` | stronger, different | formal |
-| Lemma 6.10 |  | `lem_6_10` | `UlmerBialgebras/Proofs/Sec6/Sec6Loc.lean` | `IsVonNeumannRegular.isField_localizationAtPrime` | stronger | formal |
-| Corollary 6.11 |  | `modelCat_barrExact_reduction`, `modelCat_barrExact`, `modelCat_barrExact_moduleCat` | `UlmerBialgebras/Proofs/Sec6/UniversalAlgebra/Exactness.lean` | `isExactCat_modelCat`, `Loc.isBarrExact_grp_commComon_op`, `Loc.isBarrExact_grp_commComon_of_field`, `isExactCat_thyObj_of_restrict`, `ofRestrictFn_toPath`, `grp_modelCat_iso`, `cocomm_hasFiniteLimits`, `CommComon.hasReflexiveCoequalizers`, `cocomm_standing`, `isExactCat_grpExtTheory_univ`, `isExactCat_iff_barrExact`, `isBarrExact_iff_barrExact` | stronger, different | formal |
+| Definition 6.1 | Orthogonal Factorization System | — | — | [`Foundations/CategoryTheory/Factorization/OFS.lean`](../Foundations/CategoryTheory/Factorization/OFS.lean) | exact | definition |
+| Remark 6.2 |  | [`rem_6_2`](../UlmerBialgebras/Paper/Sec6.lean#L57) | [`UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean`](../UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean#L45) | [`orth`](../Foundations/CategoryTheory/Factorization/OFS.lean#L80), [`e_isStableUnderRetracts`](../Foundations/CategoryTheory/Factorization/OFS.lean#L129), [`m_isStableUnderRetracts`](../Foundations/CategoryTheory/Factorization/OFS.lean#L133) | exact | formal |
+| Theorem 6.3 | Lifting OFS Along PIE Limits | [`thm_6_3_1`](../UlmerBialgebras/Paper/Sec6.lean#L82), [`thm_6_3_2`](../UlmerBialgebras/Paper/Sec6.lean#L113), [`thm_6_3_3`](../UlmerBialgebras/Paper/Sec6.lean#L143) | [`UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean`](../UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean#L57) | [`prodOFS`](../UlmerBialgebras/Factorization/LiftOFS.lean#L51), [`prodOFS_unique`](../UlmerBialgebras/Factorization/LiftOFS.lean#L86), [`ext_of_le`](../Foundations/CategoryTheory/Factorization/OFS.lean#L264) | exact | formal |
+| Definition 6.4 |  | [`def_6_4_regular`](../UlmerBialgebras/Paper/Sec6.lean#L174), [`def_6_4_exact`](../UlmerBialgebras/Paper/Sec6.lean#L193) | [`UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean`](../UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean#L336) | `Regular.of_ofs`, [`e_eq_extremalEpi`](../Foundations/CategoryTheory/Factorization/RegularExact.lean#L67), `BarrExact.mk'`, [`isEquivRel_iff_isEquivalenceRelation`](../Foundations/CategoryTheory/Factorization/RegularMathlib.lean#L70) | exact | formal |
+| Lemma 6.5 |  | [`lem_6_5`](../UlmerBialgebras/Paper/Sec6.lean#L220) | [`UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean`](../UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean#L366) | [`regular_exact_transfer_of_preservesPullbacks`](../UlmerBialgebras/Proofs/Sec6/Sec6Factorization.lean#L312), `Regular.of_ofs`, `BarrExact.of_effective`, [`e_eq_extremalEpi`](../Foundations/CategoryTheory/Factorization/RegularExact.lean#L67) | exact | formal |
+| Theorem 6.6 |  | [`thm_6_6_1`](../UlmerBialgebras/Paper/Sec6.lean#L265), [`thm_6_6_2`](../UlmerBialgebras/Paper/Sec6.lean#L304), [`thm_6_6_3`](../UlmerBialgebras/Paper/Sec6.lean#L349), [`thm_6_6_3_coeq`](../UlmerBialgebras/Paper/Sec6.lean#L382) | [`UlmerBialgebras/Proofs/Sec6/Sec6Bialgebra.lean`](../UlmerBialgebras/Proofs/Sec6/Sec6Bialgebra.lean#L128) | `Equifier`, [`Orthogonal`](../Foundations/CategoryTheory/Factorization/OFS.lean#L46), [`ext_of_le`](../Foundations/CategoryTheory/Factorization/OFS.lean#L264), `Regular.of_ofs`, `BarrExact.of_effective` | stronger | formal |
+| Corollary 6.7 |  | [`cor_6_7`](../UlmerBialgebras/Paper/Sec6.lean#L420) | [`UlmerBialgebras/Proofs/Sec6/Sec6Proofs.lean`](../UlmerBialgebras/Proofs/Sec6/Sec6Proofs.lean#L38) | [`fn_repPreservesLeft`](../UlmerBialgebras/Proofs/Sec6/ModelOFS.lean#L125), [`hasUniqueLiftedOFS_of_rep`](../UlmerBialgebras/Proofs/Sec6/ModelOFS.lean#L209), [`tm_repPreservesLeft`](../UlmerBialgebras/Factorization/RepTerm.lean#L85), [`tm_repPreservesRight_of_isVar`](../UlmerBialgebras/Proofs/Sec6/ModelOFS.lean#L158) | exact | formal |
+| Corollary 6.8 |  | [`cor_6_8`](../UlmerBialgebras/Paper/Sec6.lean#L455) | [`UlmerBialgebras/Proofs/Sec6/Sec6Proofs.lean`](../UlmerBialgebras/Proofs/Sec6/Sec6Proofs.lean#L300) | `Equifier`, `BarrExact.of_effective`, `down` | exact | formal |
+| Corollary 6.9 |  | [`cor_6_9`](../UlmerBialgebras/Paper/Sec6.lean#L515) | [`UlmerBialgebras/Proofs/Sec6/Sec6Proofs.lean`](../UlmerBialgebras/Proofs/Sec6/Sec6Proofs.lean#L432) | [`thyObj`](../UlmerBialgebras/Models/Bialgebra.lean#L486), [`thySubSigForget`](../UlmerBialgebras/Proofs/Sec6/SubSigExact.lean#L259), [`hasFiniteLimits_hom_thyObj`](../UlmerBialgebras/Factorization/SubTheoryLimits.lean#L194) | stronger | formal |
+| Lemma 6.10 |  | [`lem_6_10`](../UlmerBialgebras/Paper/Sec6Loc.lean#L38) | [`UlmerBialgebras/Proofs/Sec6/Sec6Loc.lean`](../UlmerBialgebras/Proofs/Sec6/Sec6Loc.lean#L86) | [`UlmerBialgebras.IsVonNeumannRegular.isField_localizationAtPrime`](../Foundations/RingTheory/VonNeumannRegular.lean#L102), [`isVonNeumannRegular_iff_isReduced_and_krullDimLE_zero`](../Companion/Proofs/ExtrasVNR.lean#L30) | stronger | formal |
+| Corollary 6.11 |  | [`modelCat_barrExact_moduleCat`](../UlmerBialgebras/Paper/Sec6Hopf.lean#L50) | [`UlmerBialgebras/Proofs/Sec6/UniversalAlgebra/Exactness.lean`](../UlmerBialgebras/Proofs/Sec6/UniversalAlgebra/Exactness.lean#L176) | [`barrExact_modelCat`](../UlmerBialgebras/Proofs/Sec6/UniversalAlgebra/Exactness.lean#L109), `Loc.isBarrExact_grp_commComon_moduleCat_op`, `Loc.isBarrExact_grp_commComon_moduleCat`, [`barrExact_thyObj_of_restrict`](../UlmerBialgebras/Proofs/Sec6/Sec6Proofs.lean#L502), [`pushGrp_toPath`](../UlmerBialgebras/Proofs/Sec6/UniversalAlgebra/Paths.lean#L235), [`grp_modelCat_iso`](../UlmerBialgebras/Proofs/Sec5/ExtrasAlgTheory.lean#L64), [`cocomm_hasFiniteLimits`](../UlmerBialgebras/Proofs/Sec6/CocommStructure.lean#L40), `CommComon.hasReflexiveCoequalizers`, [`cocomm_standing`](../UlmerBialgebras/Proofs/Sec6/CocommStructure.lean#L77), [`barrExact_grpExtTheory_univ`](../UlmerBialgebras/Proofs/Sec6/GrpTheoryExactness.lean#L165), `BarrExact.of_effective`, [`isVonNeumannRegular_iff_isReduced_and_krullDimLE_zero`](../Companion/Proofs/ExtrasVNR.lean#L30) | stronger | formal |
 
 ## 7. Monadicity and Local Presentability in 2-Categories
 
 | Result | Title | Checked theorem | Proof | Main declarations | Fidelity | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Definition 7.1 |  | `yoneda_biDense` (Yoneda remark), `isBiDense_iff_isBiDense_fullSubBicatι` (Hofstra–Karvonen comparison) | `UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean`, `UlmerBialgebras/Proofs/Sec7/Sec7Variant.lean` | `Paper.IsBiDense` (`UlmerBialgebras/Paper/Sec7Defs.lean`), `CategoryTheory.Pseudofunctor.IsBiDense` (`Foundations/CategoryTheory/Bicategory/BiDense.lean`), `BiDenseBridge.Φ`, `fullSubBicatι` | exact | formal (with checked consequences) |
-| Definition 7.2 | A Properties | — | — | `UlmerBialgebras/Paper/Sec7Defs.lean`, the development repository's `UlmerBialgebrasTest/NonVacuity/Sanity72.lean` | exact | definition |
-| Definition 7.3 | A-local presentability | — | — | `UlmerBialgebras/Paper/Sec7Defs.lean` | exact | definition |
-| Theorem 7.4 |  | `thm_7_4` | `UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean` | `exists_leftAdjoint_of_isARightAdjoint` | stronger | formal; gap: naturality of the hom-set bijections and doctrinal assembly of pointwise left adjoints into a 2-functor (`exists_leftAdjoint_of_isARightAdjoint` in `UlmerBialgebras/Proofs/Sec5/BiDense.lean`, `UlmerBialgebras/Density/ACotensorAdjoint.lean`) |
-| Corollary 7.5 |  | `cor_7_5` | `UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean` | `postcomp`, `exists_rightAdjoint_of_isALeftAdjoint` | stronger | formal |
-| Theorem 7.6 |  | `thm_7_6`, `thm_7_6_monadic` | `UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean` | `Equifier`, `TwoAdj`, `postcomp`, `LeftExt`; sharpened: `isMonadic2_uB_of_relLeftAdj2_sizeLE` (the development repository's `Solution/BoundedMonadicity.lean`) | stronger | formal; gap: probe-wise transfer of $\mathcal{A}$-joint epimorphy and 2-categorical monadicity assembly (`isMonadic2_uB_of_relLeftAdj2_sizeLE` in the development repository's `Solution/BoundedMonadicity.lean`, `thm_7_6` in `UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean`) |
-| Theorem 7.7 |  | `thm_7_7`, `thm_7_7_monadic` | `UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean` | `Equifier`, `uB_isAAccessibleMor'`, `uB_isAComplete_and_continuous`, `uB_hasAndPreservesARightKan` | stronger, different | formal; gap: term induction for $\mathcal{A}$-accessibility/continuity of $M(t)$ and PIE-limit closure (`uB_isAAccessibleMor'`, `uB_isAComplete_and_continuous` in `UlmerBialgebras/Proofs/Sec5/BiDense.lean`) |
+| Definition 7.1 |  | [`yoneda_biDense`](../UlmerBialgebras/Paper/Sec7.lean#L51) (Yoneda remark), [`isBiDense_iff_isBiDense_fullSubBicatι`](../UlmerBialgebras/Paper/Sec7Variant.lean#L39) (Hofstra–Karvonen comparison) | [`UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean`](../UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean#L51), [`UlmerBialgebras/Proofs/Sec7/Sec7Variant.lean`](../UlmerBialgebras/Proofs/Sec7/Sec7Variant.lean#L48) | `Paper.IsBiDense` ([`UlmerBialgebras/Paper/Sec7Defs.lean`](../UlmerBialgebras/Paper/Sec7Defs.lean)), [`CategoryTheory.Pseudofunctor.IsBiDense`](../Foundations/CategoryTheory/Bicategory/BiDense.lean#L147) ([`Foundations/CategoryTheory/Bicategory/BiDense.lean`](../Foundations/CategoryTheory/Bicategory/BiDense.lean)), `BiDenseBridge.Φ`, `fullSubBicatι` | exact | formal (with checked consequences) |
+| Definition 7.2 | A Properties | — | — | `IsAComplete`, `IsACocomplete`, `IsAAccessibleObj`, `IsAAccessibleMor'`, `IsAContinuous`, `IsACocontinuous`, `IsARightAdjoint` ([`UlmerBialgebras/Paper/Sec7Defs.lean`](../UlmerBialgebras/Paper/Sec7Defs.lean)) | exact | definition |
+| Definition 7.3 | A-local presentability | — | — | `IsCalAComplete`, `IsCalACocomplete`, `IsRightALocPres`, `IsLeftALocPres`, `IsCalAContinuous`, `IsCalACocontinuous` ([`UlmerBialgebras/Paper/Sec3Defs.lean`](../UlmerBialgebras/Paper/Sec3Defs.lean), [`UlmerBialgebras/Paper/Sec7Defs.lean`](../UlmerBialgebras/Paper/Sec7Defs.lean)) | exact | definition |
+| Theorem 7.4 |  | [`thm_7_4`](../UlmerBialgebras/Paper/Sec7.lean#L66) | [`UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean`](../UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean#L59) | [`exists_leftAdjoint_of_isARightAdjoint`](../UlmerBialgebras/Proofs/Sec5/BiDense.lean#L293) | stronger | formal; fills in: naturality of the hom-set bijections and doctrinal assembly of pointwise left adjoints into a 2-functor (`exists_leftAdjoint_of_isARightAdjoint` in `UlmerBialgebras/Proofs/Sec5/BiDense.lean`, `UlmerBialgebras/Density/ACotensorAdjoint.lean`) |
+| Corollary 7.5 |  | [`cor_7_5`](../UlmerBialgebras/Paper/Sec7.lean#L92) | [`UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean`](../UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean#L70) | [`postcomp`](../UlmerBialgebras/Basic/HomCat.lean#L66), [`exists_rightAdjoint_of_isALeftAdjoint`](../UlmerBialgebras/Proofs/Sec5/BiDense.lean#L308) | stronger | formal |
+| Theorem 7.6 |  | [`thm_7_6`](../UlmerBialgebras/Paper/Sec7.lean#L121), [`thm_7_6_monadic`](../UlmerBialgebras/Paper/Sec7.lean#L166) | [`UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean`](../UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean#L108) | `Equifier`, `Bicategory.Adjunction`, [`postcomp`](../UlmerBialgebras/Basic/HomCat.lean#L66), [`LeftExt`](../UlmerBialgebras/Kan/Kan.lean#L348) | stronger | formal; fills in: probe-wise transfer of $\mathcal{A}$-joint epimorphy and 2-categorical monadicity assembly (`thm_7_6` in `UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean`) |
+| Theorem 7.7 |  | [`thm_7_7`](../UlmerBialgebras/Paper/Sec7.lean#L207), [`thm_7_7_monadic`](../UlmerBialgebras/Paper/Sec7.lean#L249) | [`UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean`](../UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean#L138) | `Equifier`, [`uB_isAAccessibleMor'`](../UlmerBialgebras/Proofs/Sec5/BiDense.lean#L401), [`uB_isAComplete_and_continuous`](../UlmerBialgebras/Proofs/Sec5/BiDense.lean#L445), [`uB_hasAndPreservesARightKan`](../UlmerBialgebras/Proofs/Sec5/BiDense.lean#L349) | stronger | formal; fills in: term induction for $\mathcal{A}$-accessibility/continuity of $M(t)$ and PIE-limit closure (`uB_isAAccessibleMor'`, `uB_isAComplete_and_continuous` in `UlmerBialgebras/Proofs/Sec5/BiDense.lean`) |
 
 ## Appendix A: Bi-Density of Small V-Categories in V-CAT
 
 | Result | Title | Checked theorem | Proof | Main declarations | Fidelity | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Definition A.1 |  | — | — | `UlmerBialgebras/Paper/AppendixDefs.lean` | exact | definition |
-| Definition A.2 |  | — | — | `UlmerBialgebras/Paper/AppendixDefs.lean`, `UlmerBialgebras/Paper/AppendixDefsForest.lean` | exact | definition |
-| Lemma A.3 |  | `lem_A_3`; the one- and two-edge cases `appendix_arrow_classification`, `appendix_three_classification` | `UlmerBialgebras/Proofs/Appendix/Appendix.lean`; the cases in `UlmerBialgebras/Proofs/Appendix/AppendixA3A5.lean` | `arrowFunctorDataEquiv`, `paperThreeFunctorDataEquiv`, `exists_paperVCat_free_of_isForest` | exact | formal; gap: existence of a degree-1 leaf vertex in any finite nonempty forest and enriched colimit gluing (`exists_paperVCat_free_of_isForest` in `UlmerBialgebras/Proofs/Appendix/AppendixForest.lean`) |
-| Definition A.4 |  | `def_A_4_isForest` | `UlmerBialgebras/Proofs/Appendix/Appendix.lean` | `linearGraph_isForest` | stronger | formal |
-| Theorem A.5 | Bi-Density of 𝒜 in V-CAT | `appendix_biDense`; the fully faithful part `appendix_local_density` | `UlmerBialgebras/Proofs/Appendix/AppendixA3A5.lean`, `UlmerBialgebras/Proofs/Appendix/Appendix.lean` | `isACellDense_of_probes`, `isBiDense_paperLinear` | different | formal; gap: Yoneda factorization reconstructing $F(c, c')$ from probe evaluations and pseudonaturality coherence (`isACellDense_of_probes` in `UlmerBialgebras/Appendix/VCatCellDense.lean`, `isBiDense_paperLinear` in `UlmerBialgebras/Proofs/Appendix/AppendixLinearDensity.lean`) |
+| Definition A.1 |  | — | — | [`UlmerBialgebras/Paper/AppendixDefs.lean`](../UlmerBialgebras/Paper/AppendixDefs.lean) | exact | definition |
+| Definition A.2 |  | — | — | [`UlmerBialgebras/Paper/AppendixDefs.lean`](../UlmerBialgebras/Paper/AppendixDefs.lean), [`UlmerBialgebras/Paper/AppendixDefsForest.lean`](../UlmerBialgebras/Paper/AppendixDefsForest.lean) | exact | definition |
+| Lemma A.3 |  | [`lem_A_3`](../UlmerBialgebras/Paper/Appendix.lean#L72); the one- and two-edge cases [`appendix_arrow_classification`](../UlmerBialgebras/Paper/AppendixA3A5.lean#L41), [`appendix_three_classification`](../UlmerBialgebras/Paper/AppendixA3A5.lean#L89) | [`UlmerBialgebras/Proofs/Appendix/Appendix.lean`](../UlmerBialgebras/Proofs/Appendix/Appendix.lean#L52); the cases in [`UlmerBialgebras/Proofs/Appendix/AppendixA3A5.lean`](../UlmerBialgebras/Proofs/Appendix/AppendixA3A5.lean#L41) | [`arrowFunctorDataEquiv`](../UlmerBialgebras/Proofs/Appendix/AppendixProbes.lean#L95), [`paperThreeFunctorDataEquiv`](../UlmerBialgebras/Proofs/Appendix/AppendixReverse.lean#L35), [`exists_paperVCat_free_of_isForest`](../UlmerBialgebras/Proofs/Appendix/AppendixForest.lean#L565) | exact | formal; fills in: existence of a degree-1 leaf vertex in any finite nonempty forest and enriched colimit gluing (`exists_paperVCat_free_of_isForest` in `UlmerBialgebras/Proofs/Appendix/AppendixForest.lean`) |
+| Definition A.4 |  | [`def_A_4_isForest`](../UlmerBialgebras/Paper/Appendix.lean#L125) | [`UlmerBialgebras/Proofs/Appendix/Appendix.lean`](../UlmerBialgebras/Proofs/Appendix/Appendix.lean#L83) | [`linearGraph_isForest`](../UlmerBialgebras/Proofs/Appendix/AppendixLinear.lean#L37) | stronger | formal |
+| Theorem A.5 | Bi-Density of 𝒜 in V-CAT | [`appendix_biDense`](../UlmerBialgebras/Paper/Appendix.lean#L40); for carriers in any universe [`appendix_linear_biDense`](../UlmerBialgebras/Paper/AppendixA3A5.lean#L61) | [`UlmerBialgebras/Proofs/Appendix/AppendixA3A5.lean`](../UlmerBialgebras/Proofs/Appendix/AppendixA3A5.lean#L50), [`UlmerBialgebras/Proofs/Appendix/Appendix.lean`](../UlmerBialgebras/Proofs/Appendix/Appendix.lean#L43) | [`isACellDense_of_probes`](../UlmerBialgebras/Appendix/VCatCellDense.lean#L96), [`isBiDense_paperLinear`](../UlmerBialgebras/Proofs/Appendix/AppendixLinearDensity.lean#L478) | exact | formal; fills in: Yoneda factorization reconstructing $F(c, c')$ from probe evaluations and pseudonaturality coherence (`isACellDense_of_probes` in `UlmerBialgebras/Appendix/VCatCellDense.lean`, `isBiDense_paperLinear` in `UlmerBialgebras/Proofs/Appendix/AppendixLinearDensity.lean`) |
 
 ## Further checked statements
 
-Statements that the paper uses without a number of their own. They are stated in
-`UlmerBialgebras/Paper/AppendixA3A5.lean` and proved in `UlmerBialgebras/Proofs/Appendix/AppendixA3A5.lean`.
-
-The additions beyond the paper on many-sorted equational theories are stated in
-`Companion/Statements/ExtrasAlgTheory.lean` (definitions in `UlmerBialgebras/Paper/Sec6DefsAlgTheory.lean` and
-`UlmerBialgebras/UniversalAlgebra/Basic.lean`) and proved in
-`UlmerBialgebras/Proofs/Sec5/ExtrasAlgTheory.lean`.
+Checked statements retained in this release:
 
 | Checked theorem | Docstring label | Proof | Main declarations |
 | --- | --- | --- | --- |
-| `modelCat_iso_cartThy_univ` | The same in arbitrary universes, via `AsSmall C` (addition beyond the paper) | `UlmerBialgebras/Proofs/Sec5/ExtrasAlgTheory.lean` | `CartIso.modelCat_iso_cartThy`, `modelCat_transport` |
-| `modelCat_type_iso_cartThy` | The Set case, the instance `C := Type u` (addition beyond the paper) | `UlmerBialgebras/Proofs/Sec5/ExtrasAlgTheory.lean` | `modelCat_iso_cartThy_univ` |
-| `ofLanguage_model_iff` | Set models are Mathlib's first-order models `M ⊨ T` (addition beyond the paper) | `UlmerBialgebras/Proofs/Sec5/ExtrasAlgTheory.lean` | `Theory.toFOTheory`, `ofStructure` |
-| `ofLanguage_isHom_iff` | Set homomorphisms are Mathlib's `M →[L] N` (addition beyond the paper) | `UlmerBialgebras/Proofs/Sec5/ExtrasAlgTheory.lean` | `ofStructure` |
-| `grp_modelCat_iso` | The theory of groups vs `grpTheory S` (Cor 6.11), iso over `C^S` in any universes (addition beyond the paper) | `UlmerBialgebras/Proofs/Sec5/ExtrasAlgTheory.lean` | `GrpIso.cartThy_iso_grpModel` |
-| `appendix_arrow_transformations` | Transformations from the arrow probe are exactly the two endpoint components satisfying one enriched naturality square | `Companion/Proofs/Extras.lean` | `arrowTransformationEquiv` |
-| `appendix_small_biDense` | Related density result (auxiliary, not a result of the paper): small enriched categories are bi-dense | `Companion/Proofs/Extras.lean` |  |
-| `appendix_tiny_biDense` | Related density result (auxiliary, not a result of the paper): all enriched categories with at most three objects are bi-dense | `Companion/Proofs/Extras.lean` |  |
-| `appendix_unit_classification` | Definition A.4 ([forsman2026syntactic]), point probe: enriched functors out of `1` classify objects | `Companion/Proofs/Extras.lean` | `unitFunctorDataEquiv` |
-| `rep_preserves_equif` | Section 2.2 | `Companion/Proofs/Extras.lean` | `homProp` |
-| `rep_preserves_ins` | Section 2.2 | `Companion/Proofs/Extras.lean` | `homCell`, `postcomp` |
-| `rep_preserves_prod` | Section 2.2 | `Companion/Proofs/Extras.lean` |  |
-| `rep_reflects_equif` | Section 2.2 | `Companion/Proofs/Extras.lean` | `Equifier`, `homMk`, `forget` |
-| `rep_reflects_ins` | Section 2.2 | `Companion/Proofs/Extras.lean` | `assoc₁'`, `Inserter` |
-| `rep_reflects_prod` | Section 2.2 | `Companion/Proofs/Extras.lean` | `Product` |
-
-The additions beyond the paper on classical theories, morphisms of theories and translations
-are stated in `Companion/Statements/ExtrasClassical.lean`,
-`Companion/Statements/ExtrasTheoryMorphism.lean` and `Companion/Statements/ExtrasAlgTranslations.lean` (definitions in
-`Companion/Statements/DefsClassical.lean`, `UlmerBialgebras/Paper/Sec6DefsTheoryMorphism.lean` and
-`Companion/Statements/DefsAlgTranslations.lean`, and `UlmerBialgebras/UniversalAlgebra/TheoryMorphism.lean`
-and `Companion/UlmerBialgebras/UniversalAlgebra/FirstOrder.lean`) and proved in the `UlmerBialgebras/Proofs/` and `Companion/Proofs/` files of the
-same names.
-
-| Checked theorem | Docstring label | Proof | Main declarations |
-| --- | --- | --- | --- |
-| `monTheory_modelCat_iso` | Models of the theory of monoids are Mathlib's `Mon C` (addition beyond the paper) | `Companion/Proofs/ExtrasClassical.lean` | `ClassicalModels.modelToMon`, `monToModel` |
-| `cmonTheory_modelCat_iso` | Commutative monoids, `CommMon C` (addition beyond the paper) | `Companion/Proofs/ExtrasClassical.lean` | `ClassicalModels.modelToCMon`, `cmonToModel` |
-| `grpTheory_modelCat_iso` | Groups, `Grp C` (addition beyond the paper) | `Companion/Proofs/ExtrasClassical.lean` | `ClassicalModels.modelToGrp`, `grpToModel` |
-| `cmon_mon_forget` | `CommMon C ⥤ Mon C` is the reduct along `T_Mon → T_CMon` (addition beyond the paper) | `Companion/Proofs/ExtrasClassical.lean` | `monCMonMorphism` |
-| `grp_mon_forget` | `Grp C ⥤ Mon C` is the reduct along `T_Mon → T_Grp` (addition beyond the paper) | `Companion/Proofs/ExtrasClassical.lean` | `monGrpMorphism` |
-| `monTheory_cartThy_iso` | `Mon C` as `Σ_Cart`-models (addition beyond the paper) | `Companion/Proofs/ExtrasClassical.lean` | `modelCat_iso_cartThy_univ` |
-| `cmonTheory_cartThy_iso` | `CommMon C` as `Σ_Cart`-models (addition beyond the paper) | `Companion/Proofs/ExtrasClassical.lean` | `modelCat_iso_cartThy_univ` |
-| `grpTheory_cartThy_iso` | `Grp C` as `Σ_Cart`-models (addition beyond the paper) | `Companion/Proofs/ExtrasClassical.lean` | `modelCat_iso_cartThy_univ` |
-| `modelFunctor_forget` | `φ^*` lies over the sort map (addition beyond the paper) | `Companion/Proofs/ExtrasTheoryMorphism.lean` | `TheoryMorphism.modelFunctor` |
-| `isTheoryMorphism_comp` | Morphisms of theories compose (addition beyond the paper) | `Companion/Proofs/ExtrasTheoryMorphism.lean` | `Derives.subst`, `Derives.translate` |
-| `modelFunctor_id` | `id^* = 𝟭` (addition beyond the paper) | `Companion/Proofs/ExtrasTheoryMorphism.lean` | `modelCat_eqToHom_toFun` |
-| `modelFunctor_comp` | `(ψ ∘ φ)^* = ψ^* ⋙ φ^*` (addition beyond the paper) | `Companion/Proofs/ExtrasTheoryMorphism.lean` | `translate_comp` |
-| `ofLE_forget` | The inclusion `T ⊆ T'` keeps the objects (addition beyond the paper) | `Companion/Proofs/ExtrasTheoryMorphism.lean` | `TheoryMorphism.ofLE` |
-| `ofRestrict_forget` | The reduct keeps the objects (addition beyond the paper) | `Companion/Proofs/ExtrasTheoryMorphism.lean` | `TheoryMorphism.ofRestrict` |
-| `cartTheory_modelCat_iso` | `Σ_Cart`-theories are equational theories (addition beyond the paper) | `Companion/Proofs/ExtrasAlgTranslations.lean` | `CartToAlg.modelCat_iso_thyCat`, `interpArr_eq`, `modelCat_transport` |
-| `modelCat_type_iso_foModelCat` | Single-sorted equational theories are first-order theories (addition beyond the paper) | `Companion/Proofs/ExtrasAlgTranslations.lean` | `AlgFO.toFO`, `AlgFO.ofFO` |
-
-The doctrinal adjunction for Σ-models is stated in `Companion/Statements/ExtrasDoctrinal.lean`
-(definitions in `UlmerBialgebras/Paper/Sec5DefsDoctrinal.lean`), and for transformations between pseudofunctors in
-`Companion/Statements/ExtrasDoctrinalBicat.lean`; the statements are approved and
-all are proved (`UlmerBialgebras/Proofs/Sec5/ExtrasDoctrinal.lean`).
-
-| Checked theorem | Docstring label | Proof | Main declarations |
-| --- | --- | --- | --- |
-| `mate_oplaxMor` | Mates of a lax morphism form an oplax morphism (addition beyond the paper) | `UlmerBialgebras/Proofs/Sec5/ExtrasDoctrinal.lean` | `Doctrinal.mateOplaxData`, `Doctrinal.mateStr` |
-| `laxMor_iff_oplaxMor_mate` | Lax structures are oplax structures on the left adjoints (addition beyond the paper) | `UlmerBialgebras/Proofs/Sec5/ExtrasDoctrinal.lean` | `Doctrinal.mateOplaxData` |
-| `mateStr_bijective` | The mate correspondence (addition beyond the paper) | `UlmerBialgebras/Proofs/Sec5/ExtrasDoctrinal.lean` | `Doctrinal.mateStr`, `Doctrinal.prodUnit` |
-| `idData_laxMor` | Identity lax morphisms (Proposition 3.11) | `UlmerBialgebras/Proofs/Sec5/ExtrasDoctrinal.lean` | `Doctrinal.LaxData.idData` |
-| `doctrinal_adjunction` | Doctrinal adjunction (addition beyond the paper) | `UlmerBialgebras/Proofs/Sec5/ExtrasDoctrinal.lean` | `Doctrinal.invLaxData`, `LaxTwoCell` |
-| `doctrinal_adjunction_strong` | Doctrinal adjunction for strong morphisms (addition beyond the paper) | `UlmerBialgebras/Proofs/Sec5/ExtrasDoctrinal.lean` | `doctrinal_adjunction` |
-| `laxNat_mate_oplaxNat` | Mates of a lax transformation (Houston, Prop 2.35; Example 3.12) | `UlmerBialgebras/Proofs/Sec5/ExtrasDoctrinal.lean` | `Bicategory.mateEquiv` |
-| `laxNat_adjunction` | Adjunctions of lax transformations (Houston, Prop 2.35, through Example 3.12) | `UlmerBialgebras/Proofs/Sec5/ExtrasDoctrinal.lean` | `laxNat_mate_oplaxNat`, `ex_3_12_lax`, `LaxTwoCell` |
-| `laxTrans_mate_oplaxTrans` | Mates of a lax transformation (Houston, Prop 2.35, through Example 3.12; pseudofunctors) | `Companion/Proofs/ExtrasDoctrinalBicat.lean` | `mate_oplaxMor`, `PsFun.oplaxEquiv` |
-| `laxTrans_adjunction` | Adjunctions of lax transformations (Houston, Prop 2.35, through Example 3.12; pseudofunctors) | `Companion/Proofs/ExtrasDoctrinalBicat.lean` | `doctrinal_adjunction`, `PsFun.laxEquiv`, `PsFun.laxModifEquiv`, `PsFun.toLaxData_vComp` |
-
-The additional Hopf and coalgebra results (HOPF-CHECKED) are stated in
-`Companion/Statements/ExtrasHopf.lean` and proved in `Companion/Proofs/ExtrasHopf.lean` directly from the existing
-library theorems. The embeddings retain their commutative-ring generality; the other results
-are over fields.
-
-| Checked theorem | Docstring label | Proof | Main declarations |
-| --- | --- | --- | --- |
-| `coalgebra_embeds_hopf` | Every coalgebra over a commutative ring embeds into a commutative Hopf algebra (additional checked result) | `Companion/Proofs/ExtrasHopf.lean` | `Coalgebra.exists_injective_coalgHom_hopfAlgebra` |
-| `cocomm_coalgebra_embeds_hopf` | Every cocommutative coalgebra embeds into a commutative cocommutative Hopf algebra (additional checked result) | `Companion/Proofs/ExtrasHopf.lean` | `Coalgebra.exists_injective_coalgHom_cocomm_hopfAlgebra` |
-| `cocomm_comonoid_embeds_group` | Every cocommutative comonoid of modules over a commutative ring embeds into a group object (additional checked result) | `Companion/Proofs/ExtrasHopf.lean` | `InternalGroups.embedsInGrpObj_commComon_moduleCat` |
-| `grp_cocomm_comonoid_monos_regular` | Every mono of group objects in cocommutative coalgebras over a field is regular (additional checked result) | `Companion/Proofs/ExtrasHopf.lean` | `InternalGroups.isRegularMonoCategory_grp_commComon_of_field` |
-| `cocomm_hopf_monos_regular` | Every mono of cocommutative Hopf algebras over a field is regular (additional checked result) | `Companion/Proofs/ExtrasHopf.lean` | `InternalGroups.isRegularMonoCategory_cocommHopf_of_field` |
-| `cocomm_hopf_barr_exact` | Cocommutative Hopf algebras over a field form a Barr-exact category (additional checked result) | `Companion/Proofs/ExtrasHopf.lean` | `InternalGroups.isBarrExact_cocommHopf_of_field` |
-| `cocomm_comonoid_cartesian_closed` | Cocommutative coalgebras over a field form a cartesian closed category (additional checked result) | `Companion/Proofs/ExtrasHopf.lean` | `UlmerBialgebras.CommComon.monoidalClosed_moduleCat` |
-
-## Notes on the paper's current text
-
-`paper/` is version 2 of the paper. Compared with the earlier draft, only the remark on adjoints inducing isomorphisms between bialgebras changed (the inserter of `Ins(lf, id_c)` is named `u''` throughout), together with the order of the bibliography; no numbering changed. Compared with earlier versions:
-- **Theorem 4.7 (1):** the quotient-initiality clause now says "extension" instead of "Kan
-  extension". `thm_4_7_1_quotient`, which is stated for all extensions, is now an exact match.
-  Before, it was a generalization.
-- **Definition of accessible categories (the paragraph before Theorem 5.10):** the paper now
-  defines `κ`-accessible categories through a small set of `κ`-presentable objects and
-  `κ`-directed colimits. Mathlib's `IsCardinalAccessibleCategory`, used in the statements, uses
-  `κ`-filtered colimits. The two agree by a standard result (see [LPC], Ch. 1). This is a
-  difference of definition only; no statement changes.
-- **Theorem 5.10 (2):** the paper now says "if `F` is continuous and accessible". An accessible
-  functor is a functor between accessible categories, so `thm_5_10_2`'s
-  `[IsAccessibleCategory D]` is implied, and the statement is an exact match.
-- The paper no longer uses the pure-subobject characterization of accessible categories. Its
-  formalization was separated into the development repository's `Candidates/Accessible/`.
-
-
-## Steps left implicit in the paper (+gap notes)
-
-For each result whose proof-route note in `docs/STATE.yml` ends in `+gap`, the bullet below names
-the step the paper leaves implicit and the file and declaration where the formalization fills it:
-
-- **Example 3.12 (`3.12`):** the paper remarks "similarly one recovers 2-natural transformations
-  and modifications," leaving implicit the 2-cell coherence verification identifying modifications
-  of lax and oplax morphisms over `Σ_TwoFun` / `Σ_PsFun` with 2-categorical modifications and the
-  round-trip equivalence proofs. Filled in `UlmerBialgebras/Proofs/Sec3/Sec3Ex.lean` (`TwoFun.laxModifEquiv`,
-  `TwoFun.oplaxModifEquiv`, `TwoFun.laxEquiv`, `TwoFun.oplaxEquiv`) and `UlmerBialgebras/Proofs/Sec3/Sec3ExBicat.lean`
-  (`PsFun.laxEquiv`, `PsFun.oplaxEquiv`).
-- **Remark 3.17 (`3.17`):** the paper invokes the 2-categorical Yoneda lemma for the uniqueness of
-  $M^T$ and states the universal property of the Eilenberg–Moore object without writing out the
-  strict 2-Yoneda isomorphism proof or the bijection between the universal properties of
-  $M^{T_{\mathrm{Lax}}}$ and the Eilenberg–Moore object. Filled in `UlmerBialgebras/Proofs/Sec3/Sec3MonadAlgObject.lean`
-  (`rem_3_17_unique`, `rem_3_17_exists`, `rem_3_17_em`) and `UlmerBialgebras/Paper/Sec3DefsMonadAlgObject.lean`
-  (`Model.algComparison`, `MndK.emAlg`).
-- **Examples 3.20 (`3.20`):** for each example theory (magmas/monoids, monoidal categories, fields,
-  and algebraic/coalgebraic theories), the paper states the equivalence of $M^T$ with the classical
-  category of models, leaving out the round-trip functor calculations and coherence proofs. Filled
-  in `UlmerBialgebras/Proofs/Sec3/MonModelCalc.lean` (`mem_thy_iff`), `UlmerBialgebras/Examples/MonCalc.lean`,
-  `UlmerBialgebras/Examples/FieldCalc.lean` (`comparison_comp_inverseFunctor`,
-  `inverseFunctor_comp_comparison`), `UlmerBialgebras/Proofs/Sec3/LaxLimitEquiv.lean`, and
-  `UlmerBialgebras/Proofs/Sec3/Sec3Theories.lean`.
-- **Lemma 4.6 (`4.6`):** in item (1), the paper cites Mac Lane for the pointwise construction of
-  left Kan extensions in $\mathbf{Cat}$; in items (2) and (3), the paper gives the object
-  bijections for the extension categories of inserters and equifiers and leaves the morphism
-  bijections and naturality in $r$ implicit. Filled in `UlmerBialgebras/Kan/KanProduct.lean`
-  (`existsUnique_leftExt`, `kanFunctorLeft`) and `UlmerBialgebras/Proofs/Sec4/ExtensionCategories.lean`
-  (`leftExtToIns`, `leftExtOfIns`, `leftExtToEquif`, `leftExtOfEquif`).
-- **Corollary 4.11 (`4.11`):** the paper proves the relatively algebraic left-lifting statement and
-  states that the coalgebraic right-lifting version and the isomorphism-transport remark follow by
-  duality. Filled in `UlmerBialgebras/Proofs/Sec4/ModelKanRoute.lean` (`right_of_bialgebraic`,
-  `transport_hom_property`) and `UlmerBialgebras/Proofs/Sec4/Sec4.lean` (`cor_4_11_right`, `rem_4_11`).
-- **Corollary 4.12 (`4.12`):** in the induction on terms $t$ showing $M(t)$ preserves left Kan
-  extensions, the paper writes out the function-symbol step $B(t_1, \dots, t_n)$ and omits the
-  variable and constant base cases as well as the dual coalgebraic proof. Filled in
-  `UlmerBialgebras/Kan/KanModel.lean` (`Model.tm_preserves_leftKan`,
-  `Model.thy_strictlyCreates_leftKan_of_fn`, `Model.tm_preserves_rightKan`,
-  `Model.thy_strictlyCreates_rightKan_of_fn`) and `UlmerBialgebras/Proofs/Sec4/Sec4.lean` (`cor_4_12`,
-  `cor_4_12_right`).
-- **Corollary 4.13 (`4.13`):** the paper proves the 1-sorted Eilenberg–Moore case and remarks
-  "similarly one obtains the classic result for algebraic theories," leaving out the step passing
-  from componentwise limit preservation of $M(B)$ to preservation by the tuple functor
-  $(M(t_1), \dots, M(t_n)) : \prod_s M_{\sigma(s)} \to \prod_i M_{c_i}$. Filled in
-  `UlmerBialgebras/Proofs/Sec4/Sec4.lean` (`cor_4_13`).
-- **Lemma 4.16 (`4.16`):** the paper proves the binary product case ($n = 2$) using the finality of
-  $\Delta : \mathcal{I} \to \mathcal{I} \times \mathcal{I}$ for sifted $\mathcal{I}$, leaving the
-  induction to arbitrary finite arity $n \in \mathbb{N}$ (including $n = 0$) and `Fin n`-indexed
-  product categories implicit. Filled in `UlmerBialgebras/Kan/SiftedPi.lean`
-  (`preservesColimit_pi_of_componentwise`, `preservesColimitsOfShape_pi_of_componentwise`).
-- **Corollary 4.18 (`4.18`):** the paper states that there is a sifted diagram
-  $D : \bar{I} \to \mathcal{C}_1 \times \mathcal{C}_2$ choosing reflexive pairs whose coequalizers
-  compute the $I$-indexed wide pushout of regular epimorphisms, without constructing $\bar{I}$,
-  proving $\bar{I}$ is sifted, or establishing the colimit comparison with the wide pushout shape.
-  Filled in `UlmerBialgebras/Proofs/Sec4/RegEpiWidePushoutPi.lean`
-  (`preservesWidePushouts_and_regularEpis_pi`).
-- **Theorem 5.5 (`5.5`):** in part (1), the paper sketches the ordinal free-algebra construction
-  ("similarly to Adámek's theorem") without writing out the transfinite sequence, connecting maps,
-  and colimit convergence at $\gamma$; in part (2), applying Beck's monadicity theorem requires
-  constructing all reflexive coequalizers in $\operatorname{Ins}(F, G)$ and $\mathcal{C}^B$ and
-  verifying that $u_B$ preserves them and reflects isomorphisms. Filled in
-  `UlmerBialgebras/Monadicity/BigMonadicity.lean` (`monadicRightAdjointForget`,
-  `hasChainColimitsLE_of_upTo`) and `UlmerBialgebras/Proofs/Sec5/EquifJointEpi.lean`
-  (`monadicRightAdjointForgetOfJointEpi`).
-- **Lemma 5.6 (`5.6`):** in the pushout-step argument in $\mathcal{E}(j, d)$, the paper leaves
-  implicit the unique lifting of the pushout 2-cell in $\mathcal{C}$ to $\operatorname{Ins}(F, G)$
-  and the verification that the resulting cocone is initial in the fiber over the pushed extension.
-  Filled in `UlmerBialgebras/Proofs/Sec7/InserterKanExtension.lean`
-  (`isRightAdjoint_push_and_exists_initial_leftExt`, `exists_leftExt_iso_algebra_pushoutStep`).
-- **Corollary 5.8 (`5.8`):** to apply Theorem 5.7 to $U : M^T \to M_0$, the paper assumes the
-  atomic functors preserve colimits of $\gamma$-chains and have relative left adjoints, leaving
-  implicit the structural induction on terms $t$ showing that composite term functors $M(t)$ also
-  preserve $\gamma$-chain colimits and admit relative left adjoints. Filled in
-  `UlmerBialgebras/Proofs/Sec5/ModelDatumMonadicity.lean` (`hasLeftKanExtension_of_thyForget`).
-- **Theorem 5.11 (`5.11`):** the paper deduces accessibility of $u_B : \mathcal{C}^B \to \mathcal{C}$
-  by citing the closure of $\mathbf{ACC}$ under inserters and equifiers ([LPC] Theorem 2.72 and
-  Exercise 2.76). Here that closure is proved from Makkai–Paré presentable-object generation in
-  `UlmerBialgebras/Basic/AccessibleInserter.lean` (`isCardinalAccessibleCategory_general`,
-  `exists_colimitsOfShape_general`), `UlmerBialgebras/Basic/AccessibleEquifier.lean`
-  (`isCardinalAccessibleCategory_general`), and `UlmerBialgebras/Basic/AccClosure.lean`
-  (`isAccessibleCategory`, `forget_isAccessible`, `liftFunctor_isAccessible`).
-- **Theorem 7.4 (`7.4`):** the paper exhibits a four-step chain of hom-set bijections for
-  $a \in \mathcal{A}$ to show the comparison $L c' \to R^* c'$ is an isomorphism and concludes by
-  bi-density and doctrinal adjunction that the global left 2-adjoint exists, leaving implicit the
-  naturality verification identifying the composite bijection with precomposition by the canonical
-  oplax mate and the doctrinal assembly of pointwise left adjoints into a 2-functor. Filled in
-  `UlmerBialgebras/Proofs/Sec5/BiDense.lean` (`exists_leftAdjoint_of_isARightAdjoint`) and
-  `UlmerBialgebras/Density/ACotensorAdjoint.lean`.
-- **Theorem 7.6 (`7.6`):** in lifting hom-wise monadicity (Theorem 5.5(2)) along the
-  representables $\mathcal{K}(a, -)$ for $a \in \mathcal{A}$, the paper leaves implicit the
-  probe-wise transfer of $\mathcal{A}$-joint epimorphy and the assembly of the pointwise monadic
-  adjunctions into a 2-adjunction via Theorem 7.4. Filled in the development repository's `Solution/BoundedMonadicity.lean`
-  (`isMonadic2_uB_of_relLeftAdj2_sizeLE`) and `UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean` (`thm_7_6`,
-  `thm_7_6_monadic`).
-- **Theorem 7.7 (`7.7`):** the paper deduces $\mathcal{A}$-accessibility and completeness of $M^T$
-  by citing closure of accessible categories under PIE limits, leaving out the induction on terms
-  $t$ showing that each term functor $M(t)$ is $\mathcal{A}$-accessible and $\mathcal{A}$-continuous
-  and the explicit PIE-limit closure proofs. Filled in `UlmerBialgebras/Proofs/Sec5/BiDense.lean`
-  (`uB_isAAccessibleMor'`, `uB_isAComplete_and_continuous`, `uB_hasAndPreservesARightKan`) and
-  `UlmerBialgebras/Proofs/Sec7/Sec7Proofs.lean` (`thm_7_7`, `thm_7_7_monadic`).
-- **Lemma A.3 (`A.3`):** the paper states that the proof proceeds "via a straightforward induction
-  on $|E|$ by choosing a leaf $v \in V$ when $|E| \ge 1$," leaving out the combinatorial proof that
-  every finite nonempty acyclic graph has a degree-1 leaf vertex and the enriched colimit gluing
-  step removing that leaf edge. Filled in `UlmerBialgebras/Proofs/Appendix/AppendixForest.lean`
-  (`exists_paperVCat_free_of_isForest`, `arrowFunctorDataEquiv`, `paperThreeFunctorDataEquiv`) and
-  `UlmerBialgebras/Proofs/Appendix/Appendix.lean` (`lem_A_3`).
-- **Theorem A.5 (`A.5`):** in constructing a $\mathcal{V}$-functor $F : \mathcal{C} \to \mathcal{D}$
-  with $F_* \cong \Lambda$ from a pseudonatural transformation on the probes
-  $\{\mathbf{1}, \mathbf{2}_x, \mathbf{3}_{x,y}\}$, the paper sketches how the three probe shapes
-  encode objects, morphisms, and composition, leaving out the Yoneda factorization reconstructing
-  the hom-morphisms $F(c, c') : \mathcal{C}(c, c') \to \mathcal{D}(Fc, Fc')$ and the coherence
-  verification on general linear forests. Filled in
-  `UlmerBialgebras/Appendix/VCatCellDense.lean` (`isACellDense_of_probes`),
-  `UlmerBialgebras/Proofs/Appendix/AppendixLinearDensity.lean` (`isBiDense_paperLinear`), and `UlmerBialgebras/Proofs/Appendix/Appendix.lean`
-  (`appendix_biDense`).
+| `comm_cocomm_hopf_vnr_abelian_symmetric_monoidal_closed` | Hopf algebras over a von Neumann regular ring (addition beyond the paper) | `Companion/Proofs/ExtrasHopfVNR.lean` | `UlmerBialgebras.Paper.UniversalAlgebra.commCocommHopf_free_symmetricMonoidalClosed`, `HopfPresentable.nonempty_abelian_commCocommHopf` |

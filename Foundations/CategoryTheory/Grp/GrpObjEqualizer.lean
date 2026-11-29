@@ -1,8 +1,8 @@
 module
 
+public import Mathlib.CategoryTheory.Limits.Shapes.Reflexive
 public import Mathlib.CategoryTheory.Monoidal.CommGrp_
 public import Foundations.CategoryTheory.Monoidal.MonObjEqualizer
-public import Foundations.CategoryTheory.Exact.CoreflexiveTransport
 
 /-!
 # Internal group structures on equalizers
@@ -56,10 +56,9 @@ lemma inv_comp : inv he ≫ e = e ≫ ι[G] := Fork.IsLimit.lift_ι' he _ _
 @[instance_reducible]
 noncomputable def grpObj : GrpObj E :=
   letI := CategoryTheory.MonEqualizer.monObj he
-  have hmul : (μ : E ⊗ E ⟶ E) ≫ e = (e ⊗ₘ e) ≫ μ[G] := by
-    rw [CategoryTheory.MonEqualizer.monObj_mul he, CategoryTheory.MonEqualizer.mul_comp]
-  have hone : (η : 𝟙_ C ⟶ E) ≫ e = η[G] := by
-    rw [CategoryTheory.MonEqualizer.monObj_one he, CategoryTheory.MonEqualizer.one_comp]
+  haveI := CategoryTheory.MonEqualizer.isMonHom_e he
+  have hmul : (μ : E ⊗ E ⟶ E) ≫ e = (e ⊗ₘ e) ≫ μ[G] := IsMonHom.mul_hom e
+  have hone : (η : 𝟙_ C ⟶ E) ≫ e = η[G] := IsMonHom.one_hom e
   haveI := CategoryTheory.MonEqualizer.mono_e he
   { toMonObj := CategoryTheory.MonEqualizer.monObj he
     inv := inv he

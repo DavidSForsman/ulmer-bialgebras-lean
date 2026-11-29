@@ -50,20 +50,20 @@ abbrev SigObj (C : Type (max u v)) [Category.{v} C] [MonoidalCategory C] : Type 
   ((monModel C).sigObj oneSig : Type (max u v))
 
 /-- The underlying object of a pointed magma. -/
-def ob (z : SigObj C) : C := Ins.pt z ()
+def ob (z : SigObj C) : C := CategoryTheory.Inserter.obj z ()
 
 /-- The multiplication of a pointed magma. -/
-def mul (z : SigObj C) : ob z ⊗ ob z ⟶ ob z := Ins.cell z FnSym.mul
+def mul (z : SigObj C) : ob z ⊗ ob z ⟶ ob z := CategoryTheory.Inserter.hom z FnSym.mul
 
 /-- The unit of a pointed magma. -/
-def one (z : SigObj C) : 𝟙_ C ⟶ ob z := Ins.cell z FnSym.one
+def one (z : SigObj C) : 𝟙_ C ⟶ ob z := CategoryTheory.Inserter.hom z FnSym.one
 
 /-- The functor symbol `□` is interpreted in `monModel C` by `tensFunctor C`. -/
 lemma monModel_fn_tens : ((monModel C).fn FunSym.tens).toFunctor = tensFunctor C := rfl
 
 /-- The inserter's structural cell evaluates to the corresponding operation. -/
 @[simp] lemma sigIns_φ_app (z : SigObj C) (f : FnSym) :
-    ((monModel C).sigIns oneSig).φ.toNatTrans.app z f = Ins.cell z f := rfl
+    ((monModel C).sigIns oneSig).φ.toNatTrans.app z f = CategoryTheory.Inserter.hom z f := rfl
 
 /-! ## The term 1-cells on objects -/
 /-- The term `s` is interpreted at `z` by the underlying object `X`. -/
@@ -108,7 +108,7 @@ lemma monModel_fn_tens : ((monModel C).fn FunSym.tens).toFunctor = tensFunctor C
     Cat.Hom₂.eqToHom_toNatTrans, Cat.whiskerRight_toNatTrans, NatTrans.comp_app,
     Functor.comp_obj, cat_prod_π_obj, eqToHom_app, Functor.whiskerRight_app, cat_prod_π_map,
     sigIns_φ_app]
-  change 𝟙 _ ≫ Ins.cell z FnSym.mul ≫ 𝟙 _ = _
+  change 𝟙 _ ≫ CategoryTheory.Inserter.hom z FnSym.mul ≫ 𝟙 _ = _
   simp [mul]
 
 /-- The arrow of the unit symbol is interpreted at `z` by `one z`. -/
@@ -120,7 +120,7 @@ lemma monModel_fn_tens : ((monModel C).fn FunSym.tens).toFunctor = tensFunctor C
     Cat.Hom₂.eqToHom_toNatTrans, Cat.whiskerRight_toNatTrans, NatTrans.comp_app,
     Functor.comp_obj, cat_prod_π_obj, eqToHom_app, Functor.whiskerRight_app, cat_prod_π_map,
     sigIns_φ_app]
-  change 𝟙 _ ≫ Ins.cell z FnSym.one ≫ 𝟙 _ = _
+  change 𝟙 _ ≫ CategoryTheory.Inserter.hom z FnSym.one ≫ 𝟙 _ = _
   simp [one]
 
 /-- The arrow `µ□s` is interpreted at `z` by `mul z ▷ X`. -/
@@ -198,7 +198,7 @@ lemma monModel_fn_tens : ((monModel C).fn FunSym.tens).toFunctor = tensFunctor C
 /-- The associativity arrow is interpreted at `z` by the associator `α_ X X X`. -/
 @[simp] lemma arrCell_assocArr_app (z : SigObj C) :
     ((monModel C).arrCell oneSig assocArr).toNatTrans.app z = (α_ (ob z) (ob z) (ob z)).hom := by
-  rw [assocArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [assocArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor, Cat.Hom₂.eqToHom_toNatTrans,
     Cat.whiskerLeft_toNatTrans, NatTrans.comp_app, Functor.comp_obj, eqToHom_app,
     Functor.whiskerLeft_app]
@@ -209,7 +209,7 @@ lemma monModel_fn_tens : ((monModel C).fn FunSym.tens).toFunctor = tensFunctor C
 /-- The right unitor arrow `ρ_s` is interpreted at `z` by the right unitor `ρ_ X`. -/
 @[simp] lemma arrCell_runitArr_app (z : SigObj C) :
     ((monModel C).arrCell oneSig runitArr).toNatTrans.app z = (ρ_ (ob z)).hom := by
-  rw [runitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [runitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor, Cat.Hom₂.eqToHom_toNatTrans,
     Cat.whiskerLeft_toNatTrans, NatTrans.comp_app, Functor.comp_obj, eqToHom_app,
     Functor.whiskerLeft_app]
@@ -221,7 +221,7 @@ lemma monModel_fn_tens : ((monModel C).fn FunSym.tens).toFunctor = tensFunctor C
 /-- The left unitor arrow `λ_s` is interpreted at `z` by the left unitor `λ_ X`. -/
 @[simp] lemma arrCell_lunitArr_app (z : SigObj C) :
     ((monModel C).arrCell oneSig lunitArr).toNatTrans.app z = (λ_ (ob z)).hom := by
-  rw [lunitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [lunitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor, Cat.Hom₂.eqToHom_toNatTrans,
     Cat.whiskerLeft_toNatTrans, NatTrans.comp_app, Functor.comp_obj, eqToHom_app,
     Functor.whiskerLeft_app]

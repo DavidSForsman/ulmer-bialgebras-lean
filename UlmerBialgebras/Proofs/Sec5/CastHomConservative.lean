@@ -11,8 +11,8 @@ of the corollary are derived from the monadic forms in
 
 ## Main results
 
-* `UlmerBialgebras.Paper.postcomp_castHom_reflectsIsomorphisms`: for an equality `h : a = b` of
-  objects, `K(x, castHom h)` reflects isomorphisms.
+* `UlmerBialgebras.Paper.postcomp_eqToHom_reflectsIsomorphisms`: for an equality `h : a = b` of
+  objects, `K(x, eqToHom h)` reflects isomorphisms.
 
 ## References
 
@@ -30,10 +30,10 @@ open CategoryTheory Limits
 
 variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
 
-/-- For an equality `h : a = b` of objects, `K(x, castHom h)` reflects isomorphisms (it is
+/-- For an equality `h : a = b` of objects, `K(x, eqToHom h)` reflects isomorphisms (it is
 `K(x, 𝟙 a)` after `subst`); input for Corollary 5.3 of [forsman2026syntactic]. -/
-lemma postcomp_castHom_reflectsIsomorphisms {a b : Obj} (h : a = b) (x : Obj) :
-    (postcomp x (castHom h)).ReflectsIsomorphisms := by
+lemma postcomp_eqToHom_reflectsIsomorphisms {a b : Obj} (h : a = b) (x : Obj) :
+    (postcomp x (eqToHom h)).ReflectsIsomorphisms := by
   subst h
   change (postcomp x (𝟙 a)).ReflectsIsomorphisms
   rw [postcomp_id₁]

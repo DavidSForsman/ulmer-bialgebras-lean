@@ -56,7 +56,7 @@ theorem jointEpi_of_preserves {J : Type*} [Category J] {C D : Type*} [Category C
 `J` that the function symbols preserve componentwise. -/
 theorem preservesColimitsOfShape_lift_tm_dom {Sg : TwoSig.{t₁, t₂, t₃}}
     (sg : OneSig.{t₁, t₂, t₃, s₁, s₂} Sg)
-    [HasChosenProductsOfSize.{s₁} Cat.{v, u}] [HasChosenProductsOfSize.{s₂} Cat.{v, u}]
+    [HasChosenProductsOfSize.{s₁} Cat.{v, u}]
     (T : Theory.{t₁, t₂, t₃, s₁, s₂, s₃} sg) [HasChosenProductsOfSize.{s₃} Cat.{v, u}]
     (M : Model Sg Cat.{v, u}) (J : Type*) [Category J] [IsSifted J]
     (hB : ∀ B : Sg.Fun, PreservesColimitsComponentwise M J B) :

@@ -1,10 +1,11 @@
 module
 
--- The Mathlib modules whose declarations this file uses, without those that another import
--- already brings.
+-- The Mathlib modules that this file uses. A module that another import already brings in
+-- is left out.
 public import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
 public import Mathlib.CategoryTheory.Bicategory.Extension
 public import Mathlib.CategoryTheory.Limits.Preserves.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 public import Mathlib.CategoryTheory.Monad.Adjunction
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.SetTheory.Ordinal.Basic
@@ -12,8 +13,8 @@ public import Mathlib.SetTheory.Ordinal.Basic
 /-!
 # A Syntactic Approach to Ulmer's Bialgebras: Theorem 7.6
 
-This file states results of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*,
-the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
+This file states results from D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*.
+The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
 
 ## What this file checks
 
@@ -21,36 +22,39 @@ the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
 
 ## How to read it
 
-* The definitions come first, in the order in which Lean needs them, grouped by topic:
-  each section heading says what the section defines. The statements come last, under
-  the heading *The statements*.
-* Each statement is proved by `sorry`. This is the format of a challenge: the
-  matching solution file proves the same statements, and Lean's Comparator checks
-  that it proves exactly these, with the axioms `propext`, `Quot.sound` and
-  `Classical.choice` only.
-* The docstring of each statement quotes the paper's statement, says how its notions are
-  read in Lean (*Reading*), and lists the differences from the paper (*Deviations*).
-* The other lemmas are stated with `sorry`: they are the properties that the definitions
-  need (the proof fields of a structure, the casts along `eqToHom`). They are not claims of
-  this file on their own: the solution file proves them, as part of the definitions.
-* Every notion used here and not defined here is Mathlib's.
+* The definitions come first, in the order that Lean needs them. They are grouped by
+  topic, and each section heading names the topic. The statements come last, under the
+  heading *The statements*.
+* Each statement is proved by `sorry`, because this file is a challenge. The matching
+  solution file proves the same statements. Lean's Comparator checks that it proves
+  exactly these statements, using only the axioms `propext`, `Quot.sound` and
+  `Classical.choice`.
+* The docstring of each statement states or quotes the paper's result. Its *Reading*
+  part, when present, says how the paper's notions are expressed in Lean, and its
+  *Deviations* part, when present, lists where the Lean statement differs from the paper.
+* A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
+  `references.bib` at the root of this repository.
+* Some other lemmas are also stated with `sorry`. They are properties that the definitions
+  need, such as the proof fields of a structure or the casts along `eqToHom`. They are not
+  results of this file. The solution file proves them as part of the definitions.
+* Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
 
-* Composition is diagrammatic: `f ≫ g` is g ∘ f and `F ⋙ G` is G ∘ F.
+* Composition is written in diagram order: `f ≫ g` is g ∘ f, and `F ⋙ G` is G ∘ F.
 * `k ◁ η` and `η ▷ k` are the whiskerings of a 2-cell `η` by a 1-cell `k`, on the left and on the
   right.
-* `LeftExt k d` and `RightExt k d` take `k` first and `d` second, opposite to the paper's LE(d, k)
-  and RE(d, k).
-* `Nonempty (IsInitial L)`, `Nonempty (RegularEpi f)`, `Nonempty (MonadicRightAdjoint U)` and the
-  like turn `Type`-valued Mathlib classes into propositions; they do not weaken the claim.
-* `κ.ord.ToType` is the initial ordinal of the cardinal `κ`, as a well-ordered type; a `κ`-chain is
-  a functor out of it.
-* The `IsA…` predicates are about the hom-categories `K(a, -)` for `a ∈ A`; the `IsCalA…` ones also
-  ask for Kan extensions along 1-cells of `𝒜`.
-* `AsBicat Obj` is a synonym for `Obj`, so that Mathlib's adjunctions in a bicategory apply.
+* `LeftExt k d` and `RightExt k d` take `k` first and `d` second. The paper writes LE(d, k) and
+  RE(d, k), in the opposite order.
+* Some Mathlib classes hold data (they are `Type`-valued). `Nonempty (IsInitial L)`, `Nonempty
+  (RegularEpi f)`, `Nonempty (MonadicRightAdjoint U)` and similar forms turn them into propositions.
+  This does not weaken the claim.
+* `κ.ord.ToType` is the initial ordinal of the cardinal `κ`, seen as a well-ordered type. A
+  `κ`-chain is a functor out of it.
+* The `IsA…` predicates are about the hom-categories `K(a, -)` for `a ∈ A`. The `IsCalA…` predicates
+  also require Kan extensions along the 1-cells of `𝒜`.
 * Universes: `Bicategory.{w, v}` on `Type u` has objects in `u`, 1-cells in `v` and 2-cells in `w`;
-  `w₀` and `w₁` are diagram sizes, independent of the others.
+  `w₀` and `w₁` bound the sizes of diagrams, independently of the others.
 -/
 
 set_option autoImplicit false
@@ -76,13 +80,9 @@ open CategoryTheory
 
 variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-variable [Bicategory.Strict Obj]
-
-/-- Associativity helper for the universal property of an inserter. -/
-lemma inserter_assoc_comp {a b pt x : Obj} {k : x ⟶ pt} {u : pt ⟶ a} {h : x ⟶ a}
-    (hu : k ≫ u = h) (f : a ⟶ b) : k ≫ (u ≫ f) = h ≫ f := sorry
-
-/-- A strict inserter of a parallel pair of 1-cells, with both universal properties. -/
+/-- A strict inserter of a parallel pair of 1-cells, with both universal properties
+(Definition 2.1). The 1-cell equations are equalities, and the 2-cells are compared through the
+associators, so the notion makes sense in any bicategory. -/
 structure Inserter {a b : Obj} (f g : a ⟶ b) where
   /-- The inserter object. -/
   pt : Obj
@@ -94,22 +94,21 @@ structure Inserter {a b : Obj} (f g : a ⟶ b) where
   lift : ∀ {x : Obj} (h : x ⟶ a), (h ≫ f ⟶ h ≫ g) → (x ⟶ pt)
   /-- The induced 1-cell followed by `u` is `h`. -/
   lift_u : ∀ {x : Obj} (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g), lift h α ≫ u = h
-  /-- Whiskering `φ` by the induced 1-cell gives `α`, up to the associativity casts. -/
+  /-- Whiskering `φ` by the induced 1-cell gives `α`, through the associators and `lift_u`. -/
   lift_φ : ∀ {x : Obj} (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g),
-      (lift h α) ◁ φ
-        = eqToHom (inserter_assoc_comp (lift_u h α) f) ≫ α ≫
-            eqToHom (inserter_assoc_comp (lift_u h α) g).symm
+      (α_ (lift h α) u f).hom ≫ (lift h α ◁ φ) ≫ (α_ (lift h α) u g).inv
+        = eqToHom (congrArg (· ≫ f) (lift_u h α)) ≫ α ≫
+            eqToHom (congrArg (· ≫ g) (lift_u h α)).symm
   /-- The induced 1-cell is the only one with these two properties. -/
   lift_uniq : ∀ {x : Obj} (k : x ⟶ pt) (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g),
       (hu : k ≫ u = h) →
-      (k ◁ φ = eqToHom (inserter_assoc_comp hu f) ≫ α ≫
-        eqToHom (inserter_assoc_comp hu g).symm) →
+      ((α_ k u f).hom ≫ (k ◁ φ) ≫ (α_ k u g).inv
+        = eqToHom (congrArg (· ≫ f) hu) ≫ α ≫ eqToHom (congrArg (· ≫ g) hu).symm) →
       k = lift h α
   /-- The 2-dimensional universal property. -/
   lift₂ : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α : k₁ ≫ u ⟶ k₂ ≫ u),
-      ((eqToHom (Category.assoc k₁ u f) ≫ (k₁ ◁ φ) ≫ eqToHom (Category.assoc k₁ u g).symm) ≫ (α ▷ g)
-        = (α ▷ f) ≫ (eqToHom (Category.assoc k₂ u f) ≫ (k₂ ◁ φ) ≫
-          eqToHom (Category.assoc k₂ u g).symm)) →
+      ((α_ k₁ u f).hom ≫ (k₁ ◁ φ) ≫ (α_ k₁ u g).inv) ≫ (α ▷ g)
+        = (α ▷ f) ≫ ((α_ k₂ u f).hom ≫ (k₂ ◁ φ) ≫ (α_ k₂ u g).inv) →
       (k₁ ⟶ k₂)
   /-- Whiskering the induced 2-cell by `u` gives `α`. -/
   lift₂_u : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α : k₁ ≫ u ⟶ k₂ ≫ u) (h), (lift₂ α h) ▷ u = α
@@ -138,41 +137,6 @@ structure Equifier {a b : Obj} {f g : a ⟶ b} (η θ : f ⟶ g) where
 end UlmerBialgebras
 end
 
-/-! ## A strict 2-category as a bicategory: adjunctions and mates -/
-
-section
-open scoped CategoryTheory.Bicategory
-
-universe u v w
-
-namespace UlmerBialgebras
-
-open CategoryTheory
-
-/-- A type synonym for a strict 2-category, carrying the induced `Bicategory` structure. -/
-abbrev AsBicat (Obj : Type u) [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] : Type u := Obj
-
-/-! ### Adjunctions -/
-
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
-
-/-- An adjunction `f ⊣ g` between 1-cells of a strict 2-category. -/
-abbrev TwoAdj {a b : Obj} (f : a ⟶ b) (g : b ⟶ a) : Type w :=
-  Bicategory.Adjunction (B := AsBicat.{u, v, w} Obj) f g
-
-namespace TwoAdj
-
-variable {a b : Obj} {f : a ⟶ b} {g : b ⟶ a}
-
-/-- The unit of an adjunction, in the language of strict 2-categories. -/
-abbrev unit' (A : TwoAdj f g) : 𝟙 a ⟶ f ≫ g := A.unit
-
-/-- The counit of an adjunction, in the language of strict 2-categories. -/
-abbrev counit' (A : TwoAdj f g) : g ≫ f ⟶ 𝟙 b := A.counit
-end TwoAdj
-end UlmerBialgebras
-end
-
 /-! ## Internal limits: Kan extensions and their lifting along PIE limits -/
 
 section
@@ -195,10 +159,6 @@ variable {Obj : Type u} [Bicategory.{w, v} Obj]
 /-- A left extension of `d` along `k`: a 1-cell `l` together with a 2-cell `d ⟹ k l`; Mathlib's
 `Bicategory.LeftExtension k d`. -/
 abbrev LeftExt {I X c : Obj} (k : I ⟶ X) (d : I ⟶ c) := Bicategory.LeftExtension k d
-
-/-- A right extension of `d` along `k`: a 1-cell `l` together with a 2-cell `k l ⟹ d`; Mathlib's
-`Bicategory.RightExtension k d`. -/
-abbrev RightExt {I X c : Obj} (k : I ⟶ X) (d : I ⟶ c) := Bicategory.RightExtension k d
 end Extensions
 end UlmerBialgebras
 end
@@ -218,9 +178,11 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
-
 /-! ### Pre- and post-composition functors -/
+
+section Composition
+
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- Pre-composition with `f : x ⟶ y` as a functor `K(y, c) ⥤ K(x, c)`. -/
 @[simps, implicit_reducible]
@@ -241,6 +203,7 @@ def postcompNat (x : Obj) {a b : Obj} {f g : a ⟶ b} (η : f ⟶ g) :
     postcomp x f ⟶ postcomp x g where
   app h := h ◁ η
   naturality _ _ α := Eq.symm <| Bicategory.whisker_exchange α η
+end Composition
 end UlmerBialgebras
 end
 
@@ -255,7 +218,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ### Families of 2-cells -/
 
@@ -270,8 +233,7 @@ structure ACellFamily (A : ObjectProperty Obj) {c d : Obj} (p q : c ⟶ d) where
   app : ∀ ⦃x : Obj⦄, A x → (postcomp x p ⟶ postcomp x q)
   /-- Compatibility with pre-composition. -/
   naturality : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ c),
-    u ◁ ((app hy).app k)
-      = eqToHom (Category.assoc u k p).symm ≫ (app hx).app (u ≫ k) ≫ eqToHom (Category.assoc u k q)
+    u ◁ ((app hy).app k) = (α_ u k p).inv ≫ (app hx).app (u ≫ k) ≫ (α_ u k q).hom
 
 /-- **The local half of density**: a 2-cell of `K` is the same thing as a compatible family
 of 2-cells on the `A`-representables. -/
@@ -295,17 +257,15 @@ structure AHomFamily (A : ObjectProperty Obj) (d c : Obj) where
   /-- The comparison isomorphism for pre-composition along `u : x ⟶ y`. -/
   nat : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y),
     precomp u d ⋙ fn hx ≅ fn hy ⋙ precomp u c
-  /-- The comparison for an identity is the identity. -/
+  /-- The comparison for an identity is the left unitor. -/
   nat_id : ∀ ⦃x : Obj⦄ (hx : A x) (k : x ⟶ d),
-    (nat hx hx (𝟙 x)).hom.app k
-      = eqToHom (by simp only [Functor.comp_obj, precomp_obj, Category.id_comp])
+    (nat hx hx (𝟙 x)).hom.app k = (fn hx).map (λ_ k).hom ≫ (λ_ ((fn hx).obj k)).inv
   /-- The comparisons compose. -/
   nat_comp : ∀ ⦃x y z : Obj⦄ (hx : A x) (hy : A y) (hz : A z) (u : x ⟶ y) (v : y ⟶ z)
       (k : z ⟶ d),
     (nat hx hz (u ≫ v)).hom.app k
-      = eqToHom (by simp only [Functor.comp_obj, precomp_obj, Category.assoc]) ≫
-          (nat hx hy u).hom.app (v ≫ k) ≫
-          (u ◁ (nat hy hz v).hom.app k) ≫ eqToHom (Category.assoc u v ((fn hz).obj k)).symm
+      = (fn hx).map (α_ u v k).hom ≫ (nat hx hy u).hom.app (v ≫ k) ≫
+          (u ◁ (nat hy hz v).hom.app k) ≫ (α_ u v ((fn hz).obj k)).inv
 
 namespace AHomFamily
 
@@ -320,7 +280,7 @@ structure Representation (G : AHomFamily A d c) where
   /-- The comparison is compatible with the pseudonaturality isomorphisms. -/
   iso_nat : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ d),
     (iso hx).hom.app (u ≫ k) ≫ (G.nat hx hy u).hom.app k
-      = eqToHom (Category.assoc u k g) ≫ (u ◁ (iso hy).hom.app k)
+      = (α_ u k g).hom ≫ (u ◁ (iso hy).hom.app k)
 end AHomFamily
 end UlmerBialgebras
 end
@@ -336,67 +296,72 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-namespace TwoAdj
+section Adjunction
 
-variable {c d : Obj} {f : c ⟶ d} {g : d ⟶ c} (Adj : TwoAdj f g)
+variable {c d : Obj} {f : c ⟶ d} {g : d ⟶ c} (Adj : Bicategory.Adjunction f g)
 
 /-- Naturality of the unit `k ↦ k ◁ η` of the adjunction induced on the hom-categories out of
-`x` (`postcompUnit`), up to the `eqToHom`s of the strict unit and associativity laws. -/
-theorem postcompUnit_naturality (x : Obj) {k k' : x ⟶ c} (α : k ⟶ k') :
-    α ≫ (eqToHom (Category.comp_id k').symm ≫ (k' ◁ Adj.unit') ≫
-        eqToHom (Category.assoc k' f g).symm) =
-      (eqToHom (Category.comp_id k).symm ≫ (k ◁ Adj.unit') ≫
-        eqToHom (Category.assoc k f g).symm) ≫ (α ▷ f) ▷ g := sorry
+`x` (`postcompUnit`), through the right unitor and the associator. -/
+theorem _root_.CategoryTheory.Bicategory.Adjunction.postcompUnit_naturality
+    (x : Obj) {k k' : x ⟶ c} (α : k ⟶ k') :
+    α ≫ ((ρ_ k').inv ≫ (k' ◁ Adj.unit) ≫ (α_ k' f g).inv) =
+      ((ρ_ k).inv ≫ (k ◁ Adj.unit) ≫ (α_ k f g).inv) ≫ (α ▷ f) ▷ g := sorry
 
 /-- The unit of the adjunction induced on the hom-categories out of `x`. -/
 @[simps]
-def postcompUnit (x : Obj) : 𝟭 (x ⟶ c) ⟶ postcomp x f ⋙ postcomp x g where
-  app k := eqToHom (Category.comp_id k).symm ≫ (k ◁ Adj.unit') ≫ eqToHom (Category.assoc k f g).symm
+def _root_.CategoryTheory.Bicategory.Adjunction.postcompUnit
+    (x : Obj) : 𝟭 (x ⟶ c) ⟶ UlmerBialgebras.postcomp x f ⋙ UlmerBialgebras.postcomp x g where
+  app k := (ρ_ k).inv ≫ (k ◁ Adj.unit) ≫ (α_ k f g).inv
   -- `id` gives the proof the field's own statement as its type, so the fingerprints, which
   -- erase proofs but keep their types, are those of the inline proof it replaces
   naturality _ _ α := id (Adj.postcompUnit_naturality x α)
 
 /-- Naturality of the counit `k ↦ k ◁ ε` of the adjunction induced on the hom-categories out
-of `x` (`postcompCounit`), up to the `eqToHom`s of the strict unit and associativity laws. -/
-theorem postcompCounit_naturality (x : Obj) {k k' : x ⟶ d} (α : k ⟶ k') :
-    (α ▷ g) ▷ f ≫ (eqToHom (Category.assoc k' g f) ≫ (k' ◁ Adj.counit') ≫
-        eqToHom (Category.comp_id k')) =
-      (eqToHom (Category.assoc k g f) ≫ (k ◁ Adj.counit') ≫ eqToHom (Category.comp_id k)) ≫
-        α := sorry
+of `x` (`postcompCounit`), through the associator and the right unitor. -/
+theorem _root_.CategoryTheory.Bicategory.Adjunction.postcompCounit_naturality
+    (x : Obj) {k k' : x ⟶ d} (α : k ⟶ k') :
+    (α ▷ g) ▷ f ≫ ((α_ k' g f).hom ≫ (k' ◁ Adj.counit) ≫ (ρ_ k').hom) =
+      ((α_ k g f).hom ≫ (k ◁ Adj.counit) ≫ (ρ_ k).hom) ≫ α := sorry
 
 /-- The counit of the adjunction induced on the hom-categories out of `x`. -/
 @[simps]
-def postcompCounit (x : Obj) : postcomp x g ⋙ postcomp x f ⟶ 𝟭 (x ⟶ d) where
-  app k := eqToHom (Category.assoc k g f) ≫ (k ◁ Adj.counit') ≫ eqToHom (Category.comp_id k)
+def _root_.CategoryTheory.Bicategory.Adjunction.postcompCounit
+    (x : Obj) : UlmerBialgebras.postcomp x g ⋙ UlmerBialgebras.postcomp x f ⟶ 𝟭 (x ⟶ d) where
+  app k := (α_ k g f).hom ≫ (k ◁ Adj.counit) ≫ (ρ_ k).hom
   naturality _ _ α := id (Adj.postcompCounit_naturality x α)
 
 /-- The left triangle identity of the adjunction `K(x, f) ⊣ K(x, g)` induced by `f ⊣ g`
 (`postcompAdj`): for `k : x ⟶ c`, whiskering the unit at `k` by `f` and then applying the
 counit at `k ≫ f` is the identity of `k ≫ f`. -/
-theorem postcompAdj_left_triangle (x : Obj) (k : x ⟶ c) :
+theorem _root_.CategoryTheory.Bicategory.Adjunction.postcompAdj_left_triangle
+    (x : Obj) (k : x ⟶ c) :
     (postcomp x f).map ((Adj.postcompUnit x).app k) ≫
         (Adj.postcompCounit x).app ((postcomp x f).obj k) = 𝟙 ((postcomp x f).obj k) := sorry
 
 /-- The right triangle identity of the adjunction `K(x, f) ⊣ K(x, g)` induced by `f ⊣ g`
 (`postcompAdj`): for `k : x ⟶ d`, the unit at `k ≫ g` followed by the counit at `k` whiskered
 by `g` is the identity of `k ≫ g`. -/
-theorem postcompAdj_right_triangle (x : Obj) (k : x ⟶ d) :
+theorem _root_.CategoryTheory.Bicategory.Adjunction.postcompAdj_right_triangle
+    (x : Obj) (k : x ⟶ d) :
     (Adj.postcompUnit x).app ((postcomp x g).obj k) ≫
         (postcomp x g).map ((Adj.postcompCounit x).app k) = 𝟙 ((postcomp x g).obj k) := sorry
 
-/-- **A 2-adjunction is detected representably**: an adjunction `f ⊣ g` in a strict
-2-category induces an adjunction `K(x, f) ⊣ K(x, g)` between the hom-categories out of any
+/-- **A 2-adjunction is detected representably**: an adjunction `f ⊣ g` in a bicategory
+induces an adjunction `K(x, f) ⊣ K(x, g)` between the hom-categories out of any
 object `x`. -/
-def postcompAdj (x : Obj) : postcomp x f ⊣ postcomp x g where
+def _root_.CategoryTheory.Bicategory.Adjunction.postcompAdj
+    (x : Obj) : UlmerBialgebras.postcomp x f ⊣ UlmerBialgebras.postcomp x g where
   unit := Adj.postcompUnit x
   counit := Adj.postcompCounit x
   left_triangle_components k := id (Adj.postcompAdj_left_triangle x k)
   right_triangle_components k := id (Adj.postcompAdj_right_triangle x k)
-end TwoAdj
+end Adjunction
 end UlmerBialgebras
 end
+
+/-! ## Section 3: bialgebraic data and relative left adjoints -/
 
 section
 open scoped CategoryTheory.Bicategory
@@ -409,9 +374,9 @@ open CategoryTheory Limits
 
 section TwoCat
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-/-! ## Definition 3.1: bialgebraic data -/
+/-! ### Definition 3.1: bialgebraic data -/
 
 /-- **Definition 3.1** ([forsman2026syntactic]; after Ulmer [Ulmer1977Bialgebras]).
 A bialgebraic datum on an object `c`:
@@ -444,15 +409,28 @@ datum `B` is an equifier `E` of `α, β`; the canonical morphism `u_B : Bialg(B)
 abbrev BialgDatum.uB (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β) : E.pt ⟶ B.c :=
   E.e ≫ B.ins.u
 end TwoCat
+end UlmerBialgebras.Paper
+end
 
-/-! ## Definition 7.1: bi-density -/
+/-! ## Section 7: bi-dense classes and `A`-relative notions -/
+
+section
+open scoped CategoryTheory.Bicategory
+
+universe u v w
+
+namespace UlmerBialgebras.Paper
+
+open CategoryTheory Limits
+
+/-! ### Definition 7.1: bi-density -/
 
 section BiDense
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-/-- A pseudonatural transformation `K(-, d)|_{A^op} ⟹ K(-, c)|_{A^op}` between restricted
-representables, as a 2-functor on the full sub-2-category spanned by `A`: an
+/-- A pseudonatural transformation `K(-, d)|_{A^op} ⟹ K(-, c)|_{A^op}` between the
+representables restricted to the full sub-2-category spanned by `A`, written out componentwise: an
 `UlmerBialgebras.AHomFamily` (components and pseudonaturality isomorphisms for 1-cells, with the
 unit and cocycle conditions) whose pseudonaturality isomorphisms are moreover natural in the
 2-cells of `A`. -/
@@ -476,31 +454,32 @@ structure IsBiDense (A : ObjectProperty Obj) : Prop where
   hom : ∀ ⦃d c : Obj⦄ (G : PsFamily A d c), Nonempty G.toAHomFamily.Representation
 end BiDense
 
-/-! ## Definitions 7.2 and 7.3: `A`-properties and `𝒜`-local presentability
+/-! ### Definitions 7.2 and 7.3: `A`-properties and `𝒜`-local presentability
 
 The properties of the hom-categories `K(a, c)` refer to `w₀`-small (co)limits and to
 `w₀`-accessibility, for a size universe `w₀` that is independent of the universes of `K`:
 the paper's "small" is the Grothendieck universe `U`, while `K(a, c)` is in general a large,
 locally small category. (Tying `w₀` to the universe of 2-cells would make every complete
-hom-category thin, by Freyd's argument, in the 2-categories `CAT` and `V-CAT`.) -/
+hom-category thin, by Freyd's argument, in the 2-categories `CAT` and `V-CAT`.)
+
+Here `𝒜` is the full sub-bicategory of `K` spanned by `A`. An object `c` is `𝒜`-complete, or has
+`𝒜`-limits, if `c` is `A`-complete and has right Kan extensions along each 1-cell of `𝒜`; dually
+for `𝒜`-cocomplete. -/
 
 section AProperties
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- **Definition 7.2** ([forsman2026syntactic]) for cocompleteness: `K(a, c)` has all `w₀`-small
 colimits for every `a ∈ A`. -/
-def IsACocomplete.{w₀, u₃, v₃, w₃} {Obj : Type u₃} [Bicategory.{w₃, v₃} Obj] [Bicategory.Strict Obj]
+def IsACocomplete.{w₀, u₃, v₃, w₃} {Obj : Type u₃} [Bicategory.{w₃, v₃} Obj]
     (A : ObjectProperty Obj) (c : Obj) : Prop :=
   ∀ ⦃a : Obj⦄, A a → HasColimitsOfSize.{w₀, w₀} (a ⟶ c)
-
-/-- `c` has right Kan extensions along every 1-cell of `𝒜`. -/
-def HasARightKan (A : ObjectProperty Obj) (c : Obj) : Prop :=
-  ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (d : i ⟶ c),
-    ∃ R : RightExt k d, Nonempty (IsTerminal R)
 end AProperties
 end UlmerBialgebras.Paper
 end
+
+/-! ## Section 5: supplementary definitions -/
 
 section
 universe u v w
@@ -509,19 +488,20 @@ namespace UlmerBialgebras.Paper
 
 open CategoryTheory Limits
 
-/-! ## Definition 5.1: monadicity in a 2-category -/
+/-! ### Definition 5.1: monadicity in a 2-category -/
 
 section Monadic2
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- **Definition 5.1** ([forsman2026syntactic]). A 1-cell `g : d ⟶ c` is **monadic** if it has a
 left adjoint `f` (unit `η`, counit `ε`) such that `(d, g, gε)` is an Eilenberg–Moore object of the
-monad `(gf, gεf, η)` up to equivalence: for each object `x`, the comparison functor
-`K(x, d) → K(x, c)^{K(x, gf)}`, `h ↦ (gh, gεh)`, of the induced adjunction
-`K(x, f) ⊣ K(x, g)` (`UlmerBialgebras.TwoAdj.postcompAdj`) is an equivalence of categories. -/
+monad `(gf, gεf, η)` up to equivalence. Concretely: for each object `x`, the adjunction
+`K(x, f) ⊣ K(x, g)` (`CategoryTheory.Bicategory.Adjunction.postcompAdj`) has a comparison functor
+`K(x, d) → K(x, c)^{K(x, gf)}`, `h ↦ (gh, gεh)`, and this functor is an equivalence. -/
 def IsMonadic2 {c d : Obj} (g : d ⟶ c) : Prop :=
-  ∃ (f : c ⟶ d) (A : TwoAdj f g), ∀ x : Obj, (Monad.comparison (A.postcompAdj x)).IsEquivalence
+  ∃ (f : c ⟶ d) (A : Bicategory.Adjunction f g), ∀ x : Obj,
+    (Monad.comparison (A.postcompAdj x)).IsEquivalence
 end Monadic2
 end UlmerBialgebras.Paper
 end
@@ -537,7 +517,9 @@ open CategoryTheory Limits
 
 section Sec7
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
+
+variable [Bicategory.Strict Obj]
 
 /-- **Theorem 7.6, Kan extension and cocompleteness** ([forsman2026syntactic], §7).
 
@@ -573,8 +555,8 @@ exists along $k$. In particular, $\BialgB$ is $A$-cocomplete.
 -/
 theorem thm_7_6 (A : ObjectProperty Obj)
     (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
-    (hcoc : IsACocomplete.{w₀} A B.c)
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g')) (hcoc : IsACocomplete.{w₀} A B.c)
     (κ : ∀ a, A a → Cardinal.{w₀}) (hκ : ∀ a ha, Cardinal.aleph0 ≤ κ a ha)
     (hf : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f))
     (hf' : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f')) :
@@ -603,9 +585,9 @@ Then $u_\B\colon \BialgB\to c$ is monadic.
 
 **Reading.**
 * "bi-dense class $A$" ↦ `hA : IsBiDense A`.
-* "$g, g'$ right adjoints" ↦ `TwoAdj l B.g`, `TwoAdj l B.g'`.
+* "$g, g'$ right adjoints" ↦ `Bicategory.Adjunction l B.g`, `Bicategory.Adjunction l B.g'`.
 * "$c$ is $A$-cocomplete and has right Kan extensions along $\A$" ↦
-  `IsACocomplete A B.c`, `HasARightKan A B.c`.
+  `IsACocomplete A B.c` and `HasTerminal (Bicategory.RightExtension k e)` for all `k` in `A`.
 * "$f_a, f_a'$ preserve $\kappa_a$-colimits" ↦
   preservation of $\kappa_a$-colimits for `postcomp a B.f` and `postcomp a B.f'`.
 * "$u_\B$ is monadic" ↦ `IsMonadic2 (B.uB E)`.
@@ -616,8 +598,10 @@ Then $u_\B\colon \BialgB\to c$ is monadic.
 -/
 theorem thm_7_6_monadic (A : ObjectProperty Obj) (hA : IsBiDense A)
     (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
-    (hcoc : IsACocomplete.{w₀} A B.c) (hRan : HasARightKan A B.c)
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g')) (hcoc : IsACocomplete.{w₀} A B.c)
+    (hRan : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c),
+      HasTerminal (Bicategory.RightExtension k e))
     (κ : ∀ a, A a → Cardinal.{w₀}) (hκ : ∀ a ha, Cardinal.aleph0 ≤ κ a ha)
     (hf : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f))
     (hf' : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f')) :

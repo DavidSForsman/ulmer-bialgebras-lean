@@ -2,8 +2,8 @@ module
 
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Foundations.CategoryTheory.Factorization.ExtremalMono
-public import UlmerBialgebras.Monadicity.AccCoWellPowered
-public import Foundations.CategoryTheory.Presentable.LPComplete
+public import Foundations.CategoryTheory.Presentable.CoWellPowered
+public import Foundations.CategoryTheory.Presentable.Complete
 public import Foundations.CategoryTheory.Factorization.OFS
 public import Foundations.CategoryTheory.Factorization.StableRegularOFS
 

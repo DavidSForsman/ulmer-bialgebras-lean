@@ -1,6 +1,5 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -14,9 +13,8 @@ public import UlmerBialgebras.Kan.LimKan
 `Over c` is the inserter of `𝟭 C` and the constant functor at `c` (`overIns`); with this
 structure the development's strict creation results for inserters
 (`Inserter.strictlyCreates_leftKan` and its dual in `UlmerBialgebras/Proofs/Sec4/Sec4.lean`) give
-Corollary 4.15.
-Also: constant functors preserve connected limits, and the projections of a product category
-preserve colimits (first) and limits (second), for the comma case of Corollary 4.14.
+Corollary 4.15. Also: constant functors preserve connected limits, and the projections of a product
+category preserve colimits (first) and limits (second), for the comma case of Corollary 4.14.
 
 ## Main results
 

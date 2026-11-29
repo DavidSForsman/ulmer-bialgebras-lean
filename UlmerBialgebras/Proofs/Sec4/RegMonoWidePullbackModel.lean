@@ -17,10 +17,9 @@ that `U` sends to regular monomorphisms
 (`UlmerBialgebras.RegMonoWide.thy_strictlyCreates_widePullbacks`).
 
 The proof is the dual of `UlmerBialgebras/Proofs/Sec4/RegEpiWidePushoutModel.lean`: the dual of
-Corollary 4.18
-(`RegMonoWidePullbackPi.lean`), derived from the primal result through opposites, shows that
-each `M(B)` preserves these wide pullbacks and regular monomorphisms, which propagates to all
-term functors, and the creation theorem for right Kan extensions of the model then applies.
+Corollary 4.18 (`RegMonoWidePullbackPi.lean`), derived from the primal result through opposites,
+shows that each `M(B)` preserves these wide pullbacks and regular monomorphisms, which propagates to
+all term functors, and the creation theorem for right Kan extensions of the model then applies.
 
 ## Main results
 
@@ -71,6 +70,7 @@ theorem preservesRightKan_of_preservesLimit_single {I C D : Cat.{v, u}}
     (F : C ⟶ D) (d : I ⟶ C)
     [PreservesLimit (d).toFunctor (F).toFunctor] :
     PreservesRightKan (toOne I) d F := by
+  rw [preservesRightKan_iff]
   intro R hR
   refine ⟨isTerminalRightExtOfIsLimit ?_⟩
   refine IsLimit.ofIsoLimit ?_ (coneOfRightExtPushIso F R).symm
@@ -109,7 +109,7 @@ theorem tm_preservesWidePullback (K : Type w)
     (hfn : ∀ (B : Sg.Fun) ⦃x y : ∀ j, (M.obj (Sg.art B j) : Type u)⦄
       (f : x ⟶ y), IsRegularMono f → IsRegularMono ((M.fn B).toFunctor.map f))
     (hwide : ∀ B : Sg.Fun,
-      PreservesWidePullbacksIn K (regMono _) (M.fn B).toFunctor)
+      PreservesWidePullbacksIn K (MorphismProperty.regularMono _) (M.fn B).toFunctor)
     (D : WidePullbackShape K ⥤ ((M.P0 sg).pt : Type u))
     (hD : ∀ k s, IsRegularMono
       (((M.P0 sg).π s).toFunctor.map (D.map (WidePullbackShape.Hom.term k))))
@@ -147,7 +147,7 @@ theorem thy_strictlyCreates_widePullbacks (T : Theory.{u₁, u₂, u₃, s₁, s
     [HasChosenProductsOfSize.{s₃} Cat.{v, u}] (K : Type w) [Nontrivial K]
     (hreg : ∀ c : Sg.Cat, RegularMonosAreCoreflexiveEqualizers (M.obj c : Type u))
     (hB : ∀ (B : Sg.Fun) (i : Fin (Sg.arn B)) (x : ∀ j, (M.obj (Sg.art B j) : Type u)),
-      PreservesWidePullbacksIn K (regMono _) (updateFunctor x i ⋙
+      PreservesWidePullbacksIn K (MorphismProperty.regularMono _) (updateFunctor x i ⋙
         (M.fn B).toFunctor))
     (J : Cat.{v, u}) (e : WidePullbackShape K ≌ (J : Type u))
     (d : J ⟶ M.thyObj sg T)
@@ -156,7 +156,7 @@ theorem thy_strictlyCreates_widePullbacks (T : Theory.{u₁, u₂, u₃, s₁, s
     StrictlyCreatesRightKan (toOne J) d (M.thyForget sg T) := by
   classical
   have hB' : ∀ B : Sg.Fun,
-      PreservesWidePullbacksIn K (regMono _) (M.fn B).toFunctor ∧
+      PreservesWidePullbacksIn K (MorphismProperty.regularMono _) (M.fn B).toFunctor ∧
         ∀ ⦃x y : ∀ j, (M.obj (Sg.art B j) : Type u)⦄ (f : x ⟶ y),
           IsRegularMono f → IsRegularMono ((M.fn B).toFunctor.map f) :=
     fun B => preservesWidePullbacks_and_regularMonos_pi (M.fn B).toFunctor
@@ -179,6 +179,6 @@ theorem thy_strictlyCreates_widePullbacks (T : Theory.{u₁, u₂, u₃, s₁, s
     exact preservesRightKan_of_preservesLimit_single (M.tm sg t) _
   refine M.thy_strictlyCreates_rightKan sg T _ d (fun f => htm (sg.fncod f)) ?_
   intro r R hR
-  exact subterminal_of_isTerminal ((htm (T.cod r) R hR).some)
+  exact subterminal_of_isTerminal (((preservesRightKan_iff _ _ _).mp (htm (T.cod r)) R hR).some)
 
 end UlmerBialgebras.RegMonoWide

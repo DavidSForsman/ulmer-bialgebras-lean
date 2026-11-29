@@ -113,7 +113,7 @@ theorem isACellDense_of_probes (Z : MonoidalInitial V)
   have key : ∀ (X : VCat.{w, v, u} V) (hX : A X) (k : X ⟶ C)
       (a : X.carrier), ((Φ.app hX).app k).app a = cpt (k.obj a) := by
     intro X hX k a
-    have hnat := Φ.naturality h1 hX (UnitVCat.const a) k
+    have hnat := Φ.naturality_eqToHom h1 hX (UnitVCat.const a) k
     have h := congr(VNatTrans.app $hnat (UnitVCat.star V))
     simp only [vCat_whiskerLeft_app, vCat_vcomp_app, VNatTrans.eqToHom_app,
       UnitVCat.const_obj] at h

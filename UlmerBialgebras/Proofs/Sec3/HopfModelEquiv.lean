@@ -1,5 +1,6 @@
 module
 
+public import UlmerBialgebras.Syntax.CoTheory
 public import Mathlib.CategoryTheory.Monoidal.Hopf_
 public import Mathlib.Data.ZMod.Defs
 public import UlmerBialgebras.Paper.Sec3DefsHopfModel
@@ -177,7 +178,7 @@ lemma hopfModel_fn_tens : (hopfModel C).fn HopfEx.FunSym.tens = (MonEx.tensFunct
         (((hopfModel C).sigTm HopfEx.oneSig b).toFunctor.obj z) := by
   have h := (hopfModel C).arrCell_app HopfEx.oneSig HopfEx.FunSym.tens 0
     ![a, b] ![a', b] (fun j hj => by fin_cases j <;> simp_all) g
-  refine (congrArg (fun η => η.toNatTrans.app z) h).trans ?_
+  refine (congr(($h).toNatTrans.app z)).trans ?_
   let f : (show C from ((hopfModel C).sigTm HopfEx.oneSig a).toFunctor.obj z) ⟶
       (show C from ((hopfModel C).sigTm HopfEx.oneSig a').toFunctor.obj z) :=
     ((hopfModel C).arrCell HopfEx.oneSig g).toNatTrans.app z
@@ -193,7 +194,7 @@ lemma hopfModel_fn_tens : (hopfModel C).fn HopfEx.FunSym.tens = (MonEx.tensFunct
         (((hopfModel C).arrCell HopfEx.oneSig g).toNatTrans.app z) := by
   have h := (hopfModel C).arrCell_app HopfEx.oneSig HopfEx.FunSym.tens 1
     ![a, b] ![a, b'] (fun j hj => by fin_cases j <;> simp_all) g
-  refine (congrArg (fun η => η.toNatTrans.app z) h).trans ?_
+  refine (congr(($h).toNatTrans.app z)).trans ?_
   let f : (show C from ((hopfModel C).sigTm HopfEx.oneSig b).toFunctor.obj z) ⟶
       (show C from ((hopfModel C).sigTm HopfEx.oneSig b').toFunctor.obj z) :=
     ((hopfModel C).arrCell HopfEx.oneSig g).toNatTrans.app z
@@ -206,7 +207,7 @@ lemma hopfModel_fn_tens : (hopfModel C).fn HopfEx.FunSym.tens = (MonEx.tensFunct
     ((hopfModel C).arrCell HopfEx.oneSig
         (HopfEx.assocArr HopfEx.sTm HopfEx.sTm HopfEx.sTm)).toNatTrans.app z =
       (α_ (ob z) (ob z) (ob z)).hom := by
-  rw [HopfEx.assocArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [HopfEx.assocArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [hopfModel, hopfCell, MonEx.ev, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue,
     PreModel.interp_app,
     Category.assoc, eqToHom_trans, eqToHom_trans_assoc, Cat.Hom.toNatTrans_comp,
@@ -219,7 +220,7 @@ lemma hopfModel_fn_tens : (hopfModel C).fn HopfEx.FunSym.tens = (MonEx.tensFunct
 lemma arrCell_lunitArr_app (t : HopfEx.CTm) (z : SigObj C) :
     ((hopfModel C).arrCell HopfEx.oneSig (HopfEx.lunitArr t)).toNatTrans.app z =
       (λ_ (show C from ((hopfModel C).sigTm HopfEx.oneSig t).toFunctor.obj z)).hom := by
-  rw [HopfEx.lunitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [HopfEx.lunitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, Cat.Hom₂.comp_app,
     Cat.eqToHom_app, Cat.whiskerLeft_app]
   let X : C := ((hopfModel C).sigTm HopfEx.oneSig t).toFunctor.obj z
@@ -242,7 +243,7 @@ lemma arrCell_lunitArr_app (t : HopfEx.CTm) (z : SigObj C) :
 lemma arrCell_runitArr_app (t : HopfEx.CTm) (z : SigObj C) :
     ((hopfModel C).arrCell HopfEx.oneSig (HopfEx.runitArr t)).toNatTrans.app z =
       (ρ_ (show C from ((hopfModel C).sigTm HopfEx.oneSig t).toFunctor.obj z)).inv := by
-  rw [HopfEx.runitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [HopfEx.runitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, Cat.Hom₂.comp_app,
     Cat.eqToHom_app, Cat.whiskerLeft_app]
   let X : C := ((hopfModel C).sigTm HopfEx.oneSig t).toFunctor.obj z
@@ -266,7 +267,7 @@ lemma arrCell_runitArr_app (t : HopfEx.CTm) (z : SigObj C) :
     ((hopfModel C).arrCell HopfEx.oneSig
         (HopfEx.chiArr HopfEx.sTm HopfEx.sTm HopfEx.sTm HopfEx.sTm)).toNatTrans.app z =
       tensorμ (ob z) (ob z) (ob z) (ob z) := by
-  rw [HopfEx.chiArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [HopfEx.chiArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [hopfModel, hopfCell, MonEx.ev, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue,
     PreModel.interp_app, Category.assoc, eqToHom_trans, eqToHom_trans_assoc,
     Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor, Cat.Hom₂.eqToHom_toNatTrans,
@@ -281,10 +282,8 @@ lemma arrCell_runitArr_app (t : HopfEx.CTm) (z : SigObj C) :
 @[simp] lemma pathCell_comp {t t' t'' : HopfEx.CTm} (p : HopfEx.oneSig.Path t t')
     (q : HopfEx.oneSig.Path t' t'') :
     (hopfModel C).pathCell HopfEx.oneSig (p.comp q) =
-      (hopfModel C).pathCell HopfEx.oneSig p ≫ (hopfModel C).pathCell HopfEx.oneSig q := by
-  induction p with
-  | nil t => simp [OneSig.Path.comp]
-  | cons g p ih => simp [OneSig.Path.comp, ih]
+      (hopfModel C).pathCell HopfEx.oneSig p ≫ (hopfModel C).pathCell HopfEx.oneSig q :=
+  (hopfModel C).pathCell_comp HopfEx.oneSig p q
 
 /-- A one-arrow path evaluates to the 2-cell of that arrow. -/
 @[simp] lemma pathCell_arrPath {t t' : HopfEx.CTm} (g : HopfEx.oneSig.Arr t t') :
@@ -399,20 +398,20 @@ structure Axioms (z : SigObj C) : Prop where
     comul z ≫ MonoidalCategory.whiskerRight (antipode z) (ob z) ≫ mul z = counit z ≫ one z
 
 /-- **The defining condition of `M^{T_Hopf}`**: an object of `M^σ` is a `T_Hopf`-bialgebra
-exactly when it satisfies the axioms of a Hopf monoid.
-
-The two sides of each equation are evaluated by the lemmas above; the objects of `C` that
-occur are then those of `Axioms` up to definitional equality. -/
+exactly when it satisfies the axioms of a Hopf monoid. -/
 lemma mem_thy_iff (z : SigObj C) :
     ((hopfModel C).lhsCell HopfEx.oneSig HopfEx.theory).toNatTrans.app z =
         ((hopfModel C).rhsCell HopfEx.oneSig HopfEx.theory).toNatTrans.app z ↔ Axioms z := by
+  -- Both directions evaluate the two sides of each of the twelve equations at `z` with the
+  -- `pathCell`/`arrCell` lemmas above; what is left is the corresponding Hopf monoid axiom.
   constructor
   · intro h
+    -- the cells agree equation by equation
     have e : ∀ r : HopfEx.EqnSym,
         ((hopfModel C).pathCell HopfEx.oneSig (HopfEx.theory.lhs r)).toNatTrans.app z =
           ((hopfModel C).pathCell HopfEx.oneSig (HopfEx.theory.rhs r)).toNatTrans.app z := by
       intro r
-      exact (lhsCell_app z r).symm.trans ((congrFun h r).trans (rhsCell_app z r))
+      exact (lhsCell_app z r).symm.trans (congr($h r).trans (rhsCell_app z r))
     have e₁ := e HopfEx.EqnSym.assoc
     have e₂ := e HopfEx.EqnSym.lunit
     have e₃ := e HopfEx.EqnSym.runit
@@ -435,7 +434,8 @@ lemma mem_thy_iff (z : SigObj C) :
     rw [arrCell_runitArr_un_app] at e₉
     exact ⟨e₁, e₂, e₃, e₄, e₅, e₆, (Category.assoc _ _ _).symm.trans e₇,
       (Category.assoc _ _ _).symm.trans e₈, e₉, e₁₀, e₁₁, e₁₂⟩
-  · intro ax
+  · -- conversely, each axiom gives the evaluated equation
+    intro ax
     refine funext fun r => (lhsCell_app z r).trans (Eq.trans ?_ (rhsCell_app z r).symm)
     cases r <;> simp only [HopfEx.theory, pathCell_comp, Cat.Hom₂.comp_app, Cat.Hom₂.id_app,
       Model.pathCell_nil, pathCell_arrPath, pathCell_leftPath_app,
@@ -478,20 +478,20 @@ lemma bs_injective {z z' : SigObj C} {f g : z ⟶ z'} (h : bs f = bs g) : f = g 
 
 /-- The underlying morphism of a morphism of `M^σ` commutes with the multiplications. -/
 lemma bs_mul {z z' : SigObj C} (f : z ⟶ z') : mul z ≫ bs f = (bs f ⊗ₘ bs f) ≫ mul z' :=
-  congrFun f.w HopfEx.FnSym.mul
+  congr($(f.w) HopfEx.FnSym.mul)
 
 /-- The underlying morphism of a morphism of `M^σ` commutes with the units. -/
 lemma bs_one {z z' : SigObj C} (f : z ⟶ z') : one z ≫ bs f = one z' := by
-  have h : one z ≫ bs f = 𝟙 (𝟙_ C) ≫ one z' := congrFun f.w HopfEx.FnSym.one
+  have h : one z ≫ bs f = 𝟙 (𝟙_ C) ≫ one z' := congr($(f.w) HopfEx.FnSym.one)
   simpa using h
 
 /-- The underlying morphism of a morphism of `M^σ` commutes with the comultiplications. -/
 lemma bs_comul {z z' : SigObj C} (f : z ⟶ z') : bs f ≫ comul z' = comul z ≫ (bs f ⊗ₘ bs f) :=
-  (congrFun f.w HopfEx.FnSym.comul).symm
+  congr($(f.w) HopfEx.FnSym.comul).symm
 
 /-- The underlying morphism of a morphism of `M^σ` commutes with the counits. -/
 lemma bs_counit {z z' : SigObj C} (f : z ⟶ z') : bs f ≫ counit z' = counit z := by
-  have h : counit z ≫ 𝟙 (𝟙_ C) = bs f ≫ counit z' := congrFun f.w HopfEx.FnSym.counit
+  have h : counit z ≫ 𝟙 (𝟙_ C) = bs f ≫ counit z' := congr($(f.w) HopfEx.FnSym.counit)
   simpa using h.symm
 
 /-- A morphism of `M^σ`, built from a morphism of `C` compatible with the five operations. -/
@@ -499,8 +499,9 @@ def sigHomMk {z z' : SigObj C} (g : ob z ⟶ ob z')
     (hm : mul z ≫ g = (g ⊗ₘ g) ≫ mul z') (he : one z ≫ g = one z')
     (hc : g ≫ comul z' = comul z ≫ (g ⊗ₘ g)) (hu : g ≫ counit z' = counit z)
     (hs : antipode z ≫ g = g ≫ antipode z') : z ⟶ z' where
-  base := fun _ => g
-  w := by
+  hom := fun _ => g
+  comm := by
+    refine Eq.symm ?_
     funext f
     cases f
     · exact hm
@@ -579,8 +580,8 @@ def hopfHom {t t' : ThyObj C} (f : t ⟶ t') : toHopf t ⟶ toHopf t' where
 
 /-- A Hopf monoid of `C`, as an object of `M^σ`. -/
 def ofHopfSig (H : Hopf C) : SigObj C where
-  pt := fun _ => H.X
-  cell := fun f => match f with
+  obj := fun _ => H.X
+  hom := fun f => match f with
     | HopfEx.FnSym.mul => (MonObj.mul : H.X ⊗ H.X ⟶ H.X)
     | HopfEx.FnSym.one => (MonObj.one : 𝟙_ C ⟶ H.X)
     | HopfEx.FnSym.comul => (ComonObj.comul : H.X ⟶ H.X ⊗ H.X)
@@ -655,7 +656,7 @@ instance : (comparison C).Faithful where
   map_injective {_ _} f g h := by
     apply ObjectProperty.hom_ext
     apply bs_injective
-    exact congrArg (fun k => k.hom.hom.hom) h
+    exact congr(($h).hom.hom.hom)
 
 /-- A morphism of Hopf monoids between the images of two `T_Hopf`-bialgebras, as a morphism of
 `T_Hopf`-bialgebras. -/
@@ -664,14 +665,12 @@ def homOfHopfHom {t t' : ThyObj C} (g : toHopf t ⟶ toHopf t') : t ⟶ t' :=
     IsMonHom.mul_hom g.hom.hom.hom
   have he : one t.obj ≫ g.hom.hom.hom = one t'.obj := IsMonHom.one_hom g.hom.hom.hom
   let b : Comon.Hom (toHopf t).toBimon (toHopf t').toBimon := g.hom
-  have hc : g.hom.hom.hom ≫ comul t'.obj = comul t.obj ≫ (g.hom.hom.hom ⊗ₘ g.hom.hom.hom) := by
-    have h := congrArg Mon.Hom.hom (@IsComonHom.hom_comul (Mon C) inferInstance inferInstance
-      _ _ (toHopf t).toBimon.comon (toHopf t').toBimon.comon b.hom b.isComonHom_hom)
-    exact h
-  have hu : g.hom.hom.hom ≫ counit t'.obj = counit t.obj := by
-    have h := congrArg Mon.Hom.hom (@IsComonHom.hom_counit (Mon C) inferInstance inferInstance
-      _ _ (toHopf t).toBimon.comon (toHopf t').toBimon.comon b.hom b.isComonHom_hom)
-    exact h
+  have hc : g.hom.hom.hom ≫ comul t'.obj = comul t.obj ≫ (g.hom.hom.hom ⊗ₘ g.hom.hom.hom) :=
+    (congr(($(@IsComonHom.hom_comul (Mon C) inferInstance inferInstance
+      _ _ (toHopf t).toBimon.comon (toHopf t').toBimon.comon b.hom b.isComonHom_hom)).hom) :)
+  have hu : g.hom.hom.hom ≫ counit t'.obj = counit t.obj :=
+    (congr(($(@IsComonHom.hom_counit (Mon C) inferInstance inferInstance
+      _ _ (toHopf t).toBimon.comon (toHopf t').toBimon.comon b.hom b.isComonHom_hom)).hom) :)
   haveI : IsBimonHom (M := ob t.obj) (N := ob t'.obj) g.hom.hom.hom :=
     { one_hom := he, mul_hom := hm, hom_counit := hu, hom_comul := hc }
   have hs : antipode t.obj ≫ g.hom.hom.hom = g.hom.hom.hom ≫ antipode t'.obj :=
@@ -697,11 +696,11 @@ lemma inverseFunctor_comp_comparison : inverseFunctor C ⋙ comparison C = 𝟭 
 lemma inverseFunctor_obj_comparison_obj (t : ThyObj C) :
     (inverseFunctor C).obj ((comparison C).obj t) = t := by
   apply ObjectProperty.FullSubcategory.ext
-  obtain ⟨⟨pt, cell⟩, h⟩ := t
-  change Ins.mk pt _ = Ins.mk pt cell
-  congr 1
-  funext f
-  cases f <;> rfl
+  obtain ⟨@⟨pt, cell⟩, h⟩ := t
+  have hc : (ofHopfSig (toHopf ⟨Ins.mk pt cell, h⟩)).cell = cell := by
+    funext f
+    cases f <;> rfl
+  exact congr(Ins.mk pt $hc)
 
 variable (C) in
 /-- `inverseFunctor` is a strict left inverse of the comparison functor. -/

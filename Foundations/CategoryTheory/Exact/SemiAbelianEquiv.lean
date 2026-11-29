@@ -21,8 +21,8 @@ the development.
 * `CategoryTheory.hasCoequalizer_of_equivalence`: coequalizers are reflected by an equivalence;
 * `CategoryTheory.isBarrExact_of_equivalence`: a category equivalent to a Barr-exact category is
   Barr-exact, obtained from the reflection lemma
-  `CategoryTheory.isBarrExact_of_jointlyConservative` applied to the one-member family consisting of
-  the equivalence itself.
+  `CategoryTheory.isBarrExact_of_jointlyReflectIsomorphisms` applied to the one-member family
+  consisting of the equivalence itself.
 
 ## References
 
@@ -54,9 +54,9 @@ theorem hasCoequalizer_of_equivalence (e : C ≌ D) {X Y : C} (f g : X ⟶ Y)
   exact Adjunction.hasColimit_of_comp_equivalence (parallelPair f g) e.functor
 
 /-- A category equivalent to a Barr-exact category is Barr-exact. -/
-theorem isBarrExact_of_equivalence (e : C ≌ D) [IsBarrExact D] : IsBarrExact C := by
+theorem isBarrExact_of_equivalence (e : C ≌ D) [BarrExact D] : BarrExact C := by
   have : HasFiniteLimits C := hasFiniteLimits_of_equivalence e
-  have : Regular D := CategoryTheory.IsBarrExact.toRegular
+  have : Regular D := BarrExact.toRegular
   -- coequalizers of kernel pairs exist in `C`
   have hcoeq : ∀ {X Y Z : C} {f : X ⟶ Y} {g₁ g₂ : Z ⟶ X}, IsKernelPair f g₁ g₂ →
       HasCoequalizer g₁ g₂ := by
@@ -64,16 +64,16 @@ theorem isBarrExact_of_equivalence (e : C ≌ D) [IsBarrExact D] : IsBarrExact C
     have : HasCoequalizer (e.functor.map g₁) (e.functor.map g₂) :=
       Regular.hasCoequalizer_of_isKernelPair (hk.map e.functor)
     exact hasCoequalizer_of_equivalence e g₁ g₂
-  -- and so do coequalizers of internal equivalence relations
-  have hcoeqrel : ∀ {R X : C} {r₁ r₂ : R ⟶ X}, IsInternalEquivalenceRelation r₁ r₂ →
+  -- and so do coequalizers of equivalence relations
+  have hcoeqrel : ∀ {R X : C} {r₁ r₂ : R ⟶ X}, IsEquivalenceRelation r₁ r₂ →
       HasCoequalizer r₁ r₂ := by
     intro R X r₁ r₂ hrel
-    obtain ⟨Y, f, hk⟩ := CategoryTheory.IsBarrExact.isKernelPair_of_isInternalEquivalenceRelation
-      (hrel.map e.functor)
+    have : IsEquivalenceRelation (e.functor.map r₁) (e.functor.map r₂) := hrel.map e.functor
+    obtain ⟨Y, f, hk⟩ := BarrExact.exists_isKernelPair (e.functor.map r₁) (e.functor.map r₂)
     have : HasCoequalizer (e.functor.map r₁) (e.functor.map r₂) :=
       Regular.hasCoequalizer_of_isKernelPair hk
     exact hasCoequalizer_of_equivalence e r₁ r₂
-  refine isBarrExact_of_jointlyConservative (I := PUnit.{1}) (D := fun _ => D)
+  refine isBarrExact_of_jointlyReflectIsomorphisms (I := PUnit.{1}) (D := fun _ => D)
     (fun _ => e.functor)
     (by
       refine ⟨?_⟩; intro X Y f hf; have := hf PUnit.unit

@@ -32,7 +32,7 @@ morphisms in `Type v`, in particular for any `J : Type w` with `[Category.{w} J]
 
 @[expose] public section
 
-universe w v u
+universe w w₁ w₂ v u
 
 namespace UlmerBialgebras
 
@@ -53,7 +53,7 @@ noncomputable def createsColimitOfStrictlyCreatesLeftKan (F : C ⟶ D) (d : I �
     CreatesColimit d.toFunctor F.toFunctor where
   reflects {c} hc := by
     let a := leftExtOfCocone c
-    have hb : IsColimit (coconeOfLeftExt ((LeftExt.push (toOne I) d F).obj a)) :=
+    have hb : IsColimit (coconeOfLeftExt (a.whisker F)) :=
       hc.ofIsoColimit (((Cocone.functoriality _ F.toFunctor).mapIso
         (coconeOfLeftExtOfCoconeIso c).symm).trans
         (coconeOfLeftExtPushIso F a).symm)
@@ -75,28 +75,28 @@ noncomputable def createsColimitsOfShapeOfStrictlyCreatesLeftKan (F : C ⟶ D)
     CreatesColimitsOfShape (I : Type u) F.toFunctor where
   CreatesColimit {K} := createsColimitOfStrictlyCreatesLeftKan F K.toCatHom (h _)
 
-/-- A category `J : Type w` with `Category.{w}` that is `u`-small and locally `v`-small is
+/-- A category `J : Type w₁` with `Category.{w₂}` that is `u`-small and locally `v`-small is
 equivalent to a category with objects in `Type u` and morphisms in `Type v`, by an equivalence
 that is a bijection on objects. -/
-theorem exists_smallShape_equiv (J : Type w) [Category.{w} J] [Small.{u} J]
+theorem exists_smallShape_equiv (J : Type w₁) [Category.{w₂} J] [Small.{u} J]
     [LocallySmall.{v} J] :
     ∃ (J' : Type u) (_ : Category.{v} J'), Nonempty (J ≌ J') ∧ Nonempty (J ≃ J') :=
-  letI : Category.{v} (ShrinkHoms.{w} J) := ShrinkHoms.instCategory.{v} J
-  have : Small.{u} (ShrinkHoms.{w} J) := inferInstanceAs (Small.{u} J)
-  ⟨Shrink.{u} (ShrinkHoms.{w} J), inferInstance,
+  letI : Category.{v} (ShrinkHoms.{w₁} J) := ShrinkHoms.instCategory.{v} J
+  have : Small.{u} (ShrinkHoms.{w₁} J) := inferInstanceAs (Small.{u} J)
+  ⟨Shrink.{u} (ShrinkHoms.{w₁} J), inferInstance,
     ⟨(ShrinkHoms.equivalence.{v} J).trans (Shrink.equivalence _)⟩,
-    ⟨equivShrink (ShrinkHoms.{w} J)⟩⟩
+    ⟨equivShrink (ShrinkHoms.{w₁} J)⟩⟩
 
 /-- **Small shapes.** If `F` strictly creates the left Kan extensions along `I ⟶ 1` for every
 `I : Cat.{v, u}` equivalent to `J` (by an equivalence that is a bijection on objects), then `F`
 creates the colimits of shape `J` (Mathlib's `CreatesColimitsOfShape`), for any `u`-small and
-locally `v`-small `J : Type w`. -/
-theorem nonempty_createsColimitsOfShape_of_strictlyCreatesLeftKan (F : C ⟶ D) (J : Type w)
-    [Category.{w} J] [Small.{u} J] [LocallySmall.{v} J]
+locally `v`-small `J : Type w₁` with `[Category.{w₂} J]`. -/
+theorem nonempty_createsColimitsOfShape_of_strictlyCreatesLeftKan (F : C ⟶ D) (J : Type w₁)
+    [Category.{w₂} J] [Small.{u} J] [LocallySmall.{v} J]
     (h : ∀ (J' : Type u) [Category.{v} J'], (J ≌ J') → (J ≃ J') →
       ∀ d : Cat.of J' ⟶ C, StrictlyCreatesLeftKan (toOne (Cat.of J')) d F) :
     Nonempty (CreatesColimitsOfShape J F.toFunctor) := by
-  obtain ⟨J', _, ⟨e⟩, ⟨σ⟩⟩ := exists_smallShape_equiv.{w, v, u} J
+  obtain ⟨J', _, ⟨e⟩, ⟨σ⟩⟩ := exists_smallShape_equiv.{w₁, w₂, v, u} J
   have i : CreatesColimitsOfShape J' F.toFunctor :=
     createsColimitsOfShapeOfStrictlyCreatesLeftKan (I := Cat.of J') F (h J' e σ)
   exact ⟨createsColimitsOfShapeOfEquiv e.symm F.toFunctor⟩

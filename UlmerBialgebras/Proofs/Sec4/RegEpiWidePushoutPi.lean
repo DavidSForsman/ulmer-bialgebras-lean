@@ -3,7 +3,6 @@ module
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 public import Mathlib.CategoryTheory.Limits.Shapes.Connected
 public import UlmerBialgebras.Proofs.Sec4.RegEpiWidePushout
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -34,23 +33,21 @@ namespace UlmerBialgebras.RegEpiWide
 
 open CategoryTheory Limits
 
-variable {K : Type w} [Nontrivial K]
-variable {ι : Type w'} [DecidableEq ι] {C : ι → Type u} [∀ i, Category.{v} (C i)]
+variable {K : Type w}
+variable {ι : Type w'} {C : ι → Type u} [∀ i, Category.{v} (C i)]
 variable {E : Type u₃} [Category.{v₃} E]
 
 /-- The class of morphisms of `∏_j C_j` that are componentwise regular epimorphisms. -/
 def piRegEpi : MorphismProperty (∀ j, C j) := fun _ _ f => ∀ j, IsRegularEpi (f j)
 
-omit [DecidableEq ι] in
 /-- A componentwise regular epimorphism in `∏_j C_j` is an epimorphism. -/
 lemma epi_of_piRegEpi {x y : ∀ j, C j} (f : x ⟶ y) (hf : piRegEpi f) : Epi f := by
   constructor
   intro Z g h e
   funext j
   have := hf j
-  exact (cancel_epi (f j)).1 (congr_fun e j)
+  exact (cancel_epi (f j)).1 (congr($(e) j))
 
-omit [DecidableEq ι] in
 /-- Each component `f j` of a regular epimorphism `f` in `∏_j C_j` is a regular epimorphism, since
 evaluation preserves the coequalizer presenting `f`. -/
 lemma isRegularEpi_eval {x y : ∀ j, C j} (f : x ⟶ y) [IsRegularEpi f] (j : ι) :
@@ -60,11 +57,10 @@ lemma isRegularEpi_eval {x y : ∀ j, C j} (f : x ⟶ y) [IsRegularEpi f] (j : �
   exact ⟨⟨{ W := h.W j
             left := h.left j
             right := h.right j
-            w := congr_fun h.w j
+            w := congr($(h.w) j)
             isColimit := (isColimitMapCoconeCoforkEquiv (Pi.eval C j) h.w)
               (piEvalIsColimit h.isColimit j) }⟩⟩
 
-omit [DecidableEq ι] in
 /-- Componentwise regular epis assemble to a regular epi. -/
 lemma isRegularEpi_of_piRegEpi {x y : ∀ j, C j} (m : x ⟶ y) (hm : piRegEpi m) :
     IsRegularEpi m := by
@@ -75,17 +71,16 @@ lemma isRegularEpi_of_piRegEpi {x y : ∀ j, C j} (m : x ⟶ y) (hm : piRegEpi m
              right := fun j => (hs j).right
              w := funext fun j => (hs j).w
              isColimit := Cofork.IsColimit.mk _ (fun s j =>
-              ((hs j).desc' (s.π j) (congr_fun s.condition j)).1)
+              ((hs j).desc' (s.π j) (congr($(s.condition) j))).1)
               (fun s => ?_) (fun s l hl => ?_) }⟩⟩
   · funext j
-    exact ((hs j).desc' (s.π j) (congr_fun s.condition j)).2
+    exact ((hs j).desc' (s.π j) (congr($(s.condition) j))).2
   · funext j
     have := RegularEpi.epi (m j) (hs j)
     apply (cancel_epi (m j)).1
-    exact (congr_fun hl j).trans
-      ((hs j).desc' (s.π j) (congr_fun s.condition j)).2.symm
+    exact (congr($(hl) j)).trans
+      ((hs j).desc' (s.π j) (congr($(s.condition) j))).2.symm
 
-omit [DecidableEq ι] in
 /-- If regular epis in each `C_i` are codiagonal coequalizers of regular-epi pairs, the same holds
 for componentwise regular epis in `∏_j C_j`, with componentwise regular-epi pairs. -/
 lemma piRegEpi_core (h : ∀ i, RegularEpisAreCodiagonalCoequalizers (C i))
@@ -94,13 +89,23 @@ lemma piRegEpi_core (h : ∀ i, RegularEpisAreCodiagonalCoequalizers (C i))
       IsCodiagonalCoequalizer m f g := by
   choose q f g hf hg hfg using fun j => h j (m j) (hm j)
   refine ⟨q, f, g, hf, hg, ⟨funext fun j => (hfg j).condition,
-    fun T t t' e => funext fun j => (hfg j).codiag _ _ (congr_fun e j), fun T t e => ?_⟩⟩
-  choose u hu using fun j => (hfg j).factor (t j) (congr_fun e j)
+    fun T t t' e => funext fun j => (hfg j).codiag _ _ (congr($(e) j)), fun T t e => ?_⟩⟩
+  choose u hu using fun j => (hfg j).factor (t j) (congr($(e) j))
   exact ⟨u, funext hu⟩
 
-variable (F : (∀ j, C j) ⥤ E)
+/-- If every `C i` presents its regular epimorphisms as codiagonal coequalizers, so does the product
+`∀ j, C j`. -/
+lemma regularEpisAreCodiagonalCoequalizers_pi
+    (hC : ∀ i, RegularEpisAreCodiagonalCoequalizers (C i)) :
+    RegularEpisAreCodiagonalCoequalizers (∀ j, C j) := by
+  classical
+  intro b c m hm
+  have := hm
+  obtain ⟨q, f, g, hf, hg, hfg⟩ := piRegEpi_core hC m (fun j => isRegularEpi_eval m j)
+  exact ⟨q, f, g, isRegularEpi_of_piRegEpi f hf, isRegularEpi_of_piRegEpi g hg, hfg⟩
 
-omit [Nontrivial K] in
+variable [DecidableEq ι] (F : (∀ j, C j) ⥤ E)
+
 /-- If `F` preserves `K`-wide pushouts of regular epis in each variable separately, then `F`
 restricted to the single variable `i` (others fixed at `x`) preserves wide pushouts of componentwise
 regular epis. -/
@@ -123,6 +128,8 @@ lemma restrictP_single_preservesWide
   have : PreservesColimit (Dg ⋙ Pi.eval C i) (updateFunctor x i ⋙ F) :=
     hF i x _ (fun k => hDg k i)
   infer_instance
+
+variable [Nontrivial K]
 
 /-- If `F` preserves `K`-wide pushouts of regular epis in each variable separately, then for every
 finite set `s` of variables, `F` restricted to the variables in `s` (others fixed at `x`) preserves
@@ -176,17 +183,6 @@ theorem preservesWidePushouts_regularEpi_pi [Finite ι]
   rw [restrictP_congr _ (q := fun _ => True) (fun j => by simp), restrictP_true,
     Functor.id_comp] at key
   exact key Dg hDg'
-
-omit [DecidableEq ι] in
-/-- Assemble the same presentations in the product, for the regular-epi preservation clause. -/
-lemma regularEpisAreCodiagonalCoequalizers_pi
-    (hC : ∀ i, RegularEpisAreCodiagonalCoequalizers (C i)) :
-    RegularEpisAreCodiagonalCoequalizers (∀ j, C j) := by
-  classical
-  intro b c m hm
-  have := hm
-  obtain ⟨q, f, g, hf, hg, hfg⟩ := piRegEpi_core hC m (fun j => isRegularEpi_eval m j)
-  exact ⟨q, f, g, isRegularEpi_of_piRegEpi f hf, isRegularEpi_of_piRegEpi g hg, hfg⟩
 
 /-- Convert the paper's reflexive-coequalizer hypothesis into codiagonal presentations. -/
 lemma codiagonal_of_reflexive (X : Type u) [Category.{v} X]

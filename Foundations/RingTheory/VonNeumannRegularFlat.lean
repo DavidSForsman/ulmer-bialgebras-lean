@@ -12,8 +12,8 @@ The flatness consequence of the von Neumann regular ring condition.
 
 ## Main results
 
-* `IsVonNeumannRegular.flat`: every module over a commutative von Neumann regular ring is
-  flat.
+* `UlmerBialgebras.IsVonNeumannRegular.flat`: every module over a commutative von Neumann regular
+  ring is flat.
 
 ## References
 
@@ -26,6 +26,8 @@ The flatness consequence of the von Neumann regular ring condition.
 -/
 
 @[expose] public section
+
+namespace UlmerBialgebras
 
 section
 
@@ -48,3 +50,5 @@ theorem flat (hA : IsVonNeumannRegular A) (M : Type*) [AddCommGroup M] [Module A
 end IsVonNeumannRegular
 
 end
+
+end UlmerBialgebras

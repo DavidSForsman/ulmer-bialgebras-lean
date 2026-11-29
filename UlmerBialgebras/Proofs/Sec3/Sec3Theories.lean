@@ -6,12 +6,11 @@ public import UlmerBialgebras.Proofs.Sec3.HopfModelEquiv
 public import UlmerBialgebras.Proofs.Sec3.LaxLimitEquivSMon
 
 /-!
-# Solution: Examples 3.20 (2) and (4)
+# Proofs: Examples 3.20 (2) and (4)
 
 * Hopf algebras: for the Hopf model of a braided monoidal category `C`
   (`UlmerBialgebras/Paper/Sec3DefsHopfModel.lean`), the category `M^{T_Hopf}` is Mathlib's category
-  `Hopf C` of
-  Hopf monoids. The paper states this for symmetric monoidal `C`.
+  `Hopf C` of Hopf monoids. The paper states this for symmetric monoidal `C`.
 * Lax-limit theories: the theory `T_Lax` of a 2-signature is algebraic, and for the
   signatures of a monad, a monoidal category and a symmetric monoidal category it is the
   theory of monad algebras, monoids and commutative monoids

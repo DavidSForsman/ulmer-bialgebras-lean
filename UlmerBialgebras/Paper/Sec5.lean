@@ -3,7 +3,6 @@ module
 public import Mathlib.CategoryTheory.Presentable.PreservesCardinalPresentable
 public import Mathlib.CategoryTheory.Endofunctor.Algebra
 public import Mathlib.CategoryTheory.Limits.Shapes.SplitCoequalizer
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -13,58 +12,33 @@ public import Foundations.CategoryTheory.Factorization.ExactCategory
 public import UlmerBialgebras.Kan.SiftedModel
 public import Mathlib.CategoryTheory.EssentiallySmall
 public import Mathlib.CategoryTheory.Limits.Creates
-public import UlmerBialgebras.Basic.AccClosure
+public import Foundations.CategoryTheory.Presentable.PIE
 public import UlmerBialgebras.Kan.SiftedApplications
 
 /-!
-# Challenge: Sections 5, 6 and 7
+# Section 5: monadicity and accessibility (statements)
 
-Statements of the numbered results of Sections 5–7, with proofs left as `sorry`.
-
-Definition 5.1 (monadicity in a 2-category) is `UlmerBialgebras.Paper.IsMonadic2` in
-`UlmerBialgebras/Paper/Sec3Defs2.lean`.
+Checked statements for Section 5 of [forsman2026syntactic]: free algebras, monadicity of
+bialgebras and models, the accessible adjoint functor theorem, and accessibility of
+categories of bialgebras.
 
 ## Main results
 
-* `UlmerBialgebras.Paper.lem_5_2`: `g : d ⟶ c` is monadic iff it is a right adjoint and each
-  `g_x : K(x, d) → K(x, c)` creates the coequalizers of `g_x`-split pairs (Lemma 5.2).
-* `UlmerBialgebras.Paper.thm_5_7`: under its hypotheses on a bialgebraic datum in `CAT`, `u_B` is
-  monadic, `Bialg(B)` has colimits of size at most `κ`, and `Bialg(B)` has the left Kan extensions
-  along `k` of `d` for which `d u_B` and `d u_B L₁` have them (Theorem 5.7).
-* `UlmerBialgebras.Paper.thm_5_10_1`: a colimit-preserving functor out of a locally presentable
-  category into a locally small category is a left adjoint (Theorem 5.10 (1)).
-* `UlmerBialgebras.Paper.thm_6_6_1`: under the orthogonality hypotheses on the supports,
-  `(U_B⁻¹E', U_B⁻¹M')` is the unique orthogonal factorization system on `Bialg(B)` preserved by
-  `U_B` (Theorem 6.6 (1)).
-* `UlmerBialgebras.Paper.cor_6_9`: under its hypotheses, if `M^{T₁}` is Barr-exact then so is
-  `M^{T₂}` (Corollary 6.9).
-* `UlmerBialgebras.Paper.thm_7_4`: if `A` is bi-dense, `d` has and `g` preserves right Kan
-  extensions along 1-cells of `𝒜`, and `g` is an `A`-right adjoint, then `g` is a right adjoint
-  (Theorem 7.4).
+* `UlmerBialgebras.Paper.lem_5_2`, `UlmerBialgebras.Paper.cor_5_3`,
+  `UlmerBialgebras.Paper.cor_5_3_bialg`
+* `UlmerBialgebras.Paper.thm_5_5_1`, `UlmerBialgebras.Paper.thm_5_5_2`
+* `UlmerBialgebras.Paper.lem_5_6`, `UlmerBialgebras.Paper.lem_5_6_iso`
+* `UlmerBialgebras.Paper.thm_5_7`, `UlmerBialgebras.Paper.cor_5_8`,
+  `UlmerBialgebras.Paper.cor_5_9_small`
+* `UlmerBialgebras.Paper.thm_5_10_1`, `UlmerBialgebras.Paper.thm_5_10_2`,
+  `UlmerBialgebras.Paper.thm_5_10_2_cardinal`
+* `UlmerBialgebras.Paper.thm_5_11`, `UlmerBialgebras.Paper.thm_5_11_1_cardinal`,
+  `UlmerBialgebras.Paper.thm_5_11_acc_cardinal`
 
 ## References
 
 * [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic],
-  Sections 5, 6, 7
-* [F. Ulmer, *Properties of dense and relative adjoint functors*][ulmerPropertiesDenseRelative1968]
-* [J. Adámek, *Free algebras and automata realizations in the language of categories*]
-  [Adamek1974]
-* [F. E. J. Linton, *Coequalizers in categories of algebras*][Linton1969]
-* [M. Barr, *Coequalizers and free triples*][barrCoequalizersFreeTriples1970]
-* [J. Adámek, *Colimits of algebras revisited*][adamekColimitsAlgebrasRevisited1977]
-* [S. Mac Lane, *Categories for the Working Mathematician*][MacLane1998]
-* [J. Adámek, J. Rosický, *Locally Presentable and Accessible Categories*][LPC]
-* [M. Makkai, R. Paré, *Accessible categories: The foundations of categorical model theory*]
-  [MakkaiPare1989AccessibleCategories]
-* [E. Riehl, *Categorical homotopy theory*][Riehl2014CategoricalHomotopyTheory], Lemma 11.2.3
-* [T. Wißmann, *Minimality notions via factorization systems and examples*]
-  [Wissmann2022Minimality], Proposition 3.7
-* [G. M. Kelly, *A note on relations relative to a factorization system*][Kelly1991],
-  Proposition 2.2(b)
-* [R. Street, *Fibrations in bicategories*][Street1980FibrationsBicategories], (1.9)
-* [R. Houston, *Linear Logic without Units*][houstonLinearLogicUnits2013], Proposition 2.35
-* [R. Street, *The formal theory of monads*][STREET1972149]
-* [S. Lack, R. Street, *The formal theory of monads II*][lackFormalTheoryMonads2002]
+  Section 5
 -/
 
 @[expose] public section
@@ -77,13 +51,9 @@ open CategoryTheory Limits
 
 /-! ## Section 5: free algebras, monadicity, local presentability -/
 
-section ChainColimits
-
-end ChainColimits
-
 section Sec51
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- **Lemma 5.2** ([forsman2026syntactic], §5).
 
@@ -94,17 +64,18 @@ object $x$ in $\K$.
 ```
 
 **Reading.**
-* "morphism in a $2$-category $\K$" ↦ `g : d ⟶ c` in
-  `[Bicategory.{w, v} Obj] [Bicategory.Strict Obj]`.
+* "morphism in a $2$-category $\K$" ↦ `g : d ⟶ c` in `[Bicategory.{w, v} Obj]`.
 * "monadic" ↦ `IsMonadic2 g` (Definition 5.1).
-* "right adjoint" ↦ `∃ f : c ⟶ d, Nonempty (TwoAdj f g)`.
+* "right adjoint" ↦ `∃ f : c ⟶ d, Nonempty (Bicategory.Adjunction f g)`.
 * "$g_x$ creates $g_x$-split coequalizers" ↦
   `CreatesColimit (parallelPair h₁ h₂) (postcomp x g)` for each split pair `(h₁, h₂)`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category (CHALLENGE.md, *Many
+  statements are more general than the paper's*).
 -/
 theorem lem_5_2 {c d : Obj} (g : d ⟶ c) :
-    IsMonadic2 g ↔ (∃ f : c ⟶ d, Nonempty (TwoAdj f g)) ∧
+    IsMonadic2 g ↔ (∃ f : c ⟶ d, Nonempty (Bicategory.Adjunction f g)) ∧
       ∀ (x : Obj) ⦃A B : x ⟶ d⦄ (h₁ h₂ : A ⟶ B), (postcomp x g).IsSplitPair h₁ h₂ →
         Nonempty (CreatesColimit (parallelPair h₁ h₂) (postcomp x g)) := sorry
 
@@ -128,16 +99,18 @@ coequalizers. Then $g$ is monadic.
 
 **Reading.**
 * diagram $u = v g$ ↦ `g ≫ v = u`.
-* "$g$ is a right adjoint" ↦ `∃ f : b ⟶ a, Nonempty (TwoAdj f g)`.
+* "$g$ is a right adjoint" ↦ `∃ f : b ⟶ a, Nonempty (Bicategory.Adjunction f g)`.
 * "$v_x$ is conservative" ↦ conservativity of `postcomp x v`.
 * "$u_x$ creates $u_x$-split coequalizers" ↦
   `CreatesColimit (parallelPair h₁ h₂) (postcomp x u)` for each split pair `(h₁, h₂)`.
 * "$g$ is monadic" ↦ `IsMonadic2 g`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category (CHALLENGE.md, *Many
+  statements are more general than the paper's*).
 -/
 theorem cor_5_3 {a b c : Obj} (g : a ⟶ b) (u : a ⟶ c) (v : b ⟶ c) (htri : g ≫ v = u)
-    (hg : ∃ f : b ⟶ a, Nonempty (TwoAdj f g))
+    (hg : ∃ f : b ⟶ a, Nonempty (Bicategory.Adjunction f g))
     (hv : ∀ x : Obj, (postcomp x v).ReflectsIsomorphisms)
     (hu : ∀ (x : Obj) ⦃A B : x ⟶ a⦄ (h₁ h₂ : A ⟶ B), (postcomp x u).IsSplitPair h₁ h₂ →
       Nonempty (CreatesColimit (parallelPair h₁ h₂) (postcomp x u))) :
@@ -164,19 +137,21 @@ In particular, for any bialgebraic data $\B$ and $\B'$ in $\K$ over the same obj
 * "bialgebraic data $\B$ and $\B'$ in $\K$ over the same object $c$" ↦
   `B B' : BialgDatum (Obj := Obj)` with `hc : B'.c = B.c`.
 * "right adjoint $g$ where $u_{\B'} g = u_\B$" ↦ `g : E.pt ⟶ E'.pt`,
-  `∃ f : E'.pt ⟶ E.pt, Nonempty (TwoAdj f g)`, and triangle `g ≫ B'.uB E' = B.uB E`.
+  `∃ f : E'.pt ⟶ E.pt, Nonempty (Bicategory.Adjunction f g)`, and the triangle
+  `g ≫ B'.uB E' = B.uB E` read through `hc : B'.c = B.c` (`eqToHom hc`).
 * "$g$ is monadic" ↦ `IsMonadic2 g`.
-* dual comonadicity clause: comonadic when $g$ is a left adjoint (Solution/CoMonadic.lean).
+* dual comonadicity clause: comonadic when $g$ is a left adjoint
+(`UlmerBialgebras/Proofs/Sec5/CoMonadic.lean`).
 
 **Deviations.**
 - stronger: holds in any strict 2-category without chosen inserters or equifiers (CHALLENGE.md,
   *Stronger than the paper*).
 -/
-theorem cor_5_3_bialg (B B' : BialgDatum (Obj := Obj)) (hc : B'.c = B.c)
+theorem cor_5_3_bialg [Bicategory.Strict Obj] (B B' : BialgDatum (Obj := Obj)) (hc : B'.c = B.c)
     (E : Equifier B.α B.β) (E' : Equifier B'.α B'.β) (g : E.pt ⟶ E'.pt)
-    (htri : g ≫ (B'.uB E' ≫ castHom hc) = B.uB E) :
-    ((∃ f : E'.pt ⟶ E.pt, Nonempty (TwoAdj f g)) → IsMonadic2 g) ∧
-      ((∃ h : E'.pt ⟶ E.pt, Nonempty (TwoAdj g h)) → IsComonadic2 g) := sorry
+    (htri : g ≫ (B'.uB E' ≫ eqToHom hc) = B.uB E) :
+    ((∃ f : E'.pt ⟶ E.pt, Nonempty (Bicategory.Adjunction f g)) → IsMonadic2 g) ∧
+      ((∃ h : E'.pt ⟶ E.pt, Nonempty (Bicategory.Adjunction g h)) → IsComonadic2 g) := sorry
 
 end Sec51
 
@@ -203,14 +178,14 @@ lF$ \cite{ulmerPropertiesDenseRelative1968}} Then the following assertions hold:
 * "$\kappa_\leq$-cocomplete" ↦ `HasChainColimitsUpTo κ C`.
 * "$G$ has an $F$-relative left adjoint $L$" ↦ `ra : RelLeftAdjoint F G L`.
 * "$F$ preserves $\kappa$-colimits" ↦ `PreservesColimitsOfShape κ.ord.ToType F`.
-* "$U\colon \Ins(F,G)\to \C$ is monadic" ↦ `MonadicRightAdjoint (Ins.forget F G)`.
+* "$U\colon \Ins(F,G)\to \C$ is monadic" ↦ `MonadicRightAdjoint (CategoryTheory.Inserter.proj F G)`.
 
 **Deviations.** none recorded.
 -/
 theorem thm_5_5_1 (κ : Cardinal.{w}) (hκ : Cardinal.aleph0 ≤ κ) (F G : C ⥤ D) (L : C ⥤ C)
     (ra : RelLeftAdjoint F G L) (hC : HasChainColimitsUpTo κ C) [HasFiniteCoproducts C]
     (hF : PreservesColimitsOfShape κ.ord.ToType F) :
-    Nonempty (MonadicRightAdjoint (Ins.forget F G)) := sorry
+    Nonempty (MonadicRightAdjoint (CategoryTheory.Inserter.proj F G)) := sorry
 
 /-- **Theorem 5.5 (2)** ([forsman2026syntactic], §5).
 
@@ -233,20 +208,21 @@ functor $U\colon \Eq(\alpha,\beta)\to \C$ is monadic.
 * "$G$ has an $F$-relative left adjoint $L$" ↦ `ra : RelLeftAdjoint F G L`.
 * "$F$ preserves joint epicness of colimiting cocones of $\kappa$-chains" ↦
   `PreservesJointEpiOfShape κ.ord.ToType F`.
-* "$U\colon \Eq(\alpha,\beta)\to \C$ is monadic" ↦ `MonadicRightAdjoint (Equif.forget α β)`.
+* "$U\colon \Eq(\alpha,\beta)\to \C$ is monadic" ↦
+  `MonadicRightAdjoint (CategoryTheory.Equifier.proj α β)`.
 
 **Deviations.** none recorded.
 -/
 theorem thm_5_5_2 (κ : Cardinal.{w}) (hκ : Cardinal.aleph0 ≤ κ) (F G : C ⥤ D) (L : C ⥤ C)
     (ra : RelLeftAdjoint F G L) (α β : F ⟶ G) (hC : HasChainColimitsUpTo κ C)
     [HasCoequalizers C] (hF : PreservesJointEpiOfShape κ.ord.ToType F) :
-    Nonempty (MonadicRightAdjoint (Equif.forget α β)) := sorry
+    Nonempty (MonadicRightAdjoint (CategoryTheory.Equifier.proj α β)) := sorry
 
 end Thm55
 
 section Lem56
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- **Lemma 5.6** ([forsman2026syntactic], §5).
 
@@ -274,12 +250,11 @@ left adjoint and $d\colon I\to \Ins(f,\id_c)$ has a left Kan extension along $k$
 ```
 
 **Reading.**
-* "$\K(K,c)$ has $\kappa_\leq$-colimits" ↦ `HasChainColimitsUpTo κ (X ⟶ c)`.
+* "$\K(K,c)$ has $\kappa_\leq$-colimits" ↦ `HasChainColimitsUpTo κ (X ⟶ c)` (`K` is `X`).
 * "$f_K$ preserves colimits of $\kappa$-chains" ↦
   `PreservesColimitsOfShape κ.ord.ToType (postcomp X f)`.
-* "$u_*$ has a left adjoint and $d$ has a left Kan extension along $k$" ↦
-  existence of an adjoint to `LeftExt.push k d Ins.u` and existence of initial object in
-  `LeftExt k d`.
+* "$u_*$ has a left adjoint and $d$ has a left Kan extension along $k$" ↦ existence of a left
+  adjoint to `Bicategory.LeftExtension.whiskering Ins.u` and of an initial object in `LeftExt k d`.
 
 **Deviations.** none recorded.
 -/
@@ -289,7 +264,8 @@ theorem lem_5_6 {c : Obj} (f : c ⟶ c) (Ins : Inserter f (𝟙 c)) {I X : Obj} 
     (hf : PreservesColimitsOfShape κ.ord.ToType (postcomp X f))
     (h1 : ∃ L : LeftExt k (d ≫ Ins.u), Nonempty (IsInitial L))
     (h2 : ∃ L : LeftExt k ((d ≫ Ins.u) ≫ f), Nonempty (IsInitial L)) :
-    (LeftExt.push k d Ins.u).IsRightAdjoint ∧ ∃ L : LeftExt k d, Nonempty (IsInitial L) :=
+    (Bicategory.LeftExtension.whiskering (f := k) (g := d) Ins.u).IsRightAdjoint ∧
+      ∃ L : LeftExt k d, Nonempty (IsInitial L) :=
   sorry
 
 /-- **Lemma 5.6, isomorphism clause** ([forsman2026syntactic], §5).
@@ -318,9 +294,9 @@ preserving those connected colimits that exist in $\K(K,c)$ and are preserved by
 ```
 
 **Reading.**
-* $\LE(d, k) \cong \Ins(H, \id)$ over $\LE(ud, k)$ ↦ equivalence
-  functor `F : LeftExt k d ⥤ Endofunctor.Algebra ...` compatible with the forgetful functors
-  `F ⋙ Endofunctor.Algebra.forget _ = LeftExt.push k d Ins.u`.
+* $\LE(d, k) \cong \Ins(H, \id)$ over $\LE(ud, k)$ ↦ a bijective-on-objects, fully faithful
+  `F : LeftExt k d ⥤ Endofunctor.Algebra ...` (an isomorphism of categories) with
+  `F ⋙ Endofunctor.Algebra.forget _ = Bicategory.LeftExtension.whiskering Ins.u`.
 * preservation of connected colimits ↦ `PreservesColimit (W ⋙ LeftExt.forget k _) (postcomp X f)`.
 
 **Deviations.** none recorded.
@@ -331,7 +307,8 @@ theorem lem_5_6_iso {c : Obj} (f : c ⟶ c) (Ins : Inserter f (𝟙 c)) {I X : O
     (e₂ : LeftExt k ((d ≫ Ins.u) ≫ f)) (he₂ : IsInitial e₂) :
     (∃ F : LeftExt k d ⥤ Endofunctor.Algebra (LeftExt.pushoutStep k (Ins.phiAtId d) e₁ he₂),
       Function.Bijective F.obj ∧ F.Full ∧ F.Faithful ∧
-        F ⋙ Endofunctor.Algebra.forget _ = LeftExt.push k d Ins.u) ∧
+        F ⋙ Endofunctor.Algebra.forget _ =
+          Bicategory.LeftExtension.whiskering (f := k) (g := d) Ins.u) ∧
     ∀ {J : Type u'} [Category.{v'} J] [IsConnected J] (W : J ⥤ LeftExt k (d ≫ Ins.u)),
       HasColimit (W ⋙ LeftExt.forget k (d ≫ Ins.u)) →
         PreservesColimit (W ⋙ LeftExt.forget k (d ≫ Ins.u)) (postcomp X f) →
@@ -373,7 +350,7 @@ exists.
   `CAT`'s, as in `cor_5_8`.
 
 **Deviations.**
-- different (size): in `Cat.{w, max u w}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{w, max u w}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem thm_5_7 (κ : Cardinal.{w}) (hκ : Cardinal.aleph0 ≤ κ)
     (B : BialgDatum (Obj := Cat.{w, max u w})) (E : Equifier B.α B.β)
@@ -410,12 +387,12 @@ $k$ for every function arity term $t_1$.
 **Reading.**
 * categorical model ↦ `M : Model Sg Cat.{v, u}`.
 * algebraic theory ↦ `T : Theory sg`, `T.IsAlgebraic`.
-* size bounds compared after `Cardinal.lift`: `Cardinal.lift.{u} κ`, `Cardinal.lift.{u} lam`.
+* "at most $\lambda$-many symbols" ↦ `hsize`: at most `lam` symbols of each kind (lifted).
 * "forgetful functor $M^T \to M_0$ is monadic" ↦
   `Nonempty (MonadicRightAdjoint (M.thyForget sg T))`.
 
 **Deviations.**
-- different (size): in `Cat.{v, u}`, its instances as arguments (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, u}`, its instances as arguments (CHALLENGE.md, *Size migration*).
 -/
 theorem cor_5_8 (κ lam : Cardinal.{v}) (hκ : Cardinal.aleph0 ≤ κ) (hlam : Cardinal.aleph0 ≤ lam)
     {Sg : TwoSig.{t₁, t₂, t₃}} (sg : OneSig.{t₁, t₂, t₃, s₁, s₂} Sg)
@@ -444,7 +421,8 @@ theorem cor_5_8 (κ lam : Cardinal.{v}) (hκ : Cardinal.aleph0 ≤ κ) (hlam : C
 /-- **Corollary 5.9, small shapes** ([forsman2026syntactic]): the companion of Corollary 5.9
 (`UniversalAlgebra.modelCat_monadic`, `UniversalAlgebra.modelCat_strictlyCreates`) for countable
 sifted shapes of any size that are small with respect to `C`, stated for an algebraic
-single-sorted `Σ_Cart`-theory.
+single-sorted `Σ_Cart`-theory. This statement gives only the creation clause; monadicity is
+`UniversalAlgebra.modelCat_monadic`.
 
 ```latex
 the forgetful functor $U\colon \C^T\to \C$ is monadic and $U$ strictly creates countable sifted
@@ -452,18 +430,18 @@ colimits.
 ```
 
 **Reading.**
-* "countable sifted colimits" ↦ any sifted `J : Type w` with `[Category.{w} J]`, `u`-small and
+* "countable sifted colimits" ↦ any sifted `J : Type w` with `[Category.{w₁} J]`, `u`-small and
   locally `v`-small (`[Small.{u} J]`, `[LocallySmall.{v} J]`), with countably many objects, so
   that the shape need not be a 1-cell of `Cat.{v, u}`.
 * "creates" ↦ Mathlib's `CreatesColimitsOfShape` for `J` and the forgetful functor (creation up to
   isomorphism, as a `Nonempty`); the strict form is `UniversalAlgebra.modelCat_strictlyCreates`.
 
 **Deviations.**
-- different (size): any `[Category.{v} C]`, `Cat.{v, u}` instances (CHALLENGE.md, *Size migration*).
+- size: any `[Category.{v} C]`, `Cat.{v, u}` instances (CHALLENGE.md, *Size migration*).
 - different: stated for an algebraic single-sorted `Σ_Cart`-theory `T : Theory sg` with
-  `Cardinal.mk sg.Srt = 1` and `Cardinal.mk sg.Fn ≤ Cardinal.aleph0`, not for an `MSLanguage`
-  theory.
-- different: creation in Mathlib's sense, up to isomorphism (chosen by the author).
+  `Cardinal.mk sg.Srt = 1` and `Cardinal.mk sg.Fn ≤ Cardinal.aleph0`, not for a theory over a
+  many-sorted algebraic language (`MSLanguage`), as in `UniversalAlgebra.modelCat_monadic`.
+- different: creation in Mathlib's sense, up to isomorphism (a choice of the formalization).
 -/
 theorem cor_5_9_small {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
     [MonoidalClosed C] (hcol : HasColimitsOfSizeLE Cardinal.aleph0.{v} C)
@@ -473,7 +451,7 @@ theorem cor_5_9_small {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C
     [HasChosenEquifiers Cat.{v, u}]
     (hsingle : Cardinal.mk sg.Srt = 1)
     (hsize : Cardinal.mk sg.Fn ≤ Cardinal.aleph0)
-    (halg : T.IsAlgebraic) (J : Type w) [Category.{w} J] [Small.{u} J] [LocallySmall.{v} J]
+    (halg : T.IsAlgebraic) (J : Type w) [Category.{w₁} J] [Small.{u} J] [LocallySmall.{v} J]
     [IsSifted J] (hJ : Cardinal.mk J ≤ Cardinal.aleph0) :
     Nonempty (CreatesColimitsOfShape J ((Cart.cartModel C).thyForget sg T).toFunctor) := sorry
 
@@ -493,13 +471,13 @@ Let $F\colon \C\to \D$ be a functor with $\C$ locally presentable. Then the foll
 
 **Reading.**
 * "$\C$ locally presentable" ↦ `IsLocallyPresentable C`.
-* "$F$ preserves colimits and $\D$ is locally small" ↦ `PreservesColimitsOfSize.{w, w} F` with
-  `D : Type u'` and `[Category.{v'} D]` (locally small).
+* "$F$ preserves colimits and $\D$ is locally small" ↦ `PreservesColimitsOfSize.{w, w} F` and
+  `[LocallySmall.{w} D]`; `C` has its homs in any `v`.
 * "$F$ is a left adjoint" ↦ `F.IsLeftAdjoint`.
 
 **Deviations.** none recorded.
 -/
-theorem thm_5_10_1 {C : Type u} [Category.{w} C] {D : Type u'} [Category.{v'} D]
+theorem thm_5_10_1 {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     [IsLocallyPresentable.{w} C] [LocallySmall.{w} D] (F : C ⥤ D)
     [PreservesColimitsOfSize.{w, w} F] : F.IsLeftAdjoint := sorry
 
@@ -514,7 +492,8 @@ Let $F\colon \C\to \D$ be a functor with $\C$ locally presentable. Then the foll
 ```
 
 **Reading.**
-* "$\C$ locally presentable" ↦ `IsLocallyPresentable C`.
+* "$\C$ locally presentable" ↦ `IsLocallyPresentable C`, with `C : Type u`, `[Category.{v} C]`
+  and `D : Type u'`, `[Category.{v'} D]` (hom universes independent of the size `w`).
 * "$F$ is continuous and accessible" ↦ `PreservesLimitsOfSize.{w, w} F` and
   `Functor.IsAccessible.{w} F`.
 * "accessible" (in the paper's sense: between accessible categories) ↦
@@ -524,7 +503,7 @@ Let $F\colon \C\to \D$ be a functor with $\C$ locally presentable. Then the foll
 
 **Deviations.** none recorded.
 -/
-theorem thm_5_10_2 {C : Type u} [Category.{w} C] {D : Type u'} [Category.{w} D]
+theorem thm_5_10_2 {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     [IsLocallyPresentable.{w} C] [IsAccessibleCategory.{w} D] (F : C ⥤ D)
     [PreservesLimitsOfSize.{w, w} F] [Functor.IsAccessible.{w} F] : F.IsRightAdjoint := sorry
 
@@ -548,7 +527,7 @@ following hold:
 * "$\C$ locally presentable and $F,F',G,G'$ accessible" ↦
   `IsLocallyPresentable (B.c : Type u)` and accessibility instances on functors.
 * "accessible" (in the paper's sense: between accessible categories) ↦ `Functor.IsAccessible.{w}`
-  on `F, G, F', G'` plus `IsAccessibleCategory.{w}` on `B.x` and `B.y` (`B.c` is locally
+  on `B.f, B.g, B.f', B.g'` plus `IsAccessibleCategory.{w}` on `B.x` and `B.y` (`B.c` is locally
   presentable); Mathlib's predicate does not include the latter.
 * "$U_\B$ is accessible" ↦ `IsAccessibleCategory.{w} (E.pt : Type u)` and
   `Functor.IsAccessible.{w}` for `B.uB E`, the first conjunct.
@@ -592,7 +571,7 @@ Let $F\colon \C\to \D$ be a functor with $\C$ locally presentable. Then the foll
 ```
 
 **Reading.**
-* "$\C$ locally presentable" ↦ `IsCardinalLocallyPresentable C κ`.
+* "$\C$ locally presentable" ↦ `IsCardinalLocallyPresentable C κ` (hom universes `v`, `v'` free).
 * "$\D$ accessible" ↦ `IsCardinalAccessibleCategory D κ'`.
 * "$F$ continuous and accessible" ↦ `PreservesLimitsOfSize.{w, w} F` and
   `F.IsCardinalAccessible κ''`.
@@ -603,7 +582,7 @@ Let $F\colon \C\to \D$ be a functor with $\C$ locally presentable. Then the foll
 - stronger: left adjoint preserves $\kappa''$-presentable objects at the accessibility rank of $F$
   (CHALLENGE.md, *Refinements checked next to the paper's statements*).
 -/
-theorem thm_5_10_2_cardinal {C : Type u} [Category.{w} C] {D : Type u'} [Category.{w} D]
+theorem thm_5_10_2_cardinal {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     (κ κ' κ'' : Cardinal.{w}) [Fact κ.IsRegular] [Fact κ'.IsRegular] [Fact κ''.IsRegular]
     [IsCardinalLocallyPresentable C κ] [IsCardinalAccessibleCategory D κ'] (F : C ⥤ D)
     [PreservesLimitsOfSize.{w, w} F] [F.IsCardinalAccessible κ''] :
@@ -623,22 +602,21 @@ is locally presentable and the forgetful functor $U_\B\colon \BialgB\to \C$ is m
 ```
 
 **Reading.**
-* $\kappa$-locally presentable category ↦ `IsCardinalLocallyPresentable (B.c : Type (w + 1)) κ`.
-* $\kappa$-accessible functors ↦ `Functor.IsCardinalAccessible` on component functors.
+* $\kappa$-locally presentable category ↦ `IsCardinalLocallyPresentable (B.c : Type u) κ`.
+* $\kappa$-accessible functors ↦ `Functor.IsCardinalAccessible κ` on `B.f` and `B.f'`.
 * "accessible" (in the paper's sense: between accessible categories) ↦ `Functor.IsAccessible.{w}`
-  on `G, G'` plus `IsAccessibleCategory.{w}` on `B.x` and `B.y` (`B.c` is locally presentable);
+  on `B.g, B.g'` plus `IsAccessibleCategory.{w}` on `B.x` and `B.y` (`B.c` is locally presentable);
   Mathlib's predicate does not include the latter.
-* conclusion ↦ $\kappa$-locally presentable $\BialgB$, monadic $U_\B$,
-  and $\kappa$-accessible $U_\B$.
+* conclusion ↦ $\kappa$-locally presentable $\BialgB$, monadic and $\kappa$-accessible $U_\B$.
 
 **Deviations.**
 - stronger: stated at one fixed regular cardinal $\kappa$ (CHALLENGE.md, *Refinements checked next
   to the paper's statements*).
 -/
 theorem thm_5_11_1_cardinal (κ : Cardinal.{w}) [Fact κ.IsRegular]
-    (B : BialgDatum (Obj := Cat.{w, w + 1})) (E : Equifier B.α B.β)
-    [IsCardinalLocallyPresentable (B.c : Type (w + 1)) κ]
-    [IsAccessibleCategory.{w} (B.x : Type (w + 1))] [IsAccessibleCategory.{w} (B.y : Type (w + 1))]
+    (B : BialgDatum (Obj := Cat.{w, u})) (E : Equifier B.α B.β)
+    [IsCardinalLocallyPresentable (B.c : Type u) κ]
+    [IsAccessibleCategory.{w} (B.x : Type u)] [IsAccessibleCategory.{w} (B.y : Type u)]
     [(B.f).toFunctor.IsCardinalAccessible κ]
     [Functor.IsAccessible.{w} (B.g).toFunctor]
     [(B.f').toFunctor.IsCardinalAccessible κ]
@@ -646,7 +624,7 @@ theorem thm_5_11_1_cardinal (κ : Cardinal.{w}) [Fact κ.IsRegular]
     [PreservesLimitsOfSize.{w, w} (B.g).toFunctor]
     (hg' : ∀ (J : Type w) [SmallCategory J],
       PreservesJointMonoOfShape J (B.g').toFunctor) :
-    IsCardinalLocallyPresentable (E.pt : Type (w + 1)) κ ∧
+    IsCardinalLocallyPresentable (E.pt : Type u) κ ∧
       Nonempty (MonadicRightAdjoint (B.uB E).toFunctor) ∧
       (B.uB E).toFunctor.IsCardinalAccessible κ := sorry
 
@@ -659,15 +637,18 @@ following hold:
 ```
 
 **Reading.**
+* "$\C$ locally presentable" ↦ only `IsCardinalAccessibleCategory.{v} (B.c : Type u) κ`.
+* also assumed: `B.f`, `B.f'` are `Functor.PreservesCardinalPresentable κ`; all four are
+  `κ`-accessible.
 * two sharply-less-than steps ↦ `h₁ : κ.SharplyLT κ'`, `h₂ : κ'.SharplyLT κ''`.
 * accessibility of $\BialgB$ and $U_\B$ at rank $\kappa''$ ↦
-  `IsCardinalAccessibleCategory.{v} (E.pt : Type u) κ''` and
-  `Functor.IsCardinalAccessible` on the forgetful functor.
+  `IsCardinalAccessibleCategory.{v} (E.pt : Type u) κ''` and `Functor.IsCardinalAccessible` on the
+  forgetful functor.
 
 **Deviations.**
-- stronger: accessibility clause with explicit cardinals
-  $\kappa \triangleleft \kappa' \triangleleft \kappa''$
-  (CHALLENGE.md, *Refinements checked next to the paper's statements*).
+- different: accessibility at cardinals $\kappa \triangleleft \kappa' \triangleleft \kappa''$,
+  assuming less (`C` only $\kappa$-accessible) and more (`F`, `F'` preserve $\kappa$-presentable
+  objects) (CHALLENGE.md, *Refinements checked next to the paper's statements*).
 -/
 theorem thm_5_11_acc_cardinal (B : BialgDatum (Obj := Cat.{v, u}))
     (E : Equifier B.α B.β) {κ κ' κ'' : Cardinal.{v}} [Fact κ.IsRegular] [Fact κ'.IsRegular]

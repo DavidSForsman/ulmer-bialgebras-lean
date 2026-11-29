@@ -14,7 +14,6 @@ equalizer presentations used by the opposite-category translations in
 
 ## Main results
 
-* `UlmerBialgebras.RegMonoWide.regMono`: the class of regular monomorphisms, as a morphism property.
 * `UlmerBialgebras.RegMonoWide.PreservesWidePullbacksIn`: `G` preserves `K`-wide pullbacks of
   families of morphisms in a given class.
 * `UlmerBialgebras.RegMonoWide.RegularMonosAreCoreflexiveEqualizers`: every regular monomorphism is
@@ -39,10 +38,6 @@ variable {K : Type w}
 section Defs
 
 variable {X : Type u₁} [Category.{v₁} X] {Y : Type u₂} [Category.{v₂} Y]
-
-/-- The class of regular monomorphisms of a category, as a morphism property. -/
-def regMono (X : Type u₁) [Category.{v₁} X] : MorphismProperty X :=
-  fun _ _ f => IsRegularMono f
 
 /-- A `K`-wide cospan all of whose legs satisfy `M`. -/
 def IsWideCospanIn (M : MorphismProperty X) (Dg : WidePullbackShape K ⥤ X) : Prop :=

@@ -45,6 +45,8 @@ connection.
 
 @[expose] public section
 
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
+
 universe v u
 
 open CategoryTheory MonoidalCategory Limits MonObj
@@ -99,23 +101,14 @@ lemma isMonHom_monObjOfMono {n m : C} [MonObj m] (i : n ⟶ m) [Mono i]
 
 end MonObjOfMono
 
-/-- A monoid object, viewed as a module over itself. -/
-@[implicit_reducible]
-noncomputable def selfMod (m : C) [MonObj m] : CategoryTheory.Mod C m :=
-  letI := ModObj.regular m; ⟨m⟩
-
-/-- The underlying object of `selfMod m` is `m`. -/
+/-- The underlying object of the regular module is the monoid. -/
 @[simp]
-lemma selfMod_X (m : C) [MonObj m] : (selfMod m).X = m := rfl
+lemma regularModule_X (m : C) [MonObj m] : (Mod.regular m).X = m := rfl
 
-/-- `selfMod m` is Mathlib's `CategoryTheory.Mod.regular m`. It is kept as its own definition
-because the proofs here need `(selfMod m).X` to reduce to `m` at instance transparency, which
-Mathlib's `Mod.regular` (a plain `def`) does not. -/
-lemma selfMod_eq_regular (m : C) [MonObj m] : selfMod m = CategoryTheory.Mod.regular m := rfl
-
-/-- The action of `m` on `selfMod m` is the multiplication `μ[m]`. -/
+/-- The regular module acts by the monoid multiplication. -/
 @[simp]
-lemma selfMod_smul (m : C) [MonObj m] : γ[m, (selfMod m).X] = μ[m] := rfl
+lemma regularModule_smul (m : C) [MonObj m] :
+    γ[m, (Mod.regular m).X] = μ[m] := rfl
 
 /-- A **submonoid** of a monoid object `m`: a monoid object `N` together with a monomorphism
 `N.X ⟶ m` which is a morphism of monoid objects. -/
@@ -135,7 +128,7 @@ structure QuotMod (m : C) [MonObj m] where
   /-- the underlying `m`-module -/
   V : CategoryTheory.Mod C m
   /-- the quotient map -/
-  p : selfMod m ⟶ V
+  p : Mod.regular m ⟶ V
   [epi_p : Epi p]
 
 attribute [instance] QuotMod.epi_p
@@ -166,12 +159,12 @@ namespace SubMon
 variable (hunit : IsTerminal (𝟙_ C)) (s : SubMon m)
 
 /-- The adjoint transpose `m ⊗ n ⟶ m` of the inclusion `n ⟶ m`. -/
-noncomputable def mulTranspose : (freeMod m).obj s.N.X ⟶ selfMod m :=
-  ((freeModAdj m).homEquiv s.N.X (selfMod m)).symm s.i
+noncomputable def mulTranspose : (freeMod m).obj s.N.X ⟶ Mod.regular m :=
+  ((freeModAdj m).homEquiv s.N.X (Mod.regular m)).symm s.i
 
 /-- The adjoint transpose `m ⊗ n ⟶ m` of the trivial map `n ⟶ 𝟙_ C ⟶ m`. -/
-noncomputable def oneTranspose : (freeMod m).obj s.N.X ⟶ selfMod m :=
-  ((freeModAdj m).homEquiv s.N.X (selfMod m)).symm (hunit.from s.N.X ≫ η[m])
+noncomputable def oneTranspose : (freeMod m).obj s.N.X ⟶ Mod.regular m :=
+  ((freeModAdj m).homEquiv s.N.X (Mod.regular m)).symm (hunit.from s.N.X ≫ η[m])
 
 /-- The underlying morphism of `mulTranspose s` is `m ⊗ n ⟶ m`, `(x, a) ↦ x · i a`. -/
 @[simp]
@@ -186,7 +179,7 @@ lemma oneTranspose_hom :
   freeModAdj_homEquiv_symm_hom _ _
 
 /-- The common section of the two transposes, given by the unit of `n`. -/
-noncomputable def commonSection : selfMod m ⟶ (freeMod m).obj s.N.X where
+noncomputable def commonSection : Mod.regular m ⟶ (freeMod m).obj s.N.X where
   hom := (ρ_ m).inv ≫ m ◁ η[s.N.X]
   isModHom := ⟨by
     change μ[m] ≫ (ρ_ m).inv ≫ m ◁ η[s.N.X] =

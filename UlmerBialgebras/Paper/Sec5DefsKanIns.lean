@@ -10,10 +10,12 @@ open scoped CategoryTheory.Bicategory
 /-!
 # The pushout endofunctor of Lemma 5.6
 
-Let `f : c ⟶ c` be a 1-cell of a 2-category and `N` an inserter of `f` and `𝟙 c`, with
-universal 2-cell `φ : f u ⟹ u`. For a span `X ←k— I —d→ N.pt`, write `A = u d`. Lemma 5.6
-considers, for left Kan extensions `e₁ = (l₁, η₁)` of `A` and `e₂ = (l₂, η₂)` of `f A` along
-`k`, the endofunctor `H = (l₁, η₁) +_{l₂} f_*(-)` of `LE(A, k)`.
+Let `f : c ⟶ c` be a 1-cell of a 2-category and `N` an inserter of `f` and `𝟙 c`, with universal
+2-cell `φ : f u ⟹ u`. For a span `X ←k— I —d→ N.pt`, write `A = u d`. Lemma 5.6 considers, for left
+Kan extensions `e₁ = (l₁, η₁)` of `A` and `e₂ = (l₂, η₂)` of `f A` along `k`, the endofunctor
+`H = (l₁, η₁) +_{l₂} f_*(-)` of `LE(A, k)` (composition written applicatively: `u d` is `d ≫ u`).
+`LE(A, k)` is the category `LeftExt k A` of left extensions of `A` along `k`, and `f_*` is
+`Bicategory.LeftExtension.whiskering f`.
 
 ## Main definitions
 
@@ -41,13 +43,14 @@ namespace UlmerBialgebras
 
 open CategoryTheory Limits
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- For an inserter `N` of `f : c ⟶ c` and `𝟙 c`, the universal 2-cell at a 1-cell
-`m : x ⟶ N.pt`, `φ m : f u m ⟹ u m`: the 2-cell `N.phiAt m` with `𝟙 c` composed away. -/
-def Inserter.phiAtId {c : Obj} {f : c ⟶ c} (N : Inserter f (𝟙 c)) {x : Obj}
-    (m : x ⟶ N.pt) : (m ≫ N.u) ≫ f ⟶ m ≫ N.u :=
-  N.phiAt m ≫ eqToHom (Category.comp_id _)
+`m : x ⟶ N.pt`, `φ m : f u m ⟹ u m`: the 2-cell `N.phiAt m` with `𝟙 c` composed away by the right
+unitor. -/
+def Inserter.phiAtId {c : Obj} {f : c ⟶ c} (N : Inserter f (𝟙 c))
+    {x : Obj} (m : x ⟶ N.pt) : (m ≫ N.u) ≫ f ⟶ m ≫ N.u :=
+  N.phiAt m ≫ (ρ_ (m ≫ N.u)).hom
 
 /-- Pulling a left extension back along a 2-cell `ψ : e' ⟹ e`: the functor
 `LE(e, k) ⥤ LE(e', k)`, `(l, η) ↦ (l, η • ψ)`. -/
@@ -67,13 +70,14 @@ noncomputable def LeftExt.pushoutStep {I X c : Obj} (k : I ⟶ X) {f : c ⟶ c} 
     (ψ : A ≫ f ⟶ A) (e₁ : LeftExt k A) {e₂ : LeftExt k (A ≫ f)} (he₂ : IsInitial e₂)
     [HasPushouts (X ⟶ c)] : LeftExt k A ⥤ LeftExt k A where
   obj x := LeftExt.mk (pushout (LeftExt.homCell (he₂.to ((LeftExt.pull k ψ).obj e₁)))
-      (LeftExt.homCell (he₂.to ((LeftExt.push k A f).obj x))))
+      (LeftExt.homCell (he₂.to (x.whisker f))))
     (e₁.unit ≫ k ◁ pushout.inl _ _)
   map {x x'} g := LeftExt.homMk (pushout.desc (pushout.inl _ _)
       ((LeftExt.homCell (L := x) (L' := x') g ▷ f) ≫ pushout.inr _ _)
       (pushout_condition_of_comp _ _ _ _ (congrArg LeftExt.homCell
-        (he₂.hom_ext (he₂.to ((LeftExt.push k A f).obj x) ≫ (LeftExt.push k A f).map g)
-          (he₂.to ((LeftExt.push k A f).obj x'))))))
+        (he₂.hom_ext
+          (he₂.to (x.whisker f) ≫ (Bicategory.LeftExtension.whiskering f).map g)
+          (he₂.to (x'.whisker f))))))
     ((Category.assoc _ _ _).trans (congrArg (e₁.unit ≫ ·)
       ((Bicategory.whiskerLeft_comp k _ _).symm.trans (congrArg (k ◁ ·) (pushout.inl_desc _ _ _)))))
   map_id x := LeftExt.hom_ext

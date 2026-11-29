@@ -47,8 +47,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
-  v, w} Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u, v, w} Obj]
 variable {Sg : TwoSig}
 
 namespace LaxData
@@ -58,6 +57,23 @@ namespace LaxData
 /-! ## Composition -/
 
 variable {M N Pm : PreModel Sg Obj}
+
+/-- The composite of two lax morphisms of Σ-models (Proposition 3.11). In a strict bicategory its
+structure 2-cells are `comp_str`. -/
+def comp (F : LaxData M N) (G : LaxData N Pm) : LaxData M Pm where
+  cell c := F.cell c ≫ G.cell c
+  str B :=
+    ((Pm.P B).liftMapIso (fun i => α_ ((M.P B).π i) (F.cell (Sg.art B i))
+      (G.cell (Sg.art B i)))).inv ▷ Pm.fn B ≫
+    G.strAt B (fun i => (M.P B).π i ≫ F.cell (Sg.art B i)) ≫
+    (F.str B ▷ G.cell (Sg.fcod B)) ≫
+    (α_ (M.fn B) (F.cell (Sg.fcod B)) (G.cell (Sg.fcod B))).hom
+
+/-- The 1-cell of the composite `F.comp G` at `c` is `F.cell c ≫ G.cell c`. -/
+@[simp] lemma comp_cell (F : LaxData M N) (G : LaxData N Pm) (c : Sg.Cat) :
+    (F.comp G).cell c = F.cell c ≫ G.cell c := rfl
+
+variable [Bicategory.Strict Obj]
 
 /-- Reassociates the composite 1-cell projections in `LaxData.comp`. -/
 lemma comp_prod_lift_eq (F : LaxData M N) (G : LaxData N Pm) (B : Sg.Fun) :
@@ -69,19 +85,6 @@ lemma comp_prod_lift_eq (F : LaxData M N) (G : LaxData N Pm) (B : Sg.Fun) :
     (fun i => ((M.P B).π i ≫ F.cell (Sg.art B i)) ≫ G.cell (Sg.art B i)) from
     funext fun i => (Category.assoc _ _ _).symm]
 
-/-- The composite of two lax morphisms of Σ-models (Proposition 3.11). -/
-def comp (F : LaxData M N) (G : LaxData N Pm) : LaxData M Pm where
-  cell c := F.cell c ≫ G.cell c
-  str B :=
-    eqToHom (comp_prod_lift_eq F G B) ≫
-    G.strAt B (fun i => (M.P B).π i ≫ F.cell (Sg.art B i)) ≫
-    (F.str B ▷ G.cell (Sg.fcod B)) ≫
-    eqToHom (Category.assoc (M.fn B) (F.cell (Sg.fcod B)) (G.cell (Sg.fcod B)))
-/-- The 1-cell of the composite `F.comp G` at `c` is `F.cell c ≫ G.cell c`. -/
-@[simp] lemma comp_cell (F : LaxData M N) (G : LaxData N Pm) (c : Sg.Cat) :
-    (F.comp G).cell c = F.cell c ≫ G.cell c := rfl
-
-
 /-- Unfolding of the structure 2-cell of `F.comp G` at `B`: `G.strAt` then `F.str B ▷ G.cell`,
 up to `eqToHom`s. -/
 lemma comp_str (F : LaxData M N) (G : LaxData N Pm) (B : Sg.Fun) :
@@ -92,13 +95,18 @@ lemma comp_str (F : LaxData M N) (G : LaxData N Pm) (B : Sg.Fun) :
           funext fun i => (Category.assoc _ _ _).symm]) ≫
       G.strAt B (fun i => (M.P B).π i ≫ F.cell (Sg.art B i)) ≫
       (F.str B ▷ G.cell (Sg.fcod B)) ≫
-      eqToHom (by simp only [comp_cell, Category.assoc]) := rfl
+      eqToHom (by simp only [comp_cell, Category.assoc]) := by
+  simp [comp, Bicategory.Strict.associator_eqToIso, Product.liftMapIso_eqToIso,
+    Bicategory.eqToHom_whiskerRight]
 
 /-- The structure 2-cells of a composite of lax morphisms are invertible when those of both
 factors are. -/
 instance comp_str_isIso (F : LaxData M N) (G : LaxData N Pm) (B : Sg.Fun)
-    [IsIso (F.str B)] [IsIso (G.str B)] : IsIso ((F.comp G).str B) := by
-  rw [comp_str]; infer_instance
+    [IsIso (F.str B)] [IsIso (G.str B)] : IsIso ((F.comp G).str B) :=
+  inferInstanceAs (IsIso (((Pm.P B).liftMapIso (fun i => α_ ((M.P B).π i) (F.cell (Sg.art B i))
+      (G.cell (Sg.art B i)))).inv ▷ Pm.fn B ≫
+    G.strAt B (fun i => (M.P B).π i ≫ F.cell (Sg.art B i)) ≫
+    (F.str B ▷ G.cell (Sg.fcod B)) ≫ (α_ (M.fn B) (F.cell (Sg.fcod B)) (G.cell (Sg.fcod B))).hom))
 
 /-- The structure 2-cell of a composite, at an arbitrary family of arguments. -/
 lemma comp_strAt (F : LaxData M N) (G : LaxData N Pm) (B : Sg.Fun) {x : Obj}
@@ -111,13 +119,14 @@ lemma comp_strAt (F : LaxData M N) (G : LaxData N Pm) (B : Sg.Fun) {x : Obj}
         G.strAt B (fun i => g i ≫ F.cell (Sg.art B i)) ≫
         (F.strAt B g ▷ G.cell (Sg.fcod B)) ≫
         eqToHom (by simp only [comp_cell, Category.assoc]) := by
-  rw [strAt, comp_str]
+  rw [strAt_eq_eqToHom, comp_str]
   simp only [Bicategory.whiskerLeft_comp, Bicategory.whiskerLeft_eqToHom, Category.assoc]
   rw [G.strAt_precomp B (fun i => (M.P B).π i ≫ F.cell (Sg.art B i)) ((M.P B).lift g),
     G.strAt_congr B (g := fun i => g i ≫ F.cell (Sg.art B i))
       (fun i => by rw [← Category.assoc, (M.P B).lift_π]),
     Bicategory.Strict.whisker_assoc]
-  simp only [strAt, Bicategory.comp_whiskerRight, Bicategory.eqToHom_whiskerRight, Category.assoc]
+  simp only [strAt_eq_eqToHom, Bicategory.comp_whiskerRight, Bicategory.eqToHom_whiskerRight,
+    Category.assoc]
   simp only [eqToHom_trans_assoc, eqToHom_trans]
 
 /-- **Proposition 3.11**: the comparison 2-cells of a composite factor through the comparison
@@ -147,6 +156,8 @@ lemma eta_comp (F : LaxData M N) (G : LaxData N Pm) {V : Type uᵥ} {vty : V →
 end LaxData
 
 namespace LaxMor
+
+variable [Bicategory.Strict Obj]
 
 variable {M N Pm : Model Sg Obj}
 

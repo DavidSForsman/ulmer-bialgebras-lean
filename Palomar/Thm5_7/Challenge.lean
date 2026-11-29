@@ -1,7 +1,7 @@
 module
 
--- The Mathlib modules whose declarations this file uses, without those that another import
--- already brings.
+-- The Mathlib modules that this file uses. A module that another import already brings in
+-- is left out.
 public import Mathlib.CategoryTheory.Functor.KanExtension.Basic
 public import Mathlib.CategoryTheory.Monad.Adjunction
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
@@ -10,8 +10,8 @@ public import Mathlib.SetTheory.Ordinal.Basic
 /-!
 # A Syntactic Approach to Ulmer's Bialgebras: Theorem 5.7
 
-This file states results of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*,
-the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
+This file states results from D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*.
+The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
 
 ## What this file checks
 
@@ -19,37 +19,38 @@ the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
 
 ## How to read it
 
-* The definitions come first, in the order in which Lean needs them, grouped by topic:
-  each section heading says what the section defines. The statements come last, under
-  the heading *The statements*.
-* Each statement is proved by `sorry`. This is the format of a challenge: the
-  matching solution file proves the same statements, and Lean's Comparator checks
-  that it proves exactly these, with the axioms `propext`, `Quot.sound` and
-  `Classical.choice` only.
-* The docstring of each statement quotes the paper's statement, says how its notions are
-  read in Lean (*Reading*), and lists the differences from the paper (*Deviations*).
-* The other lemmas are stated with `sorry`: they are the properties that the definitions
-  need (the proof fields of a structure, the casts along `eqToHom`). They are not claims of
-  this file on their own: the solution file proves them, as part of the definitions.
-* Every notion used here and not defined here is Mathlib's.
+* The definitions come first, in the order that Lean needs them. They are grouped by
+  topic, and each section heading names the topic. The statements come last, under the
+  heading *The statements*.
+* Each statement is proved by `sorry`, because this file is a challenge. The matching
+  solution file proves the same statements. Lean's Comparator checks that it proves
+  exactly these statements, using only the axioms `propext`, `Quot.sound` and
+  `Classical.choice`.
+* The docstring of each statement states or quotes the paper's result. Its *Reading*
+  part, when present, says how the paper's notions are expressed in Lean, and its
+  *Deviations* part, when present, lists where the Lean statement differs from the paper.
+* A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
+  `references.bib` at the root of this repository.
+* Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
 
-* Composition is diagrammatic: `f ≫ g` is g ∘ f and `F ⋙ G` is G ∘ F.
+* Composition is written in diagram order: `f ≫ g` is g ∘ f, and `F ⋙ G` is G ∘ F.
 * `k ◁ η` and `η ▷ k` are the whiskerings of a 2-cell `η` by a 1-cell `k`, on the left and on the
   right.
-* `Nonempty (IsInitial L)`, `Nonempty (RegularEpi f)`, `Nonempty (MonadicRightAdjoint U)` and the
-  like turn `Type`-valued Mathlib classes into propositions; they do not weaken the claim.
+* Some Mathlib classes hold data (they are `Type`-valued). `Nonempty (IsInitial L)`, `Nonempty
+  (RegularEpi f)`, `Nonempty (MonadicRightAdjoint U)` and similar forms turn them into propositions.
+  This does not weaken the claim.
 * In `Cat`, `.toFunctor` views a 1-cell as a functor, and `.toCatHom` a functor as a 1-cell.
-* `(C : Type u)` for an object `C` of `Cat` is its type of objects, with the category structure that
-  `C` carries.
-* `κ.ord.ToType` is the initial ordinal of the cardinal `κ`, as a well-ordered type; a `κ`-chain is
-  a functor out of it.
+* For an object `C` of `Cat`, `(C : Type u)` is its type of objects, with the category structure
+  that `C` carries.
+* `κ.ord.ToType` is the initial ordinal of the cardinal `κ`, seen as a well-ordered type. A
+  `κ`-chain is a functor out of it.
 * Universes: `Bicategory.{w, v}` on `Type u` has objects in `u`, 1-cells in `v` and 2-cells in `w`;
   `Cat.{v, u}` has objects in `u` and morphisms in `v`; `[Category.{v} C]` on `C : Type u` has
   objects in `u` and morphisms in `v`.
-* `cor_5_8`, named in a *Reading*, is a statement of the formalization's full challenge
-  (the development repository's `Challenge/`) that this file does not include.
+* `cor_5_8`, named in a *Reading*, is a statement of the formalization's full challenge that this
+  file does not include.
 -/
 
 set_option autoImplicit false
@@ -100,13 +101,9 @@ open CategoryTheory
 
 variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-variable [Bicategory.Strict Obj]
-
-/-- Associativity helper for the universal property of an inserter. -/
-lemma inserter_assoc_comp {a b pt x : Obj} {k : x ⟶ pt} {u : pt ⟶ a} {h : x ⟶ a}
-    (hu : k ≫ u = h) (f : a ⟶ b) : k ≫ (u ≫ f) = h ≫ f := sorry
-
-/-- A strict inserter of a parallel pair of 1-cells, with both universal properties. -/
+/-- A strict inserter of a parallel pair of 1-cells, with both universal properties
+(Definition 2.1). The 1-cell equations are equalities, and the 2-cells are compared through the
+associators, so the notion makes sense in any bicategory. -/
 structure Inserter {a b : Obj} (f g : a ⟶ b) where
   /-- The inserter object. -/
   pt : Obj
@@ -118,22 +115,21 @@ structure Inserter {a b : Obj} (f g : a ⟶ b) where
   lift : ∀ {x : Obj} (h : x ⟶ a), (h ≫ f ⟶ h ≫ g) → (x ⟶ pt)
   /-- The induced 1-cell followed by `u` is `h`. -/
   lift_u : ∀ {x : Obj} (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g), lift h α ≫ u = h
-  /-- Whiskering `φ` by the induced 1-cell gives `α`, up to the associativity casts. -/
+  /-- Whiskering `φ` by the induced 1-cell gives `α`, through the associators and `lift_u`. -/
   lift_φ : ∀ {x : Obj} (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g),
-      (lift h α) ◁ φ
-        = eqToHom (inserter_assoc_comp (lift_u h α) f) ≫ α ≫
-            eqToHom (inserter_assoc_comp (lift_u h α) g).symm
+      (α_ (lift h α) u f).hom ≫ (lift h α ◁ φ) ≫ (α_ (lift h α) u g).inv
+        = eqToHom (congrArg (· ≫ f) (lift_u h α)) ≫ α ≫
+            eqToHom (congrArg (· ≫ g) (lift_u h α)).symm
   /-- The induced 1-cell is the only one with these two properties. -/
   lift_uniq : ∀ {x : Obj} (k : x ⟶ pt) (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g),
       (hu : k ≫ u = h) →
-      (k ◁ φ = eqToHom (inserter_assoc_comp hu f) ≫ α ≫
-        eqToHom (inserter_assoc_comp hu g).symm) →
+      ((α_ k u f).hom ≫ (k ◁ φ) ≫ (α_ k u g).inv
+        = eqToHom (congrArg (· ≫ f) hu) ≫ α ≫ eqToHom (congrArg (· ≫ g) hu).symm) →
       k = lift h α
   /-- The 2-dimensional universal property. -/
   lift₂ : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α : k₁ ≫ u ⟶ k₂ ≫ u),
-      ((eqToHom (Category.assoc k₁ u f) ≫ (k₁ ◁ φ) ≫ eqToHom (Category.assoc k₁ u g).symm) ≫ (α ▷ g)
-        = (α ▷ f) ≫ (eqToHom (Category.assoc k₂ u f) ≫ (k₂ ◁ φ) ≫
-          eqToHom (Category.assoc k₂ u g).symm)) →
+      ((α_ k₁ u f).hom ≫ (k₁ ◁ φ) ≫ (α_ k₁ u g).inv) ≫ (α ▷ g)
+        = (α ▷ f) ≫ ((α_ k₂ u f).hom ≫ (k₂ ◁ φ) ≫ (α_ k₂ u g).inv) →
       (k₁ ⟶ k₂)
   /-- Whiskering the induced 2-cell by `u` gives `α`. -/
   lift₂_u : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α : k₁ ≫ u ⟶ k₂ ≫ u) (h), (lift₂ α h) ▷ u = α
@@ -166,6 +162,8 @@ end
 (Mathlib), so it is switched back on. -/
 attribute [instance 1000] CategoryTheory.ReflQuiver.toQuiver
 
+/-! ## Section 3: bialgebraic data and relative left adjoints -/
+
 section
 open scoped CategoryTheory.Bicategory
 
@@ -177,9 +175,9 @@ open CategoryTheory Limits
 
 section TwoCat
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-/-! ## Definition 3.1: bialgebraic data -/
+/-! ### Definition 3.1: bialgebraic data -/
 
 /-- **Definition 3.1** ([forsman2026syntactic]; after Ulmer [Ulmer1977Bialgebras]).
 A bialgebraic datum on an object `c`:
@@ -215,7 +213,7 @@ end TwoCat
 end UlmerBialgebras.Paper
 end
 
-/-! ## Definitions: `PreservesJointEpiOfShape`, `HasColimitsOfSizeLE` -/
+/-! ## Section 5: supplementary definitions -/
 
 section
 universe u v w u' v'
@@ -281,7 +279,7 @@ exists.
   `CAT`'s, as in `cor_5_8`.
 
 **Deviations.**
-- different (size): in `Cat.{w, max u w}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{w, max u w}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem thm_5_7 (κ : Cardinal.{w}) (hκ : Cardinal.aleph0 ≤ κ)
     (B : BialgDatum (Obj := Cat.{w, max u w})) (E : Equifier B.α B.β)

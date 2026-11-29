@@ -7,7 +7,7 @@ public import UlmerBialgebras.Paper.AppendixDefsForest
 # Appendix A: Lemma A.3, Definition A.4 and Theorem A.5
 
 The point, arrow and three-object probe classifications, the fully faithful part of Theorem A.5
-and the related tiny/small-class density results are in `Extras.lean`.
+and the related tiny/small-class density results are in `UlmerBialgebras/Paper/AppendixA3A5.lean`.
 
 ## Main results
 
@@ -29,7 +29,7 @@ and the related tiny/small-class density results are in `Extras.lean`.
 
 @[expose] public section
 
-universe w v u
+universe t w v u
 
 namespace UlmerBialgebras.Paper
 
@@ -55,15 +55,14 @@ is bi-dense in the $2$-category $\K \coloneqq \V\text{-}\CAT$.
 * class $A \coloneqq \{\mathbf{1}, \mathbf{2}_x, \mathbf{3}_{x,y}\}$ ↦
   `Appendix.IsPaperLinearProbe Z`.
 * bi-dense in $\K$ ↦ `IsBiDense (Appendix.IsPaperLinearProbe Z)`.
-* the carrier universe stays `max u w` (chosen by the author): the proof identifies the carrier of
-  a `V`-category with its hom-category from the unit `V`-category, in `Type (max u w)`.
-  The local density statement `appendix_local_density` takes carriers in any `Type u`.
+* the carriers of the `V`-categories are in `Type (max u w)`. The bi-density statement
+  `appendix_linear_biDense` takes carriers in any `Type u`.
 
 **Deviations.**
-- different (size): the 2-category `V-CAT` is that of the `V`-categories with objects in
-  `Type (max u w)`, at least the universe `Type w` of `V`'s morphisms; a `V`-category with smaller
-  objects is isomorphic, through `ULift`, to one of them. The proof identifies the objects of a
-  `V`-category with the `V`-functors out of the unit `V`-category, which live in `Type (max u w)`.
+- size: the 2-category `V-CAT` is that of the `V`-categories with objects in
+  `Type (max u w)`, at least the universe `Type w` of `V`'s morphisms (the author's choice).
+  `appendix_linear_biDense` lifts this restriction: it states the bi-density for carriers in any
+  `Type u`, and this statement is its case `u := max u w`.
 -/
 theorem appendix_biDense (Z : MonoidalInitial V) :
     IsBiDense (Obj := Appendix.PaperVCat.{w, v, max u w} V)
@@ -87,41 +86,41 @@ $p\colon a\to b$ and $q\colon b\to c$ exist.
 
 **Reading.**
 * $\V$ with absorbing initial object ↦ `[MonoidalCategory V]`, `Z : MonoidalInitial V`.
-* forest $G$ with labelling $\ell$ ↦ `G : Appendix.DirectedGraph`, `hG : G.IsForest`,
-  `ℓ : G.Labelling V`.
+* forest $G$ with labelling $\ell$ ↦ a quiver `G : Type u`, `[Quiver.{t} G]`,
+  `hG : Appendix.IsForest G`, `ℓ : Appendix.Labelling G V`.
+* paths $p\colon a\to b$ ↦ Mathlib's `Quiver.Path a b`.
 * free $\V$-category $\overline{G}_\ell$ ↦ `C : Appendix.PaperVCat V`.
-* objects $G_0$ ↦ `ι : G.Vertex ≃ C.carrier`.
+* objects $G_0$ ↦ `ι : G ≃ C.carrier`.
 * hom-objects $\overline{G}_\ell(a,b)$ ↦
-  `θ : ∀ a b p, unmop (ι a ⟶[Vᴹᵒᵖ] ι b) ≅ Appendix.DirectedGraph.pathLabel ℓ p`
+  `θ : ∀ a b p, unmop (ι a ⟶[Vᴹᵒᵖ] ι b) ≅ Appendix.pathLabel ℓ p`
   and initial when no path.
 * composition $\overline{G}_\ell(b,c)\otimes \overline{G}_\ell(a,b)\to \overline{G}_\ell(a,c)$ ↦
-  `eComp` matches `Appendix.DirectedGraph.pathLabelCompIso ℓ p q` when paths exist,
+  `eComp` matches `Appendix.pathLabelCompIso ℓ p q` when paths exist,
   and initial morphism otherwise.
 * universal property ↦ bijective correspondence of $\V$-functors `C ⟶ D` with vertex and edge maps.
 
 **Deviations.** none recorded.
 -/
-theorem lem_A_3 (Z : MonoidalInitial V) (G : Appendix.DirectedGraph.{u}) (hG : G.IsForest)
-    (ℓ : G.Labelling V) :
-    ∃ (C : Appendix.PaperVCat.{w, v, u} V) (ι : G.Vertex ≃ C.carrier)
-      (θ : ∀ (a b : G.Vertex) (p : G.Path a b),
-        unmop (ι a ⟶[Vᴹᵒᵖ] ι b) ≅ Appendix.DirectedGraph.pathLabel ℓ p)
-      (incl : ∀ ⦃a b : G.Vertex⦄ (e : G.Edge a b), ℓ e ⟶ unmop (ι a ⟶[Vᴹᵒᵖ] ι b)),
-      (∀ a b : G.Vertex, IsEmpty (G.Path a b) →
+theorem lem_A_3 (Z : MonoidalInitial V) (G : Type u) [Quiver.{t} G] (hG : Appendix.IsForest G)
+    (ℓ : Appendix.Labelling G V) :
+    ∃ (C : Appendix.PaperVCat.{w, v, u} V) (ι : G ≃ C.carrier)
+      (θ : ∀ (a b : G) (p : Quiver.Path a b),
+        unmop (ι a ⟶[Vᴹᵒᵖ] ι b) ≅ Appendix.pathLabel ℓ p)
+      (incl : ∀ ⦃a b : G⦄ (e : a ⟶ b), ℓ e ⟶ unmop (ι a ⟶[Vᴹᵒᵖ] ι b)),
+      (∀ a b : G, IsEmpty (Quiver.Path a b) →
         Nonempty (Limits.IsInitial (unmop (ι a ⟶[Vᴹᵒᵖ] ι b)))) ∧
-      (∀ a b c : G.Vertex, IsEmpty (G.Path a b) ∨ IsEmpty (G.Path b c) →
+      (∀ a b c : G, IsEmpty (Quiver.Path a b) ∨ IsEmpty (Quiver.Path b c) →
         Nonempty (Limits.IsInitial (unmop (ι b ⟶[Vᴹᵒᵖ] ι c) ⊗ unmop (ι a ⟶[Vᴹᵒᵖ] ι b)))) ∧
-      (∀ (a b c : G.Vertex) (p : G.Path a b) (q : G.Path b c),
+      (∀ (a b c : G) (p : Quiver.Path a b) (q : Quiver.Path b c),
         (eComp Vᴹᵒᵖ (ι a) (ι b) (ι c)).unmop ≫ (θ a c (p.comp q)).hom =
-          ((θ b c q).hom ⊗ₘ (θ a b p).hom) ≫
-            (Appendix.DirectedGraph.pathLabelCompIso ℓ p q).hom) ∧
-      (∀ a : G.Vertex, (eId Vᴹᵒᵖ (ι a)).unmop ≫ (θ a a Quiver.Path.nil).hom = 𝟙 (𝟙_ V)) ∧
-      (∀ ⦃a b : G.Vertex⦄ (e : G.Edge a b),
-        incl e ≫ (θ a b ((Quiver.Path.nil : G.Path a a).cons e)).hom = (ρ_ (ℓ e)).inv) ∧
+          ((θ b c q).hom ⊗ₘ (θ a b p).hom) ≫ (Appendix.pathLabelCompIso ℓ p q).hom) ∧
+      (∀ a : G, (eId Vᴹᵒᵖ (ι a)).unmop ≫ (θ a a Quiver.Path.nil).hom = 𝟙 (𝟙_ V)) ∧
+      (∀ ⦃a b : G⦄ (e : a ⟶ b),
+        incl e ≫ (θ a b ((Quiver.Path.nil : Quiver.Path a a).cons e)).hom = (ρ_ (ℓ e)).inv) ∧
       ∀ D : Appendix.PaperVCat.{w, v, u} V, Function.Bijective (fun F : C ⟶ D =>
         (⟨fun a => F.obj (ι a), fun a b e => incl e ≫ (F.emap (ι a) (ι b)).unmop⟩ :
-          Σ f : G.Vertex → D.carrier,
-            ∀ ⦃a b : G.Vertex⦄ (e : G.Edge a b), ℓ e ⟶ unmop (f a ⟶[Vᴹᵒᵖ] f b))) := sorry
+          Σ f : G → D.carrier,
+            ∀ ⦃a b : G⦄ (e : a ⟶ b), ℓ e ⟶ unmop (f a ⟶[Vᴹᵒᵖ] f b))) := sorry
 
 /-- **Definition A.4** ([forsman2026syntactic], Appendix A).
 
@@ -132,12 +131,12 @@ $0\to1\to\cdots\to n-1$ whose edge $(i-1)\to i$ is labelled by $x_i$ for each $i
 ```
 
 **Reading.**
-* linear graph $0\to1\to\cdots\to n-1$ ↦ `Appendix.linearGraph n`.
-* is a forest ↦ `Appendix.DirectedGraph.IsForest (Appendix.linearGraph n)`.
+* linear graph $0\to1\to\cdots\to n-1$ ↦ the quiver `Appendix.LinearGraph n`.
+* is a forest ↦ `Appendix.IsForest (Appendix.LinearGraph n)`.
 
 **Deviations.**
 - stronger: also covers the linear graph with n = 0 (CHALLENGE.md, *Stronger than the paper*).
 -/
-theorem def_A_4_isForest (n : ℕ) : (Appendix.linearGraph.{u} n).IsForest := sorry
+theorem def_A_4_isForest (n : ℕ) : Appendix.IsForest (Appendix.LinearGraph.{u} n) := sorry
 
 end UlmerBialgebras.Paper

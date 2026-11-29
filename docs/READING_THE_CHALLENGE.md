@@ -1,49 +1,52 @@
 # Reading the Challenge Statements
 
-This guide helps a mathematician read the Lean 4 statements of eight results of D. Forsman,
-*A Syntactic Approach to Ulmer's Bialgebras* (arXiv:2607.19587) — Theorems 4.7, 4.19, 5.7, 5.11,
-6.6, Corollary 6.11, and Theorems 7.6 and 7.7 — and verify that each formal statement says what the
-paper says. The numbers follow version 2 of the paper, in `paper/`. Of the section titles
-below, only that of Theorem 4.7 is the paper's; the others describe the result.
+For mathematicians who do not read Lean: eight results of D. Forsman, *A Syntactic Approach to
+Ulmer's Bialgebras* (arXiv:2607.19587v2; its GitHub version is in `paper/`), each with the paper's statement
+next to the Lean one. They are Theorems 4.7, 4.19, 5.7, 5.11 and 6.6, Corollary 6.11, and Theorems
+7.6 and 7.7. The heading of Theorem 4.7 is the paper's title; the other headings summarize their
+results.
 
-Lean's Comparator checks that the proofs in the proof layer prove the exact statements in the
-statement layer (`UlmerBialgebras/Paper/` and `Companion/Statements/`), using only Lean's standard axioms (`propext`, `Quot.sound`,
-`Classical.choice`). Checking that those statements faithfully represent the mathematics of the
-paper is a human reading task; this page explains the syntax and traces every project-defined notion
-to its definition and Mathlib bridge.
+Lean's Comparator checks that the proofs (`UlmerBialgebras/Proofs/`) prove
+exactly the statements (`UlmerBialgebras/Paper/`), using only the axioms
+`propext`, `Quot.sound` and `Classical.choice`. Whether the statements say what the paper says is
+for you to judge. For each notion this project defines, this page gives its file and, where there
+is one, the result that relates it to Mathlib's version.
 
 ---
 
-## Quick Lean 4 Syntax Primer
+## A short guide to Lean's notation
 
-- **Binder brackets:**
-  - `(x : T)` is an explicit parameter.
-  - `{x : T}` is an implicit parameter (inferred by Lean from later arguments).
-  - `⦃x : T⦄` is a strict-implicit parameter (inferred only when the term is applied).
-  - `[C]` is a typeclass instance, such as `[Category.{v} C]` or `[MonoidalCategory A]`.
-- **Conventions:** For diagrammatic composition (`≫`, `⋙`), whiskering, `LeftExt`/`RightExt`
-  argument order, `Nonempty` wrappers, `toOne`, `.toFunctor`/`.toCatHom` in `Cat`, chosen PIE
-  limits and sizes, $A$- vs. $\mathcal{A}$-predicates, `AsBicat`, and universe parameters, see
-  *How to read the Lean* in `CHALLENGE.md`.
-- **The `:= sorry` stubs:** Every theorem in `UlmerBialgebras/Paper/` and `Companion/Statements/` ends with `:= sorry` by design. That
-  file states the target; `UlmerBialgebras/Proofs/` and `Companion/Proofs/` supplies the sorry-free proof, and the Comparator verifies
-  that both sides have the exact same type in the kernel.
+- **Brackets around a parameter** say how it is supplied:
+  - `(x : T)`: given explicitly.
+  - `{x : T}`: implicit; Lean infers it from the later arguments.
+  - `⦃x : T⦄`: strictly implicit; Lean infers it only once the statement is applied to a later
+    argument.
+  - `[C]`: a hypothesis that Lean fills in by itself where it can: structure
+    (`[Category.{v} C]`, `[MonoidalCategory A]`) or a hypothesis of the paper (`[BarrExact …]`,
+    `[Regular …]`, `[IsLocallyPresentable …]`, `[Nontrivial K]`).
+- **Other notation** (diagram-order composition `≫` and `⋙`, whiskering, the argument order of
+  `LeftExt` and `RightExt`, `Nonempty`, `toOne`, `.toFunctor` and `.toCatHom` in `Cat`, chosen PIE
+  limits and sizes, $A$- and $\mathcal{A}$-predicates, `AsBicat`, universes): see the table *How to
+  read the Lean* in `CHALLENGE.md`.
+- **`:= sorry`** means "proof omitted". The statement files end every theorem with it. The proof
+  files repeat each statement with a proof, and the Comparator checks that the two copies have
+  identical types in Lean's kernel.
 
 ---
 
 ## 1. Theorem 4.7 — Lifting Kan Extensions Along PIE Limits
 
-**Paper statement (Section 4.1):** In a strict 2-category $\mathcal{K}$:
-1. Product projections preserve left and right Kan extensions, jointly strictly create them, and
-   jointly strictly create quotient-initial left extensions and subterminal right extensions.
-2. For an inserter $u : \operatorname{Ins}(f,g) \to a$, if $f$ preserves a left Kan extension
-   along $k$ of $d \circ u$, then $u$ strictly creates it; dually, if $g$ preserves a right Kan
-   extension, $u$ strictly creates it.
-3. For an equifier $e : \operatorname{Eq}(\eta,\theta) \to a$, if $f$ sends a left Kan extension of
-   $d \circ e$ along $k$ to a quotient-initial left extension, then $e$ strictly creates it; dually
-   for $g$ and subterminal right extensions.
+**Paper (Section 4.1):** in a strict 2-category $\mathcal{K}$,
+1. product projections preserve left and right Kan extensions, and jointly strictly create them,
+   quotient-initial left extensions and subterminal right extensions;
+2. an inserter $u : \operatorname{Ins}(f,g) \to a$ strictly creates a left Kan extension of
+   $d \circ u$ along $k$ that $f$ preserves, and dually a right one that $g$ preserves;
+3. an equifier $e : \operatorname{Eq}(\eta,\theta) \to a$ strictly creates a left Kan extension of
+   $d \circ e$ along $k$ that $f$ sends to a quotient-initial one; dually for $g$ and subterminal
+   right extensions.
 
-**Lean statements (`UlmerBialgebras/Paper/Sec4.lean`, ambient strict 2-category `Obj`):**
+**Lean (`UlmerBialgebras/Paper/Sec4.lean`),** in any bicategory `Obj`, more general than a strict
+2-category:
 
 ```lean
 theorem thm_4_7_1_preserves {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
@@ -54,19 +57,21 @@ theorem thm_4_7_1_preserves {ι : Type s} {c : ι → Obj} (P : Product c) {I X 
 ```lean
 theorem thm_4_7_1_creates {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) :
-    JointlyStrictlyCreatesInitial (fun i : ι => LeftExt.push k d (P.π i)) ∧
-      JointlyStrictlyCreatesTerminal (fun i : ι => RightExt.push k d (P.π i)) := sorry
+    JointlyStrictlyCreatesInitial
+        (fun i : ι => Bicategory.LeftExtension.whiskering (f := k) (g := d) (P.π i)) ∧
+      JointlyStrictlyCreatesTerminal
+        (fun i : ι => Bicategory.RightExtension.whiskering (f := k) (g := d) (P.π i)) := sorry
 ```
 
 ```lean
 theorem thm_4_7_1_quotient {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) :
-    (∀ L : LeftExt k d,
-      QuotientInitial L ↔ ∀ i, QuotientInitial ((LeftExt.push k d (P.π i)).obj L)) ∧
-    JointlyStrictlyCreatesQuotientInitial (fun i : ι => LeftExt.push k d (P.π i)) ∧
-    (∀ R : RightExt k d,
-      Subterminal R ↔ ∀ i, Subterminal ((RightExt.push k d (P.π i)).obj R)) ∧
-    JointlyStrictlyCreatesSubterminal (fun i : ι => RightExt.push k d (P.π i)) := sorry
+    (∀ L : LeftExt k d, QuotientInitial L ↔ ∀ i, QuotientInitial (L.whisker (P.π i))) ∧
+    JointlyStrictlyCreatesQuotientInitial
+      (fun i : ι => Bicategory.LeftExtension.whiskering (f := k) (g := d) (P.π i)) ∧
+    (∀ R : RightExt k d, Subterminal R ↔ ∀ i, Subterminal (R.whisker (P.π i))) ∧
+    JointlyStrictlyCreatesSubterminal
+      (fun i : ι => Bicategory.RightExtension.whiskering (f := k) (g := d) (P.π i)) := sorry
 ```
 
 ```lean
@@ -84,51 +89,47 @@ theorem thm_4_7_2_right {a b : Obj} {f g : a ⟶ b} (Ins : Inserter f g) {I X : 
 ```lean
 theorem thm_4_7_3_left {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η θ)
     {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt)
-    (hf : ∀ L : LeftExt k (d ≫ E.e), Nonempty (IsInitial L) →
-      QuotientInitial ((LeftExt.push k (d ≫ E.e) f).obj L)) :
+    (hf : ∀ L : LeftExt k (d ≫ E.e), Nonempty (IsInitial L) → QuotientInitial (L.whisker f)) :
     StrictlyCreatesLeftKan k d E.e := sorry
 ```
 
 ```lean
 theorem thm_4_7_3_right {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η θ)
     {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt)
-    (hg : ∀ R : RightExt k (d ≫ E.e), Nonempty (IsTerminal R) →
-      Subterminal ((RightExt.push k (d ≫ E.e) g).obj R)) :
+    (hg : ∀ R : RightExt k (d ≫ E.e), Nonempty (IsTerminal R) → Subterminal (R.whisker g)) :
     StrictlyCreatesRightKan k d E.e := sorry
 ```
 
-**Reading the syntax:** `P.pt`, `Ins.pt`, and `E.pt` are the apex objects of the product, inserter,
-and equifier; `P.π i`, `Ins.u`, and `E.e` are their canonical 1-cells. `LeftExt k d` is the
-category of left extensions of `d` along `k`, and `LeftExt.push k d u` is postcomposition with `u`.
-`Nonempty (IsInitial L)` says that `L` is an initial object in `LeftExt k d`, i.e., a left Kan
-extension.
+**How to read it:**
+- `P.pt`, `Ins.pt`, `E.pt` are the apexes; `P.π i`, `Ins.u`, `E.e` the canonical 1-cells.
+- `LeftExt k d` is the category of left extensions of `d` along `k`;
+  `Bicategory.LeftExtension.whiskering u` (`L.whisker u` on objects) post-composes with `u`.
+- `Nonempty (IsInitial L)`: `L` is a left Kan extension (initial in `LeftExt k d`).
 
-**Notions:**
-- **Mathlib:** `CategoryTheory.Bicategory`, `Bicategory.Strict`, `Limits.IsInitial`,
-  `Limits.IsTerminal`.
-- **Ours:**
-  - `Product`, `Inserter`, `Equifier` (`Foundations/CategoryTheory/Bicategory/PIE.lean`):
-    2-categorical PIE limits in a strict 2-category.
-  - `UlmerBialgebras.LeftExt`, `UlmerBialgebras.RightExt` (`UlmerBialgebras/Kan/Kan.lean`):
-    definitional `abbrev`s for Mathlib's `Bicategory.LeftExtension` / `Bicategory.RightExtension`.
-  - `QuotientInitial`, `Subterminal` (`UlmerBialgebras/Kan/Kan.lean`): bridged to Mathlib's
-    `CategoryTheory.IsSubterminal` by `UlmerBialgebras.subterminal_iff_isSubterminal` and dual
-    `UlmerBialgebras.quotientInitial_iff` (`UlmerBialgebras/Kan/SubterminalMathlib.lean`).
-  - `PreservesLeftKan`, `StrictlyCreatesLeftKan`, `JointlyStrictlyCreatesInitial`, etc.
-    (`UlmerBialgebras/Kan/Kan.lean`): standard 2-categorical Kan creation predicates on the
+**Where the notions come from:**
+- **Mathlib:** `CategoryTheory.Bicategory`, `Limits.IsInitial`, `Limits.IsTerminal`.
+- **This project:**
+  - `Product`, `Inserter`, `Equifier` (`Foundations/CategoryTheory/Bicategory/PIE.lean`): PIE
+    limits with the paper's strict universal properties.
+  - In `UlmerBialgebras/Kan/Kan.lean`: `UlmerBialgebras.LeftExt` and `UlmerBialgebras.RightExt`,
+    other names for Mathlib's `Bicategory.LeftExtension` and `Bicategory.RightExtension`;
+    `QuotientInitial` and `Subterminal`; and the usual preservation and creation predicates
+    (`PreservesLeftKan`, `StrictlyCreatesLeftKan`, `JointlyStrictlyCreatesInitial`, …), on the
     extension categories.
+  - `UlmerBialgebras.subterminal_iff_isSubterminal` and dually `UlmerBialgebras.quotientInitial_iff`
+    (`UlmerBialgebras/Kan/SubterminalMathlib.lean`) match `Subterminal` with Mathlib's
+    `CategoryTheory.IsSubterminal`.
 
 ---
 
 ## 2. Theorem 4.19 — Lifting Wide Pushouts of Regular Epimorphisms to $\Sigma$-Models
 
-**Paper statement (Section 4.2):** Let $M$ be a model of a 2-signature in $\mathrm{CAT}$ whose
-categories have every regular epimorphism as a reflexive coequalizer, and let $T$ be a theory over
-a 1-signature on it. If every operation $M(B)$ preserves $K$-wide pushouts of regular epimorphisms
-in each variable separately, then the forgetful functor $U : \operatorname{Mod}(T) \to \prod M(c)$
-strictly creates $K$-wide pushouts of regular epimorphisms.
+**Paper (Section 4.2):** let $M$ be a model of a 2-signature in $\mathrm{CAT}$ whose categories
+have every regular epimorphism a reflexive coequalizer, and $T$ a theory over a 1-signature on it.
+If each operation $M(B)$ preserves $K$-wide pushouts of regular epimorphisms in each variable, then
+$U : \operatorname{Mod}(T) \to \prod M(c)$ strictly creates them.
 
-**Lean statement (`UlmerBialgebras/Paper/Sec4.lean`):**
+**Lean (`UlmerBialgebras/Paper/Sec4.lean`):**
 
 ```lean
 theorem thm_4_19 [HasChosenInserters Cat.{v, u}]
@@ -147,45 +148,42 @@ theorem thm_4_19 [HasChosenInserters Cat.{v, u}]
     StrictlyCreatesLeftKan (toOne J) d (M.thyForget sg T) := sorry
 ```
 
-**Reading the syntax:** `M.thyObj sg T` is the category of $T$-models inside `M`, and
-`M.thyForget sg T` is its forgetful functor to the product of carrier categories.
-`updateFunctor x i ⋙ (M.fn B).toFunctor` fixes all variables of the operation `B` except index `i`.
-`J : Cat.{v, u}` with `e : WidePushoutShape K ≌ J` represents a $K$-wide pushout diagram in the
-ambient universe of `Cat.{v, u}`, and `StrictlyCreatesLeftKan (toOne J) d U` is the paper's
-2-categorical formulation of strict creation of the colimit of `d` (a left Kan extension along the
-unique functor `toOne J : J ⟶ 1`).
+**How to read it:**
+- `M.thyObj sg T` is the category of $T$-models, `M.thyForget sg T` its forgetful functor to the
+  product of the carriers.
+- `updateFunctor x i ⋙ (M.fn B).toFunctor` is `B` with every variable fixed but the `i`-th.
+- `J` with `e : WidePushoutShape K ≌ J` is a $K$-wide pushout shape in `Cat.{v, u}`.
+- `StrictlyCreatesLeftKan (toOne J) d U` is the paper's form of "`U` strictly creates the colimit
+  of `d`": a colimit is a left Kan extension along `toOne J : J ⟶ 1`.
 
-**Notions:**
+**Where the notions come from:**
 - **Mathlib:** `Limits.WidePushoutShape`, `RegularEpi`, `CategoryTheory.Equivalence` (`≌`), `Cat`.
-- **Ours:**
+- **This project:**
   - `HasChosenInserters`, `HasChosenEquifiers`, `HasChosenProductsOfSize`
-    (`Foundations/CategoryTheory/Bicategory/PIE.lean`): chosen PIE limits needed to construct
+    (`Foundations/CategoryTheory/Bicategory/PIE.lean`): the chosen PIE limits that build
     `M.thyObj sg T`.
-  - `TwoSig`, `OneSig`, `Theory` (`UlmerBialgebras/Syntax/Syntax.lean`) and `Model`
-    (`UlmerBialgebras/Models/Semantics.lean`): Ulmer's 2-signatures, 1-signatures, equational
-    theories, and models in a 2-category with chosen PIE limits.
-  - `RegEpisAreReflexiveCoequalizers`, `PreservesWidePushoutsOfRegEpis` (`UlmerBialgebras/Paper/Sec4Defs2.lean`):
-    direct translations of the two paper hypotheses.
-  - `toOne` (`UlmerBialgebras/Kan/ColimKan.lean`): unique functor to the terminal category, bridged
-    to Mathlib's `CreatesColimit` by
+  - `TwoSig`, `OneSig`, `Theory` (`UlmerBialgebras/Syntax/Syntax.lean`), `Model`
+    (`UlmerBialgebras/Models/Semantics.lean`): Ulmer's signatures, equational theories, and
+    models in a 2-category with chosen PIE limits.
+  - `RegEpisAreReflexiveCoequalizers`, `PreservesWidePushoutsOfRegEpis`
+    (`UlmerBialgebras/Paper/Sec4Defs2.lean`): the paper's two hypotheses.
+  - `toOne` (`UlmerBialgebras/Kan/ColimKan.lean`): the functor to the terminal category.
     `UlmerBialgebras.nonempty_createsColimitsOfShape_of_strictlyCreatesLeftKan`
-    (`UlmerBialgebras/Kan/ColimKanCreates.lean`).
+    (`UlmerBialgebras/Kan/ColimKanCreates.lean`) derives Mathlib's `CreatesColimitsOfShape`.
 
 ---
 
 ## 3. Theorem 5.7 — Monadicity and Left Kan Extensions for Bialgebraic Data
 
-**Paper statement (Section 5.1):** Given a bialgebraic datum $B = (c, f, g, f', g', \alpha, \beta)$
-in $\mathrm{CAT}$ with equifier $E = \mathrm{Bialg}(B)$ and forgetful functor $U_B : E \to c$,
-suppose $g$ has a relative left adjoint $L_1$ along $f$ and $g'$ has a relative left adjoint $L_2$
-along $f'$, $c$ has all colimits of size $\le \kappa$ (for an infinite cardinal $\kappa$), $f$
-preserves $\kappa$-chain colimits, and $f'$ preserves the joint epicness of
-colimiting cocones of $\kappa$-chains. Then
-$U_B$ is monadic, $E$ has colimits of size $\le \kappa$, and $E$ admits every left Kan extension
-of $d : I \to E$ along $k : I \to K$ for which $U_B d$ and $L_1 U_B d$ have left Kan extensions
-along $k$.
+**Paper (Section 5.1):** let $B = (c, f, g, f', g', \alpha, \beta)$ be a bialgebraic datum in
+$\mathrm{CAT}$, $E = \mathrm{Bialg}(B)$ its equifier, $U_B : E \to c$ the forgetful functor, and
+$\kappa$ an infinite cardinal. Assume: $g$ has a relative left adjoint $L_1$ along $f$, and $g'$ has
+a relative left adjoint $L_2$ along $f'$; $c$ has colimits of size $\le \kappa$; $f$ preserves $\kappa$-chain
+colimits; $f'$ preserves the joint epicness of their colimiting cocones. Then $U_B$ is monadic, $E$
+has colimits of size $\le \kappa$, and $E$ has the left Kan extension of $d : I \to E$ along
+$k : I \to K$ whenever $U_B d$ and $L_1 U_B d$ have one.
 
-**Lean statement (`UlmerBialgebras/Paper/Sec5.lean`):**
+**Lean (`UlmerBialgebras/Paper/Sec5.lean`):**
 
 ```lean
 theorem thm_5_7 (κ : Cardinal.{w}) (hκ : Cardinal.aleph0 ≤ κ)
@@ -205,37 +203,35 @@ theorem thm_5_7 (κ : Cardinal.{w}) (hκ : Cardinal.aleph0 ≤ κ)
             k.HasLeftKanExtension d := sorry
 ```
 
-**Reading the syntax:** `κ.ord.ToType` is the well-ordered category of ordinals below the initial
-ordinal of `κ`. The three conjuncts of the conclusion are: (1) `B.uB E` is a monadic right adjoint
-(Mathlib's `MonadicRightAdjoint`), (2) `E.pt` has all colimits of size `≤ κ`, and (3) existence of
-left Kan extensions along arbitrary functors `k : I ⥤ Kc` (with free universes `u₁, v₁, u₂, v₂`).
+**How to read it:** `κ.ord.ToType` is the chain of the ordinals below the initial ordinal of `κ`.
+The conclusions (`∧`): `B.uB E` is monadic (`MonadicRightAdjoint`); `E.pt` has colimits of size
+`≤ κ`; for any `k : I ⥤ Kc` (in any universes `u₁, v₁, u₂, v₂`), a diagram `d` in `E.pt` has a
+left Kan extension along `k` when `d ⋙ B.uB E` and its composite with `L₁` have one.
 
-**Notions:**
+**Where the notions come from:**
 - **Mathlib:** `Cardinal`, `Cardinal.aleph0`, `MonadicRightAdjoint`, `PreservesColimitsOfShape`,
   `Functor.HasLeftKanExtension`.
-- **Ours:**
-  - `BialgDatum` (`UlmerBialgebras/Paper/Sec3Defs.lean`): packages the bialgebraic datum $(c, x, y, f, g, f', g',
-    \alpha, \beta)$ and its forgetful 1-cell `B.uB E`.
-  - `RelLeftAdjoint` (`UlmerBialgebras/Monadicity/RelAdjoint.lean`): relative left adjoint
-    $L \dashv_f g$, i.e., $\mathrm{Hom}(L a, b) \cong \mathrm{Hom}(f a, g b)$ naturally.
-  - `HasColimitsOfSizeLE`, `PreservesJointEpiOfShape` (`UlmerBialgebras/Paper/Sec5Defs2.lean`): colimits of
-    diagrams of size $\le \kappa$, and preservation of the joint epicness of colimiting cocones.
+- **This project:**
+  - `BialgDatum` (`UlmerBialgebras/Paper/Sec3Defs.lean`): $(c, x, y, f, g, f', g', \alpha,
+    \beta)$, with its forgetful 1-cell `B.uB E`.
+  - `RelLeftAdjoint` (`UlmerBialgebras/Monadicity/RelAdjoint.lean`): $L \dashv_f g$, that is,
+    $\mathrm{Hom}(L a, b) \cong \mathrm{Hom}(f a, g b)$ naturally.
+  - `HasColimitsOfSizeLE`, `PreservesJointEpiOfShape` (`UlmerBialgebras/Paper/Sec5Defs2.lean`):
+    colimits of size $\le \kappa$; preservation of the joint epicness of colimiting cocones.
 
 ---
 
 ## 4. Theorem 5.11 — Local Presentability and (Co)Monadicity of Bialgebras
 
-**Paper statement (Section 5.2):** Let $B$ be a bialgebraic datum in $\mathrm{CAT}$ where $c$ is
-locally presentable, $x, y$ are accessible, and $f, g, f', g'$ are accessible functors. Then
-$\mathrm{Bialg}(B)$ is accessible and $U_B$ is accessible. Moreover:
-- if $g$ preserves small limits and $g'$ preserves the joint monicness of limiting
-  cones, then
+**Paper (Section 5.2):** let $B$ be a bialgebraic datum in $\mathrm{CAT}$ with $c$ locally
+presentable, $x, y$ accessible, and $f, g, f', g'$ accessible. Then $\mathrm{Bialg}(B)$ and $U_B$
+are accessible. Moreover:
+- if $g$ preserves small limits and $g'$ the joint monicness of limiting cones, then
   $\mathrm{Bialg}(B)$ is locally presentable and $U_B$ is monadic;
-- if $f$ preserves small colimits and $f'$ preserves the joint epicness of colimiting
-  cocones, then
+- if $f$ preserves small colimits and $f'$ the joint epicness of colimiting cocones, then
   $\mathrm{Bialg}(B)$ is locally presentable and $U_B$ is comonadic.
 
-**Lean statement (`UlmerBialgebras/Paper/Sec5.lean`):**
+**Lean (`UlmerBialgebras/Paper/Sec5.lean`):**
 
 ```lean
 theorem thm_5_11 (B : BialgDatum (Obj := Cat.{w, u})) (E : Equifier B.α B.β)
@@ -259,40 +255,36 @@ theorem thm_5_11 (B : BialgDatum (Obj := Cat.{w, u})) (E : Equifier B.α B.β)
         Nonempty (ComonadicLeftAdjoint (B.uB E).toFunctor)) := sorry
 ```
 
-**Reading the syntax:** `Cat.{w, u}` has hom-sets in `Type w` and objects in any universe `Type u`.
-Following the paper's convention (recorded under *Same content, different form* in `CHALLENGE.md`),
-"accessible functor" (in the paper's sense: between accessible categories) ↦ `Functor.IsAccessible.{w}`
-plus `IsAccessibleCategory.{w}` on its domain and codomain (`B.x`, `B.y`; `B.c` is locally
-presentable); Mathlib's predicate does not include the latter. The three conjuncts correspond
-directly to the accessibility conclusion, the limit/monadic clause, and the colimit/comonadic
-clause.
+**How to read it:** `Cat.{w, u}` has hom-sets in `Type w` and objects in any universe `Type u`. The paper's accessible functors go
+between accessible categories (*Same content, different form* in `CHALLENGE.md`), but Mathlib's
+`Functor.IsAccessible.{w}` does not say so; hence the hypotheses `IsAccessibleCategory.{w}` on the
+codomains `B.x`, `B.y` (the domain `B.c`, locally presentable, is accessible). The three
+conclusions (`∧`) are accessibility, then the limit and colimit clauses.
 
-**Notions:**
+**Where the notions come from:**
 - **Mathlib:** `IsLocallyPresentable`, `IsAccessibleCategory`, `Functor.IsAccessible`,
   `PreservesLimitsOfSize`, `PreservesColimitsOfSize`, `MonadicRightAdjoint`,
   `ComonadicLeftAdjoint`.
-- **Ours:** `BialgDatum` (`UlmerBialgebras/Paper/Sec3Defs.lean`), `Equifier`
-  (`Foundations/CategoryTheory/Bicategory/PIE.lean`), `PreservesJointMonoOfShape` and
+- **This project:** `BialgDatum`, `Equifier` (under Theorems 5.7 and 4.7); `PreservesJointMonoOfShape`,
   `PreservesJointEpiOfShape` (`UlmerBialgebras/Paper/Sec5Defs2.lean`).
 
 ---
 
 ## 5. Theorem 6.6 — Factorization Systems, Regularity, and Barr-Exactness of Bialgebras
 
-**Paper statement (Section 6.1):** For a bialgebraic datum $B$ in $\mathrm{CAT}$ with equifier
-$E = \mathrm{Bialg}(B)$:
-1. An orthogonal factorization system $(\mathcal{E}, \mathcal{M})$ on $c$ lifts uniquely to $E$
-   when $f(\mathcal{E}) \perp g(\mathcal{M})$ and $f'(\mathcal{E}) \perp_{\le 1} g'(\mathcal{M})$.
-2. If $c$ is regular, $E$ has a terminal object, $f$ preserves regular epimorphisms,
-   $f'(\mathcal{E}) \perp_{\le 1} g'(\mathcal{M})$, $g$ preserves pullbacks, and $g'$ preserves
-   jointly monic spans, then $E$ is regular, $U_B$ strictly creates pullbacks, and $U_B$ preserves
-   regular epimorphisms.
-3. If $c$ is Barr-exact, $E$ has a terminal object, $f$ preserves coequalizers of kernel pairs,
-   $f'$ sends regular epimorphisms to epimorphisms, $g$ preserves pullbacks, and $g'$ preserves
-   jointly monic spans, then $E$ is Barr-exact and $U_B$ strictly creates coequalizers of kernel
-   pairs.
+**Paper (Section 6.1):** for a bialgebraic datum $B$ in $\mathrm{CAT}$, $E = \mathrm{Bialg}(B)$:
+1. an orthogonal factorization system $(\mathcal{E}, \mathcal{M})$ on $c$ with
+   $f(\mathcal{E}) \perp g(\mathcal{M})$ and $f'(\mathcal{E}) \perp_{\le 1} g'(\mathcal{M})$
+   lifts uniquely to $E$;
+2. if $c$ is regular, $E$ has a terminal object, $f$ preserves regular epimorphisms,
+   $f'(\mathcal{E}) \perp_{\le 1} g'(\mathcal{M})$, $g$ preserves pullbacks and $g'$ jointly
+   monic spans, then $E$ is regular and $U_B$ strictly creates pullbacks and preserves regular
+   epimorphisms;
+3. if $c$ is Barr-exact, $E$ has a terminal object, $f$ preserves coequalizers of kernel pairs,
+   $f'$ sends regular epimorphisms to epimorphisms, $g$ preserves pullbacks and $g'$ jointly monic
+   spans, then $E$ is Barr-exact and $U_B$ strictly creates coequalizers of kernel pairs.
 
-**Lean statements (`UlmerBialgebras/Paper/Sec6.lean`):**
+**Lean (`UlmerBialgebras/Paper/Sec6.lean`):**
 
 ```lean
 theorem thm_6_6_1 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
@@ -358,22 +350,24 @@ theorem thm_6_6_3_coeq (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier 
         (B.uB E) := sorry
 ```
 
-**Reading the syntax:** `WalkingCospan` is the pullback shape; `WalkingParallelPair` is the
-coequalizer shape. `IsKernelPair f r s` says `(r, s)` is the kernel pair of `f`.
+**How to read it:** `WalkingCospan` is the shape of a pullback, `WalkingParallelPair` that of a
+coequalizer. `IsKernelPair f r s`: `(r, s)` is the kernel pair of `f`.
 
-**Notions:**
+**Where the notions come from:**
 - **Mathlib:** `CategoryTheory.Regular`, `RegularEpi`, `Epi`, `HasTerminal`, `WalkingCospan`,
   `WalkingParallelPair`, `IsKernelPair`, `MorphismProperty.monomorphisms`.
-- **Ours:**
+- **This project:**
   - `OFS`, `Orthogonal` (`Foundations/CategoryTheory/Factorization/OFS.lean`): orthogonal
-    factorization system; `Orthogonal` is bridged to Mathlib's `CategoryTheory.HasLiftingProperty`
-    by `UlmerBialgebras.orthogonal_iff_hasLiftingProperty`
-    (`Foundations/CategoryTheory/Factorization/OrthogonalLifting.lean`).
-  - `OrthogonalLE1` (`UlmerBialgebras/Paper/Sec6Defs2.lean`): at-most-one diagonal filler ($\perp_{\le 1}$).
-  - `BarrExact` (`Foundations/CategoryTheory/Factorization/ExactCategory.lean`): regular category
-    in which every internal equivalence relation (`IsEquivRel`, bridged to Mathlib's
-    `IsEquivalenceRelation` by `isEquivRel_iff_isEquivalenceRelation` in
-    `Foundations/CategoryTheory/Factorization/RegularMathlib.lean`) is effective.
+    factorization systems. `UlmerBialgebras.orthogonal_iff_hasLiftingProperty`
+    (`Foundations/CategoryTheory/Factorization/OrthogonalLifting.lean`): `Orthogonal` is
+    Mathlib's `CategoryTheory.HasLiftingProperty` with unique lifts.
+  - `OrthogonalLE1` (`UlmerBialgebras/Paper/Sec6Defs2.lean`): $\perp_{\le 1}$, at most one
+    diagonal filler.
+  - `BarrExact` (`Foundations/CategoryTheory/Factorization/ExactCategory.lean`): regular, with
+    every internal equivalence relation (`IsEquivRel`) effective.
+    `isEquivRel_iff_isEquivalenceRelation`
+    (`Foundations/CategoryTheory/Factorization/RegularMathlib.lean`) matches `IsEquivRel` with
+    Mathlib's `IsEquivalenceRelation`.
   - `PreservesCoequalizersOfKernelPairs`
     (`Foundations/CategoryTheory/Factorization/RegularExact.lean`).
 
@@ -381,42 +375,19 @@ coequalizer shape. `IsKernelPair f r s` says `(r, s)` is the kernel pair of `f`.
 
 ## 6. Corollary 6.11 — Barr-Exactness of Universal Algebra Models in Cocommutative Comonoids
 
-**Paper statement (Section 6.2):** Let $T$ be an algebraic theory (in universal algebra) containing
-a group structure on each sort, and let $R$ be a commutative von Neumann regular ring. Then the
-categories of $T$-models in $\mathrm{Comon}^{\mathrm{coc}}(\mathrm{Mod}_R^{\mathrm{op}})$ (in
-particular, commutative Hopf algebras with extra algebraic operations) and in
-$\mathrm{Comon}^{\mathrm{coc}}(\mathrm{Mod}_R)$ (cocommutative Hopf algebras with extra algebraic
-operations) are Barr-exact. More generally, for any symmetric monoidal category $\mathcal{A}$ with
-tensor-preserved coreflexive equalizers and reflexive coequalizers, Barr-exactness of
-$\mathrm{Grp}(\mathrm{Comon}^{\mathrm{coc}}(\mathcal{A}))$ implies Barr-exactness of
-$\mathrm{Mod}_T(\mathrm{Comon}^{\mathrm{coc}}(\mathcal{A}))$.
+**Paper (Section 6.2):** let $T$ be a theory of universal algebra with a group structure on each
+sort, and $R$ a commutative von Neumann regular ring. The $T$-models in
+$\mathrm{Comon}^{\mathrm{coc}}(\mathrm{Mod}_R^{\mathrm{op}})$ (for instance commutative Hopf
+algebras with extra operations) and in $\mathrm{Comon}^{\mathrm{coc}}(\mathrm{Mod}_R)$
+(cocommutative Hopf algebras with extra operations) form Barr-exact categories. More generally, in
+a symmetric monoidal $\mathcal{A}$ whose tensor preserves coreflexive equalizers and reflexive
+coequalizers, $\mathrm{Mod}_T(\mathrm{Comon}^{\mathrm{coc}}(\mathcal{A}))$ is Barr-exact if
+$\mathrm{Grp}(\mathrm{Comon}^{\mathrm{coc}}(\mathcal{A}))$ is.
 
-**Lean statements (`UlmerBialgebras/Paper/Sec6Hopf.lean`):**
-
-```lean
-theorem modelCat_barrExact_reduction {S Fn' : Type u₁} {arity' : Fn' → ℕ}
-    {argSorts' : ∀ f, Fin (arity' f) → S} {resSort' : Fn' → S}
-    (A : Type u) [Category.{v} A] [MonoidalCategory A]
-    [SymmetricCategory A] [HasCoreflexiveEqualizers A] [HasReflexiveCoequalizers A]
-    [∀ Z : A, PreservesCoreflexiveEq (tensorLeft Z)]
-    [∀ Z : A, PreservesCoreflexiveEq (tensorRight Z)]
-    [∀ Z : A, Monad.PreservesColimitOfIsReflexivePair (tensorLeft Z)]
-    [∀ Z : A, Monad.PreservesColimitOfIsReflexivePair (tensorRight Z)]
-    [BarrExact (Grp (CategoryTheory.CommComon A))]
-    (T : (grpExtLanguage S Fn' arity' argSorts' resSort').Theory)
-    (hT : ∀ φ ∈ grpEqTheory S, (grpInl S Fn' arity' argSorts' resSort').translateEquation φ ∈ T) :
-    BarrExact (T.ModelCat (CategoryTheory.CommComon A)) := sorry
-```
-
-```lean
-theorem modelCat_barrExact {S Fn' : Type u₁} {arity' : Fn' → ℕ}
-    {argSorts' : ∀ f, Fin (arity' f) → S} {resSort' : Fn' → S}
-    (R : Type u) [CommRing R] (hR : IsVonNeumannRegularRing R)
-    (T : (grpExtLanguage S Fn' arity' argSorts' resSort').Theory)
-    (hT : ∀ φ ∈ grpEqTheory S, (grpInl S Fn' arity' argSorts' resSort').translateEquation φ ∈ T) :
-    BarrExact (T.ModelCat (CategoryTheory.CommComon (ModU R)ᵒᵖ)) ∧
-      BarrExact (T.ModelCat (CategoryTheory.CommComon (ModU R))) := sorry
-```
+**Lean (`UlmerBialgebras/Paper/Sec6Hopf.lean`),** for `ModuleCat.{u} R`. The general reduction
+(any `A` with `Grp (CommComon A)` Barr-exact) is a step of the proof, not a checked statement:
+`UniversalAlgebra.modelCat_barrExact_reduction`
+(`UlmerBialgebras/Proofs/Sec6/UniversalAlgebra/Exactness.lean`).
 
 ```lean
 theorem modelCat_barrExact_moduleCat {S Fn' : Type u₁} {arity' : Fn' → ℕ}
@@ -428,52 +399,52 @@ theorem modelCat_barrExact_moduleCat {S Fn' : Type u₁} {arity' : Fn' → ℕ}
       BarrExact (T.ModelCat (CategoryTheory.CommComon (ModuleCat.{u} R))) := sorry
 ```
 
-**Reading the syntax:** `S` is the set of sorts, `Fn'` the set of additional operation symbols with
-arities, argument sorts, and result sorts given by the implicit parameters above. `grpExtLanguage ...`
-adjoins those symbols to the many-sorted group signature on `S`, and `hT` asserts that `T` contains
-the group axioms on every sort. `CategoryTheory.CommComon A` is Mathlib's category of cocommutative
-comonoids in `A`, and `Grp (CategoryTheory.CommComon A)` is Mathlib's category of internal group
-objects therein.
+**How to read it:**
+- `S` is the set of sorts, `Fn'` the extra operation symbols (with their arities and sorts as
+  implicit parameters); `grpExtLanguage ...` adds them to the signature of groups on `S`.
+- `hT`: `T` contains the group axioms in every sort.
+- `CategoryTheory.CommComon A` and `Grp (CategoryTheory.CommComon A)` are Mathlib's cocommutative
+  comonoids in `A` and the internal groups in them.
 
-**Notions:**
+**Where the notions come from:**
 - **Mathlib:** `MonoidalCategory`, `SymmetricCategory`, `CommComon`, `Grp`, `CommRing`,
-  `ModuleCat`, `Monad.PreservesColimitOfIsReflexivePair`.
-- **Ours:**
-  - `BarrExact` (`Foundations/CategoryTheory/Factorization/ExactCategory.lean`).
-  - `PreservesCoreflexiveEq` (`Hopf/Cocommutative/CoreflexiveTensor.lean`).
-  - `IsVonNeumannRegularRing` (`AffineGroupSchemes/VonNeumannRegular.lean`): every $a \in R$ has
-    $x$ with $a x a = a$ (the reading confirmed for "commutative regular ring" in Section 6.2).
+  `ModuleCat`.
+- **This project:**
+  - `BarrExact` (under Theorem 6.6).
+  - `IsVonNeumannRegularRing` (`AffineGroupSchemes/VonNeumannRegular.lean`): each $a \in R$ has
+    an $x$ with $a x a = a$; the author confirmed this reading of "commutative regular ring".
   - `grpExtLanguage`, `grpEqTheory`, `T.ModelCat` (`UlmerBialgebras/Paper/Sec6DefsTheoryMorphism.lean`,
-    `UlmerBialgebras/Paper/Sec6DefsAlgTheory.lean`): multi-sorted universal algebra theories and their categories
-    of models in a cartesian monoidal category, bridged to Mathlib's first-order `Language` by
-    `UlmerBialgebras.Paper.ofLanguage_model_iff` (`Companion/Statements/ExtrasAlgTheory.lean`) and
-    `UlmerBialgebras.Paper.modelCat_type_iso_foModelCat` (`Companion/Statements/ExtrasAlgTranslations.lean`),
-    and to the paper's bialgebraic theories by `UlmerBialgebras.Paper.modelCat_iso_cartThy_univ`
-    (`Companion/Statements/ExtrasAlgTheory.lean`).
-  - `ModU R` (`UlmerBialgebras/Paper/Sec3DefsLoc.lean`): `ModuleCat.{u} R` (kept alongside the explicit
-    `ModuleCat.{u} R` form `modelCat_barrExact_moduleCat`).
+    `UlmerBialgebras/Paper/Sec6DefsAlgTheory.lean`): many-sorted theories and their models in a
+    cartesian monoidal category. They match the paper's theories over `Σ_Cart` by
+    `UlmerBialgebras.Paper.modelCat_iso_cartThy_univ`.
+  - `ModU R` (`UlmerBialgebras/Paper/Sec3DefsLoc.lean`, `UlmerBialgebras/Paper/Sec6DefsLoc.lean`):
+    `ModuleCat.{u} R` with hom-sets in a larger universe. The statement uses `ModuleCat.{u} R`
+    itself.
 
 ---
 
 ## 7. Theorem 7.6 — Representable Cocompleteness and Monadicity
 
-**Paper statement (Section 7):** Let $\mathcal{A}$ be a class of objects in a strict 2-category
-$\mathcal{K}$, and let $B$ be a bialgebraic datum with equifier $E = \mathrm{Bialg}(B)$ where $g$
-and $g'$ are right adjoints, $c$ is $\mathcal{A}$-cocomplete, and for each $a \in \mathcal{A}$ the
-postcomposition functors $\mathcal{K}(a, f)$ and $\mathcal{K}(a, f')$ preserve $\kappa_a$-chain
-colimits for some infinite cardinal $\kappa_a$. Then:
-1. $E$ is $\mathcal{A}$-cocomplete and admits every left Kan extension into an object of
-   $\mathcal{A}$ whose images under $U_B$ and $f \circ U_B$ exist.
-2. If moreover $\mathcal{A}$ is bi-dense and $c$ admits right Kan extensions from $\mathcal{A}$,
-   then $U_B$ is monadic in $\mathcal{K}$.
+**Paper (Section 7.2):** the section assumes throughout that $\mathcal{K}$ is a PIE-complete
+2-category and $\mathcal{A}$ a bi-dense class of its objects. Let $B$ be a bialgebraic datum in
+$\mathcal{K}$, $E = \mathrm{Bialg}(B)$, and assume:
+1. $g$ and $g'$ are right adjoints;
+2. $c$ is $\mathcal{A}$-cocomplete and has all right Kan extensions along morphisms in
+   $\mathcal{A}$;
+3. for each $a \in \mathcal{A}$, $\mathcal{K}(a, f)$ and $\mathcal{K}(a, f')$ preserve
+   $\kappa_a$-chain colimits, for an infinite cardinal $\kappa_a$.
 
-**Lean statements (`UlmerBialgebras/Paper/Sec7.lean`):**
+Then $U_B$ is monadic. Furthermore, $E$ has the left Kan extension of $d : I \to E$ along
+$k : I \to K$, $K \in \mathcal{A}$, whenever $U_B d$ and $f U_B d$ have one; in particular $E$ is
+$\mathcal{A}$-cocomplete.
+
+**Lean (`UlmerBialgebras/Paper/Sec7.lean`):**
 
 ```lean
 theorem thm_7_6 (A : ObjectProperty Obj)
     (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
-    (hcoc : IsACocomplete.{w₀} A B.c)
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g')) (hcoc : IsACocomplete.{w₀} A B.c)
     (κ : ∀ a, A a → Cardinal.{w₀}) (hκ : ∀ a ha, Cardinal.aleph0 ≤ κ a ha)
     (hf : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f))
     (hf' : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f')) :
@@ -487,44 +458,52 @@ theorem thm_7_6 (A : ObjectProperty Obj)
 ```lean
 theorem thm_7_6_monadic (A : ObjectProperty Obj) (hA : IsBiDense A)
     (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)
-    (hg : ∃ l, Nonempty (TwoAdj l B.g)) (hg' : ∃ l, Nonempty (TwoAdj l B.g'))
-    (hcoc : IsACocomplete.{w₀} A B.c) (hRan : HasARightKan A B.c)
+    (hg : ∃ l, Nonempty (Bicategory.Adjunction l B.g))
+    (hg' : ∃ l, Nonempty (Bicategory.Adjunction l B.g')) (hcoc : IsACocomplete.{w₀} A B.c)
+    (hRan : ∀ ⦃i x : Obj⦄, A i → A x → ∀ (k : i ⟶ x) (e : i ⟶ B.c),
+      HasTerminal (Bicategory.RightExtension k e))
     (κ : ∀ a, A a → Cardinal.{w₀}) (hκ : ∀ a ha, Cardinal.aleph0 ≤ κ a ha)
     (hf : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f))
     (hf' : ∀ a (ha : A a), PreservesColimitsOfShape (κ a ha).ord.ToType (postcomp a B.f')) :
     IsMonadic2 (B.uB E) := sorry
 ```
 
-**Reading the syntax:** `A : ObjectProperty Obj` is Mathlib's predicate representing a class of
-objects of the 2-category `Obj`. `postcomp a f` is the representable hom-category functor
-$\mathcal{K}(a, f) : \mathcal{K}(a, c) \to \mathcal{K}(a, x)$. `∃ l, Nonempty (TwoAdj l B.g)`
-says `B.g` has a left 2-adjoint `l`.
+**How to read it:**
+- **Lean against the paper:** `thm_7_6` states the Kan extensions and the cocompleteness without
+  bi-density and without the right Kan extensions of hypothesis 2. Only `thm_7_6_monadic` takes
+  them (`hA : IsBiDense A`, `hRan`). Both hold in any strict 2-category, not only a PIE-complete
+  one.
+- `A : ObjectProperty Obj` is a class of objects, as a predicate.
+- `postcomp a f` is $\mathcal{K}(a, f) : \mathcal{K}(a, c) \to \mathcal{K}(a, x)$.
+- `∃ l, Nonempty (Bicategory.Adjunction l B.g)`: `B.g` has a left 2-adjoint.
 
-**Notions:**
-- **Mathlib:** `ObjectProperty`, `Cardinal`, `PreservesColimitsOfShape`, `Limits.IsInitial`.
-- **Ours:**
-  - `TwoAdj` (`UlmerBialgebras/Models/BicatTwoCat.lean`): 2-adjunction in a strict 2-category.
-  - `postcomp` (`UlmerBialgebras/Basic/HomCat.lean`): postcomposition functor on hom-categories.
-  - `IsBiDense`, `IsACocomplete`, `HasARightKan` (`UlmerBialgebras/Paper/Sec7Defs.lean`): representable
-    bi-density, $\mathcal{A}$-cocompleteness, and right Kan extensions from $\mathcal{A}$.
-  - `IsMonadic2` (`UlmerBialgebras/Paper/Sec5Defs2.lean`): 2-categorical monadicity (existence of a left 2-adjoint
-    such that the Eilenberg–Moore comparison is an equivalence).
+**Where the notions come from:**
+- **Mathlib:** `ObjectProperty`, `Cardinal`, `PreservesColimitsOfShape`, `Limits.IsInitial`,
+  `Limits.HasTerminal`, `Bicategory.RightExtension`, `Bicategory.Adjunction` (an adjunction of
+  1-cells).
+- **This project:**
+  - `postcomp` (`UlmerBialgebras/Basic/HomCat.lean`): post-composition with a 1-cell.
+  - `IsBiDense`, `IsACocomplete` (`UlmerBialgebras/Paper/Sec7Defs.lean`): representable bi-density
+    and $\mathcal{A}$-cocompleteness. Right Kan extensions from $\mathcal{A}$ use Mathlib's
+    `Limits.HasTerminal` on `Bicategory.RightExtension`.
+  - `IsMonadic2` (`UlmerBialgebras/Paper/Sec5Defs2.lean`): a left 2-adjoint exists and the
+    Eilenberg–Moore comparison is an equivalence.
 
 ---
 
 ## 8. Theorem 7.7 — Representable Local Presentability and (Co)Monadicity
 
-**Paper statement (Section 7):** Let $\mathcal{A}$ be a class of objects in a strict 2-category
-$\mathcal{K}$, and let $B$ be a bialgebraic datum with equifier $E = \mathrm{Bialg}(B)$ whose
-four 1-cells $f, f', g, g'$ are $\mathcal{A}$-accessible.
-1. If $c$ is $\mathcal{A}$-complete (in the strong/locally presentable sense) and $g, g'$ are
-   $\mathcal{A}$-continuous, then $U_B$ is $\mathcal{A}$-accessible, $E$ is $\mathcal{A}$-accessible
-   and $\mathcal{A}$-complete, and (when $\mathcal{A}$ is bi-dense) $U_B$ is monadic.
-2. Dually, if $c$ is $\mathcal{A}$-cocomplete and $f, f'$ are $\mathcal{A}$-cocontinuous, then
-   $U_B$ is $\mathcal{A}$-accessible, $E$ is $\mathcal{A}$-accessible and
-   $\mathcal{A}$-cocomplete, and (when $\mathcal{A}$ is bi-dense) $U_B$ is comonadic.
+**Paper (Section 7.2),** under the same standing assumption ($\mathcal{K}$ PIE-complete,
+$\mathcal{A}$ bi-dense): let $B$ be a bialgebraic datum with $f, f', g, g'$
+$\mathcal{A}$-accessible.
+1. If $c$ has and $g, g'$ preserve $\mathcal{A}$-limits (in the strong/locally presentable sense),
+   then $U_B$ is monadic and $\mathcal{A}$-accessible, and $E$ is right $\mathcal{A}$-locally
+   presentable ($\mathcal{A}$-accessible and $\mathcal{A}$-complete).
+2. If $c$ has and $f, f'$ preserve $\mathcal{A}$-colimits, then $E$ is left
+   $\mathcal{A}$-locally presentable ($\mathcal{A}$-accessible and $\mathcal{A}$-cocomplete),
+   with $U_B$ comonadic and $\mathcal{A}$-accessible.
 
-**Lean statements (`UlmerBialgebras/Paper/Sec7.lean`):**
+**Lean (`UlmerBialgebras/Paper/Sec7.lean`):**
 
 ```lean
 theorem thm_7_7 (A : ObjectProperty Obj)
@@ -551,17 +530,22 @@ theorem thm_7_7_monadic (A : ObjectProperty Obj) (hA : IsBiDense A)
       IsComonadic2 (B.uB E)) := sorry
 ```
 
-**Reading the syntax:** `IsAAccessibleMor'.{w₀} A f` says that for every $a \in \mathcal{A}$, the
-representable functor $\mathcal{K}(a, f)$ is `w₀`-accessible between accessible hom-categories
-(accessibility of the domain and codomain is built into `IsAAccessibleMor'`, matching the paper's
-accessible-functor convention); `IsAAccessibleObj.{w₀} A x` says $\mathcal{K}(a, x)$ is
-`w₀`-accessible for every $a \in \mathcal{A}$. The $\mathcal{A}$-predicates
-(`IsCalAComplete`, `IsCalAContinuous`, and their `Co`-duals) package representable completeness /
-continuity for `w₁`-small diagrams across all $a \in \mathcal{A}$.
+**How to read it:**
+- **Lean against the paper:** `thm_7_7` states the accessibility and (co)completeness without
+  bi-density; only `thm_7_7_monadic` takes `hA : IsBiDense A`, for the (co)monadicity. In
+  `thm_7_7` the (co)limit size `w₁` is independent of the accessibility size `w₀` (the paper: one
+  size). Both hold in any strict 2-category, not only a PIE-complete one.
+- `IsAAccessibleMor'.{w₀} A f`: each $\mathcal{K}(a, f)$, $a \in \mathcal{A}$, is `w₀`-accessible
+  between accessible hom-categories, as the paper's accessible functors are.
+- `IsAAccessibleObj.{w₀} A x`: each $\mathcal{K}(a, x)$ is `w₀`-accessible.
+- `IsCalAComplete A c`: `IsAComplete A c` (completeness for `w₁`-small diagrams, through the
+  $\mathcal{K}(a, -)$) and `HasARightKan A c` (right Kan extensions along the 1-cells of
+  $\mathcal{A}$). `IsCalAContinuous A f`: `IsAContinuous A f`, and `f` preserves those right Kan
+  extensions. The `Co` duals use left Kan extensions.
 
-**Notions:**
+**Where the notions come from:**
 - **Mathlib:** `ObjectProperty`.
-- **Ours:** `IsBiDense`, `IsAAccessibleObj`, `IsAAccessibleMor'`, `IsCalAComplete`,
-  `IsCalACocomplete`, `IsCalAContinuous`, `IsCalACocontinuous` (`UlmerBialgebras/Paper/Sec7Defs.lean`),
-  `IsMonadic2`, `IsComonadic2` (`UlmerBialgebras/Paper/Sec5Defs2.lean`), `BialgDatum` (`UlmerBialgebras/Paper/Sec3Defs.lean`),
-  `Equifier` (`Foundations/CategoryTheory/Bicategory/PIE.lean`).
+- **This project:** `IsBiDense`, `IsAAccessibleObj`, `IsAAccessibleMor'`, `IsCalAComplete`,
+  `IsCalACocomplete`, `IsCalAContinuous`, `IsCalACocontinuous` (`UlmerBialgebras/Paper/Sec7Defs.lean`);
+  `IsMonadic2`, `IsComonadic2` (`UlmerBialgebras/Paper/Sec5Defs2.lean`); `BialgDatum`, `Equifier`
+  (under Theorems 5.7 and 4.7).

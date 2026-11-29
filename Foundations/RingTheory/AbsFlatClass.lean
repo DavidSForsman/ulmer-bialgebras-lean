@@ -43,11 +43,11 @@ universe u v
 /-- A commutative ring over which every module is flat, i.e. a commutative von Neumann regular
 ring.  (`abs` is for *absolutely flat*, the classical synonym.) -/
 class IsAbsFlat (R : Type u) [CommRing R] : Prop where
-  isVonNeumannRegular : IsVonNeumannRegular R
+  isVonNeumannRegular : UlmerBialgebras.IsVonNeumannRegular R
 
 /-- Absolute flatness is the class wrapper for von Neumann regularity. -/
 theorem IsAbsFlat.iff_isVonNeumannRegularRing (R : Type u) [CommRing R] :
-    IsAbsFlat R ↔ IsVonNeumannRegular R :=
+    IsAbsFlat R ↔ UlmerBialgebras.IsVonNeumannRegular R :=
   ⟨fun h => h.isVonNeumannRegular, fun h => ⟨h⟩⟩
 
 /-- Every field is absolutely flat (von Neumann regular). -/
@@ -60,6 +60,6 @@ instance (priority := 100) IsAbsFlat.of_field (k : Type u) [Field k] : IsAbsFlat
 /-- **Every module over an absolutely flat base ring is flat.** -/
 instance (priority := 100) IsAbsFlat.toFlat (R : Type u) [CommRing R] [IsAbsFlat R]
     (M : Type v) [AddCommGroup M] [Module R M] : Module.Flat R M :=
-  IsVonNeumannRegular.flat (IsAbsFlat.isVonNeumannRegular (R := R)) M
+  UlmerBialgebras.IsVonNeumannRegular.flat (IsAbsFlat.isVonNeumannRegular (R := R)) M
 
 end

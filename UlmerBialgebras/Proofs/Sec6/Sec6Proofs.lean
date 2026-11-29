@@ -4,7 +4,7 @@ public import UlmerBialgebras.Proofs.Sec6.Sec6Bialgebra
 public import Foundations.CategoryTheory.Category.ThinShape
 public import Mathlib.CategoryTheory.Category.ULift
 
-/-! # Solution: Factorization and exactness of theories
+/-! # Proofs: Factorization and exactness of theories
 
 ## Main results
 
@@ -123,10 +123,10 @@ theorem uB_strictlyCreates_reflexive (B : BialgDatum (Obj := Cat.{v, max u v}))
       hc
   have hreg := regularEpi_of_isColimit_walkingParallelPair _ _ hc2
   have hepi : Epi ((B.f').toFunctor.map (L.unit.toNatTrans.app one')) := hF' _ hreg
-  have heq : ((LeftExt.push (toOne J) (d ≫ B.uB E) B.f').obj L).unit.toNatTrans.app one' =
+  have heq : (L.whisker B.f').unit.toNatTrans.app one' =
       (B.f').toFunctor.map (L.unit.toNatTrans.app one') := by
     simp
-  have : Epi (((LeftExt.push (toOne J) (d ≫ B.uB E) B.f').obj L).unit.toNatTrans.app one') := by
+  have : Epi ((L.whisker B.f').unit.toNatTrans.app one') := by
     rw [heq]; exact hepi
   exact quotientInitial_of_epi_unit _ one'
 
@@ -238,8 +238,8 @@ theorem mono_of_mono_map_of_reflectsIsomorphisms {A D : Type*} [Category A] [Cat
   have : IsIso (pullback.fst f f) := isIso_of_reflects_iso _ G
   exact IsKernelPair.mono_of_isIso_fst hk
 
-/-- Working form of `cor_6_8`, with the OFS-based notions (`UlmerBialgebras.IsRegularCat`,
-`UlmerBialgebras.IsExactCat`, `UlmerBialgebras.IsEquivRel`, `UlmerBialgebras.extremalEpi`).
+/-- Working form of `cor_6_8`, with the OFS-based notions (`UlmerBialgebras.IsEquivRel`,
+`UlmerBialgebras.extremalEpi`).
 **Corollary 6.8** ([forsman2026syntactic]) (exactness reflection principle). -/
 theorem exactness_reflection_of_bialgMor (B₁ B₂ : BialgDatum (Obj := Cat.{v, max u v}))
     (E₁ : Equifier B₁.α B₁.β)
@@ -263,8 +263,8 @@ theorem exactness_reflection_of_bialgMor (B₁ B₂ : BialgDatum (Obj := Cat.{v,
       Nonempty (PreservesLimitsOfShape WalkingCospan Fb.toFunctor) ∧
       Nonempty (PreservesColimitsOfShape WalkingReflexivePair Fb.toFunctor) ∧
       Fb.toFunctor.ReflectsIsomorphisms ∧
-      (IsExactCat (E₂.pt : Type (max u v)) → HasTerminal (E₁.pt : Type (max u v)) →
-        IsExactCat (E₁.pt : Type (max u v))) := by
+      (BarrExact (E₂.pt : Type (max u v)) → HasTerminal (E₁.pt : Type (max u v)) →
+        BarrExact (E₁.pt : Type (max u v))) := by
   let U₁ : (E₁.pt : Type (max u v)) ⥤ (B₁.c : Type (max u v)) := (B₁.uB E₁).toFunctor
   let U₂ : (E₂.pt : Type (max u v)) ⥤ (B₂.c : Type (max u v)) := (B₂.uB E₂).toFunctor
   let Fb' : (E₁.pt : Type (max u v)) ⥤ (E₂.pt : Type (max u v)) := Fb.toFunctor
@@ -331,7 +331,7 @@ theorem cor_6_8 (B₁ B₂ : BialgDatum (Obj := Cat.{v, max u v})) (E₁ : Equif
   obtain ⟨hpb, hcoeq, hlim, hcolim, hrefl, hexact⟩ :=
     exactness_reflection_of_bialgMor B₁ B₂ E₁ E₂ F Fb hsq hF'₁ hF'₂ hG'₁ hG'₂
   exact ⟨hpb, hcoeq, hlim, hcolim, hrefl, fun h ht =>
-    isExactCat_iff_barrExact.1 (hexact (isExactCat_iff_barrExact.2 h) ht)⟩
+    (hexact (h) ht)⟩
 
 attribute [local instance] uliftCategory in
 /-- The reflexive-pair shape at the size of `Cat.{v, max u v}`: objects in `Type (max u v)`,
@@ -499,14 +499,14 @@ theorem cor_6_9 {Sg : TwoSig.{u₁, u₂, u₃}} (M : Model Sg Cat.{v, max u v})
   exact h (inferInstanceAs (BarrExact (M.thyObj sg₁ T₁ : Type (max u v))))
     (inferInstanceAs (HasTerminal (M.thyObj sg T : Type (max u v))))
 
-/-- Working form of `cor_6_9`, with the OFS-based notions (`UlmerBialgebras.IsRegularCat`,
-`UlmerBialgebras.IsExactCat`, `UlmerBialgebras.IsEquivRel`, `UlmerBialgebras.extremalEpi`).
+/-- Working form of `cor_6_9`, with the OFS-based notions (`UlmerBialgebras.IsEquivRel`,
+`UlmerBialgebras.extremalEpi`).
 **Corollary 6.9** ([forsman2026syntactic]): let `σ₁ ⊆ σ₂` be 1-signatures with the same sorts,
 here `σ₁ = sg.restrictFn jFn`, and `T₁ ⊆ T₂` algebraic theories, here
 `T₁ = T.restrictSig jFn jEq lhs₁ rhs₁`, whose equation paths translate to those of `T₂ = T`. If each
 `M_c` has finite limits and reflexive coequalizers, each `M(B)` preserves reflexive coequalizers
 componentwise and `M^{T₁}` is exact, then `M^{T₂}` is exact. -/
-theorem isExactCat_thyObj_of_restrict {Sg : TwoSig.{u₁, u₂, u₃}}
+theorem barrExact_thyObj_of_restrict {Sg : TwoSig.{u₁, u₂, u₃}}
     (M : Model Sg Cat.{v, max u v})
     (sg : OneSig.{u₁, u₂, u₃, s₁, s₂} Sg) [HasChosenProductsOfSize.{s₁} Cat.{v, max u v}]
     [HasChosenProductsOfSize.{s₂} Cat.{v, max u v}] {Fn₁ : Type s₂} (jFn : Fn₁ → sg.Fn)
@@ -519,10 +519,10 @@ theorem isExactCat_thyObj_of_restrict {Sg : TwoSig.{u₁, u₂, u₃}}
     (hlim : ∀ c : Sg.Cat, HasFiniteLimits (M.obj c : Type (max u v)))
     (hrc : ∀ c : Sg.Cat, HasReflexiveCoequalizers (M.obj c : Type (max u v)))
     (hB : ∀ B : Sg.Fun, PreservesColimitsComponentwise M WalkingReflexivePair B)
-    (hex₁ : IsExactCat
+    (hex₁ : BarrExact
       (M.thyObj (sg.restrictFn jFn) (T.restrictSig jFn jEq lhs₁ rhs₁) : Type (max u v))) :
-    IsExactCat (M.thyObj sg T : Type (max u v)) :=
-  have := isExactCat_iff_barrExact.1 hex₁
-  isExactCat_iff_barrExact.2 (cor_6_9 M sg jFn T jEq lhs₁ rhs₁ hlhs hrhs halg hlim hrc hB)
+    BarrExact (M.thyObj sg T : Type (max u v)) :=
+  have := hex₁
+  (cor_6_9 M sg jFn T jEq lhs₁ rhs₁ hlhs hrhs halg hlim hrc hB)
 
 end UlmerBialgebras.Paper

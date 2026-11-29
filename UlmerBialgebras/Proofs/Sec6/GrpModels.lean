@@ -344,8 +344,8 @@ def grpObjOfGrpAxioms (z : SigModel B S) (s : S) (h : GrpAxioms z s) : GrpObj (c
 
 /-- A family of group objects, as an object of `M^σ`. -/
 def sigModelOfGrp (G : S → Grp B) : SigModel B S where
-  pt := fun s => (G s).X
-  cell := fun f => match f with
+  obj := fun s => (G s).X
+  hom := fun f => match f with
     | (s, .mul) => (MonObj.mul : (G s).X ⊗ (G s).X ⟶ (G s).X)
     | (s, .one) => (MonObj.one : 𝟙_ B ⟶ (G s).X)
     | (s, .inv) => (GrpObj.inv : (G s).X ⟶ (G s).X)
@@ -409,8 +409,9 @@ def toFamily (B : Type (max u₁ v w)) [Category.{max u₁ v} B] [CartesianMonoi
 def grpModelHomMk {z z' : SigModel B S} (g : ∀ s, carrier z s ⟶ carrier z' s)
     (hm : ∀ s, mul z s ≫ g s = (g s ⊗ₘ g s) ≫ mul z' s) (he : ∀ s, one z s ≫ g s = one z' s)
     (hi : ∀ s, inv z s ≫ g s = g s ≫ inv z' s) : z ⟶ z' where
-  base := g
-  w := by
+  hom := g
+  comm := by
+    refine Eq.symm ?_
     funext f
     rcases f with ⟨s, _ | _ | _⟩
     · exact hm s

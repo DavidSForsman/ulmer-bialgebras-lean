@@ -7,13 +7,11 @@ public import Mathlib.Order.Antisymmetrization
 # Newman's correspondence: towards surjectivity onto the regular quotients
 
 This file begins the companion direction of the Galois connection of
-`InternalGroups/GrpObjSubgroupCorrespondence.lean`.  It is a port, still in progress, of the
-corresponding results of D. Forsman's exactness development for internal groups (the external
-`RequestProject` development); `quot_stab_le` is the half of the correspondence proved here.
-
-**Not yet implemented:** the identification of the kernel pair of a quotient module with the
+`InternalGroups/GrpObjSubgroupCorrespondence.lean`: `quot_stab_le` is the half of the
+correspondence proved here. The identification of the kernel pair of a quotient module with the
 coset relation of the stabiliser of its base point, the surjectivity of `cosetQuot` onto the
-regular quotients, and the antisymmetrisation of the correspondence.
+regular quotients, and the antisymmetrisation of the correspondence are in
+`InternalGroups/GrpObjSubgroupCorrespondenceSurjective.lean`.
 
 ## Main results
 
@@ -44,16 +42,6 @@ open CategoryTheory
 
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 variable {G : C} [GrpObj G]
-
-section CosetRel
-
-variable [HasPullbacks C]
-
-open QuotMod
-
-end CosetRel
-
-/-! ## Newman's correspondence -/
 
 section Correspondence
 

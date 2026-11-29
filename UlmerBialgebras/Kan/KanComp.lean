@@ -154,59 +154,58 @@ lemma quotientInitial_of_reindex (k : I ⟶ X) {d d' : I ⟶ c} (h : d = d') {A 
     (hA : QuotientInitial ((LeftExt.reindex k h).obj A)) : QuotientInitial A := by
   subst h; simpa using hA
 
-variable [Bicategory.Strict Obj]
-
 /-- Pushing commutes with transport. -/
 lemma LeftExt.push_reindex_obj (k : I ⟶ X) {d d' : I ⟶ c} (h : d = d') (w : c ⟶ c')
     (A : LeftExt k d) :
-    (LeftExt.push k d' w).obj ((LeftExt.reindex k h).obj A)
-      = (LeftExt.reindex k (show d ≫ w = d' ≫ w by rw [h])).obj
-          ((LeftExt.push k d w).obj A) := by
+    ((LeftExt.reindex k h).obj A).whisker w
+      = (LeftExt.reindex k (show d ≫ w = d' ≫ w by rw [h])).obj (A.whisker w) := by
   subst h; simp
+
+/-- Pushing along equal 1-cells gives equal extensions, up to transport. -/
+lemma LeftExt.push_congr_obj (k : I ⟶ X) (d : I ⟶ c) {f f' : c ⟶ c'} (hf : f = f')
+    (L : LeftExt k d) :
+    L.whisker f
+      = (LeftExt.reindex k (show d ≫ f' = d ≫ f by rw [hf])).obj (L.whisker f') := by
+  subst hf; simp
+
+/-- Pushing along equal 1-cells gives equal extensions, up to transport. -/
+lemma RightExt.push_congr_obj (k : I ⟶ X) (d : I ⟶ c) {f f' : c ⟶ c'} (hf : f = f')
+    (L : RightExt k d) :
+    L.whisker f
+      = (RightExt.reindex k (show d ≫ f' = d ≫ f by rw [hf])).obj (L.whisker f') := by
+  subst hf; simp
+
+/-- Preservation of left Kan extensions only depends on the 1-cells involved. -/
+lemma preservesLeftKan_congr {k : I ⟶ X} {d d' : I ⟶ c} {f f' : c ⟶ c'} (hd : d = d')
+    (hf : f = f') (h : PreservesLeftKan k d f) : PreservesLeftKan k d' f' := by
+  subst hd; subst hf; exact h
+
+variable [Bicategory.Strict Obj]
 
 /-- Pushing along `f` and then along `g` is pushing along `f ≫ g`, up to transport. -/
 lemma LeftExt.push_push_obj (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') (g : c' ⟶ c'')
     (L : LeftExt k d) :
-    (LeftExt.push k (d ≫ f) g).obj ((LeftExt.push k d f).obj L)
-      = (LeftExt.reindex k (Category.assoc d f g).symm).obj ((LeftExt.push k d (f ≫ g)).obj L) := by
+    (L.whisker f).whisker g
+      = (LeftExt.reindex k (Category.assoc d f g).symm).obj (L.whisker (f ≫ g)) := by
   refine LeftExt.eq_of_ext_eq (Category.assoc L.ext f g) ?_
-  simp only [LeftExt.push_obj_unit, LeftExt.reindex_obj_unit, Bicategory.comp_whiskerRight,
-    Bicategory.eqToHom_whiskerRight, Bicategory.Strict.whiskerRight_comp, Category.assoc,
-      eqToHom_trans,
-    eqToHom_trans_assoc]
+  simp only [Bicategory.leftExtension_whisker_unit_strict, LeftExt.reindex_obj_unit,
+    Bicategory.comp_whiskerRight, Bicategory.eqToHom_whiskerRight,
+    Bicategory.Strict.whiskerRight_comp, Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
   -- the leading transport is along `d ≫ f ≫ g = d ≫ f ≫ g`, an identity
   exact (Category.id_comp _).symm.trans (eq_whisker (eqToHom_refl _ _).symm _)
 
 /-- Pushing along `f` and then along `g` is pushing along `f ≫ g`, up to transport. -/
 lemma RightExt.push_push_obj (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') (g : c' ⟶ c'')
     (L : RightExt k d) :
-    (RightExt.push k (d ≫ f) g).obj ((RightExt.push k d f).obj L)
-      = (RightExt.reindex k (Category.assoc d f g).symm).obj ((RightExt.push k d (f ≫
-        g)).obj L) := by
+    (L.whisker f).whisker g
+      = (RightExt.reindex k (Category.assoc d f g).symm).obj (L.whisker (f ≫ g)) := by
   refine RightExt.eq_of_ext_eq (Category.assoc L.ext f g) ?_
-  simp only [RightExt.push_obj_counit, RightExt.reindex_obj_counit, Bicategory.comp_whiskerRight,
-    Bicategory.eqToHom_whiskerRight, Bicategory.Strict.whiskerRight_comp, Category.assoc,
-      eqToHom_trans,
-    eqToHom_trans_assoc]
+  simp only [Bicategory.rightExtension_whisker_counit_strict, RightExt.reindex_obj_counit,
+    Bicategory.comp_whiskerRight, Bicategory.eqToHom_whiskerRight,
+    Bicategory.Strict.whiskerRight_comp, Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
   -- the trailing transport is along `d ≫ f ≫ g = d ≫ f ≫ g`, an identity
   exact (eqToHom_trans_assoc _ _ _).trans
     (whisker_eq _ ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _)))
-
-/-- Pushing along equal 1-cells gives equal extensions, up to transport. -/
-lemma LeftExt.push_congr_obj (k : I ⟶ X) (d : I ⟶ c) {f f' : c ⟶ c'} (hf : f = f')
-    (L : LeftExt k d) :
-    (LeftExt.push k d f).obj L
-      = (LeftExt.reindex k (show d ≫ f' = d ≫ f by rw [hf])).obj
-          ((LeftExt.push k d f').obj L) := by
-  subst hf; simp
-
-/-- Pushing along equal 1-cells gives equal extensions, up to transport. -/
-lemma RightExt.push_congr_obj (k : I ⟶ X) (d : I ⟶ c) {f f' : c ⟶ c'} (hf : f = f')
-    (L : RightExt k d) :
-    (RightExt.push k d f).obj L
-      = (RightExt.reindex k (show d ≫ f' = d ≫ f by rw [hf])).obj
-          ((RightExt.push k d f').obj L) := by
-  subst hf; simp
 
 end Reindex
 
@@ -230,20 +229,22 @@ theorem strictlyCreatesLeftKan_comp (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') (
   intro b hb
   obtain ⟨⟨a₀, ha₀, ha₀uniq⟩, hinit⟩ := hg _ (isInitial_reindex k (Category.assoc d f g).symm hb)
   obtain ⟨⟨L₀, hL₀, hL₀uniq⟩, hinit2⟩ := hf b hb a₀ (hinit a₀ ha₀)
-  have key : ∀ L : LeftExt k d, (LeftExt.push k d (f ≫ g)).obj L = b →
-      (LeftExt.push k d f).obj L = a₀ := by
+  have key : ∀ L : LeftExt k d, L.whisker (f ≫ g) = b → L.whisker f = a₀ := by
     intro L hL
     refine ha₀uniq _ ?_
-    change (LeftExt.push k (d ≫ f) g).obj ((LeftExt.push k d f).obj L) = _
+    change (L.whisker f).whisker g = _
     rw [LeftExt.push_push_obj, hL]
   refine ⟨⟨L₀, ?_, fun L hL => hL₀uniq L (key L hL)⟩, fun L hL => hinit2 L (key L hL)⟩
   refine LeftExt.reindex_obj_injective k (Category.assoc d f g).symm ?_
-  rw [← LeftExt.push_push_obj, hL₀, ha₀]
+  have hL₀' : L₀.whisker f = a₀ := hL₀
+  have ha₀' : a₀.whisker g = (LeftExt.reindex k (Category.assoc d f g).symm).obj b := ha₀
+  rw [Bicategory.LeftExtension.whiskering_obj, ← LeftExt.push_push_obj, hL₀', ha₀']
 
 /-- Preservation of left Kan extensions composes. -/
 lemma preservesLeftKan_comp {k : I ⟶ X} {d : I ⟶ c} {f : c ⟶ c'} {g : c' ⟶ c''}
     (hf : PreservesLeftKan k d f) (hg : PreservesLeftKan k (d ≫ f) g) :
     PreservesLeftKan k d (f ≫ g) := by
+  rw [preservesLeftKan_iff] at hf hg ⊢
   intro L hL
   refine isInitial_of_reindex k (Category.assoc d f g).symm ?_
   rw [← LeftExt.push_push_obj]
@@ -253,6 +254,7 @@ lemma preservesLeftKan_comp {k : I ⟶ X} {d : I ⟶ c} {f : c ⟶ c'} {g : c' �
 lemma preservesRightKan_comp {k : I ⟶ X} {d : I ⟶ c} {f : c ⟶ c'} {g : c' ⟶ c''}
     (hf : PreservesRightKan k d f) (hg : PreservesRightKan k (d ≫ f) g) :
     PreservesRightKan k d (f ≫ g) := by
+  rw [preservesRightKan_iff] at hf hg ⊢
   intro L hL
   refine isTerminal_of_reindex k (Category.assoc d f g).symm ?_
   rw [← RightExt.push_push_obj]
@@ -266,11 +268,6 @@ lemma quotientInitial_of_isInitial {A : Type*} [Category A] {a : A} (h : Limits.
 lemma subterminal_of_isTerminal {A : Type*} [Category A] {a : A} (h : Limits.IsTerminal a) :
     Subterminal a := fun _ x y => h.hom_ext x y
 
-/-- Preservation of left Kan extensions only depends on the 1-cells involved. -/
-lemma preservesLeftKan_congr {k : I ⟶ X} {d d' : I ⟶ c} {f f' : c ⟶ c'} (hd : d = d')
-    (hf : f = f') (h : PreservesLeftKan k d f) : PreservesLeftKan k d' f' := by
-  subst hd; subst hf; exact h
-
 end Comp
 
 /-! ## 1-cells into a product -/
@@ -283,14 +280,14 @@ variable {ι : Type s} {cs : ι → Obj} (P : Product cs) {I X c : Obj}
 product. -/
 lemma preservesLeftKan_lift (k : I ⟶ X) (d : I ⟶ c) (h : ∀ i, c ⟶ cs i)
     (hh : ∀ i, PreservesLeftKan k d (h i)) : PreservesLeftKan k d (P.lift h) := by
+  rw [preservesLeftKan_iff]
   intro L hL
-  have key : ∀ i, Nonempty (Limits.IsInitial
-      ((LeftExt.push k (d ≫ P.lift h) (P.π i)).obj ((LeftExt.push k d (P.lift h)).obj L))) := by
+  have key : ∀ i, Nonempty (Limits.IsInitial ((L.whisker (P.lift h)).whisker (P.π i))) := by
     intro i
     rw [LeftExt.push_push_obj]
     refine isInitial_reindex _ _ ?_
     rw [LeftExt.push_congr_obj k d (P.lift_π h i) L]
-    exact isInitial_reindex _ _ (hh i L hL)
+    exact isInitial_reindex _ _ ((preservesLeftKan_iff _ _ _).mp (hh i) L hL)
   exact ⟨isInitialOfFullyFaithful (kanFunctorLeft P k (d ≫ P.lift h))
     (isInitialPi (fun i => (key i).some))⟩
 
@@ -324,36 +321,34 @@ lemma preservesRightKan_lift_iff (k : I ⟶ X) (d : I ⟶ c) (h : ∀ i, c ⟶ c
 /-- If each component preserves quotient initiality of `L`, so does the induced 1-cell into
 the product. -/
 lemma quotientInitial_push_lift (k : I ⟶ X) (d : I ⟶ c) (h : ∀ i, c ⟶ cs i)
-    (L : LeftExt k d) (hq : ∀ i, QuotientInitial ((LeftExt.push k d (h i)).obj L)) :
-    QuotientInitial ((LeftExt.push k d (P.lift h)).obj L) := by
+    (L : LeftExt k d) (hq : ∀ i, QuotientInitial (L.whisker (h i))) :
+    QuotientInitial (L.whisker (P.lift h)) := by
   intro Y
   refine ⟨fun a b => LeftExt.hom_ext (P.cell_ext fun i => ?_)⟩
-  have hqi : QuotientInitial ((LeftExt.push k (d ≫ P.lift h) (P.π i)).obj
-      ((LeftExt.push k d (P.lift h)).obj L)) := by
+  have hqi : QuotientInitial ((L.whisker (P.lift h)).whisker (P.π i)) := by
     rw [LeftExt.push_push_obj]
     refine quotientInitial_reindex _ _ ?_
     rw [LeftExt.push_congr_obj k d (P.lift_π h i) L]
     exact quotientInitial_reindex _ _ (hq i)
-  exact LeftExt.hom_ext_iff.mp ((hqi ((LeftExt.push k (d ≫ P.lift h) (P.π i)).obj Y)).elim
-    ((LeftExt.push k (d ≫ P.lift h) (P.π i)).map a)
-    ((LeftExt.push k (d ≫ P.lift h) (P.π i)).map b))
+  exact LeftExt.hom_ext_iff.mp ((hqi (Y.whisker (P.π i))).elim
+    ((Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ P.lift h) (P.π i)).map a)
+    ((Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ P.lift h) (P.π i)).map b))
 
 /-- If each component preserves subterminality of `L`, so does the induced 1-cell into the
 product. -/
 lemma subterminal_push_lift (k : I ⟶ X) (d : I ⟶ c) (h : ∀ i, c ⟶ cs i)
-    (L : RightExt k d) (hq : ∀ i, Subterminal ((RightExt.push k d (h i)).obj L)) :
-    Subterminal ((RightExt.push k d (P.lift h)).obj L) := by
+    (L : RightExt k d) (hq : ∀ i, Subterminal (L.whisker (h i))) :
+    Subterminal (L.whisker (P.lift h)) := by
   intro Y a b
   refine RightExt.hom_ext (P.cell_ext fun i => ?_)
-  have hqi : Subterminal ((RightExt.push k (d ≫ P.lift h) (P.π i)).obj
-      ((RightExt.push k d (P.lift h)).obj L)) := by
+  have hqi : Subterminal ((L.whisker (P.lift h)).whisker (P.π i)) := by
     rw [RightExt.push_push_obj]
     refine subterminal_reindex _ _ ?_
     rw [RightExt.push_congr_obj k d (P.lift_π h i) L]
     exact subterminal_reindex _ _ (hq i)
   exact RightExt.hom_ext_iff.mp (hqi
-    ((RightExt.push k (d ≫ P.lift h) (P.π i)).map a)
-    ((RightExt.push k (d ≫ P.lift h) (P.π i)).map b))
+    ((Bicategory.RightExtension.whiskering (f := k) (g := d ≫ P.lift h) (P.π i)).map a)
+    ((Bicategory.RightExtension.whiskering (f := k) (g := d ≫ P.lift h) (P.π i)).map b))
 
 end Product
 

@@ -1,14 +1,14 @@
 module
 
--- The Mathlib modules whose declarations this file uses, without those that another import
--- already brings.
+-- The Mathlib modules that this file uses. A module that another import already brings in
+-- is left out.
 public import Mathlib.CategoryTheory.Presentable.LocallyPresentable
 
 /-!
 # A Syntactic Approach to Ulmer's Bialgebras: Theorem 5.10
 
-This file states results of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*,
-the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
+This file states results from D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*.
+The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
 
 ## What this file checks
 
@@ -17,16 +17,19 @@ the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
 
 ## How to read it
 
-* The definitions come first, in the order in which Lean needs them, grouped by topic:
-  each section heading says what the section defines. The statements come last, under
-  the heading *The statements*.
-* Each statement is proved by `sorry`. This is the format of a challenge: the
-  matching solution file proves the same statements, and Lean's Comparator checks
-  that it proves exactly these, with the axioms `propext`, `Quot.sound` and
-  `Classical.choice` only.
-* The docstring of each statement quotes the paper's statement, says how its notions are
-  read in Lean (*Reading*), and lists the differences from the paper (*Deviations*).
-* Every notion used here and not defined here is Mathlib's.
+* The definitions come first, in the order that Lean needs them. They are grouped by
+  topic, and each section heading names the topic. The statements come last, under the
+  heading *The statements*.
+* Each statement is proved by `sorry`, because this file is a challenge. The matching
+  solution file proves the same statements. Lean's Comparator checks that it proves
+  exactly these statements, using only the axioms `propext`, `Quot.sound` and
+  `Classical.choice`.
+* The docstring of each statement states or quotes the paper's result. Its *Reading*
+  part, when present, says how the paper's notions are expressed in Lean, and its
+  *Deviations* part, when present, lists where the Lean statement differs from the paper.
+* A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
+  `references.bib` at the root of this repository.
+* Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
 
@@ -40,7 +43,7 @@ set_option autoImplicit false
 /-! ## The statements: Section 5: free algebras, monadicity, local presentability -/
 
 section
-universe u w u' v'
+universe u v w u' v'
 
 namespace UlmerBialgebras.Paper
 
@@ -60,13 +63,13 @@ Let $F\colon \C\to \D$ be a functor with $\C$ locally presentable. Then the foll
 
 **Reading.**
 * "$\C$ locally presentable" ↦ `IsLocallyPresentable C`.
-* "$F$ preserves colimits and $\D$ is locally small" ↦ `PreservesColimitsOfSize.{w, w} F` with
-  `D : Type u'` and `[Category.{v'} D]` (locally small).
+* "$F$ preserves colimits and $\D$ is locally small" ↦ `PreservesColimitsOfSize.{w, w} F` and
+  `[LocallySmall.{w} D]`; `C` has its homs in any `v`.
 * "$F$ is a left adjoint" ↦ `F.IsLeftAdjoint`.
 
 **Deviations.** none recorded.
 -/
-theorem thm_5_10_1 {C : Type u} [Category.{w} C] {D : Type u'} [Category.{v'} D]
+theorem thm_5_10_1 {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     [IsLocallyPresentable.{w} C] [LocallySmall.{w} D] (F : C ⥤ D)
     [PreservesColimitsOfSize.{w, w} F] : F.IsLeftAdjoint := sorry
 
@@ -81,7 +84,8 @@ Let $F\colon \C\to \D$ be a functor with $\C$ locally presentable. Then the foll
 ```
 
 **Reading.**
-* "$\C$ locally presentable" ↦ `IsLocallyPresentable C`.
+* "$\C$ locally presentable" ↦ `IsLocallyPresentable C`, with `C : Type u`, `[Category.{v} C]`
+  and `D : Type u'`, `[Category.{v'} D]` (hom universes independent of the size `w`).
 * "$F$ is continuous and accessible" ↦ `PreservesLimitsOfSize.{w, w} F` and
   `Functor.IsAccessible.{w} F`.
 * "accessible" (in the paper's sense: between accessible categories) ↦
@@ -91,7 +95,7 @@ Let $F\colon \C\to \D$ be a functor with $\C$ locally presentable. Then the foll
 
 **Deviations.** none recorded.
 -/
-theorem thm_5_10_2 {C : Type u} [Category.{w} C] {D : Type u'} [Category.{w} D]
+theorem thm_5_10_2 {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     [IsLocallyPresentable.{w} C] [IsAccessibleCategory.{w} D] (F : C ⥤ D)
     [PreservesLimitsOfSize.{w, w} F] [Functor.IsAccessible.{w} F] : F.IsRightAdjoint := sorry
 end AAFT

@@ -1,7 +1,7 @@
 module
 
--- The Mathlib modules whose declarations this file uses, without those that another import
--- already brings.
+-- The Mathlib modules that this file uses. A module that another import already brings in
+-- is left out.
 public import Mathlib.CategoryTheory.Bicategory.Extension
 public import Mathlib.CategoryTheory.EquivalenceRelation
 public import Mathlib.CategoryTheory.RegularCategory.Basic
@@ -10,8 +10,8 @@ public import Mathlib.Combinatorics.Quiver.ReflQuiver
 /-!
 # A Syntactic Approach to Ulmer's Bialgebras: Theorem 6.6
 
-This file states results of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*,
-the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
+This file states results from D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*.
+The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
 
 ## What this file checks
 
@@ -20,33 +20,32 @@ the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
 
 ## How to read it
 
-* The definitions come first, in the order in which Lean needs them, grouped by topic:
-  each section heading says what the section defines. The statements come last, under
-  the heading *The statements*.
-* Each statement is proved by `sorry`. This is the format of a challenge: the
-  matching solution file proves the same statements, and Lean's Comparator checks
-  that it proves exactly these, with the axioms `propext`, `Quot.sound` and
-  `Classical.choice` only.
-* The docstring of each statement quotes the paper's statement, says how its notions are
-  read in Lean (*Reading*), and lists the differences from the paper (*Deviations*).
-* The other lemmas are stated with `sorry`: they are the properties that the definitions
-  need (the proof fields of a structure, the casts along `eqToHom`). They are not claims of
-  this file on their own: the solution file proves them, as part of the definitions.
-* Every notion used here and not defined here is Mathlib's.
+* The definitions come first, in the order that Lean needs them. They are grouped by
+  topic, and each section heading names the topic. The statements come last, under the
+  heading *The statements*.
+* Each statement is proved by `sorry`, because this file is a challenge. The matching
+  solution file proves the same statements. Lean's Comparator checks that it proves
+  exactly these statements, using only the axioms `propext`, `Quot.sound` and
+  `Classical.choice`.
+* The docstring of each statement states or quotes the paper's result. Its *Reading*
+  part, when present, says how the paper's notions are expressed in Lean, and its
+  *Deviations* part, when present, lists where the Lean statement differs from the paper.
+* A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
+  `references.bib` at the root of this repository.
+* Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
 
-* Composition is diagrammatic: `f ≫ g` is g ∘ f and `F ⋙ G` is G ∘ F.
+* Composition is written in diagram order: `f ≫ g` is g ∘ f, and `F ⋙ G` is G ∘ F.
 * `k ◁ η` and `η ▷ k` are the whiskerings of a 2-cell `η` by a 1-cell `k`, on the left and on the
   right.
-* `LeftExt k d` and `RightExt k d` take `k` first and `d` second, opposite to the paper's LE(d, k)
-  and RE(d, k).
-* `Nonempty (IsInitial L)`, `Nonempty (RegularEpi f)`, `Nonempty (MonadicRightAdjoint U)` and the
-  like turn `Type`-valued Mathlib classes into propositions; they do not weaken the claim.
-* `toOne I : I ⟶ One` encodes ordinary `I`-indexed (co)limits in `Cat` as Kan extensions.
+* Some Mathlib classes hold data (they are `Type`-valued). `Nonempty (IsInitial L)`, `Nonempty
+  (RegularEpi f)`, `Nonempty (MonadicRightAdjoint U)` and similar forms turn them into propositions.
+  This does not weaken the claim.
+* `toOne I : I ⟶ One` expresses ordinary `I`-indexed limits and colimits in `Cat` as Kan extensions.
 * In `Cat`, `.toFunctor` views a 1-cell as a functor, and `.toCatHom` a functor as a 1-cell.
-* `(C : Type u)` for an object `C` of `Cat` is its type of objects, with the category structure that
-  `C` carries.
+* For an object `C` of `Cat`, `(C : Type u)` is its type of objects, with the category structure
+  that `C` carries.
 * Universes: `Bicategory.{w, v}` on `Type u` has objects in `u`, 1-cells in `v` and 2-cells in `w`;
   `Cat.{v, u}` has objects in `u` and morphisms in `v`; `[Category.{v} C]` on `C : Type u` has
   objects in `u` and morphisms in `v`.
@@ -61,6 +60,26 @@ set_option autoImplicit false
 exactly as there. (It matters in 2-categories: with it, `⟶` between objects of a 2-category resolves
 through `ReflQuiver` instead of the 2-category's own composition.) -/
 attribute [-instance] CategoryTheory.ReflQuiver.toQuiver
+
+/-! ## Barr-exact categories -/
+
+section
+universe v u
+
+namespace CategoryTheory
+
+open Limits
+
+variable (C : Type u) [Category.{v} C]
+
+/-- A category is **Barr-exact** (or *exact* in the sense of Barr) if it is regular and every
+equivalence relation in it is effective, i.e. it is the kernel pair of its coequalizer. -/
+class BarrExact : Prop extends Regular C where
+  /-- Every equivalence relation is effective. -/
+  isEffectiveEquivalenceRelation {R X : C} (p₁ p₂ : R ⟶ X) [IsEquivalenceRelation p₁ p₂] :
+    IsEffectiveEquivalenceRelation p₁ p₂
+end CategoryTheory
+end
 
 /-! ## Orthogonal factorization systems -/
 
@@ -98,45 +117,10 @@ structure OFS (C : Type u) [Category.{v} C] where
   M_eq : M = rightOrth E
   /-- `E = ⊥M`. -/
   E_eq : E = leftOrth M
-end UlmerBialgebras
-end
 
-/-! ## Barr-exact categories -/
-
-section
-universe v u
-
-namespace CategoryTheory
-
-open Limits
-
-variable (C : Type u) [Category.{v} C]
-
-/-- A category is **Barr-exact** (or *exact* in the sense of Barr) if it is regular and every
-equivalence relation in it is effective, i.e. it is the kernel pair of its coequalizer. -/
-class BarrExact : Prop extends Regular C where
-  /-- Every equivalence relation is effective. -/
-  isEffectiveEquivalenceRelation {R X : C} (p₁ p₂ : R ⟶ X) [IsEquivalenceRelation p₁ p₂] :
-    IsEffectiveEquivalenceRelation p₁ p₂
-end CategoryTheory
-end
-
-/-! ## Regularity and exactness -/
-
-section
-universe v v' u u'
-
-namespace UlmerBialgebras
-
-open CategoryTheory Limits
-
-variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
-
-/-- A functor preserves the coequalizers of kernel pairs. -/
-def PreservesCoequalizersOfKernelPairs (F : C ⥤ D) : Prop :=
-  ∀ ⦃R x y : C⦄ (r s : R ⟶ x) (f : x ⟶ y) (hk : IsKernelPair f r s)
-    (_ : IsColimit (Cofork.ofπ f hk.w)),
-    Nonempty (IsColimit (F.mapCocone (Cofork.ofπ f hk.w)))
+-- `OFS.mk` takes mutually rewriting equality hypotheses `M_eq : M = rightOrth E` and
+-- `E_eq : E = leftOrth M`, so `simpNF`'s `simp only [*]` loops on the generated lemmas.
+attribute [nolint simpNF] OFS.mk.injEq OFS.mk.sizeOf_spec
 end UlmerBialgebras
 end
 
@@ -153,13 +137,9 @@ open CategoryTheory
 
 variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-variable [Bicategory.Strict Obj]
-
-/-- Associativity helper for the universal property of an inserter. -/
-lemma inserter_assoc_comp {a b pt x : Obj} {k : x ⟶ pt} {u : pt ⟶ a} {h : x ⟶ a}
-    (hu : k ≫ u = h) (f : a ⟶ b) : k ≫ (u ≫ f) = h ≫ f := sorry
-
-/-- A strict inserter of a parallel pair of 1-cells, with both universal properties. -/
+/-- A strict inserter of a parallel pair of 1-cells, with both universal properties
+(Definition 2.1). The 1-cell equations are equalities, and the 2-cells are compared through the
+associators, so the notion makes sense in any bicategory. -/
 structure Inserter {a b : Obj} (f g : a ⟶ b) where
   /-- The inserter object. -/
   pt : Obj
@@ -171,22 +151,21 @@ structure Inserter {a b : Obj} (f g : a ⟶ b) where
   lift : ∀ {x : Obj} (h : x ⟶ a), (h ≫ f ⟶ h ≫ g) → (x ⟶ pt)
   /-- The induced 1-cell followed by `u` is `h`. -/
   lift_u : ∀ {x : Obj} (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g), lift h α ≫ u = h
-  /-- Whiskering `φ` by the induced 1-cell gives `α`, up to the associativity casts. -/
+  /-- Whiskering `φ` by the induced 1-cell gives `α`, through the associators and `lift_u`. -/
   lift_φ : ∀ {x : Obj} (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g),
-      (lift h α) ◁ φ
-        = eqToHom (inserter_assoc_comp (lift_u h α) f) ≫ α ≫
-            eqToHom (inserter_assoc_comp (lift_u h α) g).symm
+      (α_ (lift h α) u f).hom ≫ (lift h α ◁ φ) ≫ (α_ (lift h α) u g).inv
+        = eqToHom (congrArg (· ≫ f) (lift_u h α)) ≫ α ≫
+            eqToHom (congrArg (· ≫ g) (lift_u h α)).symm
   /-- The induced 1-cell is the only one with these two properties. -/
   lift_uniq : ∀ {x : Obj} (k : x ⟶ pt) (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g),
       (hu : k ≫ u = h) →
-      (k ◁ φ = eqToHom (inserter_assoc_comp hu f) ≫ α ≫
-        eqToHom (inserter_assoc_comp hu g).symm) →
+      ((α_ k u f).hom ≫ (k ◁ φ) ≫ (α_ k u g).inv
+        = eqToHom (congrArg (· ≫ f) hu) ≫ α ≫ eqToHom (congrArg (· ≫ g) hu).symm) →
       k = lift h α
   /-- The 2-dimensional universal property. -/
   lift₂ : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α : k₁ ≫ u ⟶ k₂ ≫ u),
-      ((eqToHom (Category.assoc k₁ u f) ≫ (k₁ ◁ φ) ≫ eqToHom (Category.assoc k₁ u g).symm) ≫ (α ▷ g)
-        = (α ▷ f) ≫ (eqToHom (Category.assoc k₂ u f) ≫ (k₂ ◁ φ) ≫
-          eqToHom (Category.assoc k₂ u g).symm)) →
+      ((α_ k₁ u f).hom ≫ (k₁ ◁ φ) ≫ (α_ k₁ u g).inv) ≫ (α ▷ g)
+        = (α ▷ f) ≫ ((α_ k₂ u f).hom ≫ (k₂ ◁ φ) ≫ (α_ k₂ u g).inv) →
       (k₁ ⟶ k₂)
   /-- Whiskering the induced 2-cell by `u` gives `α`. -/
   lift₂_u : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α : k₁ ≫ u ⟶ k₂ ≫ u) (h), (lift₂ α h) ▷ u = α
@@ -244,6 +223,25 @@ abbrev One.star : One.{v, u} := OneObj.star
 end UlmerBialgebras
 end
 
+/-! ## Regularity and exactness -/
+
+section
+universe v v' u u'
+
+namespace UlmerBialgebras
+
+open CategoryTheory Limits
+
+variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
+
+/-- A functor preserves the coequalizers of kernel pairs. -/
+def PreservesCoequalizersOfKernelPairs (F : C ⥤ D) : Prop :=
+  ∀ ⦃R x y : C⦄ (r s : R ⟶ x) (f : x ⟶ y) (hk : IsKernelPair f r s)
+    (_ : IsColimit (Cofork.ofπ f hk.w)),
+    Nonempty (IsColimit (F.mapCocone (Cofork.ofπ f hk.w)))
+end UlmerBialgebras
+end
+
 /-! ## Internal limits: Kan extensions and their lifting along PIE limits -/
 
 section
@@ -274,135 +272,41 @@ section Extensions
 
 variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-/-! ### Definition 4.2: categories of extensions -/
-
-/-- A left extension of `d` along `k`: a 1-cell `l` together with a 2-cell `d ⟹ k l`; Mathlib's
-`Bicategory.LeftExtension k d`. -/
-abbrev LeftExt {I X c : Obj} (k : I ⟶ X) (d : I ⟶ c) := Bicategory.LeftExtension k d
-
-/-- A right extension of `d` along `k`: a 1-cell `l` together with a 2-cell `k l ⟹ d`; Mathlib's
-`Bicategory.RightExtension k d`. -/
-abbrev RightExt {I X c : Obj} (k : I ⟶ X) (d : I ⟶ c) := Bicategory.RightExtension k d
-
-/-- The left extension given by a 1-cell `l` and a 2-cell `d ⟹ k l`. -/
-abbrev LeftExt.mk {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (ext : X ⟶ c) (unit : d ⟶ k ≫ ext) :
-    LeftExt k d := Bicategory.LeftExtension.mk ext unit
-
-/-- The right extension given by a 1-cell `l` and a 2-cell `k l ⟹ d`. -/
-abbrev RightExt.mk {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (ext : X ⟶ c) (counit : k ≫ ext ⟶ d) :
-    RightExt k d := Bicategory.RightExtension.mk ext counit
-
-/-- The extending 1-cell of a left extension. -/
-abbrev LeftExt.ext {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (L : LeftExt k d) : X ⟶ c :=
-  Bicategory.LeftExtension.extension L
-
-/-- The extending 1-cell of a right extension. -/
-abbrev RightExt.ext {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (L : RightExt k d) : X ⟶ c :=
-  Bicategory.RightExtension.extension L
-
-/-- The comparison 2-cell of a left extension. -/
-abbrev LeftExt.unit {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (L : LeftExt k d) : d ⟶ k ≫ L.ext :=
-  Bicategory.LeftExtension.unit L
-
-/-- The comparison 2-cell of a right extension. -/
-abbrev RightExt.counit {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (L : RightExt k d) :
-    k ≫ L.ext ⟶ d :=
-  Bicategory.RightExtension.counit L
-
-/-! ### The interface of morphisms of extensions
-
-The category of left extensions is Mathlib's `StructuredArrow d (precomp _ k)`, and that of right
-extensions is `CostructuredArrow (precomp _ k) d`. The library uses them only through the 2-cell of
-a morphism, its compatibility with the comparison 2-cells, the morphism given by a compatible
-2-cell, and extensionality. -/
-
-namespace LeftExt
-
-variable {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} {L L' L'' : LeftExt k d}
-
-/-- The 2-cell `L.ext ⟶ L'.ext` of a morphism of left extensions. -/
-abbrev homCell (α : L ⟶ L') : L.ext ⟶ L'.ext := α.right
-
-/-- The morphism of left extensions given by a compatible 2-cell. -/
-abbrev homMk (η : L.ext ⟶ L'.ext) (w : L.unit ≫ k ◁ η = L'.unit) : L ⟶ L' :=
-  Bicategory.LeftExtension.homMk η w
-
-/-- Morphisms of left extensions are equal when their 2-cells are. -/
-@[ext] lemma hom_ext {α β : L ⟶ L'} (h : homCell α = homCell β) : α = β := sorry
-end LeftExt
-
-namespace RightExt
-
-variable {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} {L L' L'' : RightExt k d}
-
-/-- The 2-cell `L.ext ⟶ L'.ext` of a morphism of right extensions. -/
-abbrev homCell (α : L ⟶ L') : L.ext ⟶ L'.ext := α.left
-
-/-- The morphism of right extensions given by a compatible 2-cell. -/
-abbrev homMk (η : L.ext ⟶ L'.ext) (w : k ◁ η ≫ L'.counit = L.counit) : L ⟶ L' :=
-  Bicategory.RightExtension.homMk η w
-
-/-- Morphisms of right extensions are equal when their 2-cells are. -/
-@[ext] lemma hom_ext {α β : L ⟶ L'} (h : homCell α = homCell β) : α = β := sorry
-end RightExt
-end Extensions
-
-section TwoCat
-
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
-
-/-- Post-composing a morphism of left extensions with `f` is compatible with the comparison
-2-cells of the post-composed extensions. -/
-lemma LeftExt.push_w {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') {L L' : LeftExt k d}
-    (a : L ⟶ L') :
-    ((L.unit ▷ f) ≫ eqToHom (Category.assoc k L.ext f)) ≫ k ◁ (LeftExt.homCell a ▷ f) =
-      (L'.unit ▷ f) ≫ eqToHom (Category.assoc k L'.ext f) := sorry
-
-/-- Post-composition with a 1-cell `f : c ⟶ c'`, as a functor between categories of left
-extensions.  This is the functor `f∗` of Definition 4.4. -/
-@[implicit_reducible]
-def LeftExt.push {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
-    LeftExt k d ⥤ LeftExt k (d ≫ f) where
-  obj L := LeftExt.mk (L.ext ≫ f) ((L.unit ▷ f) ≫ eqToHom (Category.assoc k L.ext f))
-  map a := LeftExt.homMk (LeftExt.homCell a ▷ f) (LeftExt.push_w k d f a)
-  map_id L := LeftExt.hom_ext (Bicategory.id_whiskerRight L.ext f)
-  map_comp _ _ := LeftExt.hom_ext (Bicategory.comp_whiskerRight _ _ f)
-
-/-- Post-composing a morphism of right extensions with `f` is compatible with the comparison
-2-cells of the post-composed extensions. -/
-lemma RightExt.push_w {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') {L L' : RightExt k d}
-    (a : L ⟶ L') :
-    k ◁ (RightExt.homCell a ▷ f) ≫ (eqToHom (Category.assoc k L'.ext f).symm ≫ (L'.counit ▷ f)) =
-      eqToHom (Category.assoc k L.ext f).symm ≫ (L.counit ▷ f) := sorry
-
-/-- Post-composition with a 1-cell `f : c ⟶ c'`, as a functor between categories of right
-extensions. -/
-@[implicit_reducible]
-def RightExt.push {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
-    RightExt k d ⥤ RightExt k (d ≫ f) where
-  obj L := RightExt.mk (L.ext ≫ f) (eqToHom (Category.assoc k L.ext f).symm ≫ (L.counit ▷ f))
-  map a := RightExt.homMk (RightExt.homCell a ▷ f) (RightExt.push_w k d f a)
-  map_id L := RightExt.hom_ext (Bicategory.id_whiskerRight L.ext f)
-  map_comp _ _ := RightExt.hom_ext (Bicategory.comp_whiskerRight _ _ f)
-
 /-! ### Definition 4.4 -/
 
 variable {I X c c' : Obj}
 
 /-- `f` strictly creates the left Kan extensions of `d` along `k`. -/
 def StrictlyCreatesLeftKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  StrictlyCreatesInitial (LeftExt.push k d f)
+  StrictlyCreatesInitial (Bicategory.LeftExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` strictly creates the right Kan extensions of `d` along `k`. -/
 def StrictlyCreatesRightKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  StrictlyCreatesTerminal (RightExt.push k d f)
-end TwoCat
+  StrictlyCreatesTerminal (Bicategory.RightExtension.whiskering (f := k) (g := d) f)
+end Extensions
 end UlmerBialgebras
 end
 
 /-! The files that the following sections come from import `CategoryTheory.ReflQuiver.toQuiver`
 (Mathlib), so it is switched back on. -/
 attribute [instance 1000] CategoryTheory.ReflQuiver.toQuiver
+
+/-! ## Colimits as left Kan extensions along `I → 1` -/
+
+section
+universe v u
+
+namespace UlmerBialgebras
+
+open CategoryTheory Limits
+
+/-- The unique functor from a category to the terminal category. -/
+def toOne (I : Cat.{v, u}) : I ⟶ One.{v, u} :=
+  (Functor.const I).obj One.star |>.toCatHom
+end UlmerBialgebras
+end
+
+/-! ## Section 3: bialgebraic data and relative left adjoints -/
 
 section
 open scoped CategoryTheory.Bicategory
@@ -415,9 +319,9 @@ open CategoryTheory Limits
 
 section TwoCat
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-/-! ## Definition 3.1: bialgebraic data -/
+/-! ### Definition 3.1: bialgebraic data -/
 
 /-- **Definition 3.1** ([forsman2026syntactic]; after Ulmer [Ulmer1977Bialgebras]).
 A bialgebraic datum on an object `c`:
@@ -453,22 +357,7 @@ end TwoCat
 end UlmerBialgebras.Paper
 end
 
-/-! ## Colimits as left Kan extensions along `I → 1` -/
-
-section
-universe v u
-
-namespace UlmerBialgebras
-
-open CategoryTheory Limits
-
-/-- The unique functor from a category to the terminal category. -/
-def toOne (I : Cat.{v, u}) : I ⟶ One.{v, u} :=
-  (Functor.const I).obj One.star |>.toCatHom
-end UlmerBialgebras
-end
-
-/-! ## Definitions: `PreservesJointMonoOfShape`, `OrthogonalLE1` -/
+/-! ## Section 5: supplementary definitions -/
 
 section
 universe u v w u' v'
@@ -482,6 +371,17 @@ def PreservesJointMonoOfShape (J : Type w) [Category.{v'} J] {C : Type u} [Categ
     {D : Type u'} [Category D] (F : C ⥤ D) : Prop :=
   ∀ (Kd : J ⥤ C) (c : Cone Kd), IsLimit c → ∀ ⦃y : D⦄ (p q : y ⟶ F.obj c.pt),
     (∀ j, p ≫ F.map (c.π.app j) = q ≫ F.map (c.π.app j)) → p = q
+end UlmerBialgebras.Paper
+end
+
+/-! ## Section 6: supplementary definitions -/
+
+section
+universe u v
+
+namespace UlmerBialgebras.Paper
+
+open CategoryTheory Limits
 
 /-- `e ⊥_! m` (Definition 6.1 of [forsman2026syntactic]): every commutative square from `e` to `m`
 has at most one diagonal filler. -/
@@ -515,11 +415,11 @@ OFS on $\BialgB$ preserved by $U_\B\colon \BialgB\to \C$.
 
 **Reading.**
 * bialgebraic datum in $\CAT$ ↦ `(B : BialgDatum)` at `Cat.{v, max u v}`.
-* "unique OFS on $\BialgB$ preserved by $U_\B$" ↦ existence of an OFS on `E.pt`
-  whose classes are the preimages under the forgetful functor of `S.E` and `S.M`.
+* "unique OFS on $\BialgB$ preserved by $U_\B$" ↦ an OFS `P` on `E.pt` whose classes are the
+  preimages of `S.E` and `S.M` under `B.uB E`; any OFS `P'` with classes sent into them equals `P`.
 
 **Deviations.**
-- different (size): in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_1 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     (S : OFS (B.c : Type (max u v)))
@@ -559,13 +459,13 @@ $U$ strictly creating pullbacks and preserving regular epimorphisms.
   `S.M = MorphismProperty.monomorphisms (B.c : Type (max u v))`,
   `HasTerminal (E.pt : Type (max u v))`.
 * "$\BialgB$ is regular" ↦ `Regular (E.pt : Type (max u v))`.
-* "$U$ strictly creates pullbacks" ↦ `StrictlyCreatesRightKan (toOne J) d (B.uB E)` for any shape
-  `J` equivalent to `WalkingCospan`.
+* "$U$ strictly creates pullbacks" ↦ `StrictlyCreatesRightKan (toOne J) d (B.uB E)` for every
+  `d : J ⟶ E.pt`, `J ≌ WalkingCospan`; a right Kan extension along `toOne J` is a limit of `d`.
 * "$U$ preserves regular epimorphisms" ↦ preservation of regular epimorphisms by the
   forgetful functor `B.uB E`.
 
 **Deviations.**
-- different (size): in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_2 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     (S : OFS (B.c : Type (max u v))) [Regular (B.c : Type (max u v))]
@@ -606,7 +506,7 @@ pairs.
 * strict creation of coequalizers of kernel pairs is formalized in `thm_6_6_3_coeq`.
 
 **Deviations.**
-- different (size): in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_3 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     [BarrExact (B.c : Type (max u v))] (hterm : HasTerminal (E.pt : Type (max u v)))
@@ -641,7 +541,7 @@ pairs.
 **Deviations.**
 - stronger: omits the hypothesis that $\BialgB$ has a terminal object (CHALLENGE.md, *Stronger than
   the paper*).
-- different (size): in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_3_coeq (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     [BarrExact (B.c : Type (max u v))]

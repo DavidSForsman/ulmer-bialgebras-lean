@@ -28,8 +28,10 @@ Here `K(x, M)` is `Model.homModel M x`, a model in `Cat.{w, v}` (the hom-categor
 `K(x, M)^T` is formed in `Cat.{w, v}` with chosen products, inserters and equifiers of `Cat.{w, v}`,
 taken as hypotheses on `Cat` (not on `K`).
 
-The Eilenberg–Moore example uses the `Σ_Mnd`-model of a monad, `MndK.model`, its algebra
-equations `MndK.IsAlg`, and the `T_Lax`-algebra `MndK.emAlg` of a pair `(u, η)` satisfying them.
+The Eilenberg–Moore part of Remark 3.17 (`rem_3_17_em` in
+`UlmerBialgebras/Paper/Sec3MonadAlgObject.lean`) uses the `Σ_Mnd`-model of a monad, `MndK.model`,
+its algebra equations `MndK.IsAlg`, and the `T_Lax`-algebra `MndK.emAlg` of a pair `(u, η)`
+satisfying them.
 
 ## Main definitions
 

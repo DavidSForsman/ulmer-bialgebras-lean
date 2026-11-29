@@ -48,7 +48,7 @@ variable (k : Type u) [Field k]
 /-- **Theorem 3.15** of [forsman2026semiabeliannessaffinegroupschemes] (coexactness), depending only
 on the effectivity of internal equivalence relations of affine group schemes. -/
 theorem coexact_commHopfAlgCat_unconditional (hEff : CoeffectiveEquivalenceRelations.{u}) :
-    IsBarrExact (CommHopfAlgCat.{u} k)ᵒᵖ :=
+    BarrExact (CommHopfAlgCat.{u} k)ᵒᵖ :=
   coexact_commHopfAlgCat k injectiveIsFaithfullyFlat_holds hEff
 
 /-- **Theorem 3.15** of [forsman2026semiabeliannessaffinegroupschemes] (coexactness of the
@@ -57,7 +57,7 @@ schemes), depending only on the surjectivity half of Takeuchi's Theorem 4.3 [Tak
 theorem coexact_commHopfAlgCat_of_normalHopfIdealEqAugSpan
     (hSurj : ∀ (k' H : Type u) [Field k'] [CommRing H] [HopfAlgebra k' H],
       HopfAlgebra.Commutative.NormalHopfIdealEqAugSpan k' H) :
-    IsBarrExact (CommHopfAlgCat.{u} k)ᵒᵖ :=
+    BarrExact (CommHopfAlgCat.{u} k)ᵒᵖ :=
   coexact_commHopfAlgCat_unconditional k
     (coeffectiveEquivalenceRelations_of_normalHopfIdealEqAugSpan hSurj)
 

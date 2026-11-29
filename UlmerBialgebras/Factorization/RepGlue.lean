@@ -154,7 +154,7 @@ lemma whiskerRight_lift_π {z x : Obj} (g : ∀ i, z ⟶ c i) {k k' : x ⟶ z} (
     (α ▷ P.lift g) ▷ P.π i
       = eqToHom (by rw [Category.assoc, P.lift_π]) ≫ (α ▷ g i) ≫
         eqToHom (by rw [Category.assoc, P.lift_π] : (k' ≫ P.lift g) ≫ P.π i = k' ≫ g i).symm := by
-  rw [Bicategory.whiskerRight_congr α (P.lift_π g i),
+  rw [Bicategory.whiskerRight_congr (P.lift_π g i).symm α,
     Bicategory.Strict.whiskerRight_comp α (P.lift g) (P.π i)]
   simp
 

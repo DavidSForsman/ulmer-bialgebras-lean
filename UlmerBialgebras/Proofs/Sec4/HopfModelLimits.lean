@@ -1,6 +1,5 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -131,7 +130,7 @@ theorem widePullbacksComponentwise [∀ X : C, PreservesFiniteLimits (tensorLeft
     (K : Type w) [Finite K] :
     ∀ (B : HopfEx.twoSig.Fun) (i : Fin (HopfEx.twoSig.arn B))
       (x : ∀ j, ((hopfModel C).obj (HopfEx.twoSig.art B j) : Type u)),
-      RegMonoWide.PreservesWidePullbacksIn K (RegMonoWide.regMono _) (updateFunctor x i ⋙
+      RegMonoWide.PreservesWidePullbacksIn K (MorphismProperty.regularMono _) (updateFunctor x i ⋙
         ((hopfModel C).fn B).toFunctor) := by
   intro B
   cases B with
@@ -153,24 +152,6 @@ theorem widePullbacksComponentwise [∀ X : C, PreservesFiniteLimits (tensorLeft
 end Braided
 
 /-! ## Coreflexive equalizers are finite limits -/
-
-/-- The walking reflexive pair has finitely many objects. -/
-instance walkingReflexivePair_fintype : Fintype WalkingReflexivePair :=
-  ⟨{WalkingReflexivePair.zero, WalkingReflexivePair.one}, fun x => by cases x <;> simp⟩
-
-/-- The walking reflexive pair has finitely many morphisms between any two objects. -/
-instance walkingReflexivePair_fintypeHom :
-    ∀ X Y : WalkingReflexivePair, Fintype (WalkingReflexivePair.Hom X Y)
-  | .zero, .zero => ⟨{.id _}, fun f => by cases f; simp⟩
-  | .zero, .one => ⟨{.reflexion}, fun f => by cases f; simp⟩
-  | .one, .zero => ⟨{.left, .right}, fun f => by cases f <;> simp⟩
-  | .one, .one =>
-    ⟨{.leftCompReflexion, .rightCompReflexion, .id _}, fun f => by cases f <;> simp⟩
-
-/-- The walking reflexive pair is a finite category. -/
-instance walkingReflexivePair_finCategory : FinCategory WalkingReflexivePair where
-  fintypeObj := inferInstance
-  fintypeHom := fun X Y => walkingReflexivePair_fintypeHom X Y
 
 /-- A functor preserving finite limits preserves coreflexive equalizers. -/
 theorem preservesCoreflexive_of_preservesFiniteLimits {C : Type u} [Category.{u} C]
@@ -195,8 +176,14 @@ theorem tensorLeft_preservesCoreflexive {C : Type u} [Category.{u} C] [MonoidalC
 
 /-- With kernel pairs, every regular epimorphism is the coequalizer of its kernel pair, which
 is reflexive. -/
+theorem regEpisAreReflexiveCoequalizers_of_kernelPairs {X : Type u} [Category.{v} X]
+    [∀ ⦃A B : X⦄ (f : A ⟶ B), HasPullback f f] : RegEpisAreReflexiveCoequalizers X := by
+  exact OpTranslate.regEpis_reflexive_of_kernelPairs (fun _ => inferInstance)
+
+/-- With pullbacks, every regular epimorphism is the coequalizer of its kernel pair, which
+is reflexive. -/
 theorem regEpisAreReflexiveCoequalizers_of_hasPullbacks {X : Type u} [Category.{v} X]
     [HasPullbacks X] : RegEpisAreReflexiveCoequalizers X := by
-  exact OpTranslate.regEpis_reflexive_of_kernelPairs (fun _ => inferInstance)
+  exact regEpisAreReflexiveCoequalizers_of_kernelPairs
 
 end UlmerBialgebras.Paper.HopfModel.Internal

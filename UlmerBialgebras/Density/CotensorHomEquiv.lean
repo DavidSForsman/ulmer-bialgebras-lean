@@ -27,7 +27,7 @@ namespace UlmerBialgebras.IsCotensorUniv
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
   {x y c : Obj} {r : x ⟶ y} {m : x ⟶ c} {t : y ⟶ c} {ε : r ≫ t ⟶ m}
 
 /-- A universal cotensor arrow gives the hom-set equivalence of the right Kan extension. -/

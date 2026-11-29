@@ -35,7 +35,6 @@ namespace UlmerBialgebras
 
 /-- Two models with equal premodels and heterogeneously equal transformation cells are equal. -/
 lemma Model.ext_heq {Sg : TwoSig} {Obj : Type*} [CategoryTheory.Bicategory Obj]
-    [CategoryTheory.Bicategory.Strict Obj]
     [HasChosenFinProducts Obj] {M N : Model Sg Obj} (hP : M.toPreModel = N.toPreModel)
     (htr : ∀ a, HEq (M.tr a) (N.tr a)) : M = N := by
   obtain ⟨P, t⟩ := M
@@ -223,41 +222,45 @@ end Model
 
 section Ins
 
+open CategoryTheory.Inserter (proj)
+
 variable {C₁ : Type*} [Category C₁] {D₁ : Type*} [Category D₁] {C₂ : Type*} [Category C₂]
   {D₂ : Type*} [Category D₂] {F G : C₁ ⥤ D₁} {F' G' : C₂ ⥤ D₂}
 
 /-- The functor between inserters induced by a commuting square of functors. -/
 def insMap (α : C₁ ⥤ C₂) (β : D₁ ⥤ D₂) (hF : F ⋙ β = α ⋙ F') (hG : G ⋙ β = α ⋙ G') :
-    Ins F G ⥤ Ins F' G' :=
-  Ins.liftFunctor (Ins.forget F G ⋙ α)
-    (eqToHom (by rw [Functor.assoc, ← hF]; rfl) ≫ Functor.whiskerRight (Ins.cellNat F G) β ≫
+    CategoryTheory.Inserter F G ⥤ CategoryTheory.Inserter F' G' :=
+  CategoryTheory.Inserter.lift (proj F G ⋙ α)
+    (eqToHom (by rw [Functor.assoc, ← hF]; rfl) ≫
+        Functor.whiskerRight (CategoryTheory.Inserter.τ F G) β ≫
       eqToHom (by rw [Functor.assoc, hG]; rfl))
 
 /-- The underlying object of the image of `z` under `insMap` is the image under `α` of the
 underlying object of `z`. -/
 @[simp] lemma insMap_obj_pt (α : C₁ ⥤ C₂) (β : D₁ ⥤ D₂) (hF : F ⋙ β = α ⋙ F')
-    (hG : G ⋙ β = α ⋙ G') (z : Ins F G) : ((insMap α β hF hG).obj z).pt = α.obj z.pt := rfl
+    (hG : G ⋙ β = α ⋙ G') (z : CategoryTheory.Inserter F G) :
+        ((insMap α β hF hG).obj z).obj = α.obj z.obj := rfl
 
 /-- The underlying morphism of the image of `g` under `insMap` is the image under `α` of the
 underlying morphism of `g`. -/
 @[simp] lemma insMap_map_base (α : C₁ ⥤ C₂) (β : D₁ ⥤ D₂) (hF : F ⋙ β = α ⋙ F')
-    (hG : G ⋙ β = α ⋙ G') {z z' : Ins F G} (g : z ⟶ z') :
-    ((insMap α β hF hG).map g).base = α.map g.base := rfl
+    (hG : G ⋙ β = α ⋙ G') {z z' : CategoryTheory.Inserter F G} (g : z ⟶ z') :
+    ((insMap α β hF hG).map g).hom = α.map g.hom := rfl
 
 /-- The structure morphism of the image of `z` under `insMap` is the image under `β` of the
 structure morphism of `z`, conjugated by `eqToHom`s. -/
 lemma insMap_obj_cell (α : C₁ ⥤ C₂) (β : D₁ ⥤ D₂) (hF : F ⋙ β = α ⋙ F')
-    (hG : G ⋙ β = α ⋙ G') (z : Ins F G) :
-    ((insMap α β hF hG).obj z).cell =
-      eqToHom (Functor.congr_obj hF z.pt).symm ≫ β.map z.cell ≫
-        eqToHom (Functor.congr_obj hG z.pt) := by
-  simp [insMap]
+    (hG : G ⋙ β = α ⋙ G') (z : CategoryTheory.Inserter F G) :
+    ((insMap α β hF hG).obj z).hom =
+      eqToHom (Functor.congr_obj hF z.obj).symm ≫ β.map z.hom ≫
+        eqToHom (Functor.congr_obj hG z.obj) := by
+  simp [insMap, CategoryTheory.Inserter.τ, eqToHom_app]
 
 /-- The structure morphism of the image of `z` under `insMap` is `ConjEq` to the image under `β` of
 the structure morphism of `z`. -/
 lemma insMap_cell_conjEq (α : C₁ ⥤ C₂) (β : D₁ ⥤ D₂) (hF : F ⋙ β = α ⋙ F')
-    (hG : G ⋙ β = α ⋙ G') (z : Ins F G) :
-    ConjEq ((insMap α β hF hG).obj z).cell (β.map z.cell) := by
+    (hG : G ⋙ β = α ⋙ G') (z : CategoryTheory.Inserter F G) :
+    ConjEq ((insMap α β hF hG).obj z).hom (β.map z.hom) := by
   rw [insMap_obj_cell]
   exact ConjEq.conj _ _ _
 
@@ -269,17 +272,19 @@ variable {C D : Cat.{v, max u v}}
 
 /-- The inserter of lifted functors is the lifted inserter: one direction. -/
 def insDown (F G : C ⟶ D) :
-    Ins (upHom F).toFunctor (upHom G).toFunctor ⥤
-      ULiftHom.{max u v} (Ins F.toFunctor G.toFunctor) where
-  obj z := (⟨z.pt, z.cell.down⟩ : Ins F.toFunctor G.toFunctor)
-  map g := ULift.up ⟨g.base.down, ULift.ext_iff.mp g.w⟩
+    CategoryTheory.Inserter (upHom F).toFunctor (upHom G).toFunctor ⥤
+      ULiftHom.{max u v} (CategoryTheory.Inserter F.toFunctor G.toFunctor) where
+  obj z := ({ obj := z.obj, hom := z.hom.down } : CategoryTheory.Inserter F.toFunctor G.toFunctor)
+  map g := ULift.up (⟨g.hom.down, ULift.ext_iff.mp g.comm⟩)
 
 /-- The inserter of lifted functors is the lifted inserter: the other direction. -/
 def insUp (F G : C ⟶ D) :
-    ULiftHom.{max u v} (Ins F.toFunctor G.toFunctor) ⥤
-      Ins (upHom F).toFunctor (upHom G).toFunctor where
-  obj z := ⟨(z : Ins F.toFunctor G.toFunctor).pt, ULift.up (z : Ins F.toFunctor G.toFunctor).cell⟩
-  map g := ⟨ULift.up g.down.base, ULift.ext g.down.w⟩
+    ULiftHom.{max u v} (CategoryTheory.Inserter F.toFunctor G.toFunctor) ⥤
+      CategoryTheory.Inserter (upHom F).toFunctor (upHom G).toFunctor where
+  obj z :=
+    let z' : CategoryTheory.Inserter F.toFunctor G.toFunctor := z
+    { obj := z'.obj, hom := ULift.up z'.hom }
+  map g := ⟨ULift.up g.down.hom, ULift.ext g.down.comm⟩
 
 /-- `insDown F G` followed by `insUp F G` is the identity functor. -/
 lemma insDown_insUp (F G : C ⟶ D) : insDown F G ⋙ insUp F G = 𝟭 _ := rfl
@@ -349,25 +354,27 @@ lemma conjEq_eqToHom_app {A B : Cat.{v, u}} {F G : A ⟶ B} (h : F = G) (x : A) 
 /-- Objects of an inserter are equal if their underlying objects are and their structure
 morphisms are `ConjEq`. -/
 lemma Ins.obj_ext_of_conjEq {C D : Type*} [Category C] [Category D] {F G : C ⥤ D}
-    {x y : Ins F G} (h : x.pt = y.pt) (hc : ConjEq x.cell y.cell) : x = y :=
-  Ins.obj_ext h (by obtain ⟨p, q, e⟩ := hc; exact e)
+    {x y : CategoryTheory.Inserter F G} (h : x.obj = y.obj) (hc : ConjEq x.hom y.hom) : x = y :=
+  CategoryTheory.Inserter.obj_ext h (by obtain ⟨p, q, e⟩ := hc; exact e)
 
 /-- The underlying morphism of a morphism of inserters conjugated by `eqToHom`s is its underlying
 morphism conjugated by the induced `eqToHom`s. -/
 lemma ins_conj_base {C D : Type*} [Category C] [Category D] {F G : C ⥤ D}
-    {x x' y y' : Ins F G} (e₁ : x = x') (g : x' ⟶ y') (e₂ : y' = y) :
-    (eqToHom e₁ ≫ g ≫ eqToHom e₂).base =
-      eqToHom (congrArg Ins.pt e₁) ≫ g.base ≫ eqToHom (congrArg Ins.pt e₂) := by
+    {x x' y y' : CategoryTheory.Inserter F G} (e₁ : x = x') (g : x' ⟶ y') (e₂ : y' = y) :
+    (eqToHom e₁ ≫ g ≫ eqToHom e₂).hom =
+      eqToHom (congrArg CategoryTheory.Inserter.obj e₁) ≫ g.hom ≫
+          eqToHom (congrArg CategoryTheory.Inserter.obj e₂) := by
   subst e₁ e₂
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
 
 /-- In the lifted category of an inserter, the underlying morphism of a morphism conjugated by
 `eqToHom`s is its underlying morphism conjugated by the induced `eqToHom`s. -/
 lemma uliftIns_conj_base {C D : Type*} [Category C] [Category D] {F G : C ⥤ D}
-    {x x' y y' : ULiftHom.{w} (Ins F G)} (e₁ : x = x') (g : x' ⟶ y') (e₂ : y' = y) :
-    (eqToHom e₁ ≫ g ≫ eqToHom e₂).down.base =
-      eqToHom (congrArg (fun z => (ULiftHom.objDown z).pt) e₁) ≫ g.down.base ≫
-        eqToHom (congrArg (fun z => (ULiftHom.objDown z).pt) e₂) := by
+    {x x' y y' : ULiftHom.{w} (CategoryTheory.Inserter F G)} (e₁ : x = x') (g : x' ⟶ y')
+        (e₂ : y' = y) :
+    (eqToHom e₁ ≫ g ≫ eqToHom e₂).down.hom =
+      eqToHom (congrArg (fun z => (ULiftHom.objDown z).obj) e₁) ≫ g.down.hom ≫
+        eqToHom (congrArg (fun z => (ULiftHom.objDown z).obj) e₂) := by
   subst e₁ e₂
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
 
@@ -379,11 +386,12 @@ lemma eq_conj_eqToHom_self {C : Type*} [Category C] {X Y : C} (p : X = X) (m : X
 /-- In a full subcategory of an inserter, the underlying morphism of a morphism conjugated by
 `eqToHom`s is its underlying morphism conjugated by the induced `eqToHom`s. -/
 lemma equifIns_conj_base {C D : Type*} [Category C] [Category D] {F G : C ⥤ D}
-    {P : ObjectProperty (Ins F G)} {x x' y y' : P.FullSubcategory} (e₁ : x = x') (g : x' ⟶ y')
+    {P : ObjectProperty (CategoryTheory.Inserter F G)} {x x' y y' : P.FullSubcategory}
+        (e₁ : x = x') (g : x' ⟶ y')
     (e₂ : y' = y) :
-    (eqToHom e₁ ≫ g ≫ eqToHom e₂).hom.base =
-      eqToHom (congrArg (fun z => z.obj.pt) e₁) ≫ g.hom.base ≫
-        eqToHom (congrArg (fun z => z.obj.pt) e₂) := by
+    (eqToHom e₁ ≫ g ≫ eqToHom e₂).hom.hom =
+      eqToHom (congrArg (fun z => z.obj.obj) e₁) ≫ g.hom.hom ≫
+        eqToHom (congrArg (fun z => z.obj.obj) e₂) := by
   subst e₁ e₂
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
 
@@ -391,11 +399,12 @@ lemma equifIns_conj_base {C D : Type*} [Category C] [Category D] {F G : C ⥤ D}
 morphism conjugated by `eqToHom`s is its underlying morphism conjugated by the induced `eqToHom`s.
 -/
 lemma uliftEquifIns_conj_base {C D : Type*} [Category C] [Category D] {F G : C ⥤ D}
-    {P : ObjectProperty (Ins F G)} {x x' y y' : ULiftHom.{w} P.FullSubcategory} (e₁ : x = x')
+    {P : ObjectProperty (CategoryTheory.Inserter F G)} {x x' y y' : ULiftHom.{w} P.FullSubcategory}
+        (e₁ : x = x')
     (g : x' ⟶ y') (e₂ : y' = y) :
-    (eqToHom e₁ ≫ g ≫ eqToHom e₂).down.hom.base =
-      eqToHom (congrArg (fun z => (ULiftHom.objDown z).obj.pt) e₁) ≫ g.down.hom.base ≫
-        eqToHom (congrArg (fun z => (ULiftHom.objDown z).obj.pt) e₂) := by
+    (eqToHom e₁ ≫ g ≫ eqToHom e₂).down.hom.hom =
+      eqToHom (congrArg (fun z => (ULiftHom.objDown z).obj.obj) e₁) ≫ g.down.hom.hom ≫
+        eqToHom (congrArg (fun z => (ULiftHom.objDown z).obj.obj) e₂) := by
   subst e₁ e₂
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
 

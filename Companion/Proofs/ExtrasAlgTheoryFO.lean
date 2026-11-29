@@ -4,14 +4,12 @@ public import UlmerBialgebras.Proofs.Sec5.ExtrasAlgTheory
 public import Companion.Proofs.AlgTheoryFO
 
 /-!
-# Solution: single-sorted equational theories and Mathlib's first-order semantics
+# Proofs: single-sorted equational theories and Mathlib's first-order semantics
 
-Proofs of the two statements of `Companion/Statements/ExtrasAlgTheory.lean` that compare with
-Mathlib's
-first-order logic (an addition beyond the paper). A companion file to
+Proofs of the two results that compare with
+Mathlib's first-order logic (an addition beyond the paper). A companion file to
 `UlmerBialgebras/Proofs/Sec5/ExtrasAlgTheory.lean`, so that the paper's results do not import the
-Mathlib bridge
-`Companion/Proofs/AlgTheoryFO.lean`.
+Mathlib bridge `Companion/Proofs/AlgTheoryFO.lean`.
 
 * `ofLanguage_model_iff` and `ofLanguage_isHom_iff` compare realizations and homomorphisms with
   Mathlib's (`Companion/Proofs/AlgTheoryFO.lean`).

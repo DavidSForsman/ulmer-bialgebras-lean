@@ -155,27 +155,27 @@ end
 /-! ## The unit probe -/
 
 /-- The 1-cell of `CAT_V` out of the unit `V`-category attached to an object. -/
-def unitPt {X : VCat.{w, v, max u w} V} (a : X.carrier) : unitVCat.{w, v, max u w} V ⟶ X :=
+def unitPt {X : VCat.{w, v, u} V} (a : X.carrier) : unitVCat.{w, v, u} V ⟶ X :=
   UnitVCat.const a
 
 /-- The point `unitPt a` sends the unique object to `a`. -/
-@[simp] lemma unitPt_obj {X : VCat.{w, v, max u w} V} (a : X.carrier)
-    (Y : (unitVCat.{w, v, max u w} V).carrier) : (unitPt a).obj Y = a := rfl
+@[simp] lemma unitPt_obj {X : VCat.{w, v, u} V} (a : X.carrier)
+    (Y : (unitVCat.{w, v, u} V).carrier) : (unitPt a).obj Y = a := rfl
 
 /-- Pre-composing the point `a` with a 1-cell `k` is the point `k a`. -/
-lemma unitPt_comp₁ {X Y : VCat.{w, v, max u w} V} (a : X.carrier) (k : X ⟶ Y) :
+lemma unitPt_comp₁ {X Y : VCat.{w, v, u} V} (a : X.carrier) (k : X ⟶ Y) :
     unitPt a ≫ k = unitPt (k.obj a) :=
   const_comp₁ a k
 
 /-- The 2-cell of `CAT_V` out of the unit `V`-category attached to a morphism. -/
-def unitCell {X : VCat.{w, v, max u w} V} {a b : X.carrier} (f : a ⟶ b) :
+def unitCell {X : VCat.{w, v, u} V} {a b : X.carrier} (f : a ⟶ b) :
     unitPt a ⟶ unitPt (X := X) b where
   app _ := f
   vnaturality _ _ := eId_eHomWhiskerLeft f
 
 /-- The component of the 2-cell `unitCell f` at the unique object is `f`. -/
-@[simp] lemma unitCell_app {X : VCat.{w, v, max u w} V} {a b : X.carrier} (f : a ⟶ b)
-    (Y : (unitVCat.{w, v, max u w} V).carrier) : (unitCell (X := X) f).app Y = f := rfl
+@[simp] lemma unitCell_app {X : VCat.{w, v, u} V} {a b : X.carrier} (f : a ⟶ b)
+    (Y : (unitVCat.{w, v, u} V).carrier) : (unitCell (X := X) f).app Y = f := rfl
 
 end AHomFamily
 

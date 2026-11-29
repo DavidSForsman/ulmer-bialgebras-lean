@@ -10,9 +10,9 @@ open scoped CategoryTheory.Bicategory
 /-!
 # Doctrinal adjunction for Σ-models: definitions
 
-Definitions for the doctrinal adjunction of Σ-models (the ingredient behind the proof of
-Theorem 7.4 of [forsman2026syntactic]). Let `M, N` be Σ-models in a PIE-complete strict
-2-category `K`, `G : M → N` a lax morphism (Definition 3.10), and `F_c ⊣ G_c` adjunctions in `K`
+Definitions for the doctrinal adjunction of Σ-models (the ingredient behind the proof of Theorem 7.4
+of [forsman2026syntactic]). Let `M, N` be Σ-models in a 2-category `K` (a bicategory) with chosen
+finite products, `G : M → N` a lax morphism (Definition 3.10), and `F_c ⊣ G_c` adjunctions in `K`
 for the category symbols `c`.
 
 * `prodL`, `prodR`: the 1-cells `F_c̄`, `G_c̄` on the products of the arity of a functor symbol.
@@ -37,7 +37,7 @@ namespace UlmerBialgebras.Paper.Doctrinal
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
   [HasChosenFinProducts.{u, v, w} Obj]
 variable {Sg : TwoSig}
 
@@ -53,34 +53,32 @@ abbrev prodL (B : Sg.Fun) : (N.P B).pt ⟶ (M.P B).pt :=
 abbrev prodR (B : Sg.Fun) : (M.P B).pt ⟶ (N.P B).pt :=
   (N.P B).lift (fun i => (M.P B).π i ≫ Gc (Sg.art B i))
 
-variable {Fc Gc} (A : ∀ c, TwoAdj (Fc c) (Gc c))
+variable {Fc Gc} (A : ∀ c, Bicategory.Adjunction (Fc c) (Gc c))
 
 /-- The unit `1 ⇒ G_c̄ ∘ F_c̄` of the product adjunction `F_c̄ ⊣ G_c̄`: the units of the
 `F_{c_i} ⊣ G_{c_i}` on the factors. -/
 def prodUnit (B : Sg.Fun) : 𝟙 (N.P B).pt ⟶ prodL Fc B ≫ prodR Gc B :=
-  (N.P B).lift₂ (fun i => eqToHom (Category.id_comp _) ≫ eqToHom (Category.comp_id _).symm ≫
-    ((N.P B).π i ◁ (A (Sg.art B i)).unit') ≫
-    eqToHom ((N.P B).lift_comp_lift_π (M.P B) (fun j => Fc (Sg.art B j))
-      (fun j => Gc (Sg.art B j)) i).symm)
+  (N.P B).lift₂ (fun i => (λ_ _).hom ≫ (ρ_ _).inv ≫ ((N.P B).π i ◁ (A (Sg.art B i)).unit) ≫
+    ((N.P B).liftCompLiftπIso (M.P B) (fun j => Fc (Sg.art B j))
+      (fun j => Gc (Sg.art B j)) i).inv)
 
-/-- **The mate** `F_d ∘ N(B) ⇒ M(B) ∘ F_c̄` of a structure 2-cell `s : N(B) ∘ G_c̄ ⇒ G_d ∘ M(B)`
-under the adjunctions `F_c̄ ⊣ G_c̄` and `F_d ⊣ G_d`:
+/-- **The mate** `N(B) ≫ F_d ⇒ F_c̄ ≫ M(B)` (diagrammatic order) of a structure 2-cell
+`s : G_c̄ ≫ N(B) ⇒ M(B) ≫ G_d` under the adjunctions `F_c̄ ⊣ G_c̄` and `F_d ⊣ G_d`:
 `N(B) ≫ F_d ⇒ F_c̄ ≫ G_c̄ ≫ N(B) ≫ F_d ⇒ F_c̄ ≫ M(B) ≫ G_d ≫ F_d ⇒ F_c̄ ≫ M(B)`. -/
 def mateStr (B : Sg.Fun) (s : prodR Gc B ≫ N.fn B ⟶ M.fn B ≫ Gc (Sg.fcod B)) :
     N.fn B ≫ Fc (Sg.fcod B) ⟶ prodL Fc B ≫ M.fn B :=
-  eqToHom (Category.id_comp _).symm ≫ (prodUnit A B ▷ (N.fn B ≫ Fc (Sg.fcod B))) ≫
-    eqToHom ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)) ≫
-    (prodL Fc B ◁ (s ▷ Fc (Sg.fcod B))) ≫
-    eqToHom (congrArg (_ ≫ ·) (Category.assoc _ _ _)) ≫
-    (prodL Fc B ◁ (M.fn B ◁ (A (Sg.fcod B)).counit')) ≫
-    eqToHom (congrArg (_ ≫ ·) (Category.comp_id _))
+  (λ_ _).inv ≫ (prodUnit A B ▷ (N.fn B ≫ Fc (Sg.fcod B))) ≫ (α_ _ _ _).hom ≫
+    (prodL Fc B ◁ (α_ _ _ _).inv) ≫ (prodL Fc B ◁ (s ▷ Fc (Sg.fcod B))) ≫
+    (prodL Fc B ◁ (α_ _ _ _).hom) ≫ (prodL Fc B ◁ (M.fn B ◁ (A (Sg.fcod B)).counit)) ≫
+    (prodL Fc B ◁ (ρ_ _).hom)
 
 end Mate
 
 variable {M N : Model Sg Obj} {Fc : ∀ c, N.obj c ⟶ M.obj c}
 
 /-- The oplax data `N → M` of mates of a lax data `G : M → N` along adjunctions `F_c ⊣ G_c`. -/
-def mateOplaxData (G : LaxData M.toPreModel N.toPreModel) (A : ∀ c, TwoAdj (Fc c) (G.cell c)) :
+def mateOplaxData (G : LaxData M.toPreModel N.toPreModel)
+    (A : ∀ c, Bicategory.Adjunction (Fc c) (G.cell c)) :
     OplaxData N.toPreModel M.toPreModel where
   cell := Fc
   str B := mateStr A B (G.str B)
@@ -95,7 +93,8 @@ noncomputable def invLaxData {M N : PreModel Sg Obj} (F : OplaxData M N)
 /-- The identity lax data of a premodel. -/
 def LaxData.idData (M : PreModel Sg Obj) : LaxData M M where
   cell c := 𝟙 (M.obj c)
-  str B := eqToHom ((congrArg (· ≫ M.fn B) (M.P B).lift_π_comp_id).trans
-    ((Category.id_comp _).trans (Category.comp_id _).symm))
+  str B := (((M.P B).liftMapIso (fun i => ρ_ ((M.P B).π i))).hom ≫
+      ((M.P B).liftMapIso (fun i => λ_ ((M.P B).π i))).inv ≫ eqToHom ((M.P B).lift_uniq (𝟙 _))) ▷
+      M.fn B ≫ (λ_ _).hom ≫ (ρ_ _).inv
 
 end UlmerBialgebras.Paper.Doctrinal

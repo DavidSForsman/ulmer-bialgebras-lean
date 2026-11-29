@@ -5,7 +5,7 @@ public import Companion.Proofs.AlgTranslationsFO
 public import Companion.Proofs.CartToAlgIso
 
 /-!
-# Solution: `Σ_Cart`-theories are universal algebra; single-sorted universal algebra is FO logic
+# Proofs: `Σ_Cart`-theories are universal algebra; single-sorted universal algebra is FO logic
 
 Not a result of the paper. Isomorphisms of categories are stated as in
 `modelCat_iso_cartThy_univ`: a pair of functors that are inverse up to equality of functors, and

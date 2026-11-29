@@ -1,20 +1,22 @@
 module
 
--- The Mathlib modules whose declarations this file uses, without those that another import
--- already brings.
--- No declaration uses `Mathlib.CategoryTheory.EffectiveEpi.Comp`, but without it the elaboration
--- of a declaration below changes (its instances are part of the environment that the
--- fingerprints were taken in).
+-- The Mathlib modules that this file uses. A module that another import already brings in
+-- is left out.
+-- No declaration uses `Mathlib.CategoryTheory.Bicategory.EqToHom`,
+-- `Mathlib.CategoryTheory.EffectiveEpi.Comp`, but without them the elaboration of a declaration
+-- below changes: its instances are needed for every declaration below to elaborate to the same
+-- type as in the solution file.
 public import Mathlib.Algebra.Order.Ring.Nat
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Order.SuccPred.Nat
+public import Mathlib.CategoryTheory.Bicategory.EqToHom
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 
 /-!
 # A Syntactic Approach to Ulmer's Bialgebras: Theorem 3.22
 
-This file states results of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*,
-the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
+This file states results from D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*.
+The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
 
 ## What this file checks
 
@@ -22,30 +24,33 @@ the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
 
 ## How to read it
 
-* The definitions come first, in the order in which Lean needs them, grouped by topic:
-  each section heading says what the section defines. The statements come last, under
-  the heading *The statements*.
-* Each statement is proved by `sorry`. This is the format of a challenge: the
-  matching solution file proves the same statements, and Lean's Comparator checks
-  that it proves exactly these, with the axioms `propext`, `Quot.sound` and
-  `Classical.choice` only.
-* The docstring of each statement quotes the paper's statement, says how its notions are
-  read in Lean (*Reading*), and lists the differences from the paper (*Deviations*).
-* The other lemmas are stated with `sorry`: they are the properties that the definitions
-  need (the proof fields of a structure, the casts along `eqToHom`). They are not claims of
-  this file on their own: the solution file proves them, as part of the definitions.
-* Every notion used here and not defined here is Mathlib's.
+* The definitions come first, in the order that Lean needs them. They are grouped by
+  topic, and each section heading names the topic. The statements come last, under the
+  heading *The statements*.
+* Each statement is proved by `sorry`, because this file is a challenge. The matching
+  solution file proves the same statements. Lean's Comparator checks that it proves
+  exactly these statements, using only the axioms `propext`, `Quot.sound` and
+  `Classical.choice`.
+* The docstring of each statement states or quotes the paper's result. Its *Reading*
+  part, when present, says how the paper's notions are expressed in Lean, and its
+  *Deviations* part, when present, lists where the Lean statement differs from the paper.
+* A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
+  `references.bib` at the root of this repository.
+* Some other lemmas are also stated with `sorry`. They are properties that the definitions
+  need, such as the proof fields of a structure or the casts along `eqToHom`. They are not
+  results of this file. The solution file proves them as part of the definitions.
+* Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
 
-* Composition is diagrammatic: `f ≫ g` is g ∘ f and `F ⋙ G` is G ∘ F.
+* Composition is written in diagram order: `f ≫ g` is g ∘ f, and `F ⋙ G` is G ∘ F.
 * `k ◁ η` and `η ▷ k` are the whiskerings of a 2-cell `η` by a 1-cell `k`, on the left and on the
   right.
-* The `HasChosen…` instances supply chosen PIE limits.
-* `s₁`, `s₂`, `s₃` are the sizes of the sorts, the function symbols and the equations.
+* The `HasChosen…` instances provide chosen PIE limits.
+* `s₁`, `s₂` and `s₃` are the sizes of the sorts, of the function symbols and of the equations.
 * Universes: `Bicategory.{w, v}` on `Type u` has objects in `u`, 1-cells in `v` and 2-cells in `w`.
-* `lem_3_21_1`, named in a *Reading*, is a statement of the formalization's full challenge
-  (the development repository's `Challenge/`) that this file does not include.
+* `lem_3_21_1`, named in a *Reading*, is a statement of the formalization's full challenge that this
+  file does not include.
 -/
 
 set_option autoImplicit false
@@ -88,13 +93,61 @@ structure Product {ι : Type s} (c : ι → Obj) where
       (lift₂ α) ▷ π i = α i
   lift₂_uniq : ∀ {x : Obj} {f g : x ⟶ pt} (β : f ⟶ g), lift₂ (fun i => β ▷ π i) = β
 
+namespace Product
+
+variable {ι : Type s} {c : ι → Obj} (P : Product c)
+
+/-- Induced 2-cells are compatible with vertical composition. -/
+lemma lift₂_comp {x : Obj} {f g h : x ⟶ P.pt} (γ : ∀ i, (f ≫ P.π i) ⟶ (g ≫ P.π i))
+    (δ : ∀ i, (g ≫ P.π i) ⟶ (h ≫ P.π i)) :
+    P.lift₂ γ ≫ P.lift₂ δ = P.lift₂ (fun i => γ i ≫ δ i) := sorry
+
+/-- The 2-cell induced by the identities is the identity. -/
+lemma lift₂_id {x : Obj} {f : x ⟶ P.pt} : P.lift₂ (fun i => 𝟙 (f ≫ P.π i)) = 𝟙 f := sorry
+
+/-- The invertible 2-cell induced by a family of invertible 2-cells. -/
+@[simps]
+def liftIso {x : Obj} {f g : x ⟶ P.pt} (α : ∀ i, (f ≫ P.π i) ≅ (g ≫ P.π i)) : f ≅ g where
+  hom := P.lift₂ (fun i => (α i).hom)
+  inv := P.lift₂ (fun i => (α i).inv)
+  hom_inv_id := by rw [P.lift₂_comp]; simp only [Iso.hom_inv_id]; exact P.lift₂_id
+  inv_hom_id := by rw [P.lift₂_comp]; simp only [Iso.inv_hom_id]; exact P.lift₂_id
+
+/-- Induced 1-cells of families related by invertible 2-cells are related by an invertible
+2-cell. -/
+def liftMapIso {x : Obj} {g g' : ∀ i, x ⟶ c i} (α : ∀ i, g i ≅ g' i) : P.lift g ≅ P.lift g' :=
+  P.liftIso fun i => eqToIso (P.lift_π g i) ≪≫ α i ≪≫ eqToIso (P.lift_π g' i).symm
+
+/-- Pre-composing an induced 1-cell, up to the associators:
+`h ≫ lift g ≅ lift (fun i => h ≫ g i)`. In a strict bicategory it is `comp_lift`
+(`compLiftIso_eq_eqToIso`). -/
+def compLiftIso {x y : Obj} (h : y ⟶ x) (g : ∀ i, x ⟶ c i) :
+    h ≫ P.lift g ≅ P.lift (fun i => h ≫ g i) :=
+  P.liftIso fun i => α_ h (P.lift g) (P.π i) ≪≫
+    Bicategory.whiskerLeftIso h (eqToIso (P.lift_π g i)) ≪≫
+    eqToIso (P.lift_π (fun i => h ≫ g i) i).symm
+
+/-- `⟨g⟩ ≫ F_{c̄} ≅ ⟨g_i ≫ F_i⟩` for the 1-cell `F_{c̄} = ⟨π_i ≫ F_i⟩` between products, from
+the associators. In a strict bicategory it is `lift_comp_lift` (`liftCompLiftIso_eq_eqToIso`). -/
+def liftCompLiftIso {d : ι → Obj} (Q : Product d) (F : ∀ i, c i ⟶ d i) {x : Obj}
+    (g : ∀ i, x ⟶ c i) :
+    P.lift g ≫ Q.lift (fun i => P.π i ≫ F i) ≅ Q.lift (fun i => g i ≫ F i) :=
+  Q.compLiftIso _ _ ≪≫ Q.liftMapIso (fun i => (α_ _ _ _).symm ≪≫
+    Bicategory.whiskerRightIso (eqToIso (P.lift_π g i)) _)
+
+section Strict
+
 variable [Bicategory.Strict Obj]
 
-/-- Associativity helper for the universal property of an inserter. -/
-lemma inserter_assoc_comp {a b pt x : Obj} {k : x ⟶ pt} {u : pt ⟶ a} {h : x ⟶ a}
-    (hu : k ≫ u = h) (f : a ⟶ b) : k ≫ (u ≫ f) = h ≫ f := sorry
+/-- Pre-composing an induced 1-cell: `h ≫ lift g = lift (fun i => h ≫ g i)`. -/
+lemma comp_lift {x y : Obj} (h : y ⟶ x) (g : ∀ i, x ⟶ c i) :
+    h ≫ P.lift g = P.lift (fun i => h ≫ g i) := sorry
+end Strict
+end Product
 
-/-- A strict inserter of a parallel pair of 1-cells, with both universal properties. -/
+/-- A strict inserter of a parallel pair of 1-cells, with both universal properties
+(Definition 2.1). The 1-cell equations are equalities, and the 2-cells are compared through the
+associators, so the notion makes sense in any bicategory. -/
 structure Inserter {a b : Obj} (f g : a ⟶ b) where
   /-- The inserter object. -/
   pt : Obj
@@ -106,22 +159,21 @@ structure Inserter {a b : Obj} (f g : a ⟶ b) where
   lift : ∀ {x : Obj} (h : x ⟶ a), (h ≫ f ⟶ h ≫ g) → (x ⟶ pt)
   /-- The induced 1-cell followed by `u` is `h`. -/
   lift_u : ∀ {x : Obj} (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g), lift h α ≫ u = h
-  /-- Whiskering `φ` by the induced 1-cell gives `α`, up to the associativity casts. -/
+  /-- Whiskering `φ` by the induced 1-cell gives `α`, through the associators and `lift_u`. -/
   lift_φ : ∀ {x : Obj} (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g),
-      (lift h α) ◁ φ
-        = eqToHom (inserter_assoc_comp (lift_u h α) f) ≫ α ≫
-            eqToHom (inserter_assoc_comp (lift_u h α) g).symm
+      (α_ (lift h α) u f).hom ≫ (lift h α ◁ φ) ≫ (α_ (lift h α) u g).inv
+        = eqToHom (congrArg (· ≫ f) (lift_u h α)) ≫ α ≫
+            eqToHom (congrArg (· ≫ g) (lift_u h α)).symm
   /-- The induced 1-cell is the only one with these two properties. -/
   lift_uniq : ∀ {x : Obj} (k : x ⟶ pt) (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g),
       (hu : k ≫ u = h) →
-      (k ◁ φ = eqToHom (inserter_assoc_comp hu f) ≫ α ≫
-        eqToHom (inserter_assoc_comp hu g).symm) →
+      ((α_ k u f).hom ≫ (k ◁ φ) ≫ (α_ k u g).inv
+        = eqToHom (congrArg (· ≫ f) hu) ≫ α ≫ eqToHom (congrArg (· ≫ g) hu).symm) →
       k = lift h α
   /-- The 2-dimensional universal property. -/
   lift₂ : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α : k₁ ≫ u ⟶ k₂ ≫ u),
-      ((eqToHom (Category.assoc k₁ u f) ≫ (k₁ ◁ φ) ≫ eqToHom (Category.assoc k₁ u g).symm) ≫ (α ▷ g)
-        = (α ▷ f) ≫ (eqToHom (Category.assoc k₂ u f) ≫ (k₂ ◁ φ) ≫
-          eqToHom (Category.assoc k₂ u g).symm)) →
+      ((α_ k₁ u f).hom ≫ (k₁ ◁ φ) ≫ (α_ k₁ u g).inv) ≫ (α ▷ g)
+        = (α ▷ f) ≫ ((α_ k₂ u f).hom ≫ (k₂ ◁ φ) ≫ (α_ k₂ u g).inv) →
       (k₁ ⟶ k₂)
   /-- Whiskering the induced 2-cell by `u` gives `α`. -/
   lift₂_u : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α : k₁ ≫ u ⟶ k₂ ≫ u) (h), (lift₂ α h) ▷ u = α
@@ -148,20 +200,20 @@ structure Equifier {a b : Obj} {f g : a ⟶ b} (η θ : f ⟶ g) where
   /-- Whiskering with `e`, `(-) ▷ e`, is faithful. -/
   faithful : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α β : k₁ ⟶ k₂), α ▷ e = β ▷ e → α = β
 
-/-- A 2-category with chosen strict products of the finite families `Fin n → Obj`. This is what
+/-- A bicategory with chosen strict products of the finite families `Fin n → Obj`. This is what
 a Σ-model needs (Definition 3.8 of [forsman2026syntactic]): the arities of functor symbols and the
 contexts of transformation symbols are finite. -/
-class HasChosenFinProducts (Obj : Type u) [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] where
+class HasChosenFinProducts (Obj : Type u) [Bicategory.{w, v} Obj] where
   /-- Chosen products of finite families. -/
   finProd : ∀ {n : ℕ} (c : Fin n → Obj), Product c
 
-/-- A 2-category with chosen strict inserters. -/
-class HasChosenInserters (Obj : Type u) [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] where
+/-- A bicategory with chosen strict inserters (Definition 2.1). -/
+class HasChosenInserters (Obj : Type u) [Bicategory.{w, v} Obj] where
   /-- Chosen inserters. -/
   ins : ∀ {a b : Obj} (f g : a ⟶ b), Inserter f g
 
-/-- A 2-category with chosen strict equifiers. -/
-class HasChosenEquifiers (Obj : Type u) [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] where
+/-- A bicategory with chosen strict equifiers (Definition 2.1). -/
+class HasChosenEquifiers (Obj : Type u) [Bicategory.{w, v} Obj] where
   /-- Chosen equifiers. -/
   equif : ∀ {a b : Obj} {f g : a ⟶ b} (η θ : f ⟶ g), Equifier η θ
 
@@ -170,8 +222,8 @@ class HasChosenEquifiers (Obj : Type u) [Bicategory.{w, v} Obj] [Bicategory.Stri
 whose symbols live in universe `s'`. The size `s'` is an input of instance search, and the first
 universe argument, so that `HasChosenProductsOfSize.{s'} Obj` names it. -/
 @[univ_out_params]
-class HasChosenProductsOfSize.{s', u', v', w'} (Obj : Type u') [Bicategory.{w',
-  v'} Obj] [Bicategory.Strict Obj] where
+class HasChosenProductsOfSize.{s', u', v', w'} (Obj : Type u')
+    [Bicategory.{w', v'} Obj] where
   /-- Chosen products indexed by `Type s'`. -/
   prod : ∀ {ι : Type s'} (c : ι → Obj), Product c
 end UlmerBialgebras
@@ -308,11 +360,11 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
 
 /-- The part of a Σ-model given by the interpretation of category and functor symbols. -/
-structure PreModel (Sg : TwoSig) (Obj : Type u) [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+structure PreModel (Sg : TwoSig) (Obj : Type u) [Bicategory.{w, v} Obj]
     [HasChosenFinProducts.{u, v, w} Obj] where
   /-- The object interpreting a category symbol. -/
   obj : Sg.Cat → Obj
@@ -337,6 +389,24 @@ def interp {V : Type uᵥ} {vty : V → Sg.Cat} {x : Obj} (ρ : ∀ v, x ⟶ M.o
   | _, .var v => ρ v
   | _, .app B args => (M.P B).lift (fun i => interp ρ (args i)) ≫ M.fn B
 
+/-- The interpretation of `B(args)` is `⟨interp args⟩ ≫ M(B)`. -/
+@[simp] lemma interp_app {V : Type uᵥ} {vty : V → Sg.Cat} {x : Obj}
+    (ρ : ∀ v, x ⟶ M.obj (vty v)) (B : Sg.Fun)
+    (args : ∀ i, Trm Sg.toFunSig vty (Sg.art B i)) :
+    M.interp ρ (Trm.app B args) = (M.P B).lift (fun i => M.interp ρ (args i)) ≫ M.fn B := sorry
+variable [Bicategory.Strict Obj] in
+/-- Interpretation is compatible with precomposition of the environment. -/
+lemma interp_comp {V : Type uᵥ} {vty : V → Sg.Cat} {x y : Obj} (h : y ⟶ x)
+    (ρ : ∀ v, x ⟶ M.obj (vty v)) {c : Sg.Cat} (t : Trm Sg.toFunSig vty c) :
+    M.interp (fun v => h ≫ ρ v) t = h ≫ M.interp ρ t := by
+  induction t with
+  | var v => rfl
+  | app B args ih =>
+      simp only [interp_app]
+      rw [show (fun i => M.interp (fun v => h ≫ ρ v) (args i)) =
+            (fun i => h ≫ M.interp ρ (args i)) from funext ih,
+        ← (M.P B).comp_lift, Category.assoc]
+
 /-- The semantic substitution lemma: the first factorization of **Lemma 3.18**
 ([forsman2026syntactic]). -/
 lemma interp_subst {V : Type uᵥ} {W : Type u𝓌} {vty : V → Sg.Cat} {wty : W → Sg.Cat} {x : Obj}
@@ -349,6 +419,16 @@ def appCell (B : Sg.Fun) {x : Obj} {g g' : ∀ i, x ⟶ M.obj (Sg.art B i)} (γ 
     ((M.P B).lift g ≫ M.fn B) ⟶ ((M.P B).lift g' ≫ M.fn B) :=
   ((M.P B).lift₂ (fun i => eqToHom ((M.P B).lift_π g i) ≫ γ i ≫
     eqToHom ((M.P B).lift_π g' i).symm)) ▷ M.fn B
+
+/-- Any environment factors through the corresponding product, up to the associators. In a strict
+bicategory it is `interp_lift` (`interpLiftIso_eq_eqToIso`). -/
+def interpLiftIso {V : Type uᵥ} {vty : V → Sg.Cat} (P : Product (fun v => M.obj (vty v)))
+    {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v)) : ∀ {c : Sg.Cat} (t : Trm Sg.toFunSig vty c),
+      M.interp ρ t ≅ P.lift ρ ≫ M.interp P.π t
+  | _, .var v => eqToIso (P.lift_π ρ v).symm
+  | _, .app B args =>
+      Bicategory.whiskerRightIso ((M.P B).liftMapIso (fun i => interpLiftIso P ρ (args i)) ≪≫
+        ((M.P B).compLiftIso (P.lift ρ) _).symm) (M.fn B) ≪≫ α_ _ _ _
 end PreModel
 
 /-- A Σ-model in a 2-category with chosen finite products (**Definition 3.8**,
@@ -356,7 +436,7 @@ end PreModel
 finite products of its arities and contexts). The 2-cell interpreting a transformation symbol is
 taken at the generic environment, i.e. at the projections of the product `M_x̄` over the context
 `x̄` of the symbol. -/
-structure Model (Sg : TwoSig) (Obj : Type u) [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+structure Model (Sg : TwoSig) (Obj : Type u) [Bicategory.{w, v} Obj]
     [HasChosenFinProducts.{u, v, w} Obj] extends PreModel Sg Obj where
   /-- The 2-cell interpreting a transformation symbol. -/
   tr : ∀ a : Sg.Tr,
@@ -367,17 +447,12 @@ namespace Model
 
 variable {Sg : TwoSig} (M : Model Sg Obj)
 
-/-- The lift of an environment into the context product is compatible with the
-interpretation. -/
-lemma interp_lift_ctx (a : Sg.Tr) {x : Obj} (ρ : ∀ i, x ⟶ M.obj (Sg.trt a i))
-    {c : Sg.Cat} (t : Trm Sg.toFunSig (Sg.trt a) c) :
-    M.interp ρ t = (M.Pctx a).lift ρ ≫ M.interp (M.Pctx a).π t := sorry
-
-/-- The 2-cell interpreting a transformation symbol, at an arbitrary environment. -/
+/-- The 2-cell interpreting a transformation symbol, at an arbitrary environment. In a strict
+bicategory it is `M.tr a` whiskered by `⟨ρ⟩`, between `eqToHom`s (`trAt_eq_eqToHom`). -/
 def trAt (a : Sg.Tr) {x : Obj} (ρ : ∀ i, x ⟶ M.obj (Sg.trt a i)) :
     M.interp ρ (Sg.trsrc a) ⟶ M.interp ρ (Sg.trtgt a) :=
-  eqToHom (M.interp_lift_ctx a ρ (Sg.trsrc a)) ≫ ((M.Pctx a).lift ρ ◁ M.tr a) ≫
-    eqToHom (M.interp_lift_ctx a ρ (Sg.trtgt a)).symm
+  (M.interpLiftIso (M.Pctx a) ρ (Sg.trsrc a)).hom ≫ ((M.Pctx a).lift ρ ◁ M.tr a) ≫
+    (M.interpLiftIso (M.Pctx a) ρ (Sg.trtgt a)).inv
 end Model
 end UlmerBialgebras
 end
@@ -385,6 +460,9 @@ end
 /-! ## Lax morphisms of Σ-models -/
 
 section
+-- Each `match` below keeps its own auxiliary definition, as in the library that the
+-- solution imports. Without this option, Lean would reuse an equal one from earlier
+-- in this file, and the elaborated declarations would differ from the library's.
 set_option bootstrap.genMatcherCode false
 open scoped CategoryTheory.Bicategory
 
@@ -394,7 +472,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
 variable {Sg : TwoSig}
 
@@ -416,17 +494,20 @@ variable {M N : PreModel Sg Obj} (F : LaxData M N)
 abbrev prodCell (B : Sg.Fun) : (M.P B).pt ⟶ (N.P B).pt :=
   (N.P B).lift (fun i => (M.P B).π i ≫ F.cell (Sg.art B i))
 
-/-- The source of `LaxData.strAt`: `⟨g_i ≫ F_{c_i}⟩ ≫ N(B)` is `⟨g⟩ ≫ F_{c̄} ≫ N(B)`. -/
-lemma strAt_src_eq (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
-    (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) ≫ N.fn B =
-      (M.P B).lift g ≫ F.prodCell B ≫ N.fn B := sorry
+variable (B : Sg.Fun) in
+/-- `⟨g⟩ ≫ F_{c̄} ≅ ⟨g_i ≫ F_{c_i}⟩`, from the associators. In a strict bicategory it is the
+equality `lift_comp_prodCell` (`liftCompProdCellIso_eq_eqToIso`). -/
+abbrev liftCompProdCellIso {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
+    (M.P B).lift g ≫ F.prodCell B ≅ (N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) :=
+  (M.P B).liftCompLiftIso (N.P B) (fun i => F.cell (Sg.art B i)) g
 
-/-- The structure 2-cell of a lax morphism, at an arbitrary family of arguments. -/
+/-- The structure 2-cell of a lax morphism, at an arbitrary family of arguments. In a strict
+bicategory it is `eqToHom ≫ (⟨g⟩ ◁ F.str B) ≫ eqToHom` (`strAt_eq_eqToHom`). -/
 def strAt (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
     ((N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) ≫ N.fn B) ⟶
       (((M.P B).lift g ≫ M.fn B) ≫ F.cell (Sg.fcod B)) :=
-  eqToHom (strAt_src_eq F B g) ≫ ((M.P B).lift g ◁ F.str B) ≫
-    eqToHom (Category.assoc ((M.P B).lift g) (M.fn B) (F.cell (Sg.fcod B))).symm
+  ((F.liftCompProdCellIso B g).inv ▷ N.fn B) ≫ (α_ _ _ _).hom ≫ ((M.P B).lift g ◁ F.str B) ≫
+    (α_ _ _ _).inv
 
 /-- The comparison 2-cell `η_{t}` of Definition 3.10 (2), at an arbitrary environment. -/
 def eta {V : Type uᵥ} {vty : V → Sg.Cat} {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v)) :
@@ -458,7 +539,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
 variable {Sg : TwoSig.{u₁, u₂, u₃}}
 
@@ -473,7 +554,7 @@ section Eval
 
 variable (M : Model Sg Obj) (sg : OneSig.{u₁, u₂, u₃, s₁, s₂} Sg)
 
-omit [Bicategory Obj] [Bicategory.Strict Obj] [HasChosenFinProducts Obj] in
+omit [Bicategory Obj] [HasChosenFinProducts Obj] in
 /-- Equality helper for off-coordinate terms in `arrCellAlg` and `arrCell`. -/
 lemma arrCell_ne_eq {α : Type*} {B : Sg.Fun} {i : Fin (Sg.arn B)}
     {args args' : ∀ j, sg.CTrm (Sg.art B j)} (hne : ∀ j ≠ i, args j = args' j)
@@ -553,19 +634,29 @@ abbrev sigEnv (s : sg.Srt) : M.sigObj sg ⟶ M.obj (sg.sty s) := M.u sg ≫ (M.P
 @[implicit_reducible]
 def sigTm {c : Sg.Cat} (t : sg.CTrm c) : M.sigObj sg ⟶ M.obj c := M.interp (M.sigEnv sg) t
 
+variable [Bicategory.Strict Obj] in
+/-- The evaluation `M^σ(t)` of a closed term on `M^σ` factors as `u_M ≫ M(t)`. -/
+lemma sigTm_eq {c : Sg.Cat} (t : sg.CTrm c) : M.sigTm sg t = M.u sg ≫ M.tm sg t :=
+  M.toPreModel.interp_comp _ _ t
+
+variable [Bicategory.Strict Obj] in
 /-- The evaluation `M^σ(fndom f)` of the domain of `f` is `(u_M ≫ domCell) ≫ π_f`. -/
 lemma sigTm_fndom (f : sg.Fn) :
-    M.sigTm sg (sg.fndom f) = (M.u sg ≫ M.domCell sg) ≫ (M.Pfn sg).π f := sorry
+    M.sigTm sg (sg.fndom f) = (M.u sg ≫ M.domCell sg) ≫ (M.Pfn sg).π f := by
+  rw [Category.assoc, domCell, (M.Pfn sg).lift_π, sigTm_eq]
 
+variable [Bicategory.Strict Obj] in
 /-- The evaluation `M^σ(fncod f)` of the codomain of `f` is `(u_M ≫ codCell) ≫ π_f`. -/
 lemma sigTm_fncod (f : sg.Fn) :
-    M.sigTm sg (sg.fncod f) = (M.u sg ≫ M.codCell sg) ≫ (M.Pfn sg).π f := sorry
+    M.sigTm sg (sg.fncod f) = (M.u sg ≫ M.codCell sg) ≫ (M.Pfn sg).π f := by
+  rw [Category.assoc, codCell, (M.Pfn sg).lift_π, sigTm_eq]
 
 /-- Substitution lemma for `M^σ(-)`: evaluating `t[sub]` on `M^σ` is interpreting `t` in the
 environment `v ↦ M^σ(sub v)` (cf. Lemma 3.18 of [forsman2026syntactic]). -/
 lemma sigTm_subst {V : Type uᵥ} {vty : V → Sg.Cat} {c : Sg.Cat} (t : Trm Sg.toFunSig vty c)
     (sub : ∀ v : V, sg.CTrm (vty v)) :
     M.sigTm sg (t.subst sub) = M.interp (fun v => M.sigTm sg (sub v)) t := sorry
+variable [Bicategory.Strict Obj]
 
 /-- The evaluation `p̄_M` of an arrow of the term graph (Definition 3.14). -/
 def arrCell : ∀ {c : Sg.Cat} {t t' : sg.CTrm c}, sg.Arr t t' → (M.sigTm sg t ⟶ M.sigTm sg t')
@@ -586,6 +677,7 @@ def arrCell : ∀ {c : Sg.Cat} {t t' : sg.CTrm c}, sg.Arr t t' → (M.sigTm sg t
 def pathCell : ∀ {c : Sg.Cat} {t t' : sg.CTrm c}, sg.Path t t' → (M.sigTm sg t ⟶ M.sigTm sg t')
   | _, _, _, .nil _ => 𝟙 _
   | _, _, _, .cons g p => M.arrCell sg g ≫ pathCell p
+decreasing_by simp only [OneSig.Path.cons.sizeOf_spec]; omega
 
 variable (T : Theory.{u₁, u₂, u₃, s₁, s₂, s₃} sg) [HasChosenProductsOfSize.{s₃, u, v, w} Obj]
 
@@ -726,9 +818,14 @@ open CategoryTheory Limits
 
 section Sec3
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+section
+end
 
-variable [HasChosenFinProducts.{u, v, w} Obj] {Sg : TwoSig.{u₁, u₂, u₃}}
+section
+end
+
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+  [HasChosenFinProducts.{u, v, w} Obj] {Sg : TwoSig.{u₁, u₂, u₃}}
 
 /-- **Theorem 3.22 (Induced Functor of Algebras Theorem)** ([forsman2026syntactic], §3).
 

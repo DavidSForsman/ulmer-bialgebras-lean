@@ -4,7 +4,7 @@ public import UlmerBialgebras.Proofs.Sec6.Sec6Factorization
 public import Foundations.CategoryTheory.Factorization.RegularCharacterization
 public import Foundations.CategoryTheory.Category.ThinShape
 
-/-! # Solution: Factorization and exactness of bialgebras
+/-! # Proofs: Factorization and exactness of bialgebras
 
 ## Main results
 
@@ -92,8 +92,8 @@ lemma bialgOFS_E ⦃x y : (E.pt : Type (max u v))⦄ (f : x ⟶ y) :
           One E.pt).trans (oneEquiv E.pt)).counitInv.app y :=
     Equivalence.fun_inv_map ((catHomEquivalence One E.pt).trans (oneEquiv E.pt)) x y f
   rw [h2]
-  refine (iff_of_eq (congrArg (fun g => S.E g) (((B.uB E).toFunctor.map_comp _ _).trans
-    (congrArg (_ ≫ ·) ((B.uB E).toFunctor.map_comp _ _))))).trans ?_
+  refine (iff_of_eq congr(S.E $(((B.uB E).toFunctor.map_comp _ _).trans
+    (_ ≫= (B.uB E).toFunctor.map_comp _ _)))).trans ?_
   let EQ := (catHomEquivalence One E.pt).trans (oneEquiv E.pt)
   exact @OFS.e_conj_iff _ _ S _ _ _ _ _
     ((B.uB E).toFunctor.mapIso (EQ.counitIso.app x)).isIso_hom _ _
@@ -116,8 +116,8 @@ lemma bialgOFS_M ⦃x y : (E.pt : Type (max u v))⦄ (f : x ⟶ y) :
           One E.pt).trans (oneEquiv E.pt)).counitInv.app y :=
     Equivalence.fun_inv_map ((catHomEquivalence One E.pt).trans (oneEquiv E.pt)) x y f
   rw [h2]
-  refine (iff_of_eq (congrArg (fun g => S.M g) (((B.uB E).toFunctor.map_comp _ _).trans
-    (congrArg (_ ≫ ·) ((B.uB E).toFunctor.map_comp _ _))))).trans ?_
+  refine (iff_of_eq congr(S.M $(((B.uB E).toFunctor.map_comp _ _).trans
+    (_ ≫= (B.uB E).toFunctor.map_comp _ _)))).trans ?_
   let EQ := (catHomEquivalence One E.pt).trans (oneEquiv E.pt)
   exact @OFS.m_conj_iff _ _ S _ _ _ _ _
     ((B.uB E).toFunctor.mapIso (EQ.counitIso.app x)).isIso_hom _ _
@@ -151,11 +151,11 @@ theorem thm_6_6_1 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α 
 
 /-- In a regular category every morphism left orthogonal to all monos is a regular epi: it is
 the coequalizer of its kernel pair. -/
-theorem regularEpi_of_extremalEpi_of_isRegularCat {C : Type (max u v)} [Category.{v} C]
-    (hC : IsRegularCat C) {X I : C} {e : X ⟶ I} (he : extremalEpi C e) :
+theorem regularEpi_of_extremalEpi_of_regular {C : Type (max u v)} [Category.{v} C]
+    (hC : Regular C) {X I : C} {e : X ⟶ I} (he : extremalEpi C e) :
     Nonempty (RegularEpi e) := by
   have := hC.hasFiniteLimits
-  have : Regular C := regular_of_isRegularCat hC
+  have : Regular C := hC
   have h : IsRegularEpi e :=
     (isRegularEpi_iff_isExtremalEpi e).2 ((extremalEpi_iff e).1 he)
   exact h.regularEpi
@@ -168,7 +168,7 @@ lemma Equifier.faithful_functor {a b : Cat.{v, max u v}} {f g : a ⟶ b} {η θ 
           ((Functor.const One.{v, max u v}).map q).toCatHom₂
               (Cat.Hom₂.ext (NatTrans.ext (funext fun z =>
               by cases z; exact h)))
-    exact congr_app (congrArg Cat.Hom₂.toNatTrans this) One.star
+    exact congr_app congr(($this).toNatTrans) One.star
 
 /-- The forgetful functor of an inserter in `Cat` is faithful. -/
 lemma Inserter.faithful_functor {a b : Cat.{v, max u v}} {f g : a ⟶ b} (I : Inserter f g) :
@@ -178,7 +178,7 @@ lemma Inserter.faithful_functor {a b : Cat.{v, max u v}} {f g : a ⟶ b} (I : In
           ((Functor.const One.{v, max u v}).map q).toCatHom₂
               (Cat.Hom₂.ext (NatTrans.ext (funext fun z =>
               by cases z; exact h)))
-    exact congr_app (congrArg Cat.Hom₂.toNatTrans this) One.star
+    exact congr_app congr(($this).toNatTrans) One.star
 
 /-- The forgetful functor `U_B : Bialg(B) ⥤ c` is faithful, as a composite of the faithful
     projections of an equifier and an inserter in `Cat`. -/
@@ -211,8 +211,10 @@ theorem uB_strictlyCreates_of_equiv (J : Cat.{v, max u v})
   exact hG' _ _ ((isLimitConeOfRightExt hR.some).whiskerEquivalence eqv) p q
     (fun j => by
       have h := hpq (eqv.functor.obj j)
-      simp only [Cat.Hom.comp_toFunctor, Functor.comp_obj, RightExt.push_obj_ext,
-        RightExt.push_obj_counit, eqToHom_refl, Category.id_comp, Cat.whiskerRight_toNatTrans,
+      simp only [Cat.Hom.comp_toFunctor, Functor.comp_obj,
+        Bicategory.RightExtension.whisker_extension,
+        Bicategory.rightExtension_whisker_counit_strict,
+        eqToHom_refl, Category.id_comp, Cat.whiskerRight_toNatTrans,
         Functor.whiskerRight_app] at h
       exact h)
 
@@ -257,16 +259,16 @@ theorem uB_preservesPullbacks [HasPullbacks (B.c : Type (max u v))] :
 
 end Pullbacks
 
-/-- Working form of `thm_6_6_2`, with the OFS-based notions (`UlmerBialgebras.IsRegularCat`,
-`UlmerBialgebras.IsExactCat`, `UlmerBialgebras.IsEquivRel`, `UlmerBialgebras.extremalEpi`).
+/-- Working form of `thm_6_6_2`, with the OFS-based notions (`UlmerBialgebras.IsEquivRel`,
+`UlmerBialgebras.extremalEpi`).
 **Theorem 6.6 (2)** ([forsman2026syntactic]): over a regular category with `M'` the
 monomorphisms, if `Bialg(B)` has a terminal object, `F` preserves regular epis, `F'(E') ⊥_! G'(M')`,
 `G` preserves pullbacks and `G'` the joint monicness of pullback projections, then `Bialg(B)` is
 regular, `U_B` strictly creates pullbacks (limits of the two-legged wide pullback shape) and
 preserves regular epimorphisms. -/
-theorem isRegularCat_and_creates_pullbacks_uB (B : BialgDatum (Obj := Cat.{v, max u v}))
+theorem regular_and_creates_pullbacks_uB (B : BialgDatum (Obj := Cat.{v, max u v}))
     (E : Equifier B.α B.β)
-    (S : OFS (B.c : Type (max u v))) (hreg : IsRegularCat (B.c : Type (max u v)))
+    (S : OFS (B.c : Type (max u v))) (hreg : Regular (B.c : Type (max u v)))
     (hM : S.M = MorphismProperty.monomorphisms (B.c : Type (max u v)))
     (hterm : HasTerminal (E.pt : Type (max u v)))
     (hF : ∀ ⦃a b : (B.c : Type (max u v))⦄ (e : a ⟶ b), Nonempty (RegularEpi e) →
@@ -276,7 +278,7 @@ theorem isRegularCat_and_creates_pullbacks_uB (B : BialgDatum (Obj := Cat.{v, ma
         ((B.g').toFunctor.map m))
     [PreservesLimitsOfShape WalkingCospan (B.g).toFunctor]
     (hG' : PreservesJointMonoOfShape WalkingCospan (B.g').toFunctor) :
-    IsRegularCat (E.pt : Type (max u v)) ∧
+    Regular (E.pt : Type (max u v)) ∧
       (∀ (J : Cat.{v, max u v}) (_ : WalkingCospan ≌ (J : Type (max u v)))
         (d : J ⟶ E.pt), StrictlyCreatesRightKan (toOne J) d (B.uB E)) ∧
       ∀ ⦃x y : (E.pt : Type (max u v))⦄ (f : x ⟶ y), Nonempty (RegularEpi f) →
@@ -294,7 +296,7 @@ theorem isRegularCat_and_creates_pullbacks_uB (B : BialgDatum (Obj := Cat.{v, ma
     rw [hSE] at he
     rw [hM] at hm
     have : Mono m := hm
-    obtain ⟨hr⟩ := regularEpi_of_extremalEpi_of_isRegularCat hreg he
+    obtain ⟨hr⟩ := regularEpi_of_extremalEpi_of_regular hreg he
     obtain ⟨hFr⟩ := hF e ⟨hr⟩
     exact extremalEpi_of_regularEpi' hFr _ (by
       rw [MorphismProperty.monomorphisms.iff]; infer_instance)
@@ -305,7 +307,7 @@ theorem isRegularCat_and_creates_pullbacks_uB (B : BialgDatum (Obj := Cat.{v, ma
   have hPM' : ∀ ⦃x y : (E.pt : Type (max u v))⦄ (f : x ⟶ y),
       P.M f ↔ Mono ((B.uB E).toFunctor.map f) :=
     fun _ _ f => (hPM f).trans (by rw [hM])
-  have hreg' : IsRegularCat (E.pt : Type (max u v)) :=
+  have hreg' : Regular (E.pt : Type (max u v)) :=
     (regular_exact_transfer_of_preservesPullbacks (B.uB E).toFunctor
       (fun _ _ _ h => Functor.mono_of_mono_map _ h)).1 ⟨P, hPE', hPM'⟩ hreg.stable
   have hPmono : P.M = MorphismProperty.monomorphisms (E.pt : Type (max u v)) := by
@@ -317,7 +319,7 @@ theorem isRegularCat_and_creates_pullbacks_uB (B : BialgDatum (Obj := Cat.{v, ma
   have h1 : P.E f := by
     rw [P.e_eq_extremalEpi hPmono]
     exact extremalEpi_of_regularEpi' hf
-  exact regularEpi_of_extremalEpi_of_isRegularCat hreg ((hPE' f).1 h1)
+  exact regularEpi_of_extremalEpi_of_regular hreg ((hPE' f).1 h1)
 
 /-- **Theorem 6.6 (2)** ([forsman2026syntactic]): over a regular category with `M'` the
 monomorphisms, if `Bialg(B)` has a terminal object, `F` preserves regular epis, `F'(E') ⊥_! G'(M')`,
@@ -341,14 +343,14 @@ theorem thm_6_6_2 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α 
       ∀ ⦃x y : (E.pt : Type (max u v))⦄ (f : x ⟶ y), Nonempty (RegularEpi f) →
         Nonempty (RegularEpi ((B.uB E).toFunctor.map f)) := by
   obtain ⟨h1, h2, h3⟩ :=
-    isRegularCat_and_creates_pullbacks_uB B E S (isRegularCat_iff_regular.2 inferInstance) hM hterm
+    regular_and_creates_pullbacks_uB B E S (inferInstance) hM hterm
         hF horth' hG'
-  exact ⟨isRegularCat_iff_regular.1 h1, h2, h3⟩
+  exact ⟨h1, h2, h3⟩
 
 /-- The creation argument of Theorem 6.6 (3) for any parallel pair whose image under `U_B` is
 an equivalence relation. -/
 theorem uB_strictlyCreates_coeq (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
-    (hex : IsExactCat (B.c : Type (max u v)))
+    (hex : BarrExact (B.c : Type (max u v)))
     (hF : PreservesCoequalizersOfKernelPairs (B.f).toFunctor)
     (hF' : ∀ ⦃a b : (B.c : Type (max u v))⦄ (e : a ⟶ b), Nonempty (RegularEpi e) →
       Epi ((B.f').toFunctor.map e))
@@ -384,10 +386,10 @@ theorem uB_strictlyCreates_coeq (B : BialgDatum (Obj := Cat.{v, max u v})) (E : 
   have hc := (isColimitCoconeOfLeftExt hL.some).whiskerEquivalence e
   have hreg := regularEpi_of_isColimit_walkingParallelPair _ _ hc
   have hepi : Epi ((B.f').toFunctor.map (L.unit.toNatTrans.app one')) := hF' _ hreg
-  have heq : ((LeftExt.push (toOne J) (dC ≫ B.uB E) B.f').obj L).unit.toNatTrans.app one' =
+  have heq : (L.whisker B.f').unit.toNatTrans.app one' =
       (B.f').toFunctor.map (L.unit.toNatTrans.app one') := by
     simp
-  have : Epi (((LeftExt.push (toOne J) (dC ≫ B.uB E) B.f').obj L).unit.toNatTrans.app one') := by
+  have : Epi ((L.whisker B.f').unit.toNatTrans.app one') := by
     rw [heq]; exact hepi
   exact quotientInitial_of_epi_unit _ one'
 
@@ -412,7 +414,7 @@ theorem nonempty_regularEpi_map_of_preserves {C D : Type*} [Category C] [Categor
 /-- Under the hypotheses of Theorem 6.6 (3), the coequalizer of an equivalence relation in
 `Bialg(B)` exists and `U_B` preserves it. -/
 theorem coeq_equivRel_uB (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
-    (hex : IsExactCat (B.c : Type (max u v)))
+    (hex : BarrExact (B.c : Type (max u v)))
     (hF : PreservesCoequalizersOfKernelPairs (B.f).toFunctor)
     (hF' : ∀ ⦃a b : (B.c : Type (max u v))⦄ (e : a ⟶ b), Nonempty (RegularEpi e) →
       Epi ((B.f').toFunctor.map e))
@@ -453,21 +455,21 @@ theorem coeq_equivRel_uB (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifie
   exact ⟨hasColimit_of_equivalence_comp parallelPairShapeCat.equivalence.symm,
     preservesColimit_of_equiv parallelPairShapeCat.equivalence.symm (parallelPair r s) U⟩
 
-/-- Working form of `thm_6_6_3`, with the OFS-based notions (`UlmerBialgebras.IsRegularCat`,
-`UlmerBialgebras.IsExactCat`, `UlmerBialgebras.IsEquivRel`, `UlmerBialgebras.extremalEpi`).
+/-- Working form of `thm_6_6_3`, with the OFS-based notions (`UlmerBialgebras.IsEquivRel`,
+`UlmerBialgebras.extremalEpi`).
 **Theorem 6.6 (3)** ([forsman2026syntactic]): over an exact category, if `Bialg(B)` has a
 terminal object, `F` preserves coequalizers of kernel pairs, `F'` maps regular epis to epis, `G`
 preserves pullbacks and `G'` the joint monicness of pullback projections, then `Bialg(B)` is exact.
 (The clause that `U_B` strictly creates coequalizers of kernel pairs is `thm_6_6_3_coeq`.) -/
-theorem isExactCat_bialg_of_isExactCat (B : BialgDatum (Obj := Cat.{v, max u v}))
+theorem barrExact_bialg_of_barrExact (B : BialgDatum (Obj := Cat.{v, max u v}))
     (E : Equifier B.α B.β)
-    (hex : IsExactCat (B.c : Type (max u v))) (hterm : HasTerminal (E.pt : Type (max u v)))
+    (hex : BarrExact (B.c : Type (max u v))) (hterm : HasTerminal (E.pt : Type (max u v)))
     (hF : PreservesCoequalizersOfKernelPairs (B.f).toFunctor)
     (hF' : ∀ ⦃a b : (B.c : Type (max u v))⦄ (e : a ⟶ b), Nonempty (RegularEpi e) →
       Epi ((B.f').toFunctor.map e))
     [PreservesLimitsOfShape WalkingCospan (B.g).toFunctor]
     (hG' : PreservesJointMonoOfShape WalkingCospan (B.g').toFunctor) :
-    IsExactCat (E.pt : Type (max u v)) := by
+    BarrExact (E.pt : Type (max u v)) := by
   have : HasFiniteLimits (B.c : Type (max u v)) := hex.regular.hasFiniteLimits
   have := uB_faithful B E
   have := uB_preservesPullbacks B E hG'
@@ -482,10 +484,10 @@ theorem isExactCat_bialg_of_isExactCat (B : BialgDatum (Obj := Cat.{v, max u v})
         ((B.g').toFunctor.map m) := by
     intro a b c d e m he _ _ _ _ k k' h1 _ h1' _
     rw [hSE] at he
-    have := hF' e (regularEpi_of_extremalEpi_of_isRegularCat hex.regular he)
+    have := hF' e (regularEpi_of_extremalEpi_of_regular hex.regular he)
     exact (cancel_epi _).1 (h1.trans h1'.symm)
   have hreg' :=
-      (isRegularCat_and_creates_pullbacks_uB B E S hex.regular hSM hterm hFreg horth' hG').1
+      (regular_and_creates_pullbacks_uB B E S hex.regular hSM hterm hFreg horth' hG').1
   -- `U` is conservative, via the lifted factorization system of Theorem 6.6 (1)
   have horth : ∀ ⦃a b c d : (B.c : Type (max u v))⦄ (e : a ⟶ b) (m : c ⟶ d), S.E e → S.M m →
       Orthogonal ((B.f).toFunctor.map e) ((B.g).toFunctor.map m) := by
@@ -493,7 +495,7 @@ theorem isExactCat_bialg_of_isExactCat (B : BialgDatum (Obj := Cat.{v, max u v})
     rw [hSE] at he
     rw [hSM] at hm
     have : Mono m := hm
-    obtain ⟨hr⟩ := regularEpi_of_extremalEpi_of_isRegularCat hex.regular he
+    obtain ⟨hr⟩ := regularEpi_of_extremalEpi_of_regular hex.regular he
     obtain ⟨hFr⟩ := hFreg e ⟨hr⟩
     exact extremalEpi_of_regularEpi' hFr _ (by
       rw [MorphismProperty.monomorphisms.iff]; infer_instance)
@@ -526,11 +528,10 @@ theorem thm_6_6_3 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α 
     [PreservesLimitsOfShape WalkingCospan (B.g).toFunctor]
     (hG' : PreservesJointMonoOfShape WalkingCospan (B.g').toFunctor) :
     BarrExact (E.pt : Type (max u v)) :=
-  isExactCat_iff_barrExact.1
-    (isExactCat_bialg_of_isExactCat B E (isExactCat_iff_barrExact.2 inferInstance) hterm hF hF' hG')
+      (barrExact_bialg_of_barrExact B E (inferInstance) hterm hF hF' hG')
 
-/-- Working form of `thm_6_6_3_coeq`, with the OFS-based notions (`UlmerBialgebras.IsRegularCat`,
-`UlmerBialgebras.IsExactCat`, `UlmerBialgebras.IsEquivRel`, `UlmerBialgebras.extremalEpi`).
+/-- Working form of `thm_6_6_3_coeq`, with the OFS-based notions (`UlmerBialgebras.IsEquivRel`,
+`UlmerBialgebras.extremalEpi`).
 **Theorem 6.6 (3)** ([forsman2026syntactic]), creation clause: over an exact category, if `F`
 preserves coequalizers of kernel pairs, `F'` maps regular epis to epis, `G` preserves pullbacks and
 `G'` the joint monicness of pullback projections, then `U_B` strictly creates the coequalizer of
@@ -539,7 +540,7 @@ along `I ⟶ 1`, where `I` is the walking parallel pair made `u`-small by `AsSma
 does not need the terminal object of `Bialg(B)`.) -/
 theorem strictlyCreatesLeftKan_kernelPair_uB (B : BialgDatum (Obj := Cat.{v, max u v}))
     (E : Equifier B.α B.β)
-    (hex : IsExactCat (B.c : Type (max u v)))
+    (hex : BarrExact (B.c : Type (max u v)))
     (hF : PreservesCoequalizersOfKernelPairs (B.f).toFunctor)
     (hF' : ∀ ⦃a b : (B.c : Type (max u v))⦄ (e : a ⟶ b), Nonempty (RegularEpi e) →
       Epi ((B.f').toFunctor.map e))
@@ -567,7 +568,7 @@ theorem thm_6_6_3_coeq (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier 
     ⦃R a b : (E.pt : Type (max u v))⦄ (f : a ⟶ b) (r s : R ⟶ a) (hk : IsKernelPair f r s) :
     ∀ (J : Cat.{v, max u v}) (e : WalkingParallelPair ≌ (J : Type (max u v))),
       StrictlyCreatesLeftKan (toOne J) (e.inverse ⋙ parallelPair r s).toCatHom (B.uB E) :=
-  fun J e => strictlyCreatesLeftKan_kernelPair_uB B E (isExactCat_iff_barrExact.2 inferInstance)
+  fun J e => strictlyCreatesLeftKan_kernelPair_uB B E (inferInstance)
     hF hF' hG' f r s hk J e
 
 end UlmerBialgebras.Paper

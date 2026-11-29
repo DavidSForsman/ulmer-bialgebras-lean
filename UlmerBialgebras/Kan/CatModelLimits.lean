@@ -2,7 +2,9 @@ module
 
 public import UlmerBialgebras.Models.CatPIE
 public import UlmerBialgebras.Kan.LiftLimits
-public import UlmerBialgebras.Basic.AccInsEq
+public import Foundations.CategoryTheory.Presentable.Inserter
+public import Foundations.CategoryTheory.Presentable.Equifier
+public import UlmerBialgebras.Basic.InsEqCat
 public import Foundations.CategoryTheory.Limits.PiLimits
 public import Foundations.CategoryTheory.Limits.PiColimits
 public import Foundations.CategoryTheory.Limits.OpTranslate
@@ -81,7 +83,7 @@ theorem cat_hasLimitsOfShape_sigObj
   have := M.cat_hasLimitsOfShape_P0 sg J hlim
   have := M.cat_preservesLimitsOfShape_codCell sg J hfn
   exact inferInstanceAs (HasLimitsOfShape J
-    (Ins (M.domCell sg).toFunctor (M.codCell sg).toFunctor))
+    (CategoryTheory.Inserter (M.domCell sg).toFunctor (M.codCell sg).toFunctor))
 
 /-- The forgetful functor `u : M^σ → M₀` creates, hence preserves, the `J`-limits which the
 coarity supports preserve. -/
@@ -92,7 +94,7 @@ theorem cat_preservesLimitsOfShape_u
   have := M.cat_hasLimitsOfShape_P0 sg J hlim
   have := M.cat_preservesLimitsOfShape_codCell sg J hfn
   exact inferInstanceAs (PreservesLimitsOfShape J
-    (Ins.forget (M.domCell sg).toFunctor (M.codCell sg).toFunctor))
+    (CategoryTheory.Inserter.proj (M.domCell sg).toFunctor (M.codCell sg).toFunctor))
 
 /-- If every equational coarity support preserves `J`-limits, so does the right-hand 1-cell
 of the equifier defining `M^T`. -/
@@ -121,7 +123,8 @@ theorem cat_hasLimitsOfShape_thyObj
     HasLimitsOfShape J (M.thyObj sg T : Type (max u v)) := by
   have := M.cat_hasLimitsOfShape_sigObj sg J hlim hfn
   have := M.cat_preservesLimitsOfShape_rhs sg T J hlim hfn heq
-  exact inferInstanceAs (HasLimitsOfShape J (Equif (M.lhsCell sg T).toNatTrans (M.rhsCell sg
+  exact inferInstanceAs (HasLimitsOfShape J (CategoryTheory.Equifier (M.lhsCell sg T).toNatTrans
+      (M.rhsCell sg
       T).toNatTrans))
 
 /-- The inclusion `e : M^T → M^σ` preserves the `J`-limits of `M^T`. -/
@@ -133,7 +136,7 @@ theorem cat_preservesLimitsOfShape_e
   have := M.cat_hasLimitsOfShape_sigObj sg J hlim hfn
   have := M.cat_preservesLimitsOfShape_rhs sg T J hlim hfn heq
   exact inferInstanceAs (PreservesLimitsOfShape J
-    (Equif.forget (M.lhsCell sg T).toNatTrans (M.rhsCell sg T).toNatTrans))
+    (CategoryTheory.Equifier.proj (M.lhsCell sg T).toNatTrans (M.rhsCell sg T).toNatTrans))
 
 /-- The forgetful functor `U : M^T → M₀` preserves the `J`-limits of `M^T`. -/
 theorem cat_preservesLimitsOfShape_thyForget
@@ -173,7 +176,7 @@ theorem cat_hasColimitsOfShape_sigObj
   have := M.cat_hasColimitsOfShape_P0 sg J hcol
   have := M.cat_preservesColimitsOfShape_domCell sg J hfn
   exact inferInstanceAs (HasColimitsOfShape J
-    (Ins (M.domCell sg).toFunctor (M.codCell sg).toFunctor))
+    (CategoryTheory.Inserter (M.domCell sg).toFunctor (M.codCell sg).toFunctor))
 
 /-- The forgetful functor `u : M^σ → M₀` preserves the `J`-colimits which the arity supports
 preserve. -/
@@ -184,7 +187,7 @@ theorem cat_preservesColimitsOfShape_u
   have := M.cat_hasColimitsOfShape_P0 sg J hcol
   have := M.cat_preservesColimitsOfShape_domCell sg J hfn
   exact inferInstanceAs (PreservesColimitsOfShape J
-    (Ins.forget (M.domCell sg).toFunctor (M.codCell sg).toFunctor))
+    (CategoryTheory.Inserter.proj (M.domCell sg).toFunctor (M.codCell sg).toFunctor))
 
 /-- If every equational arity support preserves `J`-colimits, so does the left-hand 1-cell
 of the equifier defining `M^T`. -/
@@ -213,9 +216,10 @@ theorem cat_hasColimitsOfShape_thyObj
     HasColimitsOfShape J (M.thyObj sg T : Type (max u v)) := by
   have := M.cat_hasColimitsOfShape_sigObj sg J hcol hfn
   have := M.cat_preservesColimitsOfShape_lhs sg T J hcol hfn heq
-  have := equifProp_isClosedUnderColimitsOfShape (M.lhsCell sg T).toNatTrans (M.rhsCell sg
-      T).toNatTrans J
-  exact inferInstanceAs (HasColimitsOfShape J (Equif (M.lhsCell sg T).toNatTrans (M.rhsCell sg
+  have := CategoryTheory.Equifier.isClosedUnderColimitsOfShape_objectProperty
+    (M.lhsCell sg T).toNatTrans (M.rhsCell sg T).toNatTrans J
+  exact inferInstanceAs (HasColimitsOfShape J (CategoryTheory.Equifier (M.lhsCell sg T).toNatTrans
+      (M.rhsCell sg
       T).toNatTrans))
 
 /-- The inclusion `e : M^T → M^σ` preserves the `J`-colimits of `M^T`. -/
@@ -226,10 +230,10 @@ theorem cat_preservesColimitsOfShape_e
     PreservesColimitsOfShape J (M.e sg T).toFunctor := by
   have := M.cat_hasColimitsOfShape_sigObj sg J hcol hfn
   have := M.cat_preservesColimitsOfShape_lhs sg T J hcol hfn heq
-  have := equifProp_isClosedUnderColimitsOfShape (M.lhsCell sg T).toNatTrans (M.rhsCell sg
-      T).toNatTrans J
+  have := CategoryTheory.Equifier.isClosedUnderColimitsOfShape_objectProperty
+    (M.lhsCell sg T).toNatTrans (M.rhsCell sg T).toNatTrans J
   exact inferInstanceAs (PreservesColimitsOfShape J
-    (Equif.forget (M.lhsCell sg T).toNatTrans (M.rhsCell sg T).toNatTrans))
+    (CategoryTheory.Equifier.proj (M.lhsCell sg T).toNatTrans (M.rhsCell sg T).toNatTrans))
 
 /-- The forgetful functor `U : M^T → M₀` preserves the `J`-colimits of `M^T`. -/
 theorem cat_preservesColimitsOfShape_thyForget

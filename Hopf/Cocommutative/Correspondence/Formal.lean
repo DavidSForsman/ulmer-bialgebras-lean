@@ -18,9 +18,9 @@ nothing here needs that.
 The descent statements hold more generally over absolutely flat base rings
 (`HopfAlgebra.Cocommutative.descent_of_retraction`).
 
-Layer 2 (`Cocommutative/Correspondence/Structure.lean`) provides the retraction for pointed `H`,
-and layer 3 (`Cocommutative/Correspondence/Main.lean`) assembles the correspondence over an
-arbitrary field.
+Layer 2 (`Hopf/Cocommutative/Correspondence/Structure.lean`) provides the retraction for pointed
+`H`, and layer 3 (`Hopf/Cocommutative/Correspondence/Main.lean`) assembles the correspondence over
+an arbitrary field.
 
 ## Main results
 

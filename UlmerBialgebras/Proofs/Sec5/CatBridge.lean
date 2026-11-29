@@ -1,7 +1,6 @@
 module
 
 public import UlmerBialgebras.Paper.Sec3Defs
-public import UlmerBialgebras.Paper.Sec4Defs
 public import UlmerBialgebras.Paper.Sec7Defs
 public import UlmerBialgebras.Models.CatProductPi
 
@@ -75,7 +74,7 @@ instance : (insTo I).EssSurj where
         ((I.lift (constOne y.pt) (constCell₂ y.cell)).toFunctor.obj One.star)).pt = y.pt :=
       congr(($(I.lift_u (constOne y.pt) (constCell₂ y.cell))).toFunctor.obj One.star)
     refine Ins.obj_ext hpt ?_
-    have := congr(($(I.lift_φ (constOne y.pt) (constCell₂ y.cell))).toNatTrans.app One.star)
+    have := congr(($(I.lift_φ_eqToHom (constOne y.pt) (constCell₂ y.cell))).toNatTrans.app One.star)
     simp only [Cat.Hom₂.comp_app, Cat.eqToHom_app] at this
     exact this
 
@@ -90,9 +89,9 @@ instance : (insTo I).Full where
       cases s
       simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
       exact m.w
-    refine ⟨(I.lift₂ (constCellComp I.u m.base) hc).toNatTrans.app One.star, ?_⟩
+    refine ⟨(I.lift₂EqToHom (constCellComp I.u m.base) hc).toNatTrans.app One.star, ?_⟩
     ext
-    exact congr(($(I.lift₂_u (constCellComp I.u m.base) hc)).toNatTrans.app One.star)
+    exact congr(($(I.lift₂EqToHom_u (constCellComp I.u m.base) hc)).toNatTrans.app One.star)
 
 instance : (insTo I).IsEquivalence where
 

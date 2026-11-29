@@ -5,7 +5,6 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Square
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 public import Mathlib.CategoryTheory.ExtremalEpi
-public import Foundations.CategoryTheory.Factorization.LiftedFactorizationSystem
 
 /-!
 # Comparison morphisms of a square and of its kernel-pair extension
@@ -69,7 +68,7 @@ universe v u
 
 namespace UlmerBialgebras
 
-open CategoryTheory Limits LiftedOFS
+open CategoryTheory Limits
 
 variable {𝒞 : Type u} [Category.{v} 𝒞]
 
@@ -109,11 +108,11 @@ theorem isExtremalEpi_comp [HasPullbacks 𝒞] {X Y Z : 𝒞} {e₁ : X ⟶ Y} {
 epimorphism. -/
 def StablyExtremalEpi {X Y : 𝒞} (f : X ⟶ Y) : Prop :=
   ∀ ⦃P Z : 𝒞⦄ (fst : P ⟶ X) (snd : P ⟶ Z) (g : Z ⟶ Y), IsPullback fst snd f g →
-    IsExtremalEpi snd
+    ExtremalEpi snd
 
 /-- A stably extremal epimorphism is an extremal epimorphism. -/
 theorem StablyExtremalEpi.isExtremalEpi {X Y : 𝒞} {f : X ⟶ Y} (hf : StablyExtremalEpi f) :
-    IsExtremalEpi f :=
+    ExtremalEpi f :=
   hf (𝟙 X) f (𝟙 Y) (IsPullback.of_horiz_isIso ⟨by simp⟩)
 
 namespace KernelPairComparison
@@ -329,11 +328,11 @@ include hsq hf hg hw₁ hw₂ hP hc₁ hc₂ hP₁ hcc₁ hcc₂ hφ₁ hφ₂ i
 extremal epimorphism and the comparison morphism of the kernel-pair square is an extremal
 epimorphism, then so is the comparison morphism of the original square. -/
 theorem isExtremalEpi_comparison_of_isExtremalEpi [HasPullbacks 𝒞] (hstab : StablyExtremalEpi f)
-    (h : IsExtremalEpi c₁) : IsExtremalEpi c := by
+    (h : ExtremalEpi c₁) : ExtremalEpi c := by
   have hsq₂ := isPullback_pullbackObjHom (q₁ := q₁) hsq hg hP hP₁ hφ₁ hφ₂
   have hsq₁ := isPullback_comparison hf hg hw₂ hP hc₁ hc₂ hP₁ hcc₁ hcc₂ hφ₁ hφ₂ hw₁
-  have hφ : IsExtremalEpi φ := hstab q₁ φ pB hsq₂.flip
-  have hcomp : IsExtremalEpi (c₁ ≫ φ) := isExtremalEpi_comp h hφ
+  have hφ : ExtremalEpi φ := hstab q₁ φ pB hsq₂.flip
+  have hcomp : ExtremalEpi (c₁ ≫ φ) := isExtremalEpi_comp h hφ
   rw [hsq₁.w] at hcomp
   exact isExtremalEpi_of_comp f₂ c hcomp
 

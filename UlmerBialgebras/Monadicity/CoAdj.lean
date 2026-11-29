@@ -33,19 +33,23 @@ variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
 variable {a b : Obj} {f : a ⟶ b} {g : b ⟶ a}
 
 /-- An adjunction in `K`, with its unit and counit exchanged in `K^co`. -/
-def adj (A : TwoAdj f g) : TwoAdj (Obj := Co Obj) (hom g) (hom f) :=
-  TwoAdj.mk' (Obj := Co Obj) (cell A.counit') (cell A.unit')
+def adj (A : Bicategory.Adjunction f g) : Bicategory.Adjunction (B := Co Obj) (hom g) (hom f) :=
+  Bicategory.Adjunction.mk' (Obj := Co Obj) (cell A.counit) (cell A.unit)
     (by simpa only [comp_eq (Obj := Obj), eqToHom_eq (Obj := Obj), whiskerLeft_eq (Obj := Obj),
-      whiskerRight_eq (Obj := Obj), cell, uncell, hom, Category.assoc] using A.right_triangle')
+      whiskerRight_eq (Obj := Obj), cell, uncell, hom, Category.assoc]
+      using A.right_triangle')
     (by simpa only [comp_eq (Obj := Obj), eqToHom_eq (Obj := Obj), whiskerLeft_eq (Obj := Obj),
-      whiskerRight_eq (Obj := Obj), cell, uncell, hom, Category.assoc] using A.left_triangle')
+      whiskerRight_eq (Obj := Obj), cell, uncell, hom, Category.assoc]
+      using A.left_triangle')
 
 /-- An adjunction in `K^co`, with its unit and counit exchanged in `K`. -/
-def unadj (A : TwoAdj (Obj := Co Obj) (hom g) (hom f)) : TwoAdj f g :=
-  TwoAdj.mk' (uncell A.counit') (uncell A.unit')
+def unadj (A : Bicategory.Adjunction (B := Co Obj) (hom g) (hom f)) : Bicategory.Adjunction f g :=
+  Bicategory.Adjunction.mk' (uncell A.counit) (uncell A.unit)
     (by simpa only [comp_eq (Obj := Obj), eqToHom_eq (Obj := Obj), whiskerLeft_eq (Obj := Obj),
-      whiskerRight_eq (Obj := Obj), cell, uncell, hom, Category.assoc] using A.right_triangle')
+      whiskerRight_eq (Obj := Obj), cell, uncell, hom, Category.assoc]
+      using A.right_triangle')
     (by simpa only [comp_eq (Obj := Obj), eqToHom_eq (Obj := Obj), whiskerLeft_eq (Obj := Obj),
-      whiskerRight_eq (Obj := Obj), cell, uncell, hom, Category.assoc] using A.left_triangle')
+      whiskerRight_eq (Obj := Obj), cell, uncell, hom, Category.assoc]
+      using A.left_triangle')
 
 end UlmerBialgebras.Co

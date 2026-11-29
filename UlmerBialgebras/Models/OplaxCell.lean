@@ -36,7 +36,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
 variable {Sg : TwoSig}
 
@@ -56,6 +56,8 @@ variable {M N : PreModel Sg Obj}
 end OplaxTwoCell
 
 namespace OplaxAdj
+
+variable [Bicategory.Strict Obj]
 
 variable {M N : Model Sg Obj} {F : OplaxMor N M} {G : OplaxMor M N}
 

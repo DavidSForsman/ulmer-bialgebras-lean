@@ -5,12 +5,7 @@
     "UlmerBialgebras.Paper.thm_6_6_1",
     "UlmerBialgebras.Paper.thm_6_6_2",
     "UlmerBialgebras.Paper.thm_6_6_3",
-    "UlmerBialgebras.Paper.thm_6_6_3_coeq",
-    "UlmerBialgebras.inserter_assoc_comp",
-    "UlmerBialgebras.LeftExt.hom_ext",
-    "UlmerBialgebras.RightExt.hom_ext",
-    "UlmerBialgebras.LeftExt.push_w",
-    "UlmerBialgebras.RightExt.push_w"
+    "UlmerBialgebras.Paper.thm_6_6_3_coeq"
   ],
   "definition_names": [],
   "permitted_axioms": [

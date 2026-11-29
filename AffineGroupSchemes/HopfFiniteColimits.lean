@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Foundations.CategoryTheory.Grp.GrpFiniteLimits
+public import Foundations.CategoryTheory.Grp.GrpLimits
 public import AffineGroupSchemes.HopfGrpEquiv
 
 /-!

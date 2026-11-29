@@ -207,7 +207,7 @@ lemma theta_arr {c : Sg.Cat} {t t' : sg.CTrm c} (g : sg.Arr t t') :
       have hφ : F.sigMor sg hiso ◁ (N.sigIns sg).φ
           = eqToHom (by rw [← Category.assoc, F.sigMor_u]) ≫ F.sigStr sg hiso ≫
             eqToHom (by rw [← Category.assoc, F.sigMor_u]) :=
-        (N.sigIns sg).lift_φ _ _
+        (N.sigIns sg).lift_φ_eqToHom _ _
       have hstr : F.sigStr sg hiso ▷ (N.Pfn sg).π f
           = eqToHom (F.sigStr_dom_eq sg f) ≫ F.Psi sg (sg.fndom f) ≫
             (M.arrCell sg (OneSig.Arr.fn f) ▷ F.cell (sg.fnty f)) ≫

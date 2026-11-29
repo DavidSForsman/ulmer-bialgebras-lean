@@ -42,8 +42,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
-  v, w} Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u, v, w} Obj]
 variable {Sg : TwoSig.{u₁, u₂, u₃}}
 
 namespace OplaxData
@@ -58,6 +57,8 @@ lemma eta_isVar {V : Type uᵥ} {vty : V → Sg.Cat} {x : Obj} (ρ : ∀ v, x �
   | app B args => exact h.elim
 
 end OplaxData
+
+variable [Bicategory.Strict Obj]
 
 namespace OplaxMor
 

@@ -1,48 +1,45 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
 public import UlmerBialgebras.Paper.Sec3DefsMonModel
 public import UlmerBialgebras.Examples.MonEquiv
 public import UlmerBialgebras.Examples.FieldEquiv
-public import UlmerBialgebras.Basic.AccClosure
+public import Foundations.CategoryTheory.Presentable.PIE
 public import UlmerBialgebras.Models.OplaxInduced
 public import UlmerBialgebras.Paper.Sec3DefsTransposedDatum
+public import Mathlib.CategoryTheory.Comma.Over.Basic
 
 @[expose] public section
 
 open scoped CategoryTheory.Bicategory
 
 /-!
-# Challenge: Sections 2 and 3
+# Section 3: bialgebras (statements)
 
-Statements of the numbered results of Sections 2 and 3, with proofs left as `sorry`.
-Numbers refer to version 2 of the paper.
+Checked statements for Section 3 of [forsman2026syntactic]: transposed data (Remark 3.2),
+composition of morphisms (Proposition 3.11), `M^T` as bialgebras (Proposition 3.15),
+substitution (Lemma 3.18), example theories (Examples 3.20), and the Induced Functor of
+Algebras Theorem (Lemma 3.21, Theorem 3.22, Corollaries 3.23 and 3.24).
 
 ## Main results
 
-* `UlmerBialgebras.Paper.ex_2_3_1`: `CAT` has products of every size, inserters and equifiers
-  (Example 2.3 (1)).
-* `UlmerBialgebras.Paper.prop_3_11_lax`: the composite of two lax morphisms of models is a lax
-  morphism (Proposition 3.11).
-* `UlmerBialgebras.Paper.prop_3_15`: `M^σ` is the inserter and `M^T` an equifier of the bialgebraic
-  datum `B_{M,T}` (Proposition 3.15).
-* `UlmerBialgebras.Paper.thm_3_22`: if `η_t` is invertible on the function coarity terms and the
-  equational coarity components are monic, there is a unique 1-cell `M^T → N^T` over
-  `F^σ` (Theorem 3.22).
-* `UlmerBialgebras.Paper.cor_3_24`: a lax monoidal functor `F : C ⥤ D` induces a functor
-  `Mon C ⥤ Mon D` over `F` (Corollary 3.24).
+* `UlmerBialgebras.Paper.rem_3_2_adj`, `UlmerBialgebras.Paper.rem_3_2_rel`
+* `UlmerBialgebras.Paper.prop_3_11_lax`, `UlmerBialgebras.Paper.prop_3_11_strong`,
+  `UlmerBialgebras.Paper.prop_3_11_oplax`
+* `UlmerBialgebras.Paper.prop_3_15`
+* `UlmerBialgebras.Paper.lem_3_18_1`, `UlmerBialgebras.Paper.lem_3_18_2`
+* `UlmerBialgebras.Paper.ex_3_20_1`, `UlmerBialgebras.Paper.ex_3_20_3`
+* `UlmerBialgebras.Paper.lem_3_21_1`, `UlmerBialgebras.Paper.lem_3_21_2`
+* `UlmerBialgebras.Paper.thm_3_22`
+* `UlmerBialgebras.Paper.cor_3_23_1`, `UlmerBialgebras.Paper.cor_3_23_2`,
+  `UlmerBialgebras.Paper.cor_3_23_3`, `UlmerBialgebras.Paper.cor_3_24`
 
 ## References
 
-* [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic], Sections 2, 3
-  (Remark 2.2, Example 2.3, Remark 3.2, Propositions 3.11, 3.15, Lemmas 3.18, 3.21,
-  Theorem 3.22, Corollaries 3.23, 3.24, Examples 3.20)
-* [M. Makkai, R. Paré, *Accessible categories: The foundations of categorical model theory*]
-  [MakkaiPare1989AccessibleCategories]
-* [J. Adámek, J. Rosický, *Locally Presentable and Accessible Categories*][LPC]
+* [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic],
+  Section 3
 -/
 
 universe u v w u' v' u'' v'' u₁ u₂ u₃ s₁ s₂ s₃ uᵥ u𝓌
@@ -55,25 +52,28 @@ open CategoryTheory Limits
 
 section Sec3
 
+section
+
 variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
 
-/-- **Remark 3.2 (1)** ([forsman2026syntactic]): if `g, g'` have left adjoints `l, l'`, let `I'`
-be any inserter of `l f, id_c` and `B'` the datum of the remark (`Rem32.transposedDatum`), with
-inserter `I'`, function supports `l f, id_c` and equational supports `l' f', id_c`; its equations
-`α', β'` are the mates of `α, β`, restricted along the canonical comparison `I' ⟶ Ins(f, g)`
-(`Rem32.comparison`). Then the comparison is an isomorphism over `c` (the paper's
+/-- **Remark 3.2 (1)** ([forsman2026syntactic]): suppose `g, g'` have left adjoints `l, l'`, and let
+`I'` be any inserter of `l f, id_c`. Let `B'` be the datum of the remark (`Rem32.transposedDatum`).
+It has inserter `I'`, function supports `l f, id_c` and equational supports `l' f', id_c`. Its
+equations `α', β'` are the mates of `α, β`, restricted along the canonical comparison
+`I' ⟶ Ins(f, g)` (`Rem32.comparison`). Then the comparison is an isomorphism over `c` (the paper's
 `Ins(f, g) ≅ Ins(l f, id_c)`), the equifier `Bialg(B')` exists, and every equifier of `α', β'` is
 isomorphic over `c` to `Bialg(B)`. -/
 theorem rem_3_2_adj (B : BialgDatum (Obj := Obj)) {l : B.x ⟶ B.c} {l' : B.y ⟶ B.c}
-    (A : TwoAdj l B.g) (A' : TwoAdj l' B.g') (I' : Inserter (B.f ≫ l) (𝟙 B.c))
+    (A : Bicategory.Adjunction l B.g) (A' : Bicategory.Adjunction l' B.g')
+    (I' : Inserter (B.f ≫ l) (𝟙 B.c))
     (E : Equifier B.α B.β) :
     let B' := Rem32.transposedDatum B (Rem32.relOfAdj A B.f) (Rem32.relOfAdj A' B.f') I'
     (∃ ψ : B.ins.pt ⟶ I'.pt,
       Rem32.comparison (Rem32.relOfAdj A B.f) B.ins I' ≫ ψ = 𝟙 I'.pt ∧
       ψ ≫ Rem32.comparison (Rem32.relOfAdj A B.f) B.ins I' = 𝟙 B.ins.pt ∧
       Rem32.comparison (Rem32.relOfAdj A B.f) B.ins I' ≫ B.ins.u = I'.u) ∧
-    (∃ E' : Equifier B'.α B'.β, IsoOver (B.uB E) (B'.uB E')) ∧
-      ∀ E' : Equifier B'.α B'.β, IsoOver (B.uB E) (B'.uB E') := sorry
+    (∃ E' : Equifier B'.α B'.β, Nonempty (Over.mk (B.uB E) ≅ Over.mk (B'.uB E'))) ∧
+      ∀ E' : Equifier B'.α B'.β, Nonempty (Over.mk (B.uB E) ≅ Over.mk (B'.uB E')) := sorry
 
 /-- **Remark 3.2 (2)** ([forsman2026syntactic]): the same with `f`- and `f'`-relative left adjoints
 `r, r'` of `g, g'`: for any inserter `I'` of `r, id_c`, the comparison `I' ⟶ Ins(f, g)` is an
@@ -86,8 +86,8 @@ theorem rem_3_2_rel (B : BialgDatum (Obj := Obj)) {r r' : B.c ⟶ B.c}
     (∃ ψ : B.ins.pt ⟶ I'.pt, Rem32.comparison R B.ins I' ≫ ψ = 𝟙 I'.pt ∧
       ψ ≫ Rem32.comparison R B.ins I' = 𝟙 B.ins.pt ∧
       Rem32.comparison R B.ins I' ≫ B.ins.u = I'.u) ∧
-    (∃ E' : Equifier B'.α B'.β, IsoOver (B.uB E) (B'.uB E')) ∧
-      ∀ E' : Equifier B'.α B'.β, IsoOver (B.uB E) (B'.uB E') := sorry
+    (∃ E' : Equifier B'.α B'.β, Nonempty (Over.mk (B.uB E) ≅ Over.mk (B'.uB E'))) ∧
+      ∀ E' : Equifier B'.α B'.β, Nonempty (Over.mk (B.uB E) ≅ Over.mk (B'.uB E')) := sorry
 
 variable [HasChosenFinProducts.{u, v, w} Obj] {Sg : TwoSig.{u₁, u₂, u₃}}
 
@@ -95,11 +95,6 @@ variable [HasChosenFinProducts.{u, v, w} Obj] {Sg : TwoSig.{u₁, u₂, u₃}}
 composite structure 2-cells `φ^B = (G_d * η^B) • (θ^B * F_c̄)`) is a lax morphism. -/
 theorem prop_3_11_lax {M N P : Model Sg Obj} (F : LaxMor M N) (G : LaxMor N P) :
     ∃ H : LaxMor M P, H.toLaxData = F.toLaxData.comp G.toLaxData := sorry
-
-/-- **Proposition 3.11** ([forsman2026syntactic]): strong morphisms are closed under composition. -/
-theorem prop_3_11_strong {M N P : Model Sg Obj} (F : LaxMor M N) (G : LaxMor N P)
-    (hF : ∀ B, IsIso (F.str B)) (hG : ∀ B, IsIso (G.str B)) :
-    ∀ B, IsIso ((F.toLaxData.comp G.toLaxData).str B) := sorry
 
 /-- **Proposition 3.11** ([forsman2026syntactic]): oplax morphisms are closed under composition. -/
 theorem prop_3_11_oplax {M N P : Model Sg Obj} (F : OplaxMor M N) (G : OplaxMor N P) :
@@ -115,8 +110,21 @@ theorem prop_3_15 [HasChosenInserters.{u, v, w} Obj]
       ∃ E : Equifier (modelDatum M sg T).α (modelDatum M sg T).β,
         E.pt = M.thyObj sg T ∧ HEq E.e (M.e sg T) := sorry
 
+end
+
+section
+
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u, v, w} Obj]
+  {Sg : TwoSig.{u₁, u₂, u₃}}
+
+/-- **Proposition 3.11** ([forsman2026syntactic]): strong morphisms are closed under composition. -/
+theorem prop_3_11_strong {M N P : Model Sg Obj} (F : LaxMor M N) (G : LaxMor N P)
+    (hF : ∀ B, IsIso (F.str B)) (hG : ∀ B, IsIso (G.str B)) :
+    ∀ B, IsIso ((F.toLaxData.comp G.toLaxData).str B) := sorry
+
 /-- **Lemma 3.18** ([forsman2026syntactic]), equation (3.2):
-`M(t^x̄(t₁,…,tₙ)) = M_x̄(t) ∘ (M(t₁),…,M(tₙ))`. -/
+`M(t^x̄(t₁,…,tₙ)) = M_x̄(t) ∘ (M(t₁),…,M(tₙ))`, stated for any substitution and evaluated at an
+arbitrary environment `ρ`. -/
 theorem lem_3_18_1 (M : Model Sg Obj) {V : Type uᵥ} {W : Type u𝓌} {vty : V → Sg.Cat}
     {wty : W → Sg.Cat} {x : Obj} (ρ : ∀ w, x ⟶ M.obj (wty w))
     (sub : ∀ v : V, Trm Sg.toFunSig wty (vty v)) {c : Sg.Cat} (t : Trm Sg.toFunSig vty c) :
@@ -137,6 +145,11 @@ theorem lem_3_18_2 {M N : Model Sg Obj} (F : LaxMor M N) {V : Type uᵥ} {W : Ty
         N.interpCell (fun v => F.toLaxData.eta ρ (sub v)) t ≫
         F.toLaxData.eta (fun v => M.interp ρ (sub v)) t ≫
         eqToHom (by rw [← M.interp_subst]) := sorry
+
+end
+
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+  [HasChosenFinProducts.{u, v, w} Obj] {Sg : TwoSig.{u₁, u₂, u₃}}
 
 /-- **Lemma 3.21 (1)** ([forsman2026syntactic]): if `η_t` is invertible for every function coarity
 term, there is a unique `F^σ : M^σ → N^σ` with `u_N F^σ = F₀ u_M` and satisfying equation (3.4). -/
@@ -214,9 +227,10 @@ theorem cor_3_23_1 [HasChosenInserters.{u, v, w} Obj]
   sorry
 
 /-- **Corollary 3.23 (2)** ([forsman2026syntactic]): oplax morphisms induce 1-cells for coalgebraic
-theories: a 1-cell `F^T : M^T → N^T` with `e_N F^T = F^σ e_M`, for the oplax `F^σ : M^σ → N^σ` of
-Lemma 3.21 (1) (`UlmerBialgebras.OplaxMor.sigMor`; `η_t` is an identity at the function arity terms,
-which are sorts). -/
+theories: a 1-cell `F^T : M^T → N^T` with `e_N F^T = F^σ e_M`, for the 1-cell `F^σ : M^σ → N^σ` that
+the oplax morphism `F` induces by the oplax form of Lemma 3.21 (1)
+(`UlmerBialgebras.OplaxMor.sigMor`; `η_t` is an identity at the function arity terms, which are
+sorts). -/
 theorem cor_3_23_2 [HasChosenInserters.{u, v, w} Obj]
     [HasChosenEquifiers.{u, v, w} Obj] {M N : Model Sg Obj} (F : OplaxMor M N)
     (sg : OneSig.{u₁, u₂, u₃, s₁, s₂} Sg) [HasChosenProductsOfSize.{s₁, u, v, w} Obj]
@@ -245,7 +259,7 @@ it gives `F X` the monoid structure induced by the lax structure of `F`: multipl
 `μ_F ≫ F(m)` and unit `ε_F ≫ F(e)`.
 
 **Deviations.**
-- different (size): holds for categories in any universes (CHALLENGE.md, *Size migration*).
+- size: holds for categories in any universes (CHALLENGE.md, *Size migration*).
 -/
 theorem cor_3_24 (C : Type u) [Category.{v} C] [MonoidalCategory C] (D : Type u')
     [Category.{v'} D] [MonoidalCategory D] (F : C ⥤ D) [F.LaxMonoidal] :
@@ -277,25 +291,25 @@ open MonModel
 /-- **Examples 3.20 (1)** for an arbitrary `Σ_Mon`-model `M` in `CAT`: `M^σ` is the category of
 pointed magmas of `M`. Write `x ⊗ y = M(□)(x, y)` and `I = M(I)(*)`
 (`UlmerBialgebras/Paper/Sec3DefsMonModel.lean`). The objects `z` of `M^σ` correspond bijectively to
-the triples
-`(x, m : x ⊗ x → x, e : I → x)` through `z ↦ (ob z, mul z, one z)`. A morphism `f : z ⟶ z'` of
-`M^σ` is determined by its underlying morphism `f.base () : x ⟶ x'` of `M_c`, and a morphism
-`g : x ⟶ x'` underlies a morphism `z ⟶ z'` if and only if `g ∘ m = m' ∘ (g ⊗ g)` and
-`g ∘ e = e'` (written below in diagrammatic order). -/
+the triples `(x, m : x ⊗ x → x, e : I → x)` through `z ↦ (ob z, mul z, one z)`. A morphism `f : z ⟶
+z'` of `M^σ` is determined by its underlying morphism `f.base () : x ⟶ x'` in the category `M.obj
+()` of the unique sort, and a morphism `g : x ⟶ x'` underlies a morphism `z ⟶ z'` if and only if `g
+∘ m = m' ∘ (g ⊗ g)` and `g ∘ e = e'`
+(the Lean statement writes these in diagrammatic order). -/
 theorem ex_3_20_1_magma (M : Model MonEx.twoSig Cat.{v, max u v}) :
     Function.Bijective (fun z : M.sigObj MonEx.oneSig =>
         (⟨ob z, mul z, one z⟩ : Σ x : M.obj (), (tensObj x x ⟶ x) × (unitObj M ⟶ x))) ∧
       ∀ z z' : M.sigObj MonEx.oneSig,
-        Function.Injective (fun f : z ⟶ z' => Ins.Hom.base f ()) ∧
-          ∀ g : ob z ⟶ ob z', (∃ f : z ⟶ z', Ins.Hom.base f () = g) ↔
+        Function.Injective (fun f : z ⟶ z' => CategoryTheory.Inserter.Hom.hom f ()) ∧
+          ∀ g : ob z ⟶ ob z', (∃ f : z ⟶ z', CategoryTheory.Inserter.Hom.hom f () = g) ↔
             mul z ≫ g = tensHom g g ≫ mul z' ∧ one z ≫ g = one z' := sorry
 
 /-- **Examples 3.20 (1)** for an arbitrary `Σ_Mon`-model `M` in `CAT`, for instance a monoidal
 category. Write `x ⊗ y = M(□)(x, y)` and `I = M(I)(*)`
-(`UlmerBialgebras/Paper/Sec3DefsMonModel.lean`). An object
-`z = (x, m : x ⊗ x → x, e : I → x)` of `M^σ`, a pointed magma of `M`, lies in the full
-subcategory `M^T` of `M^σ` (the image of the inclusion `e_M : M^T → M^σ`) if and only if
-`m ∘ (m ⊗ x) = m ∘ (x ⊗ m) ∘ M(α)_{x,x,x}`, `m ∘ (x ⊗ e) = M(ρ)_x` and `m ∘ (e ⊗ x) = M(λ)_x`.
+(`UlmerBialgebras/Paper/Sec3DefsMonModel.lean`). An object `z = (x, m : x ⊗ x → x, e : I → x)` of
+`M^σ`, a pointed magma of `M`, lies in the full subcategory `M^T` of `M^σ` (the image of the
+inclusion `e_M : M^T → M^σ`) if and only if `m ∘ (m ⊗ x) = m ∘ (x ⊗ m) ∘ M(α)_{x,x,x}`, `m ∘ (x ⊗ e)
+= M(ρ)_x` and `m ∘ (e ⊗ x) = M(λ)_x`.
 The equations are written in diagrammatic order, and `m ⊗ x` is `m ⊗ 𝟙 x`. -/
 theorem ex_3_20_1_iff (M : Model MonEx.twoSig Cat.{v, max u v}) (z : M.sigObj MonEx.oneSig) :
     (∃ t : M.thyObj MonEx.oneSig MonEx.monTheory,

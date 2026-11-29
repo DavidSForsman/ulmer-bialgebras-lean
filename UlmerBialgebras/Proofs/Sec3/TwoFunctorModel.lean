@@ -1,13 +1,12 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3DefsTwoFun
+public import UlmerBialgebras.Proofs.Sec2.Support.TwoFun
 public import UlmerBialgebras.Basic.ConjEq
 
 /-!
 # Natural transformations between strict 2-functors as morphisms of models
 
-Helper lemmas for Example 3.12 (`UlmerBialgebras/Proofs/Sec3/Sec3Ex.lean`): the
-transformation-symbol laws
+Helper lemmas for Example 3.12: the transformation-symbol laws
 `LaxData.TrLaw` / `OplaxData.TrLaw`, computations in the model `M_F` of a strict 2-functor, and the
 naturality 2-cells `natOf L f`. The calculus of `ConjEq` is in `UlmerBialgebras/Basic/ConjEq.lean`.
 
@@ -19,7 +18,7 @@ naturality 2-cells `natOf L f`. The calculus of `ConjEq` is in `UlmerBialgebras/
 * `UlmerBialgebras.Paper.TwoFun.laxIsPseudo_iff`, `laxIsStrict_iff`: a lax transformation is pseudo
   iff its lax morphism is strong, and strict iff its structure 2-cells are identities (`eqToHom`s).
 
-The oplax morphisms are in `UlmerBialgebras/Proofs/Sec3/TwoFunctorOplaxModel.lean`.
+The oplax morphisms are in `UlmerBialgebras/Proofs/Sec2/TwoFunctorOplaxModel.lean`.
 
 ## References
 
@@ -37,15 +36,16 @@ open CategoryTheory
 open scoped CategoryTheory.Bicategory
 
 section Laws
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
 variable {Sg : TwoSig}
 
+variable [Bicategory.Strict Obj] in
 /-- At the generic environment, `trAt` is the interpreting 2-cell itself. -/
 lemma Model.trAt_π (M : Model Sg Obj) (a : Sg.Tr) : M.trAt a (M.Pctx a).π = M.tr a := by
   have hl : (M.Pctx a).lift (M.Pctx a).π = 𝟙 _ := by
     simpa using (M.Pctx a).lift_uniq (𝟙 _)
-  rw [Model.trAt, Bicategory.whiskerLeft_congr' hl, Bicategory.Strict.id_whiskerLeft]
+  rw [Model.trAt_eq_eqToHom, Bicategory.whiskerLeft_congr' hl, Bicategory.Strict.id_whiskerLeft]
   simp
 
 /-- Extensionality for lax morphisms of models: equal 1-cells and heterogeneously equal structure
@@ -89,6 +89,7 @@ lemma TrLaw.congr {L : LaxData M.toPreModel N.toPreModel} {a : Sg.Tr} {x : Obj}
   have : ρ = ρ' := funext e
   subst this; exact H
 
+variable [Bicategory.Strict Obj] in
 /-- The transformation-symbol law is stable under precomposition of the environment. -/
 lemma TrLaw.precomp {L : LaxData M.toPreModel N.toPreModel} {a : Sg.Tr} {x y : Obj}
     {ρ : ∀ i, x ⟶ M.obj (Sg.trt a i)} (H : L.TrLaw a ρ) (h : y ⟶ x) :
@@ -111,6 +112,7 @@ lemma TrLaw.precomp {L : LaxData M.toPreModel N.toPreModel} {a : Sg.Tr} {x y : O
   rw [cancel_mono] at key
   exact key
 
+variable [Bicategory.Strict Obj] in
 /-- `tr_compat` of a lax morphism is the transformation-symbol law at the generic
 environment. -/
 lemma tr_compat_iff (L : LaxData M.toPreModel N.toPreModel) (a : Sg.Tr) :
@@ -121,6 +123,7 @@ lemma tr_compat_iff (L : LaxData M.toPreModel N.toPreModel) (a : Sg.Tr) :
   unfold TrLaw
   rw [Model.trAt_π]
 
+variable [Bicategory.Strict Obj] in
 /-- A lax morphism of models satisfies the transformation-symbol law at the generic environment. -/
 lemma _root_.UlmerBialgebras.LaxMor.trLaw {M N : Model Sg Obj} (F : LaxMor M N) (a : Sg.Tr) :
     F.toLaxData.TrLaw a (M.Pctx a).π :=
@@ -145,6 +148,7 @@ lemma TrLaw.congr {L : OplaxData M.toPreModel N.toPreModel} {a : Sg.Tr} {x : Obj
   have : ρ = ρ' := funext e
   subst this; exact H
 
+variable [Bicategory.Strict Obj] in
 /-- The transformation-symbol law is stable under precomposition of the environment. -/
 lemma TrLaw.precomp {L : OplaxData M.toPreModel N.toPreModel} {a : Sg.Tr} {x y : Obj}
     {ρ : ∀ i, x ⟶ M.obj (Sg.trt a i)} (H : L.TrLaw a ρ) (h : y ⟶ x) :
@@ -167,6 +171,7 @@ lemma TrLaw.precomp {L : OplaxData M.toPreModel N.toPreModel} {a : Sg.Tr} {x y :
   rw [cancel_mono] at key
   exact key
 
+variable [Bicategory.Strict Obj] in
 /-- `tr_compat` of an oplax morphism is the transformation-symbol law at the generic
 environment. -/
 lemma tr_compat_iff (L : OplaxData M.toPreModel N.toPreModel) (a : Sg.Tr) :
@@ -177,6 +182,7 @@ lemma tr_compat_iff (L : OplaxData M.toPreModel N.toPreModel) (a : Sg.Tr) :
   unfold TrLaw
   rw [Model.trAt_π]
 
+variable [Bicategory.Strict Obj] in
 /-- An oplax morphism of models satisfies the transformation-symbol law at the generic environment.
 -/
 lemma _root_.UlmerBialgebras.OplaxMor.trLaw {M N : Model Sg Obj} (F : OplaxMor M N) (a : Sg.Tr) :
@@ -237,7 +243,7 @@ lemma trAt_cell {x : K} {a b : A} {f g : a ⟶ b} (η : f ⟶ g)
       (F.model.P ⟨a, b, f⟩).lift (fun _ => (F.model.Pctx (SigTr.cell η)).π 0)) ≫
         (F.model.P ⟨a, b, f⟩).π 0 = ρ 0 := by
     rw [Category.assoc, Product.lift_π, Product.lift_π]
-  unfold Model.trAt
+  rw [Model.trAt_eq_eqToHom]
   rw [hr]
   exact (ConjEq.conj _ _ _).trans
     ((ConjEq.whiskerLeft_comp₁ _ _ _).symm.trans
@@ -248,7 +254,7 @@ lemma trAt_cell {x : K} {a b : A} {f g : a ⟶ b} (η : f ⟶ g)
 lemma trAt_comp {x : K} {a b c : A} (f : a ⟶ b) (g : b ⟶ c)
     (ρ : ∀ i, x ⟶ F.model.obj ((sigOf A).trt (SigTr.comp f g) i)) :
     ∃ h, F.model.trAt (SigTr.comp f g) ρ = eqToHom h := by
-  unfold Model.trAt
+  rw [Model.trAt_eq_eqToHom]
   dsimp only [StrictTwoFunctor.model, StrictTwoFunctor.trCell]
   rw [Bicategory.whiskerLeft_eqToHom, eqToHom_trans, eqToHom_trans]
   exact ⟨_, rfl⟩
@@ -258,7 +264,7 @@ lemma trAt_comp {x : K} {a b c : A} (f : a ⟶ b) (g : b ⟶ c)
 lemma trAt_unit {x : K} (a : A)
     (ρ : ∀ i, x ⟶ F.model.obj ((sigOf A).trt (SigTr.unit a) i)) :
     ∃ h, F.model.trAt (SigTr.unit a) ρ = eqToHom h := by
-  unfold Model.trAt
+  rw [Model.trAt_eq_eqToHom]
   dsimp only [StrictTwoFunctor.model, StrictTwoFunctor.trCell]
   rw [Bicategory.whiskerLeft_eqToHom, eqToHom_trans, eqToHom_trans]
   exact ⟨_, rfl⟩
@@ -311,8 +317,9 @@ def natOf (L : LaxData F.model.toPreModel G.model.toPreModel) {a b : A} (f : a �
 `lift (id)` of the unary product. -/
 lemma natOf_conj (L : LaxData F.model.toPreModel G.model.toPreModel) {a b : A} (f : a ⟶ b) :
     ConjEq (natOf F G L f)
-      ((F.model.P ⟨a, b, f⟩).lift (fun _ => 𝟙 (F.obj a)) ◁ L.str ⟨a, b, f⟩) :=
-  (ConjEq.conj _ _ (L.strAt ⟨a, b, f⟩ (fun _ => 𝟙 (F.obj a)))).trans (ConjEq.conj _ _ _)
+      ((F.model.P ⟨a, b, f⟩).lift (fun _ => 𝟙 (F.obj a)) ◁ L.str ⟨a, b, f⟩) := by
+  rw [natOf, LaxData.strAt_eq_eqToHom]
+  exact (ConjEq.conj _ _ _).trans (ConjEq.conj _ _ _)
 
 /-- The structure 2-cell of lax data `L` at the symbol `f` and an environment `g` with `g 0 = k` is
 `ConjEq` to `k ◁ natOf F G L f`. -/
@@ -445,8 +452,10 @@ lemma laxStr_eq (L : LaxData F.model.toPreModel G.model.toPreModel) {a b : A} (f
     ConjEq (L.str ⟨a, b, f⟩) ((F.model.P ⟨a, b, f⟩).π 0 ◁ natOf F G L f) := by
   have hl : (F.model.P ⟨a, b, f⟩).lift (F.model.P ⟨a, b, f⟩).π = 𝟙 _ := by
     simpa using (F.model.P ⟨a, b, f⟩).lift_uniq (𝟙 _)
-  have h1 : ConjEq (L.strAt ⟨a, b, f⟩ (F.model.P ⟨a, b, f⟩).π) (L.str ⟨a, b, f⟩) :=
-    (ConjEq.conj _ _ _).trans ((ConjEq.whiskerLeft_congr' hl _).trans (ConjEq.id_whiskerLeft _))
+  have h1 : ConjEq (L.strAt ⟨a, b, f⟩ (F.model.P ⟨a, b, f⟩).π) (L.str ⟨a, b, f⟩) := by
+    rw [LaxData.strAt_eq_eqToHom]
+    exact (ConjEq.conj _ _ _).trans
+      ((ConjEq.whiskerLeft_congr' hl _).trans (ConjEq.id_whiskerLeft _))
   exact h1.symm.trans (strAt_eq F G L f (F.model.P ⟨a, b, f⟩).π ((F.model.P ⟨a, b, f⟩).π 0) rfl)
 
 variable {F G}

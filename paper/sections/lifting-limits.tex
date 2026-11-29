@@ -1,4 +1,3 @@
-
 \section{Lifting Limits and Colimits}\label{sec:lifting_limits}
 In this section, we study limits within an object $c$ of a $2$-category $\K$. A natural notion for a limit in $c$ is a right Kan extension of a morphism $d\colon I\to c$ along a morphism $k\colon I\to K$. Ordinary limits are obtained when $\K$ is the $2$-category $\CAT$ and $K$ is the terminal category. Weighted limits in the enriched setting can also be expressed as Kan extensions \cite{Kelly:Enriched}.
 
@@ -43,12 +42,12 @@ For the formal theory of Kan extensions in $2$-categories, see \cite{streetYoned
         \item Let $(a_j)_{j\in J}$ be a family of objects in $\K$. Assume that the product $\prod_j a_j$ exists and equals $a$. Then we have the isomorphism of categories
         $$
         \LE(d,k) \cong \prod_{j\in J}\LE(d_j,k), (l = (l_j)_j,\eta = (\eta_j)_j)\mapsto (l_j,\eta_j)_j, \text{ where $d = (d_j)_j.$}
-        $$      
+        $$
         \item Assume $(u\colon a\to b,\phi\colon fu\Rightarrow gu)$ is the inserter of $f$ and $g$, then there is an isomorphism of categories $F\colon \LE(d,k)\to \Ins(f_*,g_*)$ so that the diagram
         $$
         \begin{tikzcd}
 {\LE(d,k)} \arrow[rr, "F"] \arrow[rd, "u_*"'] &             & {\Ins(f_*,g_*)} \arrow[ld, "U"] \\
-                                              & {\LE(ud,k)} &                                
+                                              & {\LE(ud,k)} &
 \end{tikzcd}
         $$
         commutes. Here $f_*,g_*\colon \LE(ud,k)\to \LE(fud,k)$ are functors defined on objects as follows:
@@ -62,20 +61,19 @@ For the formal theory of Kan extensions in $2$-categories, see \cite{streetYoned
     \hfill
     \begin{enumerate}
         \item The claim follows immediately from the universal property of products.
-        \item Post-composing with $u$ determines a functor $F\colon \LE(d,k)\to \Ins(f_*,g_*)$, which is given on objects as follows: 
+        \item Post-composing with $u$ determines a functor $F\colon \LE(d,k)\to \Ins(f_*,g_*)$, which is given on objects as follows:
         $$
         (l\colon K\to \Ins(f,g),\eta\colon d\Rightarrow lk)\mapsto ((ul,u\eta), f_*(ul,u\eta)\xrightarrow{\phi l} g_*(ul,u\eta)).
         $$
-        We show that $F$ is an isomorphism of categories. The functor $F$ is bijective on objects since the objects in $\Ins(f_*,g_*)$ consist exactly of triples 
+        We show that $F$ is an isomorphism of categories. The functor $F$ is bijective on objects since the objects in $\Ins(f_*,g_*)$ consist exactly of triples
         $$
         (l'\colon K\to b, \eta'\colon ud\Rightarrow l'k,  \gamma\colon (fl',f\eta')\to (gl',g\eta'\bullet \phi d)),
         $$
-        each of which, by the universal properties of the inserters, corresponds uniquely to a pair $(l\colon K\to \Ins(f,g), \eta\colon d\Rightarrow lk)$ where $ul = l', \phi l = \gamma$ and $\eta' = u\eta$. The second universal property of inserters shows the full faithfulness of $F$. Thus $F$ is an isomorphism and, by construction, $UF = u_*$. 
+        each of which, by the universal properties of the inserters, corresponds uniquely to a pair $(l\colon K\to \Ins(f,g), \eta\colon d\Rightarrow lk)$ where $ul = l', \phi l = \gamma$ and $\eta' = u\eta$. The second universal property of inserters shows the full faithfulness of $F$. Thus $F$ is an isomorphism and, by construction, $UF = u_*$.
 
         \item Again by post-composing with $u$, we obtain a functor $F\colon \LE(d,k)\to \Eq(\alpha_*,\beta_*)$. As the object $(l\colon K\to \Eq(\alpha,\beta), \eta\colon d\Rightarrow lk)$ in $\LE(d,k)$ naturally and bijectively corresponds to a pair $(l'\colon K\to b, \eta'\colon ud\Rightarrow l'k)$, where $\alpha l' = \beta l'$, via $(l,\eta)\mapsto (ul,u\eta)$, we have the bijectivity on objects of the functor $F\colon \LE(d,k)\to \Eq(\alpha_*,\beta_*)$. The full faithfulness follows similarly.\qedhere
     \end{enumerate}
 \end{proof}
-
 
 \subsection{Lifting Kan Extensions Along PIE Limits}
 In this subsection, we fix a signature pair $(\Sigma,\sigma)$ with a $\sigma$-theory $T$. The following theorem serves as the primary technical result of this section, demonstrating how the existence of Kan extensions lifts along PIE limits. This theorem provides a unified $2$-categorical framework for limit and colimit inheritance. Consequently, classical results showing that models of universal algebraic theories\footnote{Universal algebraic theory $T$ refers, from our perspective, to an algebraic theory whose associated $2$-signature is the cartesian signature $\Sigma_{\text{Cart}}$ in Example~\ref{ex:2-signatures}.}, Eilenberg--Moore categories, and categories of coalgebras inherit structures from their background categories follow as immediate consequences of these three basic $2$-categorical constructions.
@@ -104,7 +102,7 @@ a \arrow[r, "f"'] \arrow[ru, "\phi" description, Rightarrow] & b
    $$
    we have that $\LE(d,k)$ has an initial object if and only if each category $\LE(d_i,k)$ has one. Via this isomorphism, the projections both preserve and strictly create all left Kan extensions. The case for quotient initiality holds similarly.
 
-    \item Let $F,G\colon \C\to \D$ be functors. Via Lemma \ref{lem:PIEExtensionsFunctors}(2), it suffices to show that the forgetful functor $U\colon \Ins(F,G)\to \C$ strictly creates those initial objects that $F$ preserves. Assume $0$ and $F0$ are initial objects in $\C$ and $\D$, respectively. Clearly, $(0, !\colon F0\to G0)$ is the unique object in the fiber of $0$ along $U$. As $(0,!\colon F0\to G0)$ clearly is the initial object in $\Ins(F,G)$, $U$ strictly creates those initial objects that $F$ preserves. 
+    \item Let $F,G\colon \C\to \D$ be functors. Via Lemma \ref{lem:PIEExtensionsFunctors}(2), it suffices to show that the forgetful functor $U\colon \Ins(F,G)\to \C$ strictly creates those initial objects that $F$ preserves. Assume $0$ and $F0$ are initial objects in $\C$ and $\D$, respectively. Clearly, $(0, !\colon F0\to G0)$ is the unique object in the fiber of $0$ along $U$. As $(0,!\colon F0\to G0)$ clearly is the initial object in $\Ins(F,G)$, $U$ strictly creates those initial objects that $F$ preserves.
 
        \item Assume $\alpha,\beta\colon F\Rightarrow G\colon \C\to \D$ are natural transformations between functors. By Lemma \ref{lem:PIEExtensionsFunctors}(3), it suffices to show that the forgetful functor $U\colon \Eq(\alpha,\beta)\to \C$ strictly creates those initial objects whose quotient initiality is preserved by $F$. Assume $0$ is an initial object in $\C$ and $F0$ is a quotient initial object in $\D$. It is sufficient to show that $\alpha_0 =\beta_0$, but this is clear as $F0$ is a quotient initial object. \qedhere
    \end{enumerate}
@@ -112,12 +110,11 @@ a \arrow[r, "f"'] \arrow[ru, "\phi" description, Rightarrow] & b
 
 For $\K = \CAT$, the following corollary generalizes the limit lifting results found in \cite[3.3, 3.4]{Ulmer1977Bialgebras}:
 \begin{corollary}\label{cor:strictCreationToBialgebraicDatumObjectsKan}
-    Let $\B = (c,\ f,g,\ f',g',\ \alpha,\beta)$ be a bialgebraic datum in $\K$. Then the canonical morphism $u_\B\colon \BialgB\to c$ strictly creates those left Kan extensions that $f$ preserves and whose quotient initiality $f'$ preserves. Dually, $u_\B$ strictly creates those right Kan extensions that $g$ preserves and whose subterminality is preserved by $g'$. 
+    Let $\B = (c,\ f,g,\ f',g',\ \alpha,\beta)$ be a bialgebraic datum in $\K$. Then the canonical morphism $u_\B\colon \BialgB\to c$ strictly creates those left Kan extensions that $f$ preserves and whose quotient initiality $f'$ preserves. Dually, $u_\B$ strictly creates those right Kan extensions that $g$ preserves and whose subterminality is preserved by $g'$.
 \end{corollary}
 \begin{proof}
     Follows directly from parts (2) and (3) of Theorem \ref{thm:pie_kan_creation}.
 \end{proof}
-
 
 \begin{definition}
      We call a bialgebraic datum $\B = (c,\ f,g,\ f',g',\ \alpha,\beta)$ \textbf{relatively algebraic} if $g$ preserves all right Kan extensions and $g'$ preserves their subterminality. Dually, we define when $\B$ is \textbf{relatively coalgebraic}. We say a bialgebraic theory $T$ is $M$-\textbf{relatively (co)algebraic} if the bialgebraic datum $\B_{M,T}$ is relatively (co)algebraic.
@@ -147,7 +144,7 @@ Theorem \ref{thm:pie_kan_creation}(1) shows that all (co)algebraic theories $T$ 
 Let $k\colon I\to K$ be a morphism in $\K$. Assume each morphism $M(B)$ preserves $k$-colimits. Let $t\colon c$ be a term in $\Term_S^\Sigma$. Then $M(t)\colon M_0\to M_c$ preserves all left Kan extensions along $k$. In particular, the canonical morphism $u\colon M^T\to M_0$ strictly creates $k$-colimits.
 \end{corollary}
 \begin{proof}
-   An easy structural induction shows that $M(t)$ preserves $k$-colimits for each term $t$. Thus, Corollary~\ref{cor:LimitsLiftedToBialgebras} yields that $M^T\to M_0$ strictly creates $k$-colimits. 
+   An easy structural induction shows that $M(t)$ preserves $k$-colimits for each term $t$. Thus, Corollary~\ref{cor:LimitsLiftedToBialgebras} yields that $M^T\to M_0$ strictly creates $k$-colimits.
 \end{proof}
 
 We list some classical results that follow from our framework.
@@ -233,7 +230,7 @@ When a category has binary coproducts or kernel pairs, each regular epimorphism 
     Consider a symmetric monoidal closed category $\C = (\C,\otimes,I)$ that is both complete and cocomplete. Assume the tensor $\otimes$ preserves finite limits componentwise. Consider the category $\Hopf$ of Hopf algebras in $\C$. Corollary~\ref{cor:liftingSifted} allows one to compute the following limits and colimits in $\Hopf$ by strictly creating them from $\C$:
     \begin{enumerate}
         \item Reflexive coequalizers and coreflexive equalizers in $\Hopf$ are strictly created from $\C$ as the tensor preserves such (co)limits (Corollary \ref{cor:liftingSifted} and its dual).
-        \item More generally, consider morphisms $f_i\colon x_i\to y$ in $\Hopf$ that are regular monomorphisms in $\C$ for $i\leq n$. The joint pullback of the $f_i$ is strictly created from $\C$ (dual of Theorem \ref{thm:creation_wide_pushouts}). Similarly, any wide pushout of morphisms in $\Hopf$ that are regular epimorphisms in $\C$ is strictly created from $\C$. This explains why for a field $k$ one can compute finite intersections of Hopf subalgebras in $\Hopf_k$ in the underlying category $\Vect_k$ of $k$-vector spaces. 
+        \item More generally, consider morphisms $f_i\colon x_i\to y$ in $\Hopf$ that are regular monomorphisms in $\C$ for $i\leq n$. The joint pullback of the $f_i$ is strictly created from $\C$ (dual of Theorem \ref{thm:creation_wide_pushouts}). Similarly, any wide pushout of morphisms in $\Hopf$ that are regular epimorphisms in $\C$ is strictly created from $\C$. This explains why for a field $k$ one can compute finite intersections of Hopf subalgebras in $\Hopf_k$ in the underlying category $\Vect_k$ of $k$-vector spaces.
         \item Any filtered colimit in $\Hopf$ is strictly created from $\C$.
     \end{enumerate}
     Of course, there is nothing special about $\Hopf$. We could have chosen any bialgebraic theory $T$ and considered $\C^T$, and obtained the same results. Similarly, nothing depends on the symmetric monoidal structure: we could have chosen any $\Sigma$-model $M$, where the categories $M_c$ have and the functors $M(B)$ (componentwise) preserve sifted colimits and finite cosifted limits, and the categories $M_c$ have kernel pairs and cokernel pairs.

@@ -9,9 +9,10 @@ open scoped CategoryTheory.Bicategory
 /-!
 # Remark 3.17: the universal property of `M^T`
 
-`M^T` represents `K(-, M)^T`, and this characterizes it up to isomorphism. No assumption is made on
-the 2-category `K` beyond chosen finite products (nullary ones included), which a `Σ`-model needs:
-the products, inserter and equifier that form `M^T` are given as data.
+`M^T` represents `K(-, M)^T`, and this characterizes it up to isomorphism. `K` is a strict
+2-category with chosen finite products (nullary ones included), which a `Σ`-model needs. The
+products, inserter and equifier that form `M^T` are given as data. `CAT = Cat.{w, v}` is assumed to
+have chosen products, inserters and equifiers, which form the categories `K(x, M)^T`.
 
 ## Main statements
 
@@ -20,7 +21,8 @@ the products, inserter and equifier that form `M^T` are given as data.
 * `UlmerBialgebras.Paper.rem_3_17_exists`: `M^T`, built from given limits (`Model.thyObjOf`), with
   the canonical comparison functors, represents `K(-, M)^T`.
 * `UlmerBialgebras.Paper.rem_3_17_em`: for a monad and a pair `(u, η)` satisfying the algebra
-  equations, the paper's (1) and (2) hold iff `(d, u, η)` represents `M^{T_Lax}`.
+  equations, the paper's (1) and (2) hold iff `d`, with the comparison functors given by `(u, η)`,
+  represents `K(-, M)^{T_Lax}`, that is, `d` is an object `M^{T_Lax}`.
 
 ## References
 
@@ -139,7 +141,10 @@ and $\eta\bullet eu=\id_u$, such that:
   `IsThyRep (MndK.model t m e) MndK.σL MndK.TL d` holds for the comparison functors of
   `MndK.emAlg t m e u η hη`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: the statement takes the monad data `(t, m, e)` without the monad laws, which it does
+  not need. The paper's case, a monad in Mathlib's sense (`[MonObj t]` on `c ⟶ c`, with `μ[t]` and
+  `η[t]`), is an instance.
 -/
 theorem rem_3_17_em {d : Obj} (u : d ⟶ c) (η : u ≫ t ⟶ u) (hη : MndK.IsAlg t m e u η) :
     ((∀ {x : Obj} (h' : x ⟶ c) (ψ : h' ≫ t ⟶ h'), MndK.IsAlg t m e h' ψ →

@@ -11,12 +11,6 @@ morphism `ε : X ⟶ 𝟙_ C` to the tensor unit. In a cartesian monoidal catego
 terminal, so every monoid object and every group object carries a canonical augmentation, giving
 the functor `InternalGroups.AugMon.grpToAugMon : Grp C ⥤ AugMon C`.
 
-The full quotient-module and stabilizer adjunction lives in the development repository's
-`InternalGroups/AugMonQuotGalois.lean`,
-the development repository's `InternalGroups/AugMonAdjunction.lean`, the development repository's
-`InternalGroups/AugMonCartesian.lean`, and
-the development repository's `InternalGroups/AugMonGroup.lean`.
-
 ## Main definitions
 
 * `InternalGroups.AugMon`: augmented monoid objects;

@@ -1,4 +1,4 @@
-# Builds the formalization and runs the checks of README.md ("How to check it").
+# Builds the formalization and runs the checks of README.md ("Check it yourself").
 name: CI
 
 on:
@@ -9,19 +9,24 @@ on:
 permissions:
   contents: read
 
+# a newer push to the same branch or tag cancels the run in progress
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
 
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/3cc76985a1becb3c03cd65c1c5007e6f186ae474/elan-init.sh \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
@@ -29,12 +34,26 @@ jobs:
         run: lake exe cache get
 
       - name: Build
-        run: lake build
+        shell: bash
+        run: lake build 2>&1 | tee build.log
 
+      - name: Sorry warnings
+        run: python3 scripts/check_sorry.py build.log
+
+      # `shell: bash` runs the step with `-eo pipefail`, so the exit status of the check survives `tee`
       - name: Axioms
+        shell: bash
         run: |
           python3 scripts/check_axioms.py | tee axioms.out
-          grep -q " 0 open (sorry), 0 with other axioms" axioms.out
+          grep -q "125 proved, 0 open (sorry), 0 with other axioms, of 125" \
+            axioms.out
+
+      - name: Announced theorems
+        shell: bash
+        run: |
+          lake env lean scripts/check_announced.lean | tee announced.out
+          grep -q "all 17 announced theorems use only propext, Quot.sound and Classical.choice" \
+            announced.out
 
       - name: Compiled types
         run: lake env lean scripts/check_compiled_types.lean
@@ -45,7 +64,40 @@ jobs:
       # namespaces by default, which bwrap needs.
       - name: Comparator
         run: |
+          sudo apt-get update
           sudo apt-get install -y bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          export PATH="$(lean --print-prefix)/bin:$PATH"
+          prefix="$(lean --print-prefix)"  # apart from the export, so that a failure stops the step
+          export PATH="$prefix/bin:$PATH"
           lake comparator --config comparator.all.json
+
+  palomar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ["2.3.2", "3.22", "4.7", "4.19", "5.5", "5.7", "5.10", "5.11", "6.3", "6.6", "6.11", "7.4", "7.6", "7.7", "A.5"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/3cc76985a1becb3c03cd65c1c5007e6f186ae474/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Mathlib's prebuilt files
+        run: lake exe cache get
+
+      - name: Comparator on palomar/${{ matrix.entry }}/comparator.json
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          prefix="$(lean --print-prefix)"  # apart from the export, so that a failure stops the step
+          export PATH="$prefix/bin:$PATH"
+          lake comparator --config "palomar/${{ matrix.entry }}/comparator.json"

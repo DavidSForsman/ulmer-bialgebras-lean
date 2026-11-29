@@ -3,6 +3,7 @@ module
 public import InternalGroups.GrpObjEffectiveRelation
 public import Mathlib.CategoryTheory.Limits.Shapes.Reflexive
 public import Foundations.CategoryTheory.Exact.SemiAbelian
+public import Foundations.CategoryTheory.Factorization.ExactCategory
 
 /-!
 # A criterion for the category of internal groups to be regular and Barr-exact
@@ -89,13 +90,13 @@ def RelNormalDetectsQuotient : Prop :=
     (∃ d : X ⟶ R, d ≫ r₁ = 𝟙 X ∧ d ≫ r₂ = 𝟙 X) →
     (∀ ⦃T : Grp C⦄ (a b : T ⟶ R), a ≫ r₁ = b ≫ r₁ → a ≫ r₂ = b ≫ r₂ → a = b) →
     ∀ ⦃T : Grp C⦄ (t : T ⟶ X), t ≫ q = (0 : T ⟶ Q) →
-      ∃ v : T ⟶ relKernel r₁, v ≫ relNormal r₁ r₂ = t
+      ∃ v : T ⟶ kernel r₁, v ≫ relNormal r₁ r₂ = t
 
 /-- The normal subobject of a relation is annihilated by any morphism coequalizing the
 relation. -/
 theorem relNormal_comp_eq_trivial {R X Q : Grp C} (r₁ r₂ : R ⟶ X) (q : X ⟶ Q)
-    (w : r₁ ≫ q = r₂ ≫ q) : relNormal r₁ r₂ ≫ q = (0 : relKernel r₁ ⟶ Q) := by
-  rw [relNormal, Category.assoc, ← w, ← Category.assoc, relKernelι_comp, zero_comp]
+    (w : r₁ ≫ q = r₂ ≫ q) : relNormal r₁ r₂ ≫ q = (0 : kernel r₁ ⟶ Q) := by
+  rw [relNormal, Category.assoc, ← w, ← Category.assoc, kernel.condition, zero_comp]
 
 variable [HasReflexiveCoequalizers (Grp C)]
 
@@ -136,12 +137,14 @@ theorem regular_of_relNormalDetectsQuotient
 epimorphisms under base change. -/
 theorem isBarrExact_of_relNormalDetectsQuotient (h : RelNormalDetectsQuotient C)
     (hstab : MorphismProperty.IsStableUnderBaseChange (MorphismProperty.regularEpi (Grp C))) :
-    IsBarrExact (Grp C) where
-  __ := regular_of_relNormalDetectsQuotient hstab
-  isKernelPair_of_isInternalEquivalenceRelation hrel :=
+    BarrExact (Grp C) :=
+  haveI : Regular (Grp C) := regular_of_relNormalDetectsQuotient hstab
+  BarrExact.mk' fun _ _ hrel => by
+    obtain ⟨e⟩ := hrel.nonempty_equivalenceRelation
     let ⟨Q, q, hk, _⟩ :=
-      exists_isKernelPair_of_relNormalDetectsQuotient h hrel.refl hrel.jointly_mono
-    ⟨Q, q, hk⟩
+      exists_isKernelPair_of_relNormalDetectsQuotient h ⟨e.r, e.reflexivity₁, e.reflexivity₂⟩
+        e.right_cancellation
+    exact ⟨Q, q, hk⟩
 
 end Internal
 

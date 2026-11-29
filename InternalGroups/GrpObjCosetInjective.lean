@@ -24,9 +24,7 @@ base category, and collects small facts used in its application
 
 * `InternalGroups.CosetInjective`: injectivity of Newman's correspondence for every group object
   of `C`;
-* `InternalGroups.kills_quot_i`: the inclusion of a subgroup object kills its coset quotient;
-* `InternalGroups.hasReflexiveCoequalizers_mod`: module categories have reflexive
-  coequalizers.
+* `InternalGroups.kills_quot_i`: the inclusion of a subgroup object kills its coset quotient.
 
 ## References
 
@@ -83,17 +81,6 @@ object of every group object of `C` is effective. -/
 def CosetInjective : Prop :=
   ∀ (G : C) [GrpObj G] [HasReflexiveCoequalizers (CategoryTheory.Mod C G)] (s : SubGrp G),
     stab s.quot ≤ s
-
-variable {C}
-
-omit [HasPullbacks C] in
-/-- The category of modules over a monoid object of `C` has reflexive coequalizers as soon as `C`
-has them and the product preserves them. -/
-instance hasReflexiveCoequalizers_mod [HasReflexiveCoequalizers C]
-    [∀ Z : C, PreservesReflexiveCoeq (tensorLeft Z)] (M : C) [MonObj M] :
-    HasReflexiveCoequalizers (CategoryTheory.Mod C M) :=
-  CategoryTheory.Mod_.hasReflexiveCoequalizers (A := M)
-    fun _ => inferInstance
 
 end Property
 

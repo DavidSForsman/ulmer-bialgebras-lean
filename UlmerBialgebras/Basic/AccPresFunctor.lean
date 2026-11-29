@@ -14,7 +14,7 @@ The resulting uniformization theorem (a single regular `λ` for which `C`, `D` a
 `λ`-accessible and `F` is `λ`-accessible and preserves `λ`-presentable objects) is Mathlib's
 `CategoryTheory.IsCardinalAccessibleCategory.uniformization` (with `uniformization_pair` for two
 functors), which the closure of accessible categories under inserters and equifiers uses
-(`AccClosure.lean`). The step lemma below is Mathlib's
+(`Foundations/CategoryTheory/Presentable/Inserter.lean`). The step lemma below is Mathlib's
 `CategoryTheory.IsCardinalAccessibleCategory.uniformization_aux` without its hypothesis that the
 target `D` is `κ`-accessible: only `LocallySmall.{w} D` is assumed. It gives the explicit cardinals
 of the accessibility clauses of Theorems 5.11 and 7.7 (`AccExplicit.lean`).

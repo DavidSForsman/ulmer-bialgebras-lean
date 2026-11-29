@@ -25,7 +25,8 @@ coalgebras: a general equalizer of `f, g : A ⟶ B` is the coreflexive equalizer
 `⟨𝟙, f⟩, ⟨𝟙, g⟩ : A ⟶ A ⨯ B`.
 
 This discharges the finite-limit hypothesis of the categorical Galois connection for internal
-groups (`InternalGroups/SubgroupCorrespondence.lean`) for cocommutative coalgebras over a field.
+groups (`InternalGroups/GrpObjSubgroupCorrespondence.lean`) for cocommutative coalgebras over a
+field.
 
 ## Main results
 
@@ -57,14 +58,14 @@ variable (k : Type u) [Field k]
 /-- Over a field every module is flat, so `Z ⊗ -` preserves finite limits, in particular the
 equalizers of coreflexive pairs. -/
 instance preservesCoreflexiveEq_tensorLeft (Z : ModuleCat.{u} k) :
-    PreservesCoreflexiveEq (tensorLeft Z) :=
-  preservesCoreflexiveEq_of_preservesLimitsOfShape _
+    Comonad.PreservesLimitOfIsCoreflexivePair (tensorLeft Z) :=
+  ⟨fun _ _ => inferInstance⟩
 
 /-- Over a field every module is flat, so `- ⊗ Z` preserves the equalizers of coreflexive
 pairs. -/
 instance preservesCoreflexiveEq_tensorRight (Z : ModuleCat.{u} k) :
-    PreservesCoreflexiveEq (tensorRight Z) :=
-  ⟨fun _ _ _ => inferInstance⟩
+    Comonad.PreservesLimitOfIsCoreflexivePair (tensorRight Z) :=
+  ⟨fun _ _ => inferInstance⟩
 
 /-- **The cocommutative coalgebras over a field have coreflexive equalizers**, computed in
 `Vect_k`. -/

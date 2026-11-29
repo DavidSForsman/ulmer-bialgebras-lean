@@ -1,5 +1,6 @@
 module
 
+public import Foundations.CategoryTheory.EqToHom
 public import UlmerBialgebras.Proofs.Sec5.ExtrasAlgTheory
 public import UlmerBialgebras.Proofs.Sec5.Sec5Proofs
 public import UlmerBialgebras.Proofs.Sec5.ColimitsOfAlgebras
@@ -50,8 +51,8 @@ theorem toCartTheory_isAlgebraic (T : L.Theory) : T.toCartTheory.IsAlgebraic :=
 noncomputable def modelCatEquivCartThy (C : Type (max s v w)) [Category.{max s v} C]
     [CartesianMonoidalCategory C] (T : L.Theory) : T.ModelCat C ≌ Theory.cartThy.{v, w, s} C T :=
   let h := modelCat_iso_cartThy_univ.{v, w, s} C T
-  CategoryTheory.Equivalence.mk h.choose h.choose_spec.choose
-    (eqToIso h.choose_spec.choose_spec.1.symm) (eqToIso h.choose_spec.choose_spec.2.1)
+  equivOfInverse h.choose h.choose_spec.choose h.choose_spec.choose_spec.1
+    h.choose_spec.choose_spec.2.1
 
 /-- The equivalence `modelCatEquivCartThy` lies over `C^S`. -/
 theorem modelCatEquivCartThy_forget (C : Type (max s v w)) [Category.{max s v} C]
@@ -100,6 +101,6 @@ theorem modelCat_strictlyCreates {L : MSLanguage.{s, s}} (C : Type (max s v w))
   rw [← hF]
   exact strictlyCreatesLeftKan_comp (toOne I) d F.toCatHom _ (hcr I hI (d ≫ F.toCatHom))
     (fun _ _ => strictlyCreatesLeftKan_of_inv (toOne I) d (g := G.toCatHom)
-      (congrArg Functor.toCatHom hFG) (congrArg Functor.toCatHom hGF))
+      congr(Functor.toCatHom $hFG) congr(Functor.toCatHom $hGF))
 
 end UlmerBialgebras.Paper.UniversalAlgebra

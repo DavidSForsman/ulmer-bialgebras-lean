@@ -17,8 +17,8 @@ a braiding to exchange the two factors.
   the free enriched category on a composable pair of labelled edges.
 * `UlmerBialgebras.Paper.Appendix.threeVFunctor`: the `V`-functor `𝟑_{x,y} → C` determined by
   `f : x → C(c₀,c₁)` and `g : y → C(c₁,c₂)` (Lemma A.3).
-* `UlmerBialgebras.Paper.Appendix.IsLinearProbe`: the class of the first three linear probes, in the
-  library's tensor-order convention (Definition A.4).
+* `UlmerBialgebras.Paper.Appendix.IsLinearProbe`: the class `A` of Theorem A.5: the point, the
+  arrows and the three-object linear categories (Definition A.4), in the library's tensor order.
 
 ## References
 
@@ -61,9 +61,9 @@ def threeVFunctor (c₀ c₁ c₂ : C)
 end Functor
 
 
-/-- The exact class of the first three linear probes (Definition A.4 of [forsman2026syntactic]; the
-class `A` of Theorem A.5),
-expressed in the existing library's tensor-order convention. -/
+/-- The class `A` of Theorem A.5 ([forsman2026syntactic]): the point `unitVCat V`, the arrows
+`arrowVCat Z x` and the three-object linear categories `threeVCat Z x y` (Definition A.4), in the
+library's tensor order. -/
 def IsLinearProbe (Z : MonoidalInitial V) (A : VCat.{w, v, u} V) : Prop :=
   A = unitVCat.{w, v, u} V ∨
     (∃ x : V, A = arrowVCat.{w, v, u} Z x) ∨

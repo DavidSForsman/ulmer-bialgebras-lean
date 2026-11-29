@@ -41,6 +41,8 @@ The exactness of `Grp C` that follows is in
 
 @[expose] public section
 
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
+
 universe v u
 
 open CategoryTheory MonoidalCategory Limits MonObj CartesianMonoidalCategory
@@ -57,7 +59,7 @@ variable {X Y : C} [MonObj X] [MonObj Y] (f : X ⟶ Y) [IsMonHom f]
 
 /-- A monoid morphism `f : X ⟶ Y` is a map of `X`-modules from the regular module `X` to the
 regular module `Y` restricted along `f`. -/
-noncomputable def selfModComap : selfMod X ⟶ (CategoryTheory.Mod.comap f).obj (selfMod Y) :=
+noncomputable def selfModComap : Mod.regular X ⟶ (CategoryTheory.Mod.comap f).obj (Mod.regular Y) :=
   CategoryTheory.Mod.Hom.mk' f (by
     change μ ≫ f = (X ◁ f) ≫ (f ▷ Y) ≫ μ
     rw [← Category.assoc, ← tensorHom_def', IsMonHom.mul_hom])

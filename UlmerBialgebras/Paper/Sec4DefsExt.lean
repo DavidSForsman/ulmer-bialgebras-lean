@@ -1,6 +1,5 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -18,7 +17,7 @@ open scoped CategoryTheory.Bicategory
 
 `LeftExt k d` is the category `LE(d, k)` of left extensions of `d : I → c` along `k : I → X`
 (Definition 4.2). Its objects are pairs `(l, η : d ⟹ l k)`, written `⟨l, η : d ⟶ k ≫ l⟩` in the
-library's diagrammatic order. `LeftExt.push k d f` is the functor
+library's diagrammatic order. `Bicategory.LeftExtension.whiskering f` is the functor
 `f_* : LE(d, k) → LE(f d, k)` of Definition 4.4.
 
 ## Main definitions
@@ -29,12 +28,12 @@ library's diagrammatic order. `LeftExt.push k d f` is the functor
 * `UlmerBialgebras.Inserter.twistedPush`: the functor `g_*` of Lemma 4.6 (2), twisted by the
   inserter cell `φ d`. `UlmerBialgebras.Inserter.leftExtToIns`: the comparison
   `LE(d, k) ⥤ Ins(f_*, g_*)`, `(l, η) ↦ ((u l, u η), φ l)`.
-* `UlmerBialgebras.LeftExt.whiskerHom γ L : f_* L ⟶ (g, γ d)_* L`: whiskering a 2-cell `γ : f ⟹ g`
-  by the extending 1-cell of `L`.
+* `UlmerBialgebras.LeftExt.whiskerHom γ L : f_* L ⟶ g_* L`, where `g_*` is twisted by `γ d`
+  (`pushTwisted k d (d ◁ γ)`): whiskering a 2-cell `γ : f ⟹ g` by the extending 1-cell of `L`.
 * `UlmerBialgebras.Equifier.twistedPush`: the functor `g_*` of Lemma 4.6 (3), twisted by `η e d`.
   `UlmerBialgebras.Equifier.pushNat₁` and `UlmerBialgebras.Equifier.pushNat₂` are
   `η_*, θ_* : f_* ⟹ g_*`. `UlmerBialgebras.Equifier.leftExtToEquif` is the comparison
-  `LE(d, k) ⥤ Eq(η_*, θ_*)`, `(l, η) ↦ (e l, e η)`.
+  `LE(d, k) ⥤ Eq(η_*, θ_*)`, `(l, ε) ↦ (e l, e ε)`, writing `ε` for the 2-cell of a left extension.
 
 ## References
 
@@ -50,7 +49,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## The forgetful functor and the twisted push -/
 
@@ -65,9 +64,10 @@ def LeftExt.forget {I X c : Obj} (k : I ⟶ X) (d : I ⟶ c) : LeftExt k d ⥤ (
 @[simps]
 def LeftExt.pushTwisted {I X a b : Obj} (k : I ⟶ X) (d : I ⟶ a) {f g : a ⟶ b}
     (ψ : d ≫ f ⟶ d ≫ g) : LeftExt k d ⥤ LeftExt k (d ≫ f) where
-  obj L := LeftExt.mk (L.ext ≫ g) (ψ ≫ (L.unit ▷ g) ≫ eqToHom (Category.assoc k L.ext g))
+  obj L := LeftExt.mk (L.ext ≫ g) (ψ ≫ (L.whisker g).unit)
   map α := LeftExt.homMk (LeftExt.homCell α ▷ g)
-    ((Category.assoc ψ _ _).trans (congrArg (ψ ≫ ·) (LeftExt.w ((LeftExt.push k d g).map α))))
+    ((Category.assoc ψ _ _).trans
+      (congrArg (ψ ≫ ·) (LeftExt.w ((Bicategory.LeftExtension.whiskering g).map α))))
   map_id L := LeftExt.hom_ext (Bicategory.id_whiskerRight L.ext g)
   map_comp _ _ := LeftExt.hom_ext (Bicategory.comp_whiskerRight _ _ g)
 
@@ -88,13 +88,21 @@ abbrev Inserter.twistedPush (J : Inserter f g) {I X : Obj} (k : I ⟶ X) (d : I 
 `(l, η) ↦ ((u l, u η), φ l)`. -/
 @[simps]
 def Inserter.leftExtToIns (J : Inserter f g) {I X : Obj} (k : I ⟶ X) (d : I ⟶ J.pt) :
-    LeftExt k d ⥤ Ins (LeftExt.push k (d ≫ J.u) f) (Inserter.twistedPush J k d) where
-  obj L := ⟨(LeftExt.push k d J.u).obj L,
-      LeftExt.homMk (Inserter.strCell J L.ext) (Inserter.strCell_isHom J k d L)⟩
-  map {_ _} α := ⟨(LeftExt.push k d J.u).map α,
-    LeftExt.hom_ext (Inserter.strCell_nat J (LeftExt.homCell α))⟩
-  map_id L := Ins.hom_ext ((LeftExt.push k d J.u).map_id L)
-  map_comp α β := Ins.hom_ext ((LeftExt.push k d J.u).map_comp α β)
+    LeftExt k d ⥤
+      CategoryTheory.Inserter (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ J.u) f)
+        (Inserter.twistedPush J k d) where
+  obj L :=
+    { obj := (Bicategory.LeftExtension.whiskering (f := k) (g := d) J.u).obj L
+      hom := LeftExt.homMk (Inserter.strCell J L.ext) (Inserter.strCell_isHom J k d L) }
+  map {_ _} α :=
+    { hom := (Bicategory.LeftExtension.whiskering (f := k) (g := d) J.u).map α
+      comm := (LeftExt.hom_ext (Inserter.strCell_nat J (LeftExt.homCell α))).symm }
+  map_id L :=
+    CategoryTheory.Inserter.hom_ext
+      ((Bicategory.LeftExtension.whiskering (f := k) (g := d) J.u).map_id L)
+  map_comp α β :=
+    CategoryTheory.Inserter.hom_ext
+      ((Bicategory.LeftExtension.whiskering (f := k) (g := d) J.u).map_comp α β)
 
 end Ins
 
@@ -104,11 +112,11 @@ section Equif
 
 variable {a b : Obj} {f g : a ⟶ b}
 
-/-- Whiskering a 2-cell `γ : f ⟹ g` by the extending 1-cell of a left extension `L` is a morphism
-of left extensions `f_* L ⟶ (g, γ d)_* L`. -/
+/-- Whiskering a 2-cell `γ : f ⟹ g` by the extending 1-cell of a left extension `L` is a morphism of
+left extensions `f_* L ⟶ g_* L`, where `g_*` is twisted by `γ d` (`pushTwisted k d (d ◁ γ)`). -/
 def LeftExt.whiskerHom {I X : Obj} (k : I ⟶ X) {d : I ⟶ a} (γ : f ⟶ g) (L : LeftExt k d) :
-    (LeftExt.push k d f).obj L ⟶ (LeftExt.pushTwisted k d (d ◁ γ)).obj L :=
-  LeftExt.homMk (L.ext ◁ γ) (LeftExt.unit_whiskerLeft_whiskerLeft k γ L)
+    L.whisker f ⟶ (LeftExt.pushTwisted k d (d ◁ γ)).obj L :=
+  LeftExt.homMk (L.ext ◁ γ) (LeftExt.whisker_unit_whiskerLeft k γ L)
 
 variable {η θ : f ⟶ g}
 
@@ -121,7 +129,8 @@ abbrev Equifier.twistedPush (E : Equifier η θ) {I X : Obj} (k : I ⟶ X) (d : 
 /-- The natural transformation `η_* : f_* ⟹ g_*` of Lemma 4.6 (3), with components `η l'`. -/
 @[simps]
 def Equifier.pushNat₁ (E : Equifier η θ) {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt) :
-    LeftExt.push k (d ≫ E.e) f ⟶ Equifier.twistedPush E k d where
+    Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ E.e) f ⟶
+      Equifier.twistedPush E k d where
   app L := LeftExt.whiskerHom k η L
   naturality _ _ α := LeftExt.hom_ext (Eq.symm <| Bicategory.whisker_exchange (LeftExt.homCell α) η)
 
@@ -129,19 +138,19 @@ def Equifier.pushNat₁ (E : Equifier η θ) {I X : Obj} (k : I ⟶ X) (d : I �
 lands in `g_*` because `e` equifies `η` and `θ`. -/
 @[simps]
 def Equifier.pushNat₂ (E : Equifier η θ) {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt) :
-    LeftExt.push k (d ≫ E.e) f ⟶ Equifier.twistedPush E k d where
-  app L := LeftExt.homMk (L.ext ◁ θ)
+    Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ E.e) f ⟶
+      Equifier.twistedPush E k d where
+  app L := LeftExt.homMk (L.extension ◁ θ)
     ((LeftExt.w (LeftExt.whiskerHom k θ L)).trans (congrArg (· ≫ _) (Equifier.cond_comp E d).symm))
   naturality _ _ α :=
     LeftExt.hom_ext (Eq.symm <| Bicategory.whisker_exchange (LeftExt.homCell α) θ)
 
-/-- The comparison functor `F : LE(d, k) ⥤ Eq(η_*, θ_*)` of Lemma 4.6 (3) of
-[forsman2026syntactic],
-`(l, η) ↦ (e l, e η)`. -/
+/-- The comparison functor `F : LE(d, k) ⥤ Eq(η_*, θ_*)` of Lemma 4.6 (3) of [forsman2026syntactic],
+`(l, ε) ↦ (e l, e ε)`, writing `ε` for the 2-cell of a left extension. -/
 def Equifier.leftExtToEquif (E : Equifier η θ) {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt) :
-    LeftExt k d ⥤ Equif (Equifier.pushNat₁ E k d) (Equifier.pushNat₂ E k d) :=
-  Equif.liftFunctor (LeftExt.push k d E.e)
-    (NatTrans.ext (funext fun L => LeftExt.hom_ext (Equifier.cond_comp E L.ext)))
+    LeftExt k d ⥤ CategoryTheory.Equifier (Equifier.pushNat₁ E k d) (Equifier.pushNat₂ E k d) :=
+  CategoryTheory.Equifier.lift (Bicategory.LeftExtension.whiskering (f := k) (g := d) E.e)
+    (NatTrans.ext (funext fun L => LeftExt.hom_ext (Equifier.cond_comp E L.extension)))
 
 end Equif
 

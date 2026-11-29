@@ -32,9 +32,8 @@ section Reflective
 
 variable {A : Type u₀} [Category.{v₀} A] {B : Type u₁} [Category.{v₁} B]
   {I : Type u₂} [Category.{v₂} I] {K : Type u₃} [Category.{v₃} K]
-  (ι : A ⥤ B) [ι.Full] [ι.Faithful]
+  (ι : A ⥤ B)
 
-omit [ι.Full] [ι.Faithful] in
 /-- For a family `φ : E ⟶ G ⋙ ι`, the transposed components `R (φ x) ≫ ε (G x)` are natural in
 `x`. -/
 private lemma reflective_transpose_naturality {R : B ⥤ A} (adj : R ⊣ ι) {E : K ⥤ B} {G : K ⥤ A}
@@ -46,7 +45,6 @@ private lemma reflective_transpose_naturality {R : B ⥤ A} (adj : R ⊣ ι) {E 
   rw [Category.assoc, ← adj.counit_naturality (G.map f), ← R.map_comp_assoc, this,
     R.map_comp_assoc]
 
-omit [ι.Full] [ι.Faithful] in
 /-- For a family `ψ : E ⋙ R ⟶ G`, the transposed components `η (E x) ≫ ι (ψ x)` are natural in
 `x`. -/
 private lemma reflective_untranspose_naturality {R : B ⥤ A} (adj : R ⊣ ι) {E : K ⥤ B}
@@ -58,6 +56,8 @@ private lemma reflective_untranspose_naturality {R : B ⥤ A} (adj : R ⊣ ι) {
   rw [Category.assoc, ← ι.map_comp, ← this, ι.map_comp, ← Category.assoc, ← Category.assoc]
   congr 1
   exact (adj.unit_naturality (E.map f)).symm
+
+variable [ι.Full] [ι.Faithful]
 
 /-- For `α : d ⋙ ι ⟶ k ⋙ E`, the components `ε⁻¹ (d i) ≫ R (α i)` are natural in `i`. -/
 private lemma reflective_unit_naturality {R : B ⥤ A} (adj : R ⊣ ι) (d : I ⥤ A) (k : I ⥤ K)
@@ -82,6 +82,7 @@ theorem hasLeftKanExtension_of_reflective {R : B ⥤ A} (adj : R ⊣ ι) (d : I 
   let α' : d ⟶ k ⋙ (E ⋙ R) :=
     { app := fun i => inv (ε.app (d.obj i)) ≫ R.map (α.app i)
       naturality := fun _ _ f => reflective_unit_naturality ι adj d k α f }
+  -- `E ⋙ R` with `α'` is initial: a left extension `T` of `d` transposes to one of `d ⋙ ι`
   have : (E ⋙ R).IsLeftKanExtension α' := by
     refine ⟨⟨IsInitial.ofUniqueHom (fun T => StructuredArrow.homMk
       { app := fun x => R.map ((E.descOfIsLeftKanExtension α (T.right ⋙ ι)
@@ -89,12 +90,14 @@ theorem hasLeftKanExtension_of_reflective {R : B ⥤ A} (adj : R ⊣ ι) (d : I 
         naturality := fun _ _ f => reflective_transpose_naturality ι adj
           (E.descOfIsLeftKanExtension α (T.right ⋙ ι) (Functor.whiskerRight T.hom ι)) f }
         ?_) ?_⟩⟩
+    -- the transposed descent factors `T` through `α'`
     · ext i
       have h := E.descOfIsLeftKanExtension_fac_app α (T.right ⋙ ι)
         (Functor.whiskerRight T.hom ι) i
       dsimp [α'] at h ⊢
       rw [Category.assoc, ← Category.assoc (R.map _), ← R.map_comp, h]
       rw [adj.counit_naturality, IsIso.inv_hom_id_assoc]
+    -- uniqueness: any `m` untransposes to the descent `γ''` of `E`
     · intro T m
       apply StructuredArrow.ext
       let γ'' : E ⟶ T.right ⋙ ι :=
@@ -114,6 +117,7 @@ theorem hasLeftKanExtension_of_reflective {R : B ⥤ A} (adj : R ⊣ ι) (d : I 
         congr 1
         rw [← cancel_mono (ι.map (ε.app (d.obj i))), ← ι.map_comp, IsIso.inv_hom_id, ι.map_id]
         exact adj.right_triangle_components (d.obj i)
+      -- transpose back along the triangle identity
       ext x
       dsimp
       rw [← hγ]

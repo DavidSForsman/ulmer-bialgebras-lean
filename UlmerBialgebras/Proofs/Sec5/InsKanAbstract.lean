@@ -3,6 +3,8 @@ module
 public import Mathlib.CategoryTheory.Limits.Shapes.Connected
 public import UlmerBialgebras.Proofs.Sec5.LeftExtColim
 public import UlmerBialgebras.Proofs.Sec5.ChainCofinality
+public import UlmerBialgebras.Proofs.Sec4.ExtensionCategories
+public import Mathlib.Tactic.CategoryTheory.Bicategory.Basic
 
 /-!
 # Left Kan extensions into an abstract inserter `Ins(f, id)` (Lemma 5.6)
@@ -12,9 +14,8 @@ Let `N` be an inserter of `f : c ⟶ c` and `𝟙 c` in a 2-category, `d : I ⟶
 `u_* : LE(d, k) → LE(A, k)`, to the concrete inserter of `push f, ψ^* : LE(A, k) ⥤ LE(A f, k)`,
 where `ψ = d ◁ φ : A f ⟶ A` (`UlmerBialgebras.Paper.AbsKan.toIns`). The pushout step is a
 `push f`-relative left adjoint of `ψ^*` (`UlmerBialgebras/Proofs/Sec5/LeftExtColim.lean`), so the
-development's
-`Ins.forget_isRightAdjoint_of_rel` gives the left adjoint of `u_*`, and with it the left Kan
-extension of `d`.
+development's `Ins.forget_isRightAdjoint_of_rel` gives the left adjoint of `u_*`, and with it the
+left Kan extension of `d`.
 
 ## Main results
 
@@ -40,39 +41,32 @@ namespace UlmerBialgebras.Paper.AbsKan
 
 open CategoryTheory Limits
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 section Coherence
 
 variable {c : Obj} {f : c ⟶ c} (N : Inserter f (𝟙 c))
-
-/-- The inserter 2-cell at `k ≫ m` is `k` whiskered with the inserter 2-cell at `m`, up to
-associators. -/
-lemma phiAt_comp {I X : Obj} (k : I ⟶ X) (m : X ⟶ N.pt) :
-    N.phiAt (k ≫ m) = eqToHom (by simp only [Category.assoc]) ≫ k ◁ N.phiAt m ≫
-      eqToHom (by simp only [Category.assoc]) := by
-  simp only [Inserter.phiAt, Bicategory.whiskerLeft_comp, Bicategory.whiskerLeft_eqToHom,
-    Category.assoc,
-    Bicategory.Strict.comp_whiskerLeft k m N.φ, eqToHom_trans, eqToHom_trans_assoc]
 
 /-- The structure 2-cell `m u f ⟶ m u` of a 1-cell `m` into the inserter, `Inserter.phiAtId`. -/
 abbrev σ {X : Obj} (m : X ⟶ N.pt) : (m ≫ N.u) ≫ f ⟶ m ≫ N.u := N.phiAtId m
 
 /-- `σ (k ≫ m)` is `k ◁ σ m`, up to associators. -/
 lemma σ_comp {I X : Obj} (k : I ⟶ X) (m : X ⟶ N.pt) :
-    σ N (k ≫ m) = eqToHom (by simp only [Category.assoc]) ≫ k ◁ σ N m ≫
-      eqToHom (by simp only [Category.assoc]) := by
-  simp only [σ, Inserter.phiAtId, phiAt_comp, Bicategory.whiskerLeft_comp,
-    Bicategory.whiskerLeft_eqToHom,
-    Category.assoc, eqToHom_trans]
+    σ N (k ≫ m) = ((α_ k m N.u).hom ▷ f) ≫ (α_ k (m ≫ N.u) f).hom ≫ k ◁ σ N m ≫
+      (α_ k m N.u).inv := by
+  simp only [σ, Inserter.phiAtId, Inserter.phiAt]
+  bicategory
 
 /-- `σ` is natural: for `α : m₁ ⟶ m₂`, `σ m₁ ≫ (α ▷ u) = ((α ▷ u) ▷ f) ≫ σ m₂`. -/
 lemma σ_square {X : Obj} {m₁ m₂ : X ⟶ N.pt} (α : m₁ ⟶ m₂) :
     σ N m₁ ≫ (α ▷ N.u) = ((α ▷ N.u) ▷ f) ≫ σ N m₂ := by
-  have h := N.phiAt_square α
-  rw [Bicategory.Strict.whiskerRight_id] at h
-  simp only [σ, Inserter.phiAtId, Category.assoc]
-  rw [← reassoc_of% h]
+  simp only [σ, Inserter.phiAtId, Category.assoc, ← Bicategory.rightUnitor_naturality]
+  rw [reassoc_of% (N.phiAt_square α)]
+
+/-- Composing an `eqToHom` of 1-cells into `𝟙 c` away by the right unitors. -/
+lemma rightUnitor_inv_eqToHom {X : Obj} {n n' : X ⟶ c} (h : n = n') :
+    (ρ_ n).inv ≫ eqToHom (congrArg (· ≫ 𝟙 c) h) ≫ (ρ_ n').hom = eqToHom h := by
+  cases h
   simp
 
 end Coherence
@@ -81,8 +75,8 @@ end Coherence
 compatibility stated on the unit of `L` itself (the units of `f_* L` and `ψ^* L` are unfolded). -/
 abbrev pushPullHomMk {I X c : Obj} (k : I ⟶ X) {e : I ⟶ c} {f : c ⟶ c} (ψ : e ≫ f ⟶ e)
     (L : LeftExt k e) (σ : L.ext ≫ f ⟶ L.ext)
-    (w : (L.unit ▷ f ≫ eqToHom (Category.assoc k L.ext f)) ≫ k ◁ σ = ψ ≫ L.unit) :
-    (LeftExt.push k e f).obj L ⟶ (LeftExt.pull k ψ).obj L :=
+    (w : (L.unit ▷ f ≫ (α_ k L.ext f).hom) ≫ k ◁ σ = ψ ≫ L.unit) :
+    L.whisker f ⟶ (LeftExt.pull k ψ).obj L :=
   LeftExt.homMk σ w
 
 section Main
@@ -95,15 +89,13 @@ abbrev ψ : (d ≫ N.u) ≫ f ⟶ d ≫ N.u := σ N d
 
 /-- The cell of the extension `u_* L`. -/
 def cellOf (L : LeftExt k d) :
-    (LeftExt.push k (d ≫ N.u) f).obj ((LeftExt.push k d N.u).obj L) ⟶
-      (LeftExt.pull k (ψ N d)).obj ((LeftExt.push k d N.u).obj L) :=
+    (L.whisker N.u).whisker f ⟶ (LeftExt.pull k (ψ N d)).obj (L.whisker N.u) :=
   pushPullHomMk k (ψ N d) _ (σ N L.ext) (by
-    rw [LeftExt.push_obj_unit]
     have h := σ_square N L.unit
     rw [σ_comp] at h
-    simp only [Bicategory.comp_whiskerRight, Category.assoc] at h ⊢
+    change ((L.unit ▷ N.u ≫ (α_ k L.ext N.u).hom) ▷ f ≫ (α_ k (L.ext ≫ N.u) f).hom) ≫
+      k ◁ σ N L.ext = σ N d ≫ L.unit ▷ N.u ≫ (α_ k L.ext N.u).hom
     rw [reassoc_of% h]
-    rw [Bicategory.eqToHom_whiskerRight, eqToHom_trans_assoc]
     simp)
 
 /-- The 2-cell of `cellOf N k d L` is `σ N L.ext`. -/
@@ -112,15 +104,21 @@ def cellOf (L : LeftExt k d) :
 
 /-- Extensions of `d` as objects of the concrete inserter. -/
 @[simps]
-def toIns : LeftExt k d ⥤ Ins (LeftExt.push k (d ≫ N.u) f) (LeftExt.pull k (ψ N d)) where
-  obj L := ⟨(LeftExt.push k d N.u).obj L, cellOf N k d L⟩
-  map α := ⟨(LeftExt.push k d N.u).map α,
-    LeftExt.hom_ext (σ_square N (LeftExt.homCell α))⟩
-  map_id L := Ins.hom_ext ((LeftExt.push k d N.u).map_id L)
-  map_comp α β := Ins.hom_ext ((LeftExt.push k d N.u).map_comp α β)
+def toIns :
+    LeftExt k d ⥤
+      Ins (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ N.u) f)
+        (LeftExt.pull k (ψ N d)) where
+  obj L := Ins.mk (L.whisker N.u) (cellOf N k d L)
+  map α := Ins.homMk ((Bicategory.LeftExtension.whiskering (f := k) (g := d) N.u).map α)
+    (LeftExt.hom_ext (σ_square N (LeftExt.homCell α)))
+  map_id L := Ins.hom_ext ((Bicategory.LeftExtension.whiskering (f := k) (g := d) N.u).map_id L)
+  map_comp α β :=
+    Ins.hom_ext ((Bicategory.LeftExtension.whiskering (f := k) (g := d) N.u).map_comp α β)
 
 /-- `toIns` followed by the forgetful functor of the concrete inserter is `u_*`. -/
-lemma toIns_forget : toIns N k d ⋙ Ins.forget _ _ = LeftExt.push k d N.u := rfl
+lemma toIns_forget :
+    toIns N k d ⋙ Ins.forget _ _ =
+      Bicategory.LeftExtension.whiskering (f := k) (g := d) N.u := rfl
 
 /-- `toIns : LE(d, k) ⥤ Ins(f_*, ψ^*)` is faithful. -/
 instance : (toIns N k d).Faithful where
@@ -134,12 +132,9 @@ universal property of the inserter `N`. -/
 lemma lift₂_cond {X' : Obj} {m₁ m₂ : X' ⟶ N.pt} (α : m₁ ≫ N.u ⟶ m₂ ≫ N.u)
     (H : σ N m₁ ≫ α = (α ▷ f) ≫ σ N m₂) :
     N.phiAt m₁ ≫ (α ▷ 𝟙 c) = (α ▷ f) ≫ N.phiAt m₂ := by
-  rw [Bicategory.Strict.whiskerRight_id]
-  simp only [σ, Inserter.phiAtId] at H
-  rw [← cancel_mono (eqToHom (Category.comp_id (m₂ ≫ N.u)))]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-  rw [← H]
-  simp
+  rw [← cancel_mono (ρ_ _).hom]
+  simp only [Category.assoc, Bicategory.rightUnitor_naturality]
+  simpa only [σ, Inserter.phiAtId, Category.assoc] using H
 
 /-- `toIns : LE(d, k) ⥤ Ins(f_*, ψ^*)` is full (by the 2-dimensional property of the inserter). -/
 instance : (toIns N k d).Full where
@@ -149,73 +144,107 @@ instance : (toIns N k d).Full where
     let β := N.lift₂' (LeftExt.homCell h.base) (lift₂_cond N (LeftExt.homCell h.base) hw)
     have hβ : β ▷ N.u = LeftExt.homCell h.base := N.lift₂'_u _ _
     refine ⟨LeftExt.homMk β (N.faithful _ _ ?_), ?_⟩
-    · have h2 : (L.unit ▷ N.u ≫ eqToHom (Category.assoc k L.ext N.u)) ≫ k ◁ LeftExt.homCell h.base =
-          L'.unit ▷ N.u ≫ eqToHom (Category.assoc k L'.ext N.u) := LeftExt.w h.base
-      rw [Bicategory.comp_whiskerRight, Bicategory.Strict.whisker_assoc', hβ]
-      rw [← cancel_mono (eqToHom (Category.assoc k L'.ext N.u))]
-      simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-      rw [← h2]
-      simp only [Category.assoc]
-      rfl
+    · have h2 : (L.unit ▷ N.u ≫ (α_ k L.ext N.u).hom) ≫ k ◁ LeftExt.homCell h.base =
+          L'.unit ▷ N.u ≫ (α_ k L'.ext N.u).hom :=
+        LeftExt.w h.base
+      rw [Category.assoc] at h2
+      rw [Bicategory.comp_whiskerRight, Bicategory.whisker_assoc, hβ,
+        ← cancel_mono (α_ k L'.ext N.u).hom]
+      simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+      exact h2
     · apply Ins.hom_ext
       exact LeftExt.hom_ext hβ
 
-/-- A morphism of extensions is invertible as soon as its underlying 2-cell is. -/
-lemma le_isIso {e : I ⟶ c} {L L' : LeftExt k e} (a : L ⟶ L') [IsIso (LeftExt.homCell a)] :
-    IsIso a := by
-  have w : L'.unit ≫ k ◁ inv (LeftExt.homCell a) = L.unit :=
-    calc L'.unit ≫ k ◁ inv (LeftExt.homCell a)
-        = (L.unit ≫ k ◁ LeftExt.homCell a) ≫ k ◁ inv (LeftExt.homCell a) := by rw [LeftExt.w a]
-      _ = L.unit := by
-        rw [Category.assoc, ← Bicategory.whiskerLeft_comp, IsIso.hom_inv_id,
-          Bicategory.whiskerLeft_id, Category.comp_id]
-  exact ⟨⟨LeftExt.homMk _ w, LeftExt.hom_ext (by simp), LeftExt.hom_ext (by simp)⟩⟩
+/-- Two 1-cells into the inserter with the same `u`-component and conjugate cells `σ` are equal. -/
+lemma eq_of_σ_eq {X' : Obj} {m₁ m₂ : X' ⟶ N.pt} (hext : m₁ ≫ N.u = m₂ ≫ N.u)
+    (hσ : σ N m₁ = eqToHom (by rw [hext]) ≫ σ N m₂ ≫ eqToHom (by rw [hext])) : m₁ = m₂ := by
+  have hlift : ∀ m : X' ⟶ N.pt, m = N.lift (m ≫ N.u) (N.phiAt m) := fun m =>
+    N.lift_uniq m _ _ rfl (by simp [Inserter.phiAt])
+  have key : ∀ {a b : X' ⟶ c} (e : a = b) (p : a ≫ f ⟶ a ≫ 𝟙 c) (q : b ≫ f ⟶ b ≫ 𝟙 c),
+      p ≫ (ρ_ a).hom = eqToHom (by rw [e]) ≫ (q ≫ (ρ_ b).hom) ≫ eqToHom (by rw [e]) →
+        N.lift a p = N.lift b q := by
+    rintro a _ rfl p q h
+    simp only [eqToHom_refl, Category.id_comp, Category.comp_id, cancel_mono] at h
+    rw [h]
+  rw [hlift m₁, hlift m₂]
+  exact key hext _ _ hσ
 
-/-- `toIns : LE(d, k) ⥤ Ins(f_*, ψ^*)` is essentially surjective: an object `((n, θ), γ)` lifts to
-the extension `(lift n γ, lift₂ θ)`. -/
+/-- `toIns : LE(d, k) ⥤ Ins(f_*, ψ^*)` is injective on objects. -/
+lemma toIns_obj_injective : Function.Injective (toIns N k d).obj := by
+  intro L₁ L₂ h
+  obtain ⟨m₁, η₁, rfl⟩ : ∃ m η, L₁ = LeftExt.mk m η :=
+    ⟨L₁.extension, L₁.unit, (LeftExt.mk_eta L₁).symm⟩
+  obtain ⟨m₂, η₂, rfl⟩ : ∃ m η, L₂ = LeftExt.mk m η :=
+    ⟨L₂.extension, L₂.unit, (LeftExt.mk_eta L₂).symm⟩
+  have hcell : ∀ (Y Z : Ins (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ N.u) f)
+      (LeftExt.pull k (ψ N d))) (e : Y = Z),
+      LeftExt.homCell Y.cell =
+        eqToHom (by rw [e]) ≫ LeftExt.homCell Z.cell ≫ eqToHom (by rw [e]) := by
+    rintro Y _ rfl
+    simp
+  have hpt : (LeftExt.mk m₁ η₁).whisker N.u = (LeftExt.mk m₂ η₂).whisker N.u := congr($(h).pt)
+  have hext : m₁ ≫ N.u = m₂ ≫ N.u := congr(LeftExt.ext $hpt)
+  have hm : m₁ = m₂ := eq_of_σ_eq N hext (hcell _ _ h)
+  subst hm
+  have hu : η₁ ▷ N.u ≫ (α_ k m₁ N.u).hom = η₂ ▷ N.u ≫ (α_ k m₁ N.u).hom :=
+    eq_of_heq (congr_arg_heq (fun P : LeftExt k (d ≫ N.u) => P.hom) hpt)
+  rw [cancel_mono] at hu
+  rw [N.faithful η₁ η₂ hu]
+
+/-- `toIns : LE(d, k) ⥤ Ins(f_*, ψ^*)` is surjective on objects: an object `((n, θ), γ)` is the
+image of the extension `(lift n γ, lift₂ θ)`. -/
+lemma toIns_obj_surjective : Function.Surjective (toIns N k d).obj := by
+  intro Y
+  obtain @⟨P, cell⟩ := Y
+  obtain ⟨n, θ, rfl⟩ : ∃ n θ, P = LeftExt.mk n θ :=
+    ⟨P.extension, P.unit, (LeftExt.mk_eta P).symm⟩
+  obtain ⟨γ, hγ, rfl⟩ : ∃ (γ : n ≫ f ⟶ n)
+      (hγ : ((LeftExt.mk n θ).whisker f).unit ≫ k ◁ γ = ψ N d ≫ θ),
+      cell = LeftExt.homMk γ hγ :=
+    ⟨LeftExt.homCell cell, LeftExt.w cell, LeftExt.hom_ext (by simp)⟩
+  let m : X ⟶ N.pt := N.lift n (γ ≫ (ρ_ n).inv)
+  have hm : m ≫ N.u = n := N.lift_u _ _
+  have hφ : σ N m = eqToHom (by rw [hm]) ≫ γ ≫ eqToHom (by rw [hm]) := by
+    have this : N.phiAt m = _ := N.phiAt_lift n (γ ≫ (ρ_ n).inv)
+    simp only [σ, Inserter.phiAtId]
+    rw [this]
+    simp only [Category.assoc]
+    rw [rightUnitor_inv_eqToHom]
+  -- Replace `n` by `m ≫ u`.
+  clear_value m
+  subst hm
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hφ
+  let α : d ≫ N.u ⟶ (k ≫ m) ≫ N.u := θ ≫ (α_ k m N.u).inv
+  have hα : N.phiAt d ≫ (α ▷ 𝟙 c) = (α ▷ f) ≫ N.phiAt (k ≫ m) := by
+    refine lift₂_cond N α ?_
+    have hγ' : θ ▷ f ≫ (α_ k (m ≫ N.u) f).hom ≫ k ◁ γ = σ N d ≫ θ :=
+      (Category.assoc _ _ _).symm.trans hγ
+    rw [σ_comp, hφ]
+    simp only [α, Bicategory.comp_whiskerRight, Category.assoc,
+      Bicategory.inv_hom_whiskerRight_assoc]
+    rw [reassoc_of% hγ']
+  have hη : N.lift₂ α hα ▷ N.u = α := N.lift₂_u α hα
+  have hu : N.lift₂ α hα ▷ N.u ≫ (α_ k m N.u).hom = θ := by
+    rw [hη]
+    simp [α]
+  refine ⟨LeftExt.mk m (N.lift₂ α hα), Ins.obj_ext ?_ ?_⟩
+  · exact LeftExt.eq_of_ext_eq rfl ((Category.comp_id _).trans hu)
+  · apply LeftExt.hom_ext
+    simp only [Bicategory.LeftExtension.whiskering_obj, Bicategory.LeftExtension.whisker_extension,
+      toIns_obj_hom, homCell_cellOf, LeftExt.mk_ext, StructuredArrow.comp_right,
+      StructuredArrow.eqToHom_right, hφ]
+    exact (by simp : ∀ {A B : X ⟶ c} (p : A = A) (q : B = B) (g : A ⟶ B),
+      g = eqToHom p ≫ g ≫ eqToHom q) _ _ _
+
+/-- `toIns : LE(d, k) ⥤ Ins(f_*, ψ^*)` is bijective on objects. -/
+lemma toIns_obj_bijective : Function.Bijective (toIns N k d).obj :=
+  ⟨toIns_obj_injective N k d, toIns_obj_surjective N k d⟩
+
+/-- `toIns : LE(d, k) ⥤ Ins(f_*, ψ^*)` is essentially surjective. -/
 instance : (toIns N k d).EssSurj where
   mem_essImage Y := by
-    obtain ⟨P, cell⟩ := Y
-    obtain ⟨n, θ, rfl⟩ : ∃ n θ, P = LeftExt.mk n θ := ⟨P.ext, P.unit, (LeftExt.mk_eta P).symm⟩
-    obtain ⟨γ, hγ, rfl⟩ : ∃ (γ : n ≫ f ⟶ n)
-        (hγ : ((θ ▷ f) ≫ eqToHom (Category.assoc k n f)) ≫ k ◁ γ = ψ N d ≫ θ),
-        cell = LeftExt.homMk γ hγ :=
-      ⟨LeftExt.homCell cell, LeftExt.w cell, LeftExt.hom_ext (by simp)⟩
-    let m : X ⟶ N.pt := N.lift n (γ ≫ eqToHom (Category.comp_id n).symm)
-    have hm : m ≫ N.u = n := N.lift_u _ _
-    have hφ : σ N m = eqToHom (by rw [hm]) ≫ γ ≫ eqToHom (by rw [hm]) := by
-      have := N.lift_φ n (γ ≫ eqToHom (Category.comp_id n).symm)
-      simp only [σ, Inserter.phiAtId, Inserter.phiAt]
-      rw [this]
-      simp
-    let α : d ≫ N.u ⟶ (k ≫ m) ≫ N.u := θ ≫ eqToHom (by rw [Category.assoc, hm])
-    have hα : N.phiAt d ≫ (α ▷ 𝟙 c) = (α ▷ f) ≫ N.phiAt (k ≫ m) := by
-      refine lift₂_cond N α ?_
-      rw [σ_comp, hφ]
-      simp only [α, Bicategory.comp_whiskerRight, Bicategory.eqToHom_whiskerRight,
-        Bicategory.whiskerLeft_comp,
-        Bicategory.whiskerLeft_eqToHom, Category.assoc]
-      rw [← cancel_epi (eqToHom (show (d ≫ N.u) ≫ f = (d ≫ N.u) ≫ f from rfl))]
-      have hγ' := hγ
-      simp only [Category.assoc] at hγ'
-      rw [← reassoc_of% hγ']
-      simp
-    let η : d ⟶ k ≫ m := N.lift₂ α hα
-    have hη : η ▷ N.u = α := N.lift₂_u α hα
-    let L₀ : LeftExt k d := LeftExt.mk m η
-    let b : (LeftExt.push k d N.u).obj L₀ ⟶ LeftExt.mk n θ := LeftExt.homMk (eqToHom hm) (by
-      simp only [LeftExt.push_obj_unit, L₀, LeftExt.mk_unit]
-      rw [hη]
-      simp [α])
-    have : IsIso (LeftExt.homCell b) := (inferInstance : IsIso (eqToHom hm))
-    have : IsIso b := le_isIso k b
-    let hb : (toIns N k d).obj L₀ ⟶ ⟨LeftExt.mk n θ, LeftExt.homMk γ hγ⟩ := ⟨b, LeftExt.hom_ext (by
-      change σ N m ≫ eqToHom hm = (eqToHom hm ▷ f) ≫ γ
-      rw [hφ]
-      simp)⟩
-    have : IsIso ((Ins.forget _ _).map hb) := inferInstanceAs (IsIso b)
-    have : IsIso hb := isIso_of_reflects_iso hb (Ins.forget _ _)
-    exact ⟨L₀, ⟨asIso hb⟩⟩
+    obtain ⟨L, hL⟩ := toIns_obj_surjective N k d Y
+    exact ⟨L, ⟨eqToIso hL⟩⟩
 
 /-- Lemma 4.6 (2) of [forsman2026syntactic] for `Ins(f, id)`: the comparison
 `toIns : LE(d, k) ⥤ Ins(f_*, ψ^*)` is an equivalence. -/
@@ -231,7 +260,8 @@ theorem isRightAdjoint_push_and_exists_initial_leftExt {c : Obj} (f : c ⟶ c)
     (hf : PreservesColimitsOfShape κ.ord.ToType (postcomp X f))
     (h1 : ∃ L : LeftExt k (d ≫ N.u), Nonempty (IsInitial L))
     (h2 : ∃ L : LeftExt k ((d ≫ N.u) ≫ f), Nonempty (IsInitial L)) :
-    (LeftExt.push k d N.u).IsRightAdjoint ∧ ∃ L : LeftExt k d, Nonempty (IsInitial L) := by
+    (Bicategory.LeftExtension.whiskering (f := k) (g := d) N.u).IsRightAdjoint ∧
+      ∃ L : LeftExt k d, Nonempty (IsInitial L) := by
   -- The step functor is a relative left adjoint; iterate it along the `κ`-chain.
   obtain ⟨e₀, ⟨he⟩⟩ := h1
   obtain ⟨p, ⟨hp⟩⟩ := h2
@@ -241,7 +271,8 @@ theorem isRightAdjoint_push_and_exists_initial_leftExt {c : Obj} (f : c ⟶ c)
   have : IsConnected κ.ord.ToType := IsFiltered.isConnected _
   have := hf
   -- Pushing along `f` preserves the chain colimit, so the chain converges.
-  have hF : PreservesColimitsOfShape (Kappa.shape κ) (LeftExt.push k (d ≫ N.u) f) :=
+  have hF : PreservesColimitsOfShape (Kappa.shape κ)
+      (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ N.u) f) :=
     push_preservesColimitsOfShape k f (Kappa.shape κ)
   have hchLE : HasChainColimitsLE κ (LeftExt k (d ≫ N.u)) := by
     intro J _ _ _ hJ
@@ -254,13 +285,15 @@ theorem isRightAdjoint_push_and_exists_initial_leftExt {c : Obj} (f : c ⟶ c)
     hasBinaryCoproducts_of_hasInitial_and_pushouts _
   have : HasFiniteCoproducts (LeftExt k (d ≫ N.u)) :=
     hasFiniteCoproducts_of_has_binary_and_initial
-  have : (Ins.forget (LeftExt.push k (d ≫ N.u) f) (LeftExt.pull k (ψ N d))).IsRightAdjoint :=
+  have : (Ins.forget (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ N.u) f)
+      (LeftExt.pull k (ψ N d))).IsRightAdjoint :=
     Ins.forget_isRightAdjoint_of_rel hκ ra hchLE hF
-  have hR : (LeftExt.push k d N.u).IsRightAdjoint := by
+  have hR : (Bicategory.LeftExtension.whiskering (f := k) (g := d) N.u).IsRightAdjoint := by
     rw [← toIns_forget N k d]
     infer_instance
   refine ⟨hR, ?_⟩
-  let R := Ins.forget (LeftExt.push k (d ≫ N.u) f) (LeftExt.pull k (ψ N d))
+  let R := Ins.forget (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ N.u) f)
+    (LeftExt.pull k (ψ N d))
   have := (Adjunction.ofIsRightAdjoint R).leftAdjoint_preservesColimits
   have h3 : IsInitial (R.leftAdjoint.obj e₀) := IsInitial.isInitialObj R.leftAdjoint e₀ he
   let E := (toIns N k d).asEquivalence

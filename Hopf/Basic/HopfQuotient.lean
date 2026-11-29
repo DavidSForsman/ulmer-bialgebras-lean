@@ -14,20 +14,18 @@ with
 
 `ε I = 0`,  `Δ I ⊆ I ⊗ H + H ⊗ I`,  `S I ⊆ I`.
 
-This file endows the quotient algebra `H ⧸ I` with the structure of a Hopf algebra, so that the
-quotient map `H → H ⧸ I` is a morphism of Hopf algebras.  Mathlib has no quotient construction
-for coalgebras, bialgebras or Hopf algebras, so everything is built by hand: the comultiplication,
-counit and antipode of `H ⧸ I` are the maps induced by those of `H` (the three conditions above
-are exactly what is needed for them to descend), and each axiom is checked on the image of an
-element of `H`, using the surjectivity of the quotient map.
+Mathlib endows the quotient algebra `H ⧸ I` with the structure of a Hopf algebra, for which the
+quotient map `H → H ⧸ I` is a morphism of Hopf algebras; this file records the formulas for the
+comultiplication, counit and antipode on the image of an element of `H`.
 
-The structures are provided as instances guarded by `Fact (IsHopfIdeal k I)`; to use them, put
-`haveI : Fact (HopfAlgebra.IsHopfIdeal k I) := ⟨hI⟩` in scope.
+Mathlib now provides the coalgebra, bialgebra and Hopf algebra structures on `H ⧸ I` for a Hopf
+ideal (`HopfAlgebra.Quotient`, `Mathlib/RingTheory/HopfAlgebra/Quotient.lean`); this file keeps
+the project's names for the quotient map and for the values of its structure maps on classes.
 
 ## Main definitions and results
 
-* `HopfAlgebra.quotCoalgebra`, `HopfAlgebra.quotBialgebra`, `HopfAlgebra.quotHopfAlgebra`:
-  the coalgebra, bialgebra and Hopf algebra structures on `H ⧸ I`;
+* `HopfAlgebra.quotComulAlg`, `HopfAlgebra.quotCounitAlg`, `HopfAlgebra.quotAntipodeAlg`:
+  the structure maps of `H ⧸ I` as algebra homomorphisms;
 * `HopfAlgebra.quotBialgHom`: the quotient map as a morphism of Hopf algebras `H →ₐc[k] H ⧸ I`;
 * `HopfAlgebra.quotCounit_mk`, `HopfAlgebra.quotComul_mk`, `HopfAlgebra.quotAntipode_mk`:
   the defining formulas for the structure maps of the quotient.
@@ -51,21 +49,18 @@ variable {H : Type*} (k : Type*) [CommRing k] [CommRing H] [HopfAlgebra k H]
 
 section Defs
 
-variable (I : Ideal H) [hI : Fact (IsHopfIdeal k I)]
+variable (I : Ideal H) [I.IsHopfIdeal k]
 
 /-- The comultiplication of `H ⧸ I`, as an algebra homomorphism. -/
 noncomputable abbrev quotComulAlg : (H ⧸ I) →ₐ[k] (H ⧸ I) ⊗[k] (H ⧸ I) :=
-  letI : Ideal.IsHopfIdeal k I := hI.out
   Bialgebra.Quotient.comulAlgHom I
 
 /-- The counit of `H ⧸ I`, as an algebra homomorphism. -/
 noncomputable abbrev quotCounitAlg : (H ⧸ I) →ₐ[k] k :=
-  letI : Ideal.IsHopfIdeal k I := hI.out
   Bialgebra.Quotient.counitAlgHom I
 
 /-- The antipode of `H ⧸ I`, as an algebra homomorphism. -/
 noncomputable abbrev quotAntipodeAlg : (H ⧸ I) →ₐ[k] (H ⧸ I) :=
-  letI : Ideal.IsHopfIdeal k I := hI.out
   HopfAlgebra.antipodeAlgHom k (H ⧸ I)
 
 /-- The linear map `H ⊗ H → (H ⧸ I) ⊗ (H ⧸ I)` induced by the quotient map. -/
@@ -88,12 +83,7 @@ noncomputable abbrev quotMap2 : H ⊗[k] H →ₗ[k] (H ⧸ I) ⊗[k] (H ⧸ I) 
 @[simp] lemma quotAntipodeAlg_mk (x : H) :
     quotAntipodeAlg k I (Ideal.Quotient.mk I x) = Ideal.Quotient.mk I (antipode k x) := rfl
 
-/-! ### The coalgebra, bialgebra and Hopf algebra structures -/
-
-/-- **The quotient of a Hopf algebra by a Hopf ideal is a coalgebra.** -/
-noncomputable instance quotCoalgebra : Coalgebra k (H ⧸ I) := by
-  letI : Ideal.IsHopfIdeal k I := hI.out
-  infer_instance
+/-! ### The structure maps on classes -/
 
 /-- The counit of `H/I` on a class `[x]` is `ε(x)`. -/
 @[simp] lemma quotCounit_mk (x : H) :
@@ -104,23 +94,12 @@ noncomputable instance quotCoalgebra : Coalgebra k (H ⧸ I) := by
     comul (R := k) (A := H ⧸ I) (Ideal.Quotient.mk I x) = quotMap2 k I (comul (R := k) x) :=
   quotComulAlg_mk k I x
 
-/-- **The quotient of a Hopf algebra by a Hopf ideal is a bialgebra.** -/
-noncomputable instance quotBialgebra : Bialgebra k (H ⧸ I) := by
-  letI : Ideal.IsHopfIdeal k I := hI.out
-  infer_instance
-
-/-- **The quotient of a Hopf algebra by a Hopf ideal is a Hopf algebra.** -/
-noncomputable instance quotHopfAlgebra : HopfAlgebra k (H ⧸ I) := by
-  letI : Ideal.IsHopfIdeal k I := hI.out
-  infer_instance
-
 /-- The antipode of `H/I` on a class `[x]` is `[S x]`. -/
 @[simp] lemma quotAntipode_mk (x : H) :
     antipode k (A := H ⧸ I) (Ideal.Quotient.mk I x) = Ideal.Quotient.mk I (antipode k x) := rfl
 
 /-- The quotient map as a morphism of Hopf algebras. -/
 noncomputable abbrev quotBialgHom : H →ₐc[k] H ⧸ I :=
-  letI : Ideal.IsHopfIdeal k I := hI.out
   Bialgebra.Quotient.mkBialgHom I
 
 /-- `quotBialgHom k I` sends `x` to its class in `H ⧸ I`. -/

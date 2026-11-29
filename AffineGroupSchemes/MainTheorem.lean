@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Category.CommHopfAlgCat
 public import AffineGroupSchemes.HopfGrpEquiv
 public import AffineGroupSchemes.HopfCoregular
 public import Foundations.CategoryTheory.Exact.SemiAbelian
+public import Foundations.CategoryTheory.Factorization.ExactCategory
 public import Foundations.CategoryTheory.Grp.ProtomodularGrp
 
 /-!
@@ -72,7 +73,7 @@ criterion Theorem 2.3(2).  It is carried here as an explicit hypothesis; it is d
 Takeuchi's Theorem 4.3 in `AffineGroupSchemes/CoexactEffective.lean`. -/
 def CoeffectiveEquivalenceRelations : Prop :=
   ∀ (k : Type u) [Field k] {R X : (CommHopfAlgCat.{u} k)ᵒᵖ} {r₁ r₂ : R ⟶ X},
-    IsInternalEquivalenceRelation r₁ r₂ →
+    IsEquivalenceRelation r₁ r₂ →
       ∃ (Y : (CommHopfAlgCat.{u} k)ᵒᵖ) (f : X ⟶ Y), IsKernelPair f r₁ r₂
 
 variable (k : Type u) [Field k]
@@ -81,8 +82,8 @@ variable (k : Type u) [Field k]
 i.e. its opposite is Barr-exact.  Regularity is Theorem 3.12, proved from Takeuchi's faithful
 flatness theorem; the effectivity of equivalence relations is the hypothesis `hEff`. -/
 theorem coexact_commHopfAlgCat (hInjFlat : HopfAlgebra.InjectiveIsFaithfullyFlat.{u})
-    (hEff : CoeffectiveEquivalenceRelations.{u}) : IsBarrExact (CommHopfAlgCat.{u} k)ᵒᵖ where
-  toRegular := CommHopfAlgCat.regular_op hInjFlat
-  isKernelPair_of_isInternalEquivalenceRelation := hEff k
+    (hEff : CoeffectiveEquivalenceRelations.{u}) : BarrExact (CommHopfAlgCat.{u} k)ᵒᵖ :=
+  haveI : Regular (CommHopfAlgCat.{u} k)ᵒᵖ := CommHopfAlgCat.regular_op hInjFlat
+  BarrExact.mk' fun _ _ h => hEff k h
 
 end AffineGroupSchemes

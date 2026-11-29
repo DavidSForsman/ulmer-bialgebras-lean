@@ -1,7 +1,10 @@
 module
 
 public import InternalGroups.GrpExactCriterion
-public import InternalGroups.Pi0ConnectedReduction
+public import InternalGroups.GrpObjSubgroupCorrespondence
+public import Mathlib.GroupTheory.Coset.Defs
+public import Mathlib.Tactic.Group
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # Underlying maps of zero group morphisms

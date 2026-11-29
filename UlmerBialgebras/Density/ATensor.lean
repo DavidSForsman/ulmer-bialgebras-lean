@@ -56,7 +56,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## Universal arrows for restriction -/
 
@@ -77,7 +77,7 @@ def IsATensored (A : ObjectProperty Obj) (c : Obj) : Prop :=
 /-- The universal 2-cell `η : m ⟶ r ≫ t`, post-composed with `f : c ⟶ d`. -/
 def tensorWhisker {x y c d : Obj} (r : x ⟶ y) {m : x ⟶ c} {t : y ⟶ c} (η : m ⟶ r ≫ t)
     (f : c ⟶ d) : m ≫ f ⟶ r ≫ (t ≫ f) :=
-  (η ▷ f) ≫ eqToHom (Category.assoc r t f)
+  (η ▷ f) ≫ (α_ r t f).hom
 
 /-- A 1-cell `f : c ⟶ d` **respects the `A`-tensors** when post-composition with `f` carries
 tensors to tensors: if `η` exhibits `t` as the tensor of `m` along `r`, then `η ▷ f` exhibits

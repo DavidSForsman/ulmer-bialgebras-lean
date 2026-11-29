@@ -42,18 +42,18 @@ variable {Sg : TwoSig.{u₁, u₂, u₃}} (M : Model Sg Cat.{v, max u v})
 /-- In `CAT`, an object of `M^σ` is an object of the inserter category
 `Ins (M(t₁)) (M(t₂))`: a point `x` of `M₀` with its structure morphism `M(t₁)(x) ⟶ M(t₂)(x)`. -/
 def catIns (z : (M.sigObj sg : Type (max u v))) :
-    Ins (M.domCell sg).toFunctor (M.codCell sg).toFunctor := z
+    CategoryTheory.Inserter (M.domCell sg).toFunctor (M.codCell sg).toFunctor := z
 
 variable {M sg}
 
 /-- The underlying object in `M₀` of an object `z` of `M^σ` is the point of `catIns z`. -/
 @[simp] lemma cat_sigIns_u_obj (z : (M.sigObj sg : Type (max u v))) :
-    (M.sigIns sg).u.toFunctor.obj z = (M.catIns sg z).pt := rfl
+    (M.sigIns sg).u.toFunctor.obj z = (M.catIns sg z).obj := rfl
 
 /-- The component at `z` of the 2-cell of the inserter `M^σ` is the structure morphism of
 `catIns z`. -/
 @[simp] lemma cat_sigIns_φ_app (z : (M.sigObj sg : Type (max u v))) :
-    (M.sigIns sg).φ.toNatTrans.app z = (M.catIns sg z).cell := rfl
+    (M.sigIns sg).φ.toNatTrans.app z = (M.catIns sg z).hom := rfl
 
 omit sg in
 /-- In `CAT`, the component at `z` and `i` of a 2-cell induced into the arity product `M(B)` of a

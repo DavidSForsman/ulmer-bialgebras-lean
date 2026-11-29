@@ -2,7 +2,7 @@ module
 
 public import UlmerBialgebras.Proofs.Sec5.Sec5Proofs
 
-/-! # Solution: Section 6
+/-! # Proofs: Section 6
 
 Proofs on factorization systems, regularity and exactness.
 
@@ -80,11 +80,11 @@ def insOFS' (S : OFS C) (F G : C ⥤ D)
       obtain ⟨cy, ⟨hcy₁, hcy₂⟩, -⟩ :=
         horth e m he hm (x.cell ≫ G.map e) (F.map m ≫ z.cell) (by
           rw [Category.assoc, ← G.map_comp, hfac, hfw, ← Category.assoc, ← F.map_comp, hfac])
-      refine ⟨⟨y, cy⟩, ⟨e, hcy₁.symm⟩, ⟨m, hcy₂⟩, he, hm, ?_⟩
+      refine ⟨Ins.mk y cy, Ins.homMk e hcy₁.symm, Ins.homMk m hcy₂, he, hm, ?_⟩
       exact Ins.hom_ext (by simpa using hfac))
     (by
       rintro x v y w e m he hm f g hsq
-      have hb : f.base ≫ m.base = e.base ≫ g.base := congrArg Ins.Hom.base hsq
+      have hb : f.base ≫ m.base = e.base ≫ g.base := congr(($hsq).base)
       have he' : S.E e.base := he
       have hm' : S.M m.base := hm
       obtain ⟨θ, ⟨hθ₁, hθ₂⟩, hθuniq⟩ := S.orth he' hm' f.base g.base hb
@@ -109,9 +109,9 @@ def insOFS' (S : OFS C) (F G : C ⥤ D)
         have hB' : (F.map θ ≫ y.cell) ≫ G.map m.base = v.cell ≫ G.map g.base := by
           rw [Category.assoc, m.w, ← Category.assoc, ← F.map_comp, hθ₂', ← g.w]
         rw [huniq _ ⟨hA, hA'⟩, huniq _ ⟨hB, hB'⟩]
-      refine ⟨⟨θ, key⟩, ⟨Ins.hom_ext hθ₁', Ins.hom_ext hθ₂'⟩, ?_⟩
+      refine ⟨Ins.homMk θ key, ⟨Ins.hom_ext hθ₁', Ins.hom_ext hθ₂'⟩, ?_⟩
       rintro k ⟨k1, k2⟩
-      exact Ins.hom_ext (hθuniq k.base ⟨congrArg Ins.Hom.base k1, congrArg Ins.Hom.base k2⟩))
+      exact Ins.hom_ext (hθuniq k.base ⟨congr(($k1).base), congr(($k2).base)⟩))
     (by
       have := S.e_isStableUnderRetracts
       infer_instance)
@@ -124,12 +124,12 @@ unique OFS on `Ins(F, G)` preserved by `U`. -/
 theorem thm_6_3_2 (S : OFS C) (F G : C ⥤ D)
     (horth : ∀ ⦃a b c d : C⦄ (e : a ⟶ b) (m : c ⟶ d), S.E e → S.M m →
       Orthogonal (F.map e) (G.map m)) :
-    ∃ P : OFS (Ins F G),
-      (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P.E f ↔ S.E f.base) ∧
-      (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P.M f ↔ S.M f.base) ∧
-      ∀ P' : OFS (Ins F G),
-        (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P'.E f → S.E f.base) →
-        (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P'.M f → S.M f.base) → P' = P :=
+    ∃ P : OFS (CategoryTheory.Inserter F G),
+      (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P.E f ↔ S.E f.hom) ∧
+      (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P.M f ↔ S.M f.hom) ∧
+      ∀ P' : OFS (CategoryTheory.Inserter F G),
+        (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P'.E f → S.E f.hom) →
+        (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P'.M f → S.M f.hom) → P' = P :=
   ⟨insOFS' S F G horth, fun _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl,
     fun _ hE hM => OFS.ext_of_le (fun _ _ _ h => hE _ h) (fun _ _ _ h => hM _ h)⟩
 
@@ -154,7 +154,7 @@ def equifOFS' (S : OFS C) {F G : C ⥤ D} (η θ : F ⟶ G)
       simpa using hfac)
     (by
       rintro x v y w e m he hm f g hsq
-      have hb : f.hom ≫ m.hom = e.hom ≫ g.hom := congrArg (Equif.forget η θ).map hsq
+      have hb : f.hom ≫ m.hom = e.hom ≫ g.hom := (Equif.forget η θ).congr_map hsq
       obtain ⟨δ, ⟨hδ₁, hδ₂⟩, hδuniq⟩ := S.orth he hm f.hom g.hom hb
       have hδ₁' : e.hom ≫ δ = f.hom := hδ₁
       have hδ₂' : δ ≫ m.hom = g.hom := hδ₂
@@ -162,8 +162,8 @@ def equifOFS' (S : OFS C) {F G : C ⥤ D} (η θ : F ⟶ G)
       · ext; simpa using hδ₁'
       · ext; simpa using hδ₂'
       rintro k ⟨k1, k2⟩
-      have k1' : e.hom ≫ k.hom = f.hom := congrArg (Equif.forget η θ).map k1
-      have k2' : k.hom ≫ m.hom = g.hom := congrArg (Equif.forget η θ).map k2
+      have k1' : e.hom ≫ k.hom = f.hom := (Equif.forget η θ).congr_map k1
+      have k2' : k.hom ≫ m.hom = g.hom := (Equif.forget η θ).congr_map k2
       ext
       simpa using hδuniq k.hom ⟨k1', k2'⟩)
     (by
@@ -178,12 +178,12 @@ unique OFS `(E⁻¹E', E⁻¹M')` preserved by its inclusion. -/
 theorem thm_6_3_3 (S : OFS C) {F G : C ⥤ D} (η θ : F ⟶ G)
     (horth : ∀ ⦃a b c d : C⦄ (e : a ⟶ b) (m : c ⟶ d), S.E e → S.M m →
       OrthogonalLE1 (F.map e) (G.map m)) :
-    ∃ P : OFS (Equif η θ),
-      (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P.E f ↔ S.E f.hom) ∧
-      (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P.M f ↔ S.M f.hom) ∧
-      ∀ P' : OFS (Equif η θ),
-        (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P'.E f → S.E f.hom) →
-        (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P'.M f → S.M f.hom) → P' = P :=
+    ∃ P : OFS (CategoryTheory.Equifier η θ),
+      (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P.E f ↔ S.E f.hom) ∧
+      (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P.M f ↔ S.M f.hom) ∧
+      ∀ P' : OFS (CategoryTheory.Equifier η θ),
+        (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P'.E f → S.E f.hom) →
+        (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P'.M f → S.M f.hom) → P' = P :=
   ⟨equifOFS' S η θ horth, fun _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl,
     fun _ hE hM => OFS.ext_of_le (fun _ _ _ h => hE _ h) (fun _ _ _ h => hM _ h)⟩
 
@@ -195,14 +195,14 @@ theorem regular_transfer_of_ofs
     (hmono : ∀ ⦃x y : Dc⦄ (f : x ⟶ y), Mono (U.map f) → Mono f) :
     (∃ S : OFS Dc, (∀ ⦃x y : Dc⦄ (f : x ⟶ y), S.E f ↔ extremalEpi C (U.map f)) ∧
         (∀ ⦃x y : Dc⦄ (f : x ⟶ y), S.M f ↔ Mono (U.map f))) →
-      (extremalEpi C).IsStableUnderBaseChange → IsRegularCat Dc := by
+      (extremalEpi C).IsStableUnderBaseChange → Regular Dc := by
   have hmono_iff : ∀ ⦃x y : Dc⦄ (f : x ⟶ y), Mono (U.map f) ↔ Mono f :=
     fun _ _ f => ⟨hmono f, fun _ => inferInstance⟩
   rintro ⟨S, hE, hM⟩ hst
   have hSM : S.M = MorphismProperty.monomorphisms Dc := by
     ext x y f
     rw [hM f, hmono_iff f, MorphismProperty.monomorphisms.iff]
-  refine ⟨inferInstance, ⟨S, hSM⟩, ?_⟩
+  refine Regular.of_ofs ⟨S, hSM⟩ ?_
   rw [← S.e_eq_extremalEpi hSM]
   constructor
   intro X Y Y' T f g f' g' sq hg
@@ -216,7 +216,7 @@ theorem regular_transfer_of_preservesPullbacks
     (hmono : ∀ ⦃x y : Dc⦄ (f : x ⟶ y), Mono (U.map f) → Mono f) :
     HasCoequalizersOfKernelPairs Dc → U.ReflectsIsomorphisms →
       (∀ ⦃x y : Dc⦄ (f : x ⟶ y), Nonempty (RegularEpi f) → Nonempty (RegularEpi (U.map f))) →
-      IsRegularCat C → IsRegularCat Dc := by
+      Regular C → Regular Dc := by
   have hmono_iff : ∀ ⦃x y : Dc⦄ (f : x ⟶ y), Mono (U.map f) ↔ Mono f :=
     fun _ _ f => ⟨hmono f, fun _ => inferInstance⟩
   intro hcoeq hcons hreg hC
@@ -258,18 +258,20 @@ theorem regular_transfer_of_preservesPullbacks
     exact extremalEpi_of_map_extremalEpi U hf
   · exact (MorphismProperty.monomorphisms.iff f).trans (hmono_iff f).symm
 
-/-- The exactness clause (3) of `regular_exact_transfer_of_preservesPullbacks`, stated on its own
-so that applying it does not unfold the conjunction. -/
+/-- The exactness clause (3) of `regular_exact_transfer_of_preservesPullbacks`. Let `U : Dc ⥤ C`
+preserve pullbacks and reflect monomorphisms. If every equivalence relation of `Dc` has a
+coequalizer that `U` preserves, `U` reflects isomorphisms and `C` is Barr-exact, then `Dc` is
+Barr-exact. -/
 theorem regular_exact_transfer_of_preservesPullbacks_exact
     {Dc : Type u'} [Category.{v'} Dc] [HasFiniteLimits Dc] (U : Dc ⥤ C)
     [PreservesLimitsOfShape WalkingCospan U]
     (hmono : ∀ ⦃x y : Dc⦄ (f : x ⟶ y), Mono (U.map f) → Mono f) :
     (∀ ⦃R x : Dc⦄ (r s : R ⟶ x), IsEquivRel r s →
         HasCoequalizer r s ∧ PreservesColimit (parallelPair r s) U) →
-      U.ReflectsIsomorphisms → IsExactCat C → IsExactCat Dc := by
+      U.ReflectsIsomorphisms → BarrExact C → BarrExact Dc := by
   intro hce hcons hC
   have := hcons
-  have hDreg : IsRegularCat Dc := by
+  have hDreg : Regular Dc := by
     refine regular_transfer_of_preservesPullbacks U hmono
       (fun R x y f r s hk => (hce r s (IsKernelPair.isEquivRel hk)).1) hcons ?_
       hC.regular
@@ -282,7 +284,7 @@ theorem regular_exact_transfer_of_preservesPullbacks_exact
       IsPullback.of_hasPullback f f
     have := (hce _ _ (IsKernelPair.isEquivRel hk)).2
     exact ⟨⟨_, _, _, _, isColimitMapCoconeCoforkEquiv U _ (isColimitOfPreserves U hcol)⟩⟩
-  refine ⟨hDreg, ?_⟩
+  refine BarrExact.of_effective hDreg ?_
   intro R c r s hrs
   obtain ⟨hcq, hpres⟩ := hce r s hrs
   have := hcq
@@ -307,8 +309,8 @@ theorem regular_exact_transfer_of_preservesPullbacks_exact
   exact ⟨_, _, isKernelPair_of_map U w hkU, ⟨hcol⟩⟩
 
 
-/-- Working form of `lem_6_5`, with the OFS-based notions (`UlmerBialgebras.IsRegularCat`,
-`UlmerBialgebras.IsExactCat`, `UlmerBialgebras.IsEquivRel`, `UlmerBialgebras.extremalEpi`).
+/-- Working form of `lem_6_5`, with the OFS-based notions (`UlmerBialgebras.IsEquivRel`,
+`UlmerBialgebras.extremalEpi`).
 **Lemma 6.5** ([forsman2026syntactic]): transfer of regularity and exactness along a pullback
 preserving functor reflecting monomorphisms out of a finitely complete category. -/
 theorem regular_exact_transfer_of_preservesPullbacks {Dc : Type u'} [Category.{v'} Dc]
@@ -318,15 +320,15 @@ theorem regular_exact_transfer_of_preservesPullbacks {Dc : Type u'} [Category.{v
     -- (1)
     ((∃ S : OFS Dc, (∀ ⦃x y : Dc⦄ (f : x ⟶ y), S.E f ↔ extremalEpi C (U.map f)) ∧
         (∀ ⦃x y : Dc⦄ (f : x ⟶ y), S.M f ↔ Mono (U.map f))) →
-      (extremalEpi C).IsStableUnderBaseChange → IsRegularCat Dc) ∧
+      (extremalEpi C).IsStableUnderBaseChange → Regular Dc) ∧
     -- (2)
     (HasCoequalizersOfKernelPairs Dc → U.ReflectsIsomorphisms →
       (∀ ⦃x y : Dc⦄ (f : x ⟶ y), Nonempty (RegularEpi f) → Nonempty (RegularEpi (U.map f))) →
-      IsRegularCat C → IsRegularCat Dc) ∧
+      Regular C → Regular Dc) ∧
     -- (3)
     ((∀ ⦃R x : Dc⦄ (r s : R ⟶ x), IsEquivRel r s →
         HasCoequalizer r s ∧ PreservesColimit (parallelPair r s) U) →
-      U.ReflectsIsomorphisms → IsExactCat C → IsExactCat Dc) :=
+      U.ReflectsIsomorphisms → BarrExact C → BarrExact Dc) :=
   ⟨regular_transfer_of_ofs U hmono, regular_transfer_of_preservesPullbacks U hmono,
     regular_exact_transfer_of_preservesPullbacks_exact U hmono⟩
 
@@ -338,12 +340,13 @@ factorization system `(E, M)` with `M` the monomorphisms and `E` stable under pu
 theorem def_6_4_regular :
     Regular C ↔ HasFiniteLimits C ∧ ∃ S : OFS C,
       S.M = MorphismProperty.monomorphisms C ∧ S.E.IsStableUnderBaseChange := by
-  rw [← isRegularCat_iff_regular]
   constructor
-  · rintro ⟨hl, ⟨S, hS⟩, hst⟩
-    exact ⟨hl, S, hS, by rwa [S.e_eq_extremalEpi hS]⟩
+  · intro h
+    obtain ⟨S, hS⟩ := h.exists_ofs
+    exact ⟨h.hasFiniteLimits, S, hS, by rw [S.e_eq_extremalEpi hS]; exact h.stable⟩
   · rintro ⟨hl, S, hS, hst⟩
-    exact ⟨hl, ⟨S, hS⟩, by rwa [← S.e_eq_extremalEpi hS]⟩
+    have hE : (extremalEpi C).IsStableUnderBaseChange := by rwa [← S.e_eq_extremalEpi hS]
+    exact Regular.of_ofs ⟨S, hS⟩ hE
 
 /-- **Definition 6.4, exactness** ([forsman2026syntactic]): Barr-exact categories
 (`CategoryTheory.BarrExact`: regular, with every Mathlib equivalence relation effective) are the
@@ -382,17 +385,17 @@ theorem lem_6_5 {Dc : Type u'} [Category.{v'} Dc] [HasFiniteLimits Dc] (U : Dc �
         HasCoequalizer r s ∧ PreservesColimit (parallelPair r s) U) →
       U.ReflectsIsomorphisms → BarrExact C → BarrExact Dc) := by
   obtain ⟨-, h2, h3⟩ := regular_exact_transfer_of_preservesPullbacks U hmono
-  refine ⟨?_, fun hc hcons hreg hC => isRegularCat_iff_regular.1
-      (h2 hc hcons hreg (isRegularCat_iff_regular.2 hC)), fun hce hcons hC =>
-    isExactCat_iff_barrExact.1 (h3 (fun _ _ r s hrs =>
+  refine ⟨?_, fun hc hcons hreg hC =>
+      h2 hc hcons hreg hC, fun hce hcons hC =>
+    (h3 (fun _ _ r s hrs =>
       hce r s ((isEquivRel_iff_isEquivalenceRelation r s).1 hrs)) hcons
-      (isExactCat_iff_barrExact.2 hC))⟩
+      (hC))⟩
   rintro ⟨S, hE, hM⟩ hst
   have hSM : S.M = MorphismProperty.monomorphisms Dc := by
     ext x y f
     rw [hM f, MorphismProperty.monomorphisms.iff]
     exact ⟨hmono f, fun _ => inferInstance⟩
-  refine isRegularCat_iff_regular.1 ⟨inferInstance, ⟨S, hSM⟩, ?_⟩
+  refine Regular.of_ofs ⟨S, hSM⟩ ?_
   rw [← S.e_eq_extremalEpi hSM]
   constructor
   intro X Y Y' T f g f' g' sq hg

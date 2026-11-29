@@ -660,7 +660,7 @@ lemma equifProp_iff (z : SigObj B sg) :
 /-- The structure of the `σ`-object with the cells `tupHom` of the function symbols is the given
 structure. -/
 lemma msStruc_mk (y : sg.Srt → B) (S : (toMSLanguage sg).Structure y) :
-    msStruc (⟨y, fun f => @tupHom _ _ _ _ y S _ _ _ (arrTuple (OneSig.Arr.fn (sg := sg) f))⟩ :
+    msStruc (Ins.mk y fun f => @tupHom _ _ _ _ y S _ _ _ (arrTuple (OneSig.Arr.fn (sg := sg) f)) :
       SigObj B sg) = S := by
   obtain ⟨g⟩ := S
   refine congrArg MSLanguage.Structure.mk (funext fun ⟨f, j⟩ => ?_)
@@ -689,7 +689,7 @@ variable (B T)
 /-- The `T`-model of a model of `T'`: the family with the cells `tupHom` of the function
 symbols. -/
 noncomputable def toCartObj (A : (toMSTheory T).ModelCat B) : thyCat B sg T where
-  obj := ⟨A.Carrier, fun f => tupHom A.Carrier (arrTuple (OneSig.Arr.fn (sg := sg) f))⟩
+  obj := Ins.mk A.Carrier fun f => tupHom A.Carrier (arrTuple (OneSig.Arr.fn (sg := sg) f))
   property := (equifProp_iff _).2 ((congrArg
     (fun S => @MSLanguage.Theory.Model _ B _ _ A.Carrier S (toMSTheory T))
     (msStruc_mk A.Carrier A.struc)).mpr A.is_model)
@@ -698,8 +698,8 @@ noncomputable def toCartObj (A : (toMSTheory T).ModelCat B) : thyCat B sg T wher
 noncomputable def toCart : (toMSTheory T).ModelCat B ⥤ thyCat B sg T where
   obj := toCartObj B T
   map g := ObjectProperty.homMk
-    { base := fun a => g.toFun a
-      w := funext fun _ => tupHom_natural g _ }
+    { hom := fun a => g.toFun a
+      comm := (funext fun _ => tupHom_natural g _).symm }
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -733,12 +733,12 @@ lemma toCart_ofCart : toCart B T ⋙ ofCart B T = 𝟭 _ := by
 /-- `ofCart` is a right inverse of `toCart`. -/
 lemma ofCart_toCart : ofCart B T ⋙ toCart B T = 𝟭 _ := by
   refine CategoryTheory.Functor.ext (fun t => ?_) (fun t t' g => ?_)
-  · obtain ⟨⟨x, c⟩, hp⟩ := t
+  · obtain ⟨@⟨x, c⟩, hp⟩ := t
     refine ObjectProperty.FullSubcategory.ext (Ins.obj_ext rfl ?_)
-    exact (funext fun f => tupHom_fn_msStruc ⟨x, c⟩ f).trans
+    exact (funext fun f => tupHom_fn_msStruc (Ins.mk x c) f).trans
       ((Category.id_comp _).trans (Category.comp_id _)).symm
-  · obtain ⟨⟨x, c⟩, hp⟩ := t
-    obtain ⟨⟨x', c'⟩, hp'⟩ := t'
+  · obtain ⟨@⟨x, c⟩, hp⟩ := t
+    obtain ⟨@⟨x', c'⟩, hp'⟩ := t'
     refine ObjectProperty.hom_ext _ (Ins.hom_ext ?_)
     refine Eq.trans ?_ (congr($((MSLanguage.CartIso.fullSubcategory_eqToHom_hom_base _).symm) ≫
       $(_ ≫= (MSLanguage.CartIso.fullSubcategory_eqToHom_hom_base _).symm)))

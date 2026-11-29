@@ -24,9 +24,8 @@ an arbitrary bicategory `A` and a pseudofunctor (Mathlib's `Pseudofunctor`).
   `F : A → K`. The composition and unit symbols are interpreted by the structure isomorphisms
   `F (f ≫ g) ≅ F f ≫ F g` and `F (𝟙 a) ≅ 𝟙` of `F`.
 
-This generalizes `UlmerBialgebras/Paper/Sec3DefsTwoFun.lean`, where `A` is a strict 2-category and
-`F` a strict
-2-functor; those definitions are kept unchanged for the statements that use them.
+The paper takes a small 2-category `A` and strict 2-functors; a strict 2-functor is a special
+pseudofunctor.
 
 Conventions. The library composes 1-cells in diagrammatic order, `f ≫ g` for the paper's `gf`.
 The 2-category `K` is strict with chosen finite products, so that the existing definition of a
@@ -68,13 +67,14 @@ inductive SigTr : Type (max ua va wa)
 
 variable {A}
 
-/-- The type of the variable of a transformation symbol of `Σ_A`. -/
+/-- The category symbol (an object of `A`) of the variable of a transformation symbol of `Σ_A`. -/
 @[reducible] def SigTr.src : SigTr A → A
   | .cell (a := a) _ => a
   | .comp (a := a) _ _ => a
   | .unit a => a
 
-/-- The type of the terms of a transformation symbol of `Σ_A`. -/
+/-- The category symbol (an object of `A`) of the source and target terms of a transformation
+symbol of `Σ_A`. -/
 @[reducible] def SigTr.tgt : SigTr A → A
   | .cell (b := b) _ => b
   | .comp (c := c) _ _ => c
@@ -118,7 +118,7 @@ def sigTrTgt : ∀ τ : SigTr A, Trm (funSigOf A) (fun _ : Fin 1 => τ.src) τ.t
   trtgt := sigTrTgt A
 
 variable {A}
-variable {K : Type u} [Bicategory.{w, v} K] [Bicategory.Strict K]
+variable {K : Type u} [Bicategory.{w, v} K]
   [HasChosenFinProducts.{u, v, w} K] (F : Pseudofunctor A K)
 
 /-- The interpretation of the category and functor symbols of `Σ_A` given by a pseudofunctor `F`:
@@ -126,6 +126,8 @@ variable {K : Type u} [Bicategory.{w, v} K] [Bicategory.Strict K]
 @[reducible] def preModel : PreModel (sigOf A) K where
   obj := F.obj
   fn := fun B => (HasChosenFinProducts.finProd (fun _ : Fin 1 => F.obj B.1)).π 0 ≫ F.map B.2.2
+
+variable [Bicategory.Strict K]
 
 /-- The interpretation of a unary term `f(x)` at the generic environment of a transformation
 symbol is the projection followed by `F f`. -/

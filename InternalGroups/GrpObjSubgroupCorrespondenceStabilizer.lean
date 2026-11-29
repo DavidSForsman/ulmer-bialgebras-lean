@@ -61,9 +61,7 @@ theorem grpIsStabilizer_of_mono_of_cosetInjective (hinj : CosetInjective C) {A B
     (m : A ⟶ B) [Mono m] : GrpIsStabilizer m := by
   have : Mono m.hom.hom := mono_hom_of_mono m
   let s : SubGrp B.X := ⟨A.X, m.hom.hom⟩
-  have hs : GrpIsStabilizer s.inclGrp :=
-    (isGrpStabilizer_stab s.quot).of_iso (SubGrp.isoOfLe (le_stab_quot s) (hinj B.X s))
-      (SubGrp.isoOfLe_hom_inclGrp _ _)
+  have hs : GrpIsStabilizer s.inclGrp := grpIsStabilizer_of_stab_quot_le s (hinj B.X s)
   exact hs.of_iso (Iso.refl _) (Category.id_comp _)
 
 /-- **The coset relations are effective iff every monomorphism of `Grp C` is a stabilizer.** -/
@@ -87,7 +85,7 @@ variable [∀ Z : C, PreservesReflexiveCoeq (tensorRight Z)]
 /-- **`Grp C` is Barr exact under (S′) when every monomorphism of `Grp C` is a stabilizer.**  The
 coset relations are then effective (`InternalGroups.cosetInjective_iff_monos_are_stabilizers`). -/
 theorem isBarrExact_grp_of_regularEpiCosetCompHom_of_monos (hcomp : RegularEpiCosetCompHom C)
-    (hmono : ∀ {A B : Grp C} (m : A ⟶ B), Mono m → GrpIsStabilizer m) : IsBarrExact (Grp C) :=
+    (hmono : ∀ {A B : Grp C} (m : A ⟶ B), Mono m → GrpIsStabilizer m) : BarrExact (Grp C) :=
   isBarrExact_grp_of_monos_are_stabilizers (cosetInjective_iff_monos_are_stabilizers.2 hmono)
     hcomp hmono
 
@@ -97,7 +95,7 @@ and every epimorphic coset quotient is regular, which gives (S′); so the regul
 `Grp C` are stably stabilizer-extremal, hence stably extremal, and `Grp C` is regular and exact
 (`InternalGroups.isBarrExact_grp_of_regularEpiCosetCompHom_of_monos`). -/
 theorem isBarrExact_grp_of_subgroupCorrespondence (h : SubgroupCorrespondence C) :
-    IsBarrExact (Grp C) :=
+    BarrExact (Grp C) :=
   isBarrExact_grp_of_regularEpiCosetCompHom_of_monos
     (regularEpiCosetCompHom_of_everyEpiQuotientRegular (subgroupCorrespondence_iff.1 h).2)
     (subgroupCorrespondence_iff_monos_are_stabilizers.1 h).1

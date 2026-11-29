@@ -1,13 +1,16 @@
 module
 
 public import UlmerBialgebras.Monadicity.HomCatComp
-public import UlmerBialgebras.Monadicity.AccTransfer
+public import Foundations.CategoryTheory.Presentable.Equivalence
+public import Foundations.CategoryTheory.Presentable.PIE
 public import UlmerBialgebras.Basic.PIE
-public import UlmerBialgebras.Basic.AccInsEq
+public import Foundations.CategoryTheory.Presentable.Inserter
+public import Foundations.CategoryTheory.Presentable.Equifier
+public import UlmerBialgebras.Basic.InsEqCat
 public import Foundations.CategoryTheory.Limits.PiColimits
-public import UlmerBialgebras.Monadicity.AccCompleteIff
+public import Foundations.CategoryTheory.Presentable.Complete
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import UlmerBialgebras.Monadicity.AccAdjoint
+public import Foundations.CategoryTheory.Presentable.AdjointFunctorTheorem
 
 /-!
 # Relative cocontinuity
@@ -36,7 +39,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory Limits
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## A helper on products of categories -/
 
@@ -50,6 +53,8 @@ def IsACocontinuousMor (A : ObjectProperty Obj) {c d : Obj} (f : c ⟶ d) : Prop
 namespace IsACocontinuousMor
 
 variable {A : ObjectProperty Obj}
+
+variable [Bicategory.Strict Obj]
 
 /-- `A`-cocontinuous 1-cells are closed under composition. -/
 theorem comp {c d e : Obj} {f : c ⟶ d} {g : d ⟶ e}

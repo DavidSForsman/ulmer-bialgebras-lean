@@ -1,6 +1,5 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -129,9 +128,10 @@ theorem preservesColimit_of_strictlyCreatesLeftKan {X Y : Cat.{v, u}} (d : I ⟶
   constructor
   intro c hc
   have hL : Nonempty (IsInitial (leftExtOfCocone c)) := ⟨isInitialLeftExtOfIsColimit hc⟩
-  have h2 := preservesInitial_of_strictlyCreatesInitial _ hcr
-    (b₀ := leftExtOfCocone (colimit.cocone (d ≫ F).toFunctor))
-    ⟨isInitialLeftExtOfIsColimit (colimit.isColimit _)⟩ _ hL
+  have h2 := (Limits.preservesColimit_empty_iff _).mp
+    (preservesInitial_of_strictlyCreatesInitial _ hcr
+      (b₀ := leftExtOfCocone (colimit.cocone (d ≫ F).toFunctor))
+      ⟨isInitialLeftExtOfIsColimit (colimit.isColimit _)⟩) _ hL
   exact ⟨IsColimit.ofIsoColimit (isColimitCoconeOfLeftExt h2.some)
     (coconeOfLeftExtPushIso F (leftExtOfCocone c))⟩
 

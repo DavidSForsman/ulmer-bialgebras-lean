@@ -7,11 +7,10 @@ public import UlmerBialgebras.Paper.Sec6DefsLoc
 # Challenge: Lemma 6.10 (localizations)
 
 `R` is a commutative ring in `Type u`. `Mod_R` is the `Σ_SMon`-model `Loc.modCatModel R`, that is
-`ModuleCat.{u} R` in `Cat.{u, u + 1}` (see `UlmerBialgebras/Paper/Sec3DefsLoc.lean`). The form in
-`Cat.{u + 1, u + 1}` with lifted hom-sets (`Loc.modModel R`) is kept as a test in
-the development repository's `UlmerBialgebrasTest/Specializations/Sec6Loc.lean`. `T` is any theory
-over a 1-signature `sg`
-relative to `Σ_SMon`; its sorts are `sg.Srt`.
+`ModuleCat.{u} R` in `Cat.{u, u + 1}` (see `UlmerBialgebras/Paper/Sec3DefsLoc.lean`,
+`UlmerBialgebras/Paper/Sec6DefsLoc.lean`). The model `Loc.modModel R` in `Cat.{u + 1, u + 1}`
+uses lifted hom-sets. `T` is any theory over a 1-signature `sg` relative to `Σ_SMon`. Its sorts
+are `sg.Srt`.
 
 ## Main results
 
@@ -30,7 +29,7 @@ relative to `Σ_SMon`; its sorts are `sg.Srt`.
 
 @[expose] public section
 
-universe u
+universe u s₁ s₂ s₃
 
 namespace UlmerBialgebras.Paper
 
@@ -52,8 +51,11 @@ $\alpha$ of $R$.
 
 **Reading.**
 * $R$ commutative ring ↦ `R : Type u` with `[CommRing R]`.
-* $T$ over 1-signature relative to $\Sigma_{\mathrm{SMon}}$ ↦ `sg : OneSig SigEx.smonSig`,
-  `T : Theory sg`.
+* $T$ over 1-signature relative to $\Sigma_{\mathrm{SMon}}$ ↦ `sg : OneSig.{0, 0, 0, s₁, s₂}
+  SigEx.smonSig`, `T : Theory.{0, 0, 0, s₁, s₂, s₃} sg`, with chosen products
+  `[HasChosenProductsOfSize.{sᵢ} Cat.{u, u + 1}]` (supplied automatically at `sᵢ = 0` by
+  `catPIECompleteSucc`, and satisfiable whenever `UnivLE.{sᵢ, u}` via
+  `catHasChosenProductsOfSizeSucc`).
 * $\Mod_R^T$ and $\Mod_{R_\alpha}^T$ ↦ `Model.thyObj (modCatModel R) sg T` and
   `Model.thyObj (modCatModel (Localization.AtPrime p)) sg T` in `Cat.{u, u + 1}`, for maximal
   ideals `p : Ideal R` with `[p.IsMaximal]`.
@@ -69,7 +71,11 @@ $\alpha$ of $R$.
 - stronger: proves existence and the stated properties for every family of lifts of the
   localizations, not only for the induced one (CHALLENGE.md, *Stronger than the paper*).
 -/
-theorem lem_6_10 (R : Type u) [CommRing R] (sg : OneSig SigEx.smonSig) (T : Theory sg) :
+theorem lem_6_10 (R : Type u) [CommRing R] (sg : OneSig.{0, 0, 0, s₁, s₂} SigEx.smonSig)
+    [HasChosenProductsOfSize.{s₁} Cat.{u, u + 1}]
+    [HasChosenProductsOfSize.{s₂} Cat.{u, u + 1}]
+    (T : Theory.{0, 0, 0, s₁, s₂, s₃} sg)
+    [HasChosenProductsOfSize.{s₃} Cat.{u, u + 1}] :
     (∃ L : ∀ (p : Ideal R) [p.IsMaximal],
         (modCatModel R).thyObj sg T ⟶ (modCatModel (Localization.AtPrime p)).thyObj sg T,
       ∀ (p : Ideal R) [p.IsMaximal],

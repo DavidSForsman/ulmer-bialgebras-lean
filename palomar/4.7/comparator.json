@@ -8,12 +8,7 @@
     "UlmerBialgebras.Paper.thm_4_7_2_left",
     "UlmerBialgebras.Paper.thm_4_7_2_right",
     "UlmerBialgebras.Paper.thm_4_7_3_left",
-    "UlmerBialgebras.Paper.thm_4_7_3_right",
-    "UlmerBialgebras.inserter_assoc_comp",
-    "UlmerBialgebras.LeftExt.hom_ext",
-    "UlmerBialgebras.RightExt.hom_ext",
-    "UlmerBialgebras.LeftExt.push_w",
-    "UlmerBialgebras.RightExt.push_w"
+    "UlmerBialgebras.Paper.thm_4_7_3_right"
   ],
   "definition_names": [],
   "permitted_axioms": [

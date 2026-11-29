@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
-public import UlmerBialgebras.Basic.AccInsEq
+public import Foundations.CategoryTheory.Presentable.Inserter
+public import Foundations.CategoryTheory.Presentable.Equifier
+public import UlmerBialgebras.Basic.InsEqCat
 public import Foundations.CategoryTheory.Limits.PiColimits
 public import Foundations.CategoryTheory.Limits.OpTranslate
 public import UlmerBialgebras.Kan.LiftLimits
@@ -18,7 +20,7 @@ limit is needed in order to create them.  This file assembles the tools:
   coequalizers, in the form of a `PreservesColimit` statement;
 * `UlmerBialgebras.Ins.createsColimit` — the forgetful functor of an inserter creates the colimit of
   a diagram whose image is preserved by the domain functor `F` (the fine-grained form of
-  `UlmerBialgebras.Ins.forget_preservesColimitsOfShape`), and
+  Mathlib's `CategoryTheory.Inserter.preservesColimitsOfShape_proj`), and
   `UlmerBialgebras.Ins.createsColimitParallelPair` — its specialization to a parallel pair with a
   split coequalizer downstairs, which needs no hypothesis at all;
 * `UlmerBialgebras.equifProp_of_isColimit` and `UlmerBialgebras.Equif.createsColimit` — the same for
@@ -59,11 +61,6 @@ section Absolute
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
-/-- The canonical isomorphism `parallelPair f g ⋙ H ≅ parallelPair (H f) (H g)`. -/
-abbrev parallelPairComp {X Y : C} (f g : X ⟶ Y) (H : C ⥤ D) :
-    parallelPair f g ⋙ H ≅ parallelPair (H.map f) (H.map g) :=
-  diagramIsoParallelPair _
-
 /-- **Split coequalizers are absolute**: every functor preserves the colimit of a parallel
 pair admitting a split coequalizer. -/
 lemma preservesColimit_parallelPair_of_isSplitCoequalizer {X Y Z : C} {f g : X ⟶ Y} {p : Y ⟶ Z}
@@ -92,27 +89,32 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D] {F G : C 
 
 namespace Ins
 
+open CategoryTheory.Inserter (proj)
+
 /-- The forgetful functor of an inserter **creates** the colimit of a diagram whose
 underlying colimit is preserved by `F`. -/
 @[instance_reducible]
-noncomputable def createsColimit {J : Type*} [Category J] (K : J ⥤ Ins F G)
-    [PreservesColimit (K ⋙ Ins.forget F G) F] : CreatesColimit K (Ins.forget F G) :=
+noncomputable def createsColimit {J : Type*} [Category J] (K : J ⥤ CategoryTheory.Inserter F G)
+    [PreservesColimit (K ⋙ proj F G) F] : CreatesColimit K (proj F G) :=
   createsColimitOfReflectsIso fun _ t =>
-    { liftedCocone := Ins.cocone K t
+    { liftedCocone := CategoryTheory.Inserter.coconeOfPreserves t
       validLift := Cocone.ext (Iso.refl _) (fun _ => Category.comp_id _)
-      makesColimit := Ins.isColimitCocone K t }
+      makesColimit := CategoryTheory.Inserter.isColimitCoconeOfPreserves t }
 
 /-- The forgetful functor of an inserter creates the coequalizer of every parallel pair
 which is split downstairs — no hypothesis on `F` is needed, split coequalizers being
 absolute. -/
 @[instance_reducible]
-noncomputable def createsColimitParallelPair {X Y : Ins F G} (f g : X ⟶ Y)
-    [HasSplitCoequalizer ((Ins.forget F G).map f) ((Ins.forget F G).map g)] :
-    CreatesColimit (parallelPair f g) (Ins.forget F G) := by
-  haveI : PreservesColimit (parallelPair f g ⋙ Ins.forget F G) F := by
+noncomputable def createsColimitParallelPair {X Y : CategoryTheory.Inserter F G} (f g : X ⟶ Y)
+    [HasSplitCoequalizer ((proj F G).map f) ((proj F G).map g)] :
+    CreatesColimit (parallelPair f g) (proj F G) := by
+  haveI : PreservesColimit (parallelPair f g ⋙ proj F G) F := by
     have := preservesColimit_parallelPair_of_hasSplitCoequalizer
-      ((Ins.forget F G).map f) ((Ins.forget F G).map g) F
-    exact preservesColimit_of_iso_diagram F (parallelPairComp f g (Ins.forget F G)).symm
+      ((proj F G).map f) ((proj F G).map g) F
+    have comparison : parallelPair f g ⋙ proj F G ≅
+        parallelPair ((proj F G).map f) ((proj F G).map g) :=
+      diagramIsoParallelPair _
+    exact preservesColimit_of_iso_diagram F comparison.symm
   exact Ins.createsColimit (parallelPair f g)
 
 end Ins
@@ -121,14 +123,16 @@ end Ins
 
 section Equif
 
+open CategoryTheory.Equifier (proj)
+
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D] {F G : C ⥤ D}
   {η θ : F ⟶ G}
 
 /-- The colimit of a diagram of objects equifying `η` and `θ` again equifies them, as soon
 as `F` preserves that colimit. -/
-lemma equifProp_of_isColimit {J : Type*} [Category J] (K : J ⥤ Equif η θ)
-    {c : Cocone (K ⋙ Equif.forget η θ)} (hc : IsColimit c)
-    [PreservesColimit (K ⋙ Equif.forget η θ) F] : equifProp η θ c.pt := by
+lemma equifProp_of_isColimit {J : Type*} [Category J] (K : J ⥤ CategoryTheory.Equifier η θ)
+    {c : Cocone (K ⋙ proj η θ)} (hc : IsColimit c)
+    [PreservesColimit (K ⋙ proj η θ) F] : CategoryTheory.Equifier.objectProperty η θ c.pt := by
   have hF : IsColimit (F.mapCocone c) := isColimitOfPreserves F hc
   apply hF.hom_ext
   intro j
@@ -140,9 +144,10 @@ lemma equifProp_of_isColimit {J : Type*} [Category J] (K : J ⥤ Equif η θ)
 
 /-- The forgetful functor of an equifier **creates** the colimits which `F` preserves. -/
 @[instance_reducible]
-noncomputable def Equif.createsColimit {J : Type*} [Category J] (K : J ⥤ Equif η θ)
-    [HasColimit (K ⋙ Equif.forget η θ)] [PreservesColimit (K ⋙ Equif.forget η θ) F] :
-    CreatesColimit K (Equif.forget η θ) :=
+noncomputable def Equif.createsColimit {J : Type*} [Category J]
+    (K : J ⥤ CategoryTheory.Equifier η θ)
+    [HasColimit (K ⋙ proj η θ)] [PreservesColimit (K ⋙ proj η θ) F] :
+    CreatesColimit K (proj η θ) :=
   createsColimitFullSubcategoryInclusion' K (colimit.isColimit _)
     (equifProp_of_isColimit K (colimit.isColimit _))
 
@@ -176,13 +181,18 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D] {F G : C 
 /-- The forgetful functor of an inserter creates the equalizer of every parallel pair which
 is split downstairs — no hypothesis on `G` is needed, split equalizers being absolute. -/
 @[instance_reducible]
-noncomputable def Ins.createsLimitParallelPair {X Y : Ins F G} (f g : X ⟶ Y)
-    [HasSplitEqualizer ((Ins.forget F G).map f) ((Ins.forget F G).map g)] :
-    CreatesLimit (parallelPair f g) (Ins.forget F G) := by
-  haveI : PreservesLimit (parallelPair f g ⋙ Ins.forget F G) G := by
+noncomputable def Ins.createsLimitParallelPair {X Y : CategoryTheory.Inserter F G} (f g : X ⟶ Y)
+    [HasSplitEqualizer ((CategoryTheory.Inserter.proj F G).map f)
+        ((CategoryTheory.Inserter.proj F G).map g)] :
+    CreatesLimit (parallelPair f g) (CategoryTheory.Inserter.proj F G) := by
+  haveI : PreservesLimit (parallelPair f g ⋙ CategoryTheory.Inserter.proj F G) G := by
     have := preservesLimit_parallelPair_of_hasSplitEqualizer
-      ((Ins.forget F G).map f) ((Ins.forget F G).map g) G
-    exact preservesLimit_of_iso_diagram G (parallelPairComp f g (Ins.forget F G)).symm
+      ((CategoryTheory.Inserter.proj F G).map f) ((CategoryTheory.Inserter.proj F G).map g) G
+    have comparison : parallelPair f g ⋙ CategoryTheory.Inserter.proj F G ≅
+        parallelPair ((CategoryTheory.Inserter.proj F G).map f)
+          ((CategoryTheory.Inserter.proj F G).map g) :=
+      diagramIsoParallelPair _
+    exact preservesLimit_of_iso_diagram G comparison.symm
   exact Ins.createsLimit (parallelPair f g)
 
 end InsDual
@@ -194,9 +204,11 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D] {F G : C 
 
 /-- The limit of a diagram of objects equifying `η` and `θ` again equifies them, as soon as
 `G` preserves that limit. -/
-lemma equifProp_of_isLimit {J : Type*} [Category J] (K : J ⥤ Equif η θ)
-    {c : Cone (K ⋙ Equif.forget η θ)} (hc : IsLimit c)
-    [PreservesLimit (K ⋙ Equif.forget η θ) G] : equifProp η θ c.pt := by
+lemma equifProp_of_isLimit {J : Type*} [Category J] (K : J ⥤ CategoryTheory.Equifier η θ)
+    {c : Cone (K ⋙ CategoryTheory.Equifier.proj η θ)} (hc : IsLimit c)
+    [PreservesLimit
+        (K ⋙ CategoryTheory.Equifier.proj η θ) G] : CategoryTheory.Equifier.objectProperty η θ
+            c.pt := by
   have hG : IsLimit (G.mapCone c) := isLimitOfPreserves G hc
   apply hG.hom_ext
   intro j
@@ -208,9 +220,10 @@ lemma equifProp_of_isLimit {J : Type*} [Category J] (K : J ⥤ Equif η θ)
 
 /-- The forgetful functor of an equifier **creates** the limits which `G` preserves. -/
 @[instance_reducible]
-noncomputable def Equif.createsLimit {J : Type*} [Category J] (K : J ⥤ Equif η θ)
-    [HasLimit (K ⋙ Equif.forget η θ)] [PreservesLimit (K ⋙ Equif.forget η θ) G] :
-    CreatesLimit K (Equif.forget η θ) :=
+noncomputable def Equif.createsLimit {J : Type*} [Category J] (K : J ⥤ CategoryTheory.Equifier η θ)
+    [HasLimit (K ⋙ CategoryTheory.Equifier.proj η θ)] [PreservesLimit
+        (K ⋙ CategoryTheory.Equifier.proj η θ) G] :
+    CreatesLimit K (CategoryTheory.Equifier.proj η θ) :=
   createsLimitFullSubcategoryInclusion' K (limit.isLimit _)
     (equifProp_of_isLimit K (limit.isLimit _))
 

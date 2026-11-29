@@ -67,7 +67,9 @@ theorem def_4_9_theories :
     · intro I X k d R hR
       apply (M.Peq sg T).subterminal_push_lift k d _ R
       intro i
-      exact subterminal_of_isTerminal ((M.preservesRightKan_tm_of_isVar sg _ (h.2 i) k d R hR).some)
+      exact subterminal_of_isTerminal
+        (((preservesRightKan_iff _ _ _).mp
+          (M.preservesRightKan_tm_of_isVar sg _ (h.2 i) k d) R hR).some)
   · intro h
     constructor
     · intro I X k d
@@ -78,7 +80,8 @@ theorem def_4_9_theories :
       apply (M.Peq sg T).quotientInitial_push_lift k d _ L
       intro i
       exact quotientInitial_of_isInitial
-        ((M.preservesLeftKan_tm_of_isVar sg _ (h.2 i) k d L hL).some)
+        (((preservesLeftKan_iff _ _ _).mp
+          (M.preservesLeftKan_tm_of_isVar sg _ (h.2 i) k d) L hL).some)
 
 end Theory
 end UlmerBialgebras.Paper

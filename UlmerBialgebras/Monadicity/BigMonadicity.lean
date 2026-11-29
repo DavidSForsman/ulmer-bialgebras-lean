@@ -122,6 +122,8 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
 namespace Ins
 
+open CategoryTheory.Inserter (proj)
+
 variable {F G : C ⥤ D} {L : C ⥤ C}
 
 /-- **Free objects for the inserter, relative case.**  If `κ` is infinite, `C` is chain
@@ -132,7 +134,7 @@ theorem forget_isRightAdjoint_of_rel {κ : Cardinal.{w}} (hκ : ℵ₀ ≤ κ)
     (ra : RelLeftAdjoint F G L) [HasFiniteCoproducts C]
     (hch : HasChainColimitsLE κ C)
     (hF : PreservesColimitsOfShape (shape κ) F) :
-    (Ins.forget F G).IsRightAdjoint := by
+    (proj F G).IsRightAdjoint := by
   let := orderBotOfPos hκ
   have := Cardinal.noMaxOrder hκ
   have := hasIterationOfShape_of_chain hκ hch
@@ -146,7 +148,7 @@ theorem forget_isRightAdjoint_of_rel {κ : Cardinal.{w}} (hκ : ℵ₀ ≤ κ)
 
 /-- The forgetful functor of an inserter creates the coequalizers of `U`-split pairs. -/
 noncomputable instance createsColimitOfIsSplitPair :
-    Monad.CreatesColimitOfIsSplitPair (Ins.forget F G) where
+    Monad.CreatesColimitOfIsSplitPair (proj F G) where
   out f g _ := Ins.createsColimitParallelPair f g
 
 /-- **Part (1) of the theorem: `U : Ins(F, G) ⥤ C` is monadic** (Theorem 5.5 (1) of
@@ -156,7 +158,7 @@ noncomputable def monadicRightAdjointForget {κ : Cardinal.{w}} (hκ : ℵ₀ �
     (ra : RelLeftAdjoint F G L) [HasFiniteCoproducts C]
     (hch : HasChainColimitsLE κ C)
     (hF : PreservesColimitsOfShape (shape κ) F) :
-    MonadicRightAdjoint (Ins.forget F G) := by
+    MonadicRightAdjoint (proj F G) := by
   haveI := forget_isRightAdjoint_of_rel hκ ra hch hF
   exact Monad.monadicOfCreatesGSplitCoequalizers (Adjunction.ofIsRightAdjoint _)
 
@@ -168,9 +170,9 @@ theorem hasLeftKanExtension_of_rel {κ : Cardinal.{w}} (hκ : ℵ₀ ≤ κ)
     (ra : RelLeftAdjoint F G L) (hch : HasChainColimitsLE κ C) [HasPushouts C]
     (hF : PreservesColimitsOfShape (shape κ) F)
     {I : Type u₁} [Category.{v₁} I] {K : Type u₂} [Category.{v₂} K]
-    (d : I ⥤ Ins F G) (k : I ⥤ K)
-    [k.HasLeftKanExtension (d ⋙ Ins.forget F G)]
-    [k.HasLeftKanExtension ((d ⋙ Ins.forget F G) ⋙ L)] :
+    (d : I ⥤ CategoryTheory.Inserter F G) (k : I ⥤ K)
+    [k.HasLeftKanExtension (d ⋙ proj F G)]
+    [k.HasLeftKanExtension ((d ⋙ proj F G) ⋙ L)] :
     k.HasLeftKanExtension d := by
   let := orderBotOfPos hκ
   have := Cardinal.noMaxOrder hκ
@@ -193,6 +195,8 @@ lemma ObjectProperty.isRightAdjoint_ι_of_eq {P Q : ObjectProperty C} (h : P = Q
 
 namespace Equif
 
+open CategoryTheory.Equifier (proj)
+
 variable {F G : C ⥤ D} {L : C ⥤ C} {α β : F ⟶ G}
 
 /-- **Free objects for the equifier, relative case.**  If `κ` is infinite, `C` is chain
@@ -203,7 +207,7 @@ theorem forget_isRightAdjoint_of_rel {κ : Cardinal.{w}} (hκ : ℵ₀ ≤ κ)
     (ra : RelLeftAdjoint F G L) (α β : F ⟶ G) [HasCoequalizers C]
     (hch : HasChainColimitsLE κ C)
     (hF : PreservesColimitsOfShape (shape κ) F) :
-    (Equif.forget α β).IsRightAdjoint := by
+    (proj α β).IsRightAdjoint := by
   let := orderBotOfPos hκ
   have := Cardinal.noMaxOrder hκ
   have := hasIterationOfShape_of_chain hκ hch
@@ -216,22 +220,25 @@ theorem forget_isRightAdjoint_of_rel {κ : Cardinal.{w}} (hκ : ℵ₀ ≤ κ)
 /-- The forgetful functor of an equifier creates the coequalizer of every parallel pair
 which is split downstairs. -/
 @[instance_reducible]
-noncomputable def createsColimitParallelPair {x y : Equif α β} (f g : x ⟶ y)
-    [HasSplitCoequalizer ((Equif.forget α β).map f) ((Equif.forget α β).map g)] :
-    CreatesColimit (parallelPair f g) (Equif.forget α β) := by
-  haveI : PreservesColimit (parallelPair f g ⋙ Equif.forget α β) F := by
+noncomputable def createsColimitParallelPair {x y : CategoryTheory.Equifier α β} (f g : x ⟶ y)
+    [HasSplitCoequalizer ((proj α β).map f) ((proj α β).map g)] :
+    CreatesColimit (parallelPair f g) (proj α β) := by
+  haveI : PreservesColimit (parallelPair f g ⋙ proj α β) F := by
     have := preservesColimit_parallelPair_of_hasSplitCoequalizer
-      ((Equif.forget α β).map f) ((Equif.forget α β).map g) F
-    exact preservesColimit_of_iso_diagram F (parallelPairComp f g (Equif.forget α β)).symm
-  haveI : HasColimit (parallelPair f g ⋙ Equif.forget α β) := by
-    rw [hasColimit_iff_of_iso (parallelPairComp f g (Equif.forget α β))]
+      ((proj α β).map f) ((proj α β).map g) F
+    have comparison : parallelPair f g ⋙ proj α β ≅
+        parallelPair ((proj α β).map f) ((proj α β).map g) :=
+      diagramIsoParallelPair _
+    exact preservesColimit_of_iso_diagram F comparison.symm
+  haveI : HasColimit (parallelPair f g ⋙ proj α β) := by
+    rw [hasColimit_iff_of_iso (diagramIsoParallelPair (parallelPair f g ⋙ proj α β))]
     exact inferInstanceAs
-      (HasColimit (parallelPair ((Equif.forget α β).map f) ((Equif.forget α β).map g)))
+      (HasColimit (parallelPair ((proj α β).map f) ((proj α β).map g)))
   exact Equif.createsColimit (parallelPair f g)
 
 /-- The forgetful functor of an equifier creates the coequalizers of `U`-split pairs. -/
 noncomputable instance createsColimitOfIsSplitPair :
-    Monad.CreatesColimitOfIsSplitPair (Equif.forget α β) where
+    Monad.CreatesColimitOfIsSplitPair (proj α β) where
   out f g _ := Equif.createsColimitParallelPair f g
 
 /-! ### Detection of colimits -/

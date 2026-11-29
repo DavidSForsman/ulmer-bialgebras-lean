@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Category.CoalgCat.ComonEquivalence
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
 public import Mathlib.RingTheory.HopfAlgebra.Basic
-public import Hopf.Cocommutative.CocommProj
+public import Hopf.Cocommutative.GrpConvolution
 
 /-!
 # Group objects of `Comon_k^coc` are cocommutative Hopf algebras
@@ -15,7 +15,7 @@ carries a `Coalgebra`, `Ring`, `Algebra`, `Bialgebra` and `HopfAlgebra` structur
 generalized elements of `H` — the morphisms `T ⟶ H.X` of `C` — multiply by the *convolution*
 product of the underlying linear maps.
 
-The main tool is `HopfAlgebra.Cocommutative.GrpDict.mul_hom_eq`: for `x y : T ⟶ H.X`,
+The main tool is `UlmerBialgebras.GrpHopf.mul_hom_eq` (`GrpConvolution.lean`): for `x y : T ⟶ H.X`,
 
 `(x * y).hom.hom = Δ[T.X] ≫ (x.hom.hom ⊗ₘ y.hom.hom) ≫ mulHom H`.
 
@@ -26,9 +26,6 @@ cocommutative comonoids.
 
 ## Main results
 
-* `HopfAlgebra.Cocommutative.GrpDict.mul_hom_eq`: the product of two generalized elements
-  `x y : T ⟶ H.X` has underlying linear map `CocommComon.lift x y ≫ mulHom H`, their convolution
-  product.
 * `HopfAlgebra.Cocommutative.GrpDict.instBialgebra`: for `H : Grp (CommComon (ModuleCat k))`, the
   underlying module `H.X.X` is a `k`-bialgebra.
 * `HopfAlgebra.Cocommutative.GrpDict.instHopfAlgebra`: `H.X.X` is a Hopf `k`-algebra, with antipode
@@ -82,131 +79,13 @@ noncomputable scoped instance instCoalgebra (X : ModuleCat.{u} k) [ComonObj X] :
 
 variable (H : Grp (CommComon (ModuleCat.{u} k)))
 
-/-! ## The multiplication and the unit -/
+/-! ## The structure maps
 
-/-- The comparison morphism from the tensor product of two cocommutative comonoids to their
-categorical product. -/
-noncomputable def eHom (X Y : CommComon (ModuleCat.{u} k)) :
-    UlmerBialgebras.CommComon.tensorObj X Y ⟶ X ⊗ Y :=
-  lift (UlmerBialgebras.CommComon.homMk (UlmerBialgebras.CocommComon.fst X.X Y.X))
-       (UlmerBialgebras.CommComon.homMk (UlmerBialgebras.CocommComon.snd X.X Y.X))
+The multiplication, unit and antipode of `H` as `k`-linear maps (`mulHom`, `unitHom`, `invHom`),
+and the monoid and antipode identities, are the case `V = ModuleCat k` of
+`Hopf/Cocommutative/GrpConvolution.lean`. -/
 
-/-- The multiplication of the group object, as a map `A ⊗ A ⟶ A` of `k`-modules. -/
-noncomputable def mulHom : (H.X.X ⊗ H.X.X : ModuleCat.{u} k) ⟶ H.X.X :=
-  (eHom H.X H.X ≫ μ[H.X]).hom.hom
-
-/-- The unit of the group object, as a morphism out of the trivial comonoid. -/
-noncomputable def oneMor : (CommComon.trivial (ModuleCat.{u} k)) ⟶ H.X := 1
-
-/-- The unit of the group object, as a map `k ⟶ A` of `k`-modules. -/
-noncomputable def unitHom : (𝟙_ (ModuleCat.{u} k)) ⟶ H.X.X := (oneMor H).hom.hom
-
-/-- The multiplication `A ⊗ A → A` of a group object is a morphism of comonoids. -/
-instance : IsComonHom (mulHom H) := (eHom H.X H.X ≫ μ[H.X]).hom.isComonHom_hom
-
-/-- The unit `k → A` of a group object is a morphism of comonoids. -/
-instance : IsComonHom (unitHom H) := (oneMor H).hom.isComonHom_hom
-
-/-! ## Multiplication of generalized elements is convolution -/
-
-/-- The pairing `lift x y` into `H.X ⊗ H.X` is the tensor-product pairing of `x` and `y`
-followed by the comparison morphism `eHom H.X H.X`. -/
-lemma lift_eq {T : CommComon (ModuleCat.{u} k)} (x y : T ⟶ H.X) :
-    lift x y = UlmerBialgebras.CommComon.homMk
-      (UlmerBialgebras.CocommComon.lift x.hom.hom y.hom.hom) ≫ eHom H.X H.X := by
-  apply CartesianMonoidalCategory.hom_ext
-  · rw [lift_fst, Category.assoc, eHom, lift_fst]
-    ext : 2
-    exact congrArg ModuleCat.Hom.hom (UlmerBialgebras.CocommComon.lift_fst x.hom.hom y.hom.hom).symm
-  · rw [lift_snd, Category.assoc, eHom, lift_snd]
-    ext : 2
-    exact congrArg ModuleCat.Hom.hom (UlmerBialgebras.CocommComon.lift_snd x.hom.hom y.hom.hom).symm
-
-/-- **The product of two generalized elements is their convolution product.** -/
-lemma mul_hom_eq {T : CommComon (ModuleCat.{u} k)} (x y : T ⟶ H.X) :
-    (x * y).hom.hom = UlmerBialgebras.CocommComon.lift x.hom.hom y.hom.hom ≫ mulHom H := by
-  rw [CategoryTheory.Hom.mul_def, lift_eq H x y]
-  rfl
-
-/-! ## The unit and the antipode -/
-
-/-- The counit `ε : X → k` of a comonoid object of `ModuleCat k` is a morphism of comonoids. -/
-instance isComonHom_counit (X : ModuleCat.{u} k) [ComonObj X] :
-    IsComonHom (ε[X] : X ⟶ 𝟙_ (ModuleCat.{u} k)) where
-  hom_counit := by simp
-  hom_comul := by simp [unitors_inv_equal]
-
-/-- The unique morphism to the trivial cocommutative comonoid. -/
-noncomputable def toTrivial (T : CommComon (ModuleCat.{u} k)) :
-    T ⟶ CommComon.trivial (ModuleCat.{u} k) :=
-  UlmerBialgebras.CommComon.homMk (A := T) (B := CommComon.trivial (ModuleCat.{u} k)) ε[T.X]
-/-- The underlying linear map of the identity of a cocommutative comonoid is the identity. -/
-lemma id_hom_hom (A : CommComon (ModuleCat.{u} k)) : (𝟙 A : A ⟶ A).hom.hom = 𝟙 A.X := rfl
-
-/-- **The unit generalized element is the counit followed by the unit.** -/
-lemma one_hom_eq {T : CommComon (ModuleCat.{u} k)} :
-    (1 : T ⟶ H.X).hom.hom = ε[T.X] ≫ unitHom H := by
-  have h : (1 : T ⟶ H.X) = toTrivial T ≫ oneMor H := by
-    rw [oneMor, CategoryTheory.Hom.one_def, CategoryTheory.Hom.one_def, ← Category.assoc]
-    congr 1
-  rw [h]
-  rfl
-
-/-- The antipode of the group object, as a map of `k`-modules. -/
-noncomputable def invHom : H.X.X ⟶ H.X.X := ((𝟙 H.X)⁻¹ : H.X ⟶ H.X).hom.hom
-
-/-! ## The monoid and antipode identities -/
-
-/-- Associativity of the multiplication of a group object. -/
-theorem mulHom_assoc :
-    (mulHom H ⊗ₘ 𝟙 H.X.X) ≫ mulHom H
-      = (α_ H.X.X H.X.X H.X.X).hom ≫ (𝟙 H.X.X ⊗ₘ mulHom H) ≫ mulHom H := by
-  let T : CommComon (ModuleCat.{u} k) := CommComon.mk ((H.X.X ⊗ H.X.X) ⊗ H.X.X)
-  let p1 : T ⟶ H.X := UlmerBialgebras.CommComon.homMk
-    (CocommComon.fst (H.X.X ⊗ H.X.X) H.X.X ≫ CocommComon.fst H.X.X H.X.X)
-  let p2 : T ⟶ H.X := UlmerBialgebras.CommComon.homMk
-    (CocommComon.fst (H.X.X ⊗ H.X.X) H.X.X ≫ CocommComon.snd H.X.X H.X.X)
-  let p3 : T ⟶ H.X := UlmerBialgebras.CommComon.homMk (CocommComon.snd (H.X.X ⊗ H.X.X) H.X.X)
-  have key := congrArg (fun f : T ⟶ H.X => f.hom.hom) (mul_assoc p1 p2 p3)
-  simp only [mul_hom_eq, UlmerBialgebras.CommComon.homMk_hom, p1, p2, p3] at key
-  rw [CocommComon.lift_comp_left, CocommComon.lift_fst_fst_snd H.X.X H.X.X H.X.X,
-    CocommComon.lift_fst_snd_self (H.X.X ⊗ H.X.X) H.X.X] at key
-  rw [CocommComon.lift_comp_right, CocommComon.lift_eq_associator H.X.X H.X.X H.X.X] at key
-  exact (Category.id_comp _).symm.trans (key.trans (Category.assoc _ _ _))
-
-/-- The left unit law. -/
-theorem unitHom_mulHom_left :
-    (λ_ H.X.X).inv ≫ (unitHom H ▷ H.X.X) ≫ mulHom H = 𝟙 H.X.X := by
-  have h := congrArg (fun f : H.X ⟶ H.X => f.hom.hom) (one_mul (𝟙 H.X))
-  simp only [mul_hom_eq, one_hom_eq, id_hom_hom] at h
-  have h1 : CocommComon.lift ε[H.X.X] (𝟙 H.X.X) = (λ_ H.X.X).inv := by
-    rw [CocommComon.lift, ComonObj.counit_comul_hom, Category.id_comp]
-  rw [CocommComon.lift_comp_left, h1, MonoidalCategory.tensorHom_id, Category.assoc] at h
-  exact h
-
-/-- The right unit law. -/
-theorem unitHom_mulHom_right :
-    (ρ_ H.X.X).inv ≫ (H.X.X ◁ unitHom H) ≫ mulHom H = 𝟙 H.X.X := by
-  have h := congrArg (fun f : H.X ⟶ H.X => f.hom.hom) (mul_one (𝟙 H.X))
-  simp only [mul_hom_eq, one_hom_eq, id_hom_hom] at h
-  have h1 : CocommComon.lift (𝟙 H.X.X) ε[H.X.X] = (ρ_ H.X.X).inv := by
-    rw [CocommComon.lift, ComonObj.comul_counit_hom, Category.id_comp]
-  rw [CocommComon.lift_comp_right, h1, MonoidalCategory.id_tensorHom, Category.assoc] at h
-  exact h
-
-/-- The first antipode identity. -/
-theorem invHom_mulHom :
-    CocommComon.lift (invHom H) (𝟙 H.X.X) ≫ mulHom H = ε[H.X.X] ≫ unitHom H := by
-  have h := congrArg (fun f : H.X ⟶ H.X => f.hom.hom) (inv_mul_cancel (𝟙 H.X))
-  simp only [mul_hom_eq, one_hom_eq] at h
-  exact h
-
-/-- The second antipode identity. -/
-theorem mulHom_invHom :
-    CocommComon.lift (𝟙 H.X.X) (invHom H) ≫ mulHom H = ε[H.X.X] ≫ unitHom H := by
-  have h := congrArg (fun f : H.X ⟶ H.X => f.hom.hom) (mul_inv_cancel (𝟙 H.X))
-  simp only [mul_hom_eq, one_hom_eq] at h
-  exact h
+open UlmerBialgebras.GrpHopf
 
 /-! ## The Hopf algebra structure on the underlying `k`-module -/
 

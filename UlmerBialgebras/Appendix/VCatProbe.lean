@@ -176,7 +176,7 @@ def vProbeObj.idx {S : Type max u w} {ι : S → C.carrier} (a : (vProbe ι).car
     vProbeObj ι (vProbeObj.idx a) = a := rfl
 
 /-- The index of the object at `s` is `s`. -/
-@[simp] lemma vProbeObj.idx_vProbeObj {S : Type max u w} (ι : S → C.carrier) (s : S) :
+lemma vProbeObj.idx_vProbeObj {S : Type max u w} (ι : S → C.carrier) (s : S) :
     vProbeObj.idx (vProbeObj ι s) = s := rfl
 
 /-- The inclusion of a probe sends the object at `s` to `ι s`. -/

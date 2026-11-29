@@ -1,4 +1,3 @@
-
 \usepackage[utf8]{inputenc}
 \DeclareUnicodeCharacter{03A9}{\ensuremath{\Omega}}
 \usepackage[T1]{fontenc}
@@ -13,22 +12,6 @@
 \bibliographystyle{abbrvurl-doi}
 \usepackage{xurl}
 \usepackage{xcolor}
-\newcommand{\todo}[1]{\textcolor{red}{[\textbf{TODO:} #1]}}
-\usepackage{soul}
-\usepackage{framed}
-\colorlet{cutyellow}{yellow!60}
-\sethlcolor{cutyellow}
-\newcommand{\cut}[1]{\hl{#1}}
-\newenvironment{cutblock}{\def\FrameCommand{\fboxsep=4pt\colorbox{cutyellow}}\MakeFramed{\advance\hsize-\width\FrameRestore}}{\endMakeFramed}
-\usepackage{comment}
-\colorlet{proposalblue}{blue!7}
-\newif\ifshowproposals
-\showproposalstrue
-\ifshowproposals
-\specialcomment{proposal}{\def\FrameCommand{\fboxsep=6pt\colorbox{proposalblue}}\MakeFramed{\advance\hsize-\width\FrameRestore}\noindent\textbf{Proposal.}\ }{\endMakeFramed}
-\else
-\excludecomment{proposal}
-\fi
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]

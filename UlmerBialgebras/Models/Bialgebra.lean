@@ -38,7 +38,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
 variable {Sg : TwoSig.{u₁, u₂, u₃}}
 
@@ -66,7 +66,7 @@ section Eval
 
 variable (M : Model Sg Obj) (sg : OneSig.{u₁, u₂, u₃, s₁, s₂} Sg)
 
-omit [Bicategory Obj] [Bicategory.Strict Obj] [HasChosenFinProducts Obj] in
+omit [Bicategory Obj] [HasChosenFinProducts Obj] in
 /-- Equality helper for off-coordinate terms in `arrCellAlg` and `arrCell`. -/
 lemma arrCell_ne_eq {α : Type*} {B : Sg.Fun} {i : Fin (Sg.arn B)}
     {args args' : ∀ j, sg.CTrm (Sg.art B j)} (hne : ∀ j ≠ i, args j = args' j)
@@ -180,17 +180,20 @@ variable (I : Inserter (M.domCellOf sg P₀ Pfn) (M.codCellOf sg P₀ Pfn))
 def sigTmOf {c : Sg.Cat} (t : sg.CTrm c) : I.pt ⟶ M.obj c :=
   M.interp (fun s => I.u ≫ P₀.π s) t
 
+variable [Bicategory.Strict Obj] in
 /-- `sigTmOf t` is the inserter 1-cell `I.u` followed by `tmOf t`. -/
 lemma sigTmOf_eq {c : Sg.Cat} (t : sg.CTrm c) :
     M.sigTmOf sg P₀ Pfn I t = I.u ≫ M.tmOf sg P₀ t :=
   M.toPreModel.interp_comp _ _ t
 
+variable [Bicategory.Strict Obj] in
 /-- `sigTmOf` of the domain of `f` is `I.u ≫ domCellOf` followed by the projection at `f`. -/
 lemma sigTmOf_fndom (f : sg.Fn) :
     M.sigTmOf sg P₀ Pfn I (sg.fndom f) = (I.u ≫ M.domCellOf sg P₀ Pfn) ≫ Pfn.π f := by
   rw [sigTmOf_eq, Category.assoc]
   exact congr(I.u ≫ $((Pfn.lift_π (fun f => M.tmOf sg P₀ (sg.fndom f)) f).symm))
 
+variable [Bicategory.Strict Obj] in
 /-- `sigTmOf` of the codomain of `f` is `I.u ≫ codCellOf` followed by the projection at `f`. -/
 lemma sigTmOf_fncod (f : sg.Fn) :
     M.sigTmOf sg P₀ Pfn I (sg.fncod f) = (I.u ≫ M.codCellOf sg P₀ Pfn) ≫ Pfn.π f := by
@@ -203,6 +206,8 @@ lemma sigTmOf_subst {V : Type uᵥ} {vty : V → Sg.Cat} {c : Sg.Cat} (t : Trm S
     (sub : ∀ v : V, sg.CTrm (vty v)) :
     M.sigTmOf sg P₀ Pfn I (t.subst sub) = M.interp (fun v => M.sigTmOf sg P₀ Pfn I (sub v)) t :=
   M.toPreModel.interp_subst _ _ t
+
+variable [Bicategory.Strict Obj]
 
 /-- The 2-cell of a function symbol `f` on a given inserter: the inserter 2-cell at `f`. -/
 def insCellOf (f : sg.Fn) :
@@ -296,15 +301,18 @@ abbrev sigEnv (s : sg.Srt) : M.sigObj sg ⟶ M.obj (sg.sty s) := M.u sg ≫ (M.P
 @[implicit_reducible]
 def sigTm {c : Sg.Cat} (t : sg.CTrm c) : M.sigObj sg ⟶ M.obj c := M.interp (M.sigEnv sg) t
 
+variable [Bicategory.Strict Obj] in
 /-- The evaluation `M^σ(t)` of a closed term on `M^σ` factors as `u_M ≫ M(t)`. -/
 lemma sigTm_eq {c : Sg.Cat} (t : sg.CTrm c) : M.sigTm sg t = M.u sg ≫ M.tm sg t :=
   M.toPreModel.interp_comp _ _ t
 
+variable [Bicategory.Strict Obj] in
 /-- The evaluation `M^σ(fndom f)` of the domain of `f` is `(u_M ≫ domCell) ≫ π_f`. -/
 lemma sigTm_fndom (f : sg.Fn) :
     M.sigTm sg (sg.fndom f) = (M.u sg ≫ M.domCell sg) ≫ (M.Pfn sg).π f := by
   rw [Category.assoc, domCell, (M.Pfn sg).lift_π, sigTm_eq]
 
+variable [Bicategory.Strict Obj] in
 /-- The evaluation `M^σ(fncod f)` of the codomain of `f` is `(u_M ≫ codCell) ≫ π_f`. -/
 lemma sigTm_fncod (f : sg.Fn) :
     M.sigTm sg (sg.fncod f) = (M.u sg ≫ M.codCell sg) ≫ (M.Pfn sg).π f := by
@@ -316,6 +324,8 @@ lemma sigTm_subst {V : Type uᵥ} {vty : V → Sg.Cat} {c : Sg.Cat} (t : Trm Sg.
     (sub : ∀ v : V, sg.CTrm (vty v)) :
     M.sigTm sg (t.subst sub) = M.interp (fun v => M.sigTm sg (sub v)) t :=
   M.toPreModel.interp_subst _ _ t
+
+variable [Bicategory.Strict Obj]
 
 /-- The evaluation `p̄_M` of an arrow of the term graph (Definition 3.14). -/
 def arrCell : ∀ {c : Sg.Cat} {t t' : sg.CTrm c}, sg.Arr t t' → (M.sigTm sg t ⟶ M.sigTm sg t')
@@ -365,6 +375,7 @@ lemma arrCell_app (B : Sg.Fun) (i : Fin (Sg.arn B))
 def pathCell : ∀ {c : Sg.Cat} {t t' : sg.CTrm c}, sg.Path t t' → (M.sigTm sg t ⟶ M.sigTm sg t')
   | _, _, _, .nil _ => 𝟙 _
   | _, _, _, .cons g p => M.arrCell sg g ≫ pathCell p
+decreasing_by simp only [OneSig.Path.cons.sizeOf_spec]; omega
 
 /-- The evaluation of the empty path is the identity 2-cell. -/
 @[simp] lemma pathCell_nil {c : Sg.Cat} (t : sg.CTrm c) :

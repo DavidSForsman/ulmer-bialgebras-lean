@@ -39,11 +39,11 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
 
 /-- The part of a Σ-model given by the interpretation of category and functor symbols. -/
-structure PreModel (Sg : TwoSig) (Obj : Type u) [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+structure PreModel (Sg : TwoSig) (Obj : Type u) [Bicategory.{w, v} Obj]
     [HasChosenFinProducts.{u, v, w} Obj] where
   /-- The object interpreting a category symbol. -/
   obj : Sg.Cat → Obj
@@ -85,6 +85,7 @@ lemma interp_congr {V : Type uᵥ} {vty : V → Sg.Cat} {x : Obj}
   have : ρ = ρ' := funext h
   subst this; rfl
 
+variable [Bicategory.Strict Obj] in
 /-- Interpretation is compatible with precomposition of the environment. -/
 lemma interp_comp {V : Type uᵥ} {vty : V → Sg.Cat} {x y : Obj} (h : y ⟶ x)
     (ρ : ∀ v, x ⟶ M.obj (vty v)) {c : Sg.Cat} (t : Trm Sg.toFunSig vty c) :
@@ -149,6 +150,7 @@ lemma appCell_comp (B : Sg.Fun) {x : Obj} {g g' g'' : ∀ i, x ⟶ M.obj (Sg.art
   rw [(M.P B).lift₂_π, (M.P B).lift₂_π]
   simp
 
+variable [Bicategory.Strict Obj] in
 /-- The image under `B` of a family of 2-cells obtained by whiskering a single 2-cell. -/
 lemma appCell_whiskerRight (B : Sg.Fun) {y x : Obj} {k k' : y ⟶ x} (Λ : k ⟶ k')
     (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
@@ -160,7 +162,7 @@ lemma appCell_whiskerRight (B : Sg.Fun) {y x : Obj} {k k' : y ⟶ x} (Λ : k ⟶
         eqToHom (by rw [Category.assoc, (M.P B).lift_π]) := by
     intro i
     have e1 := Bicategory.Strict.whiskerRight_comp Λ ((M.P B).lift g) ((M.P B).π i)
-    rw [Bicategory.whiskerRight_congr Λ ((M.P B).lift_π g i).symm] at e1
+    rw [Bicategory.whiskerRight_congr ((M.P B).lift_π g i) Λ] at e1
     simpa using eqToHom_conj e1.symm
   have h2 : (M.P B).lift₂ (fun i =>
         eqToHom ((M.P B).lift_π (fun i => k ≫ g i) i) ≫ (Λ ▷ g i) ≫
@@ -182,6 +184,7 @@ instance appCell_isIso (B : Sg.Fun) {x : Obj} {g g' : ∀ i, x ⟶ M.obj (Sg.art
   · rw [M.appCell_comp, M.appCell_congr B (fun i => IsIso.hom_inv_id (γ i)), M.appCell_id]
   · rw [M.appCell_comp, M.appCell_congr B (fun i => IsIso.inv_hom_id (γ i)), M.appCell_id]
 
+variable [Bicategory.Strict Obj] in
 /-- Whiskering the image of a family of 2-cells by a 1-cell. -/
 lemma whiskerLeft_appCell {y : Obj} (B : Sg.Fun) {x : Obj}
     {g g' : ∀ i, x ⟶ M.obj (Sg.art B i)} (γ : ∀ i, g i ⟶ g' i) (h : y ⟶ x) :
@@ -206,12 +209,35 @@ lemma whiskerLeft_appCell {y : Obj} (B : Sg.Fun) {x : Obj}
   rw [this, appCell]
   simp
 
+/-- Any environment factors through the corresponding product, up to the associators. In a strict
+bicategory it is `interp_lift` (`interpLiftIso_eq_eqToIso`). -/
+def interpLiftIso {V : Type uᵥ} {vty : V → Sg.Cat} (P : Product (fun v => M.obj (vty v)))
+    {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v)) : ∀ {c : Sg.Cat} (t : Trm Sg.toFunSig vty c),
+      M.interp ρ t ≅ P.lift ρ ≫ M.interp P.π t
+  | _, .var v => eqToIso (P.lift_π ρ v).symm
+  | _, .app B args =>
+      Bicategory.whiskerRightIso ((M.P B).liftMapIso (fun i => interpLiftIso P ρ (args i)) ≪≫
+        ((M.P B).compLiftIso (P.lift ρ) _).symm) (M.fn B) ≪≫ α_ _ _ _
+
+variable [Bicategory.Strict Obj] in
 /-- Any environment factors through the corresponding product. -/
 lemma interp_lift {V : Type uᵥ} {vty : V → Sg.Cat} (P : Product (fun v => M.obj (vty v)))
     {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v)) {c : Sg.Cat} (t : Trm Sg.toFunSig vty c) :
     M.interp ρ t = P.lift ρ ≫ M.interp P.π t := by
   rw [← M.interp_comp]
   exact M.interp_congr (fun v => (P.lift_π ρ v).symm) t
+
+variable [Bicategory.Strict Obj] in
+/-- In a strict bicategory, `interpLiftIso` is the equality `interp_lift`. -/
+lemma interpLiftIso_eq_eqToIso {V : Type uᵥ} {vty : V → Sg.Cat}
+    (P : Product (fun v => M.obj (vty v))) {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v)) {c : Sg.Cat}
+    (t : Trm Sg.toFunSig vty c) : M.interpLiftIso P ρ t = eqToIso (M.interp_lift P ρ t) := by
+  induction t with
+  | var v => rfl
+  | app B args ih =>
+      ext
+      simp [interpLiftIso, ih, Product.liftMapIso_eqToIso, Product.compLiftIso_eq_eqToIso,
+        Bicategory.Strict.associator_eqToIso, Bicategory.eqToHom_whiskerRight]
 
 /-- The interpretation of a term is functorial in the environment: this is the 2-cell
 `M_x̄(t)(γ₁, …, γₙ)` of the paper. -/
@@ -290,6 +316,7 @@ lemma interpCell_comp {V : Type uᵥ} {vty : V → Sg.Cat} {x : Obj}
       simp only [interpCell_app_appCell, M.appCell_comp]
       exact M.appCell_congr B (fun i => ih i)
 
+variable [Bicategory.Strict Obj] in
 /-- The 2-cell `M_x̄(t)(γ)` is the whiskering of the 2-cell induced on the context product. -/
 lemma interpCell_whisker {V : Type uᵥ} {vty : V → Sg.Cat} (P : Product (fun v => M.obj (vty v)))
     {x : Obj} {ρ ρ' : ∀ v, x ⟶ M.obj (vty v)} (γ : ∀ v, ρ v ⟶ ρ' v) {c : Sg.Cat}
@@ -312,7 +339,7 @@ end PreModel
 finite products of its arities and contexts). The 2-cell interpreting a transformation symbol is
 taken at the generic environment, i.e. at the projections of the product `M_x̄` over the context
 `x̄` of the symbol. -/
-structure Model (Sg : TwoSig) (Obj : Type u) [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+structure Model (Sg : TwoSig) (Obj : Type u) [Bicategory.{w, v} Obj]
     [HasChosenFinProducts.{u, v, w} Obj] extends PreModel Sg Obj where
   /-- The 2-cell interpreting a transformation symbol. -/
   tr : ∀ a : Sg.Tr,
@@ -323,18 +350,12 @@ namespace Model
 
 variable {Sg : TwoSig} (M : Model Sg Obj)
 
-/-- The lift of an environment into the context product is compatible with the
-interpretation. -/
-lemma interp_lift_ctx (a : Sg.Tr) {x : Obj} (ρ : ∀ i, x ⟶ M.obj (Sg.trt a i))
-    {c : Sg.Cat} (t : Trm Sg.toFunSig (Sg.trt a) c) :
-    M.interp ρ t = (M.Pctx a).lift ρ ≫ M.interp (M.Pctx a).π t :=
-  M.toPreModel.interp_lift (M.Pctx a) ρ t
-
-/-- The 2-cell interpreting a transformation symbol, at an arbitrary environment. -/
+/-- The 2-cell interpreting a transformation symbol, at an arbitrary environment. In a strict
+bicategory it is `M.tr a` whiskered by `⟨ρ⟩`, between `eqToHom`s (`trAt_eq_eqToHom`). -/
 def trAt (a : Sg.Tr) {x : Obj} (ρ : ∀ i, x ⟶ M.obj (Sg.trt a i)) :
     M.interp ρ (Sg.trsrc a) ⟶ M.interp ρ (Sg.trtgt a) :=
-  eqToHom (M.interp_lift_ctx a ρ (Sg.trsrc a)) ≫ ((M.Pctx a).lift ρ ◁ M.tr a) ≫
-    eqToHom (M.interp_lift_ctx a ρ (Sg.trtgt a)).symm
+  (M.interpLiftIso (M.Pctx a) ρ (Sg.trsrc a)).hom ≫ ((M.Pctx a).lift ρ ◁ M.tr a) ≫
+    (M.interpLiftIso (M.Pctx a) ρ (Sg.trtgt a)).inv
 
 /-- Transporting `trAt` along an equality of environments. -/
 lemma trAt_congr (a : Sg.Tr) {x : Obj} {ρ ρ' : ∀ i, x ⟶ M.obj (Sg.trt a i)}
@@ -344,11 +365,26 @@ lemma trAt_congr (a : Sg.Tr) {x : Obj} {ρ ρ' : ∀ i, x ⟶ M.obj (Sg.trt a i)
   subst hρ
   simp
 
+variable [Bicategory.Strict Obj]
+
+/-- The lift of an environment into the context product is compatible with the
+interpretation. -/
+lemma interp_lift_ctx (a : Sg.Tr) {x : Obj} (ρ : ∀ i, x ⟶ M.obj (Sg.trt a i))
+    {c : Sg.Cat} (t : Trm Sg.toFunSig (Sg.trt a) c) :
+    M.interp ρ t = (M.Pctx a).lift ρ ≫ M.interp (M.Pctx a).π t :=
+  M.toPreModel.interp_lift (M.Pctx a) ρ t
+
+/-- In a strict bicategory, `trAt` is `M.tr a` whiskered by `⟨ρ⟩`, between `eqToHom`s. -/
+lemma trAt_eq_eqToHom (a : Sg.Tr) {x : Obj} (ρ : ∀ i, x ⟶ M.obj (Sg.trt a i)) :
+    M.trAt a ρ = eqToHom (M.interp_lift_ctx a ρ (Sg.trsrc a)) ≫ ((M.Pctx a).lift ρ ◁ M.tr a) ≫
+      eqToHom (M.interp_lift_ctx a ρ (Sg.trtgt a)).symm := by
+  simp [trAt, PreModel.interpLiftIso_eq_eqToIso]
+
 /-- `trAt` is compatible with precomposition of the environment. -/
 lemma trAt_precomp (a : Sg.Tr) {x y : Obj} (ρ : ∀ i, x ⟶ M.obj (Sg.trt a i)) (h : y ⟶ x) :
     h ◁ M.trAt a ρ = eqToHom (by rw [← M.toPreModel.interp_comp]) ≫
       M.trAt a (fun i => h ≫ ρ i) ≫ eqToHom (by rw [← M.toPreModel.interp_comp]) := by
-  rw [trAt, trAt]
+  rw [trAt_eq_eqToHom, trAt_eq_eqToHom]
   simp only [Bicategory.whiskerLeft_comp, Bicategory.whiskerLeft_eqToHom, Category.assoc]
   rw [Bicategory.Strict.comp_whiskerLeft' h ((M.Pctx a).lift ρ) (M.tr a),
     Bicategory.whiskerLeft_congr ((M.Pctx a).comp_lift h ρ).symm (M.tr a)]
@@ -361,7 +397,7 @@ lemma trAt_nat (a : Sg.Tr) {x : Obj} {ρ ρ' : ∀ i, x ⟶ M.obj (Sg.trt a i)}
   have ex := Eq.symm <| Bicategory.whisker_exchange ((M.Pctx a).lift₂ (fun i =>
     eqToHom ((M.Pctx a).lift_π ρ i) ≫ γ i ≫ eqToHom ((M.Pctx a).lift_π ρ' i).symm)) (M.tr a)
   rw [M.toPreModel.interpCell_whisker (M.Pctx a) γ (Sg.trsrc a),
-    M.toPreModel.interpCell_whisker (M.Pctx a) γ (Sg.trtgt a), trAt, trAt]
+    M.toPreModel.interpCell_whisker (M.Pctx a) γ (Sg.trtgt a), trAt_eq_eqToHom, trAt_eq_eqToHom]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rw [reassoc_of% ex]
 

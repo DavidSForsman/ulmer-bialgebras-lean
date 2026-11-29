@@ -12,14 +12,14 @@ fork is a limit in `Mon C`.  Unlike the dual statement for
 coequalizers (`Foundations/CategoryTheory/Monoidal/MonObjReflexiveCoeq.lean`), no hypothesis on the
 tensor
 product is needed: the multiplication of the equalizer is obtained from the universal property, not
-from a preservation property. The structure comes from Mathlib’s limit construction; its operations
-agree with the equalizer lifts described below.
+from a preservation property. The structure comes from Mathlib’s limit construction.
 
 ## Main results
 
-* `CategoryTheory.MonEqualizer.monObj`: the monoid structure on an equalizer of monoid morphisms;
+* `CategoryTheory.MonEqualizer.monObj`: the monoid structure on an equalizer of monoid morphisms,
+  from Mathlib's `Mon.limit`;
 * `CategoryTheory.MonEqualizer.isMonHom_e`: the inclusion is a morphism of monoid objects;
-* `CategoryTheory.MonEqualizer.isMonHom_liftMon`: the universal property is one of monoid objects.
+* `CategoryTheory.MonEqualizer.isMonHom_lift`: the universal property is one of monoid objects.
 
 ## References
 
@@ -50,24 +50,6 @@ lemma mono_e : Mono e := Fork.IsLimit.mono he
 
 variable [MonoidalCategory C] [MonObj M] [MonObj N] [IsMonHom u] [IsMonHom v]
 
-/-- The unit of the equalizer of two morphisms of monoid objects. -/
-noncomputable def one : 𝟙_ C ⟶ E :=
-  Fork.IsLimit.lift he η[M] (by rw [IsMonHom.one_hom, IsMonHom.one_hom])
-
-/-- The unit of the equalizer satisfies `one he ≫ e = η[M]`. -/
-@[reassoc (attr := simp)]
-lemma one_comp : one he ≫ e = η[M] := Fork.IsLimit.lift_ι' he _ _
-
-/-- The multiplication of the equalizer of two morphisms of monoid objects. -/
-noncomputable def mul : E ⊗ E ⟶ E :=
-  Fork.IsLimit.lift he ((e ⊗ₘ e) ≫ μ[M]) (by
-    rw [Category.assoc, Category.assoc, IsMonHom.mul_hom u, IsMonHom.mul_hom v,
-      ← Category.assoc, ← Category.assoc, tensorHom_comp_tensorHom, tensorHom_comp_tensorHom, w])
-
-/-- The multiplication of the equalizer satisfies `mul he ≫ e = (e ⊗ₘ e) ≫ μ[M]`. -/
-@[reassoc (attr := simp)]
-lemma mul_comp : mul he ≫ e = (e ⊗ₘ e) ≫ μ[M] := Fork.IsLimit.lift_ι' he _ _
-
 /-- The monoid structure on the equalizer, from Mathlib's limit construction. -/
 @[instance_reducible]
 noncomputable def monObj : MonObj E := by
@@ -97,49 +79,23 @@ lemma isMonHom_e : letI := monObj he; IsMonHom e := by
   rw [hh] at hhmon
   exact hhmon
 
-/-- The unit from the limit construction is the equalizer lift of the unit. -/
-lemma monObj_one : letI := monObj he; η[E] = one he := by
-  let _ : MonObj E := monObj he
-  have := isMonHom_e he
-  have := mono_e he
-  apply (cancel_mono e).1
-  rw [IsMonHom.one_hom, one_comp]
-
-/-- The multiplication from the limit construction is the equalizer lift of multiplication. -/
-lemma monObj_mul : letI := monObj he; μ[E] = mul he := by
-  let _ : MonObj E := monObj he
-  have := isMonHom_e he
-  have := mono_e he
-  apply (cancel_mono e).1
-  rw [IsMonHom.mul_hom, mul_comp]
-
 section Lift
 
 variable {Z : C} [MonObj Z] (h : Z ⟶ M) [IsMonHom h] (hh : h ≫ u = h ≫ v)
 
-/-- The morphism induced into the equalizer by a morphism of monoid objects equalizing the
-pair. -/
-noncomputable def liftMon : Z ⟶ E := Fork.IsLimit.lift he h hh
-
-omit [MonoidalCategory C] [MonObj M] [MonObj N] [IsMonHom u] [IsMonHom v] [MonObj Z] [IsMonHom h] in
-/-- The induced morphism satisfies `liftMon he h hh ≫ e = h`. -/
-@[reassoc (attr := simp)]
-lemma liftMon_comp : liftMon he h hh ≫ e = h := Fork.IsLimit.lift_ι' he h hh
-
-/-- The induced morphism is again a morphism of monoid objects. -/
-lemma isMonHom_liftMon : letI := monObj he; IsMonHom (liftMon he h hh) :=
+/-- The morphism induced into the equalizer by a morphism of monoid objects equalizing the pair
+(`Fork.IsLimit.lift`) is again a morphism of monoid objects. -/
+lemma isMonHom_lift : letI := monObj he; IsMonHom (N := E) (Fork.IsLimit.lift he h hh) :=
   letI := monObj he
+  haveI := isMonHom_e he
+  haveI := mono_e he
+  have hl : (Fork.IsLimit.lift he h hh : Z ⟶ E) ≫ e = h := Fork.IsLimit.lift_ι' he h hh
   { one_hom := by
-      have := mono_e he
-      rw [← cancel_mono e, Category.assoc]
-      rw [monObj_one he]
-      rw [liftMon_comp he, one_comp he, IsMonHom.one_hom]
+      rw [← cancel_mono e, Category.assoc, hl, IsMonHom.one_hom h,
+        IsMonHom.one_hom e]
     mul_hom := by
-      have := mono_e he
-      rw [← cancel_mono e, Category.assoc, Category.assoc]
-      rw [monObj_mul he]
-      rw [liftMon_comp he, mul_comp he, ← Category.assoc, tensorHom_comp_tensorHom,
-        liftMon_comp he, IsMonHom.mul_hom] }
+      rw [← cancel_mono e, Category.assoc, Category.assoc, hl, IsMonHom.mul_hom h,
+        IsMonHom.mul_hom e, ← Category.assoc, tensorHom_comp_tensorHom, hl] }
 
 end Lift
 

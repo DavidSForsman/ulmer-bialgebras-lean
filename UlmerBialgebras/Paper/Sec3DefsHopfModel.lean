@@ -105,7 +105,7 @@ abbrev thyCat : Cat.{v, u} := (hopfModel C).thyObj HopfEx.oneSig HopfEx.theory
 /-- The category `M^{T_Hopf}` of `T_Hopf`-bialgebras in the Hopf model of `C`. -/
 abbrev ThyObj : Type u := (thyCat C : Type u)
 
-/-- The object `M₀ = ∏_{s} C` over the single sort of `σ_Hopf`. -/
+/-- The object `M₀ = ∏_{s} C` over the single sort of the 1-signature `HopfEx.oneSig`. -/
 abbrev baseCat : Cat.{v, u} := ((hopfModel C).P0 HopfEx.oneSig).pt
 
 /-- The forgetful 1-cell `U : M^{T_Hopf} → M₀`. -/

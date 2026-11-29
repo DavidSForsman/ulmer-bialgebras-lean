@@ -1,5 +1,6 @@
 module
 
+public import UlmerBialgebras.Syntax.CoTheory
 public import UlmerBialgebras.Paper.Sec6DefsGrp
 public import UlmerBialgebras.Models.CatCells
 
@@ -92,7 +93,7 @@ lemma eqToHom_comp_comp_eqToHom_of_heq {C : Type*} [Category C] {X Y X' Y' : C} 
 lemma interpArr_diagArr (z : SigObj B sg) (t : sg.CTrm ()) :
     interpArr ((cartModel B).arrCell sg (diagArr t)) z = lift (𝟙 (interpTerm z t))
         (𝟙 (interpTerm z t)) := by
-  rw [diagArr, arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [diagArr, arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [interpArr, Cat.Hom₂.comp_app, Cat.eqToHom_app, Cat.whiskerLeft_app]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
   exact eqToHom_comp_comp_eqToHom_of_heq (C := B) _ _ _ _ HEq.rfl
@@ -101,7 +102,7 @@ lemma interpArr_diagArr (z : SigObj B sg) (t : sg.CTrm ()) :
 lemma interpArr_fstArr (z : SigObj B sg) (a b : sg.CTrm ()) :
     interpArr ((cartModel B).arrCell sg (fstArr a b)) z = fst (interpTerm z a)
         (interpTerm z b) := by
-  rw [fstArr, arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [fstArr, arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [interpArr, Cat.Hom₂.comp_app, Cat.eqToHom_app, Cat.whiskerLeft_app, Category.assoc,
     eqToHom_trans_assoc, eqToHom_trans]
   exact eqToHom_comp_comp_eqToHom_of_heq (C := B) _ _ _ _ HEq.rfl
@@ -110,7 +111,7 @@ lemma interpArr_fstArr (z : SigObj B sg) (a b : sg.CTrm ()) :
 lemma interpArr_sndArr (z : SigObj B sg) (a b : sg.CTrm ()) :
     interpArr ((cartModel B).arrCell sg (sndArr a b)) z = snd (interpTerm z a)
         (interpTerm z b) := by
-  rw [sndArr, arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [sndArr, arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [interpArr, Cat.Hom₂.comp_app, Cat.eqToHom_app, Cat.whiskerLeft_app, Category.assoc,
     eqToHom_trans_assoc, eqToHom_trans]
   exact eqToHom_comp_comp_eqToHom_of_heq (C := B) _ _ _ _ HEq.rfl
@@ -118,7 +119,7 @@ lemma interpArr_sndArr (z : SigObj B sg) (a b : sg.CTrm ()) :
 /-- The terminal map `! : t → I` evaluates at `z` to `toUnit`. -/
 lemma interpArr_toUnitArr (z : SigObj B sg) (t : sg.CTrm ()) :
     interpArr ((cartModel B).arrCell sg (toUnitArr t)) z = toUnit (interpTerm z t) := by
-  rw [toUnitArr, arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [toUnitArr, arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [interpArr, Cat.Hom₂.comp_app, Cat.eqToHom_app, Cat.whiskerLeft_app, Category.assoc,
     eqToHom_trans_assoc, eqToHom_trans]
   exact eqToHom_comp_comp_eqToHom_of_heq (C := B) _ _ _ _ HEq.rfl
@@ -190,13 +191,8 @@ lemma interpPath_cons (z : SigObj B sg) {t t' t'' : sg.CTrm ()} (g : sg.Arr t t'
 lemma interpPath_comp (z : SigObj B sg) {t t' t'' : sg.CTrm ()} (p : sg.Path t t')
     (q : sg.Path t' t'') : interpPath (OneSig.Path.comp p q) z = interpPath p z ≫ interpPath
         q z := by
-  induction p with
-  | nil t =>
-    simp only [OneSig.Path.comp]
-    rw [interpPath_nil, Category.id_comp]
-  | cons g p ih =>
-    simp only [OneSig.Path.comp]
-    rw [interpPath_cons, interpPath_cons, ih, Category.assoc]
+  simp only [interpPath, Model.pathCell_comp]
+  rfl
 
 /-- A one-arrow path evaluates as the arrow. -/
 lemma interpPath_arrPath (z : SigObj B sg) {t t' : sg.CTrm ()} (g : sg.Arr t t') :

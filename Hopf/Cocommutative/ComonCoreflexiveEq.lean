@@ -8,9 +8,7 @@ public import Hopf.Cocommutative.CoreflexiveTensor
 # Coreflexive equalizers of (cocommutative) comonoid objects are created in the base
 
 Let `C` be a monoidal category in which tensoring on either side preserves the equalizers of
-coreflexive pairs.  Dually to the development repository's
-`Foundations/CategoryTheory/Monoidal/MonReflexiveCoequalizers.lean`,
-the
+coreflexive pairs.  Dually to `CategoryTheory.MonReflexiveCoeq.monObj`, the
 equalizer of a coreflexive pair of morphisms of comonoid objects, computed in `C`, carries a
 comonoid structure making the equalizer inclusion a morphism of comonoid objects; that is, the
 forgetful functors `Comon C ⥤ C` and `CommComon C ⥤ C` **strictly create coreflexive
@@ -39,8 +37,7 @@ coreflexive ones by the standard trick `⟨𝟙, f⟩, ⟨𝟙, g⟩ : A ⟶ A �
   objects;
 * `UlmerBialgebras.ComonCoreflexiveEq.isCommComonObj` — an equalizer of cocommutative comonoid
   objects is cocommutative;
-* `UlmerBialgebras.ComonCoreflexiveEq.liftComon`,
-  `UlmerBialgebras.ComonCoreflexiveEq.isComonHom_liftComon` — the lift of a comonoid morphism
+* `UlmerBialgebras.ComonCoreflexiveEq.isComonHom_lift` — the lift of a comonoid morphism
   through the equalizer is a comonoid morphism;
 * `UlmerBialgebras.ComonCoreflexiveEq.isLimitForkCommComon` — the equalizer computed in `C` is the
   equalizer of cocommutative comonoid objects;
@@ -68,8 +65,8 @@ namespace ComonCoreflexiveEq
 section Construction
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
-  [∀ Z : C, PreservesCoreflexiveEq (tensorLeft Z)]
-  [∀ Z : C, PreservesCoreflexiveEq (tensorRight Z)]
+  [∀ Z : C, Comonad.PreservesLimitOfIsCoreflexivePair (tensorLeft Z)]
+  [∀ Z : C, Comonad.PreservesLimitOfIsCoreflexivePair (tensorRight Z)]
 
 variable {M N E : C} [ComonObj M] [ComonObj N] {u v : M ⟶ N} [IsComonHom u] [IsComonHom v]
   (hr : IsCoreflexivePair u v) {e : E ⟶ M} {w : e ≫ u = e ≫ v}
@@ -77,10 +74,8 @@ variable {M N E : C} [ComonObj M] [ComonObj N] {u v : M ⟶ N} [IsComonHom u] [I
 
 /-- The componentwise preservation hypotheses in the interface for the chosen equalizer. -/
 theorem tensorPreserves : TensorPreservesCoreflexiveEqualizers C where
-  preserves_left Z :=
-    ⟨fun {_ _} f g h => PreservesCoreflexiveEq.preserves (F := tensorLeft Z) f g h⟩
-  preserves_right Z :=
-    ⟨fun {_ _} f g h => PreservesCoreflexiveEq.preserves (F := tensorRight Z) f g h⟩
+  preserves_left _ := inferInstance
+  preserves_right _ := inferInstance
 
 include hr he
 
@@ -122,24 +117,13 @@ section Lift
 
 variable {Z : C} [ComonObj Z] (h : Z ⟶ M) [IsComonHom h] (hh : h ≫ u = h ≫ v)
 
-/-- The morphism induced into the equalizer by a morphism of comonoid objects equalizing the
-pair. -/
-noncomputable def liftComon : Z ⟶ E := Fork.IsLimit.lift he h hh
-
-omit [∀ Z : C, PreservesCoreflexiveEq (tensorLeft Z)]
-  [∀ Z : C, PreservesCoreflexiveEq (tensorRight Z)] [ComonObj M] [ComonObj N]
-  [IsComonHom u] [IsComonHom v] [ComonObj Z] [IsComonHom h] [MonoidalCategory C] hr in
-/-- `liftComon he h hh ≫ e = h`. -/
-@[reassoc (attr := simp)]
-lemma liftComon_comp : liftComon he h hh ≫ e = h :=
-  Fork.IsLimit.lift_ι' he h hh
-
-/-- The induced morphism is again a morphism of comonoid objects. -/
-lemma isComonHom_liftComon : letI := comonObj hr he; IsComonHom (liftComon he h hh) :=
+/-- The morphism induced into the equalizer by a morphism of comonoid objects equalizing the pair
+(`Fork.IsLimit.lift`) is again a morphism of comonoid objects. -/
+lemma isComonHom_lift : letI := comonObj hr he; IsComonHom (N := E) (Fork.IsLimit.lift he h hh) :=
   letI := comonObj hr he
   haveI := isComonHom_e hr he
   haveI := CoreflexiveTensor.mono_tensorHom hr he
-  isComonHom_of_factorization _ e h (liftComon_comp he h hh)
+  isComonHom_of_factorization _ e h (Fork.IsLimit.lift_ι' he h hh)
 
 end Lift
 
@@ -148,8 +132,8 @@ end Construction
 section CommComon
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [BraidedCategory C]
-  [∀ Z : C, PreservesCoreflexiveEq (tensorLeft Z)]
-  [∀ Z : C, PreservesCoreflexiveEq (tensorRight Z)]
+  [∀ Z : C, Comonad.PreservesLimitOfIsCoreflexivePair (tensorLeft Z)]
+  [∀ Z : C, Comonad.PreservesLimitOfIsCoreflexivePair (tensorRight Z)]
 
 -- `A.toComon.X` is `A.X` by definition; instance arguments are compared at instance
 -- transparency, so the coercion to `Comon C` has to unfold there.
@@ -199,8 +183,8 @@ end CommComon
 section Instances
 
 variable (C : Type u) [Category.{v} C] [MonoidalCategory C]
-  [∀ Z : C, PreservesCoreflexiveEq (tensorLeft Z)]
-  [∀ Z : C, PreservesCoreflexiveEq (tensorRight Z)]
+  [∀ Z : C, Comonad.PreservesLimitOfIsCoreflexivePair (tensorLeft Z)]
+  [∀ Z : C, Comonad.PreservesLimitOfIsCoreflexivePair (tensorRight Z)]
   [HasCoreflexiveEqualizers C]
 
 variable [BraidedCategory C]
@@ -213,8 +197,8 @@ instance hasCoreflexiveEqualizers_commComon : HasCoreflexiveEqualizers (CommComo
 
 /-- The forgetful functor `CommComon C ⥤ C` preserves coreflexive equalizers. -/
 instance preservesCoreflexiveEq_commComonForget :
-    PreservesCoreflexiveEq (CommComon.forget₂Comon C ⋙ Comon.forget C) where
-  preserves {M N} u v h := by
+    Comonad.PreservesLimitOfIsCoreflexivePair (CommComon.forget₂Comon C ⋙ Comon.forget C) where
+  out {M N} u v h := by
     let _ := tensorPreserves (C := C)
     exact preservesLimit_of_preserves_limit_cone (coreflexiveEqForkIsLimit u v)
       ((isLimitMapConeForkEquiv (CommComon.forget₂Comon C ⋙ Comon.forget C) _).symm

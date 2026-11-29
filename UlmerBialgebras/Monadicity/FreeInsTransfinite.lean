@@ -48,11 +48,14 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
 namespace Ins
 
+open CategoryTheory.Inserter (proj)
+
 /-- A morphism of the underlying objects of two objects of the inserter is a morphism of
 the inserter exactly when it is compatible with the transposed structure morphisms. -/
-lemma insHom_iff_transpose {F G : C ⥤ D} {L : D ⥤ C} (adj : L ⊣ G) (Y Z : Ins F G)
-    (k : Y.pt ⟶ Z.pt) :
-    (Y.cell ≫ G.map k = F.map k ≫ Z.cell) ↔
+lemma insHom_iff_transpose {F G : C ⥤ D} {L : D ⥤ C} (adj : L ⊣ G)
+    (Y Z : CategoryTheory.Inserter F G)
+    (k : Y.obj ⟶ Z.obj) :
+    (Y.hom ≫ G.map k = F.map k ≫ Z.hom) ↔
       (cellTranspose adj Y ≫ k = L.map (F.map k) ≫ cellTranspose adj Z) := by
   constructor
   · intro h
@@ -78,8 +81,9 @@ noncomputable def freeEndo : C ⥤ C where
   map_id _ := by simp
   map_comp f g := by simp
 
-/-- The left coprojection `X ⟶ X ⨿ L (F Y)` is preserved by `(freeEndo F L X).map f`. -/
-@[reassoc (attr := simp)]
+/-- The left coprojection `X ⟶ X ⨿ L (F Y)` is preserved by `(freeEndo F L X).map f`. Not
+`@[simp]`: `simp` proves it from `freeEndo_map` and `coprod.inl_map`. -/
+@[reassoc]
 lemma inl_freeEndo_map {Y Y' : C} (f : Y ⟶ Y') :
     (coprod.inl : X ⟶ X ⨿ L.obj (F.obj Y)) ≫ (freeEndo F L X).map f
       = (coprod.inl : X ⟶ X ⨿ L.obj (F.obj Y')) := by
@@ -109,8 +113,8 @@ variable {F L X}
 /-- The object of the inserter underlying an algebra of `freeEndo F L X`. -/
 @[implicit_reducible]
 noncomputable def ofAlgebra {G : C ⥤ D} (adj : L ⊣ G) (Z : Endofunctor.Algebra (freeEndo F L X)) :
-    Ins F G :=
-  ⟨Z.a, adj.homEquiv _ _ (coprod.inr ≫ Z.str)⟩
+    CategoryTheory.Inserter F G :=
+  CategoryTheory.Inserter.mk (obj := Z.a) (adj.homEquiv _ _ (coprod.inr ≫ Z.str))
 
 /-- The morphism from `X` attached to an algebra of `freeEndo F L X`. -/
 noncomputable def algebraUnit (Z : Endofunctor.Algebra (freeEndo F L X)) : X ⟶ Z.a :=
@@ -124,16 +128,17 @@ lemma cellTranspose_ofAlgebra {G : C ⥤ D} (adj : L ⊣ G)
 
 /-- The algebra of `freeEndo F L X` attached to an object of the inserter under `X`. -/
 @[implicit_reducible]
-noncomputable def toAlgebra {G : C ⥤ D} (adj : L ⊣ G) (Y : Ins F G) (h : X ⟶ Y.pt) :
+noncomputable def toAlgebra {G : C ⥤ D} (adj : L ⊣ G) (Y : CategoryTheory.Inserter F G)
+    (h : X ⟶ Y.obj) :
     Endofunctor.Algebra (freeEndo F L X) :=
-  ⟨Y.pt, coprod.desc h (cellTranspose adj Y)⟩
+  ⟨Y.obj, coprod.desc h (cellTranspose adj Y)⟩
 
 /-- Morphisms of algebras of `freeEndo F L X` are exactly the morphisms of the inserter
 which are compatible with the morphisms from `X`. -/
 lemma algHom_iff {G : C ⥤ D} (adj : L ⊣ G) (Z : Endofunctor.Algebra (freeEndo F L X))
-    (Y : Ins F G) (h : X ⟶ Y.pt) (k : Z.a ⟶ Y.pt) :
+    (Y : CategoryTheory.Inserter F G) (h : X ⟶ Y.obj) (k : Z.a ⟶ Y.obj) :
     ((freeEndo F L X).map k ≫ (toAlgebra adj Y h).str = Z.str ≫ k) ↔
-      ((ofAlgebra adj Z).cell ≫ G.map k = F.map k ≫ Y.cell ∧ algebraUnit Z ≫ k = h) := by
+      ((ofAlgebra adj Z).hom ≫ G.map k = F.map k ≫ Y.hom ∧ algebraUnit Z ≫ k = h) := by
   rw [insHom_iff_transpose adj, cellTranspose_ofAlgebra]
   constructor
   · intro hk
@@ -203,32 +208,32 @@ variable {F L}
 initial object. -/
 noncomputable def isInitialStructuredArrow (adj : L ⊣ G) (X : C)
     (hmax : ∀ j : J, ¬ IsMax j) :
-    IsInitial (StructuredArrow.mk (S := X) (T := Ins.forget F G)
+    IsInitial (StructuredArrow.mk (S := X) (T := proj F G)
       (Y := ofAlgebra adj (freeAlgebra F L X hmax))
       (algebraUnit (freeAlgebra F L X hmax))) := by
   set A := freeAlgebra F L X hmax with hA
   refine IsInitial.ofUniqueHom (fun T => ?_) (fun T m => ?_)
   · refine StructuredArrow.homMk (⟨((isInitialFreeAlgebra F L X hmax).to
-      (toAlgebra adj T.right T.hom)).f, ?_⟩ : ofAlgebra adj A ⟶ T.right) ?_
+      (toAlgebra adj T.right T.hom)).f, Eq.symm ?_⟩ : ofAlgebra adj A ⟶ T.right) ?_
     · exact ((algHom_iff adj A T.right T.hom _).1
         ((isInitialFreeAlgebra F L X hmax).to (toAlgebra adj T.right T.hom)).h).1
     · simpa using ((algHom_iff adj A T.right T.hom _).1
         ((isInitialFreeAlgebra F L X hmax).to (toAlgebra adj T.right T.hom)).h).2
   · apply StructuredArrow.hom_ext
-    apply Ins.hom_ext
-    have hm : (freeEndo F L X).map m.right.base ≫ (toAlgebra adj T.right T.hom).str
-        = A.str ≫ m.right.base := by
-      refine (algHom_iff adj A T.right T.hom _).2 ⟨m.right.w, ?_⟩
+    apply CategoryTheory.Inserter.hom_ext
+    have hm : (freeEndo F L X).map m.right.hom ≫ (toAlgebra adj T.right T.hom).str
+        = A.str ≫ m.right.hom := by
+      refine (algHom_iff adj A T.right T.hom _).2 ⟨m.right.comm.symm, ?_⟩
       simpa using StructuredArrow.w m
     have hu := (isInitialFreeAlgebra F L X hmax).hom_ext
-      (⟨m.right.base, hm⟩ : A ⟶ toAlgebra adj T.right T.hom)
+      (⟨m.right.hom, hm⟩ : A ⟶ toAlgebra adj T.right T.hom)
       ((isInitialFreeAlgebra F L X hmax).to (toAlgebra adj T.right T.hom))
     exact Endofunctor.Algebra.Hom.ext_iff.mp hu
 
 /-- **Free objects for the inserter.** -/
 theorem hasInitial_structuredArrow_of_shape (adj : L ⊣ G) (X : C)
     (hmax : ∀ j : J, ¬ IsMax j) :
-    HasInitial (StructuredArrow X (Ins.forget F G)) :=
+    HasInitial (StructuredArrow X (proj F G)) :=
   (isInitialStructuredArrow adj X hmax).hasInitial
 
 end Main
@@ -240,7 +245,7 @@ theorem forget_isRightAdjoint_of_shape {F G : C ⥤ D} {L : D ⥤ C} (adj : L �
     (J : Type w) [LinearOrder J] [OrderBot J] [SuccOrder J] [WellFoundedLT J]
     [HasIterationOfShape J C] [IsConnected J] [PreservesColimitsOfShape J F]
     (hmax : ∀ j : J, ¬ IsMax j) :
-    (Ins.forget F G).IsRightAdjoint := by
+    (proj F G).IsRightAdjoint := by
   have : PreservesColimitsOfShape J L :=
     adj.leftAdjoint_preservesColimits.preservesColimitsOfShape
   have := fun X : C => hasInitial_structuredArrow_of_shape (F := F) (J := J) adj X hmax

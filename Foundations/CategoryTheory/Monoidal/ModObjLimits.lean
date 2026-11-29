@@ -2,7 +2,6 @@ module
 
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Mathlib.CategoryTheory.Monoidal.Mod
-public import Foundations.CategoryTheory.Exact.CoreflexiveTransport
 
 /-!
 # Reflection of isomorphisms for module objects

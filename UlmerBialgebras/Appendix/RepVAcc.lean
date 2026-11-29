@@ -1,6 +1,7 @@
 module
 
-public import UlmerBialgebras.Monadicity.AccTransfer
+public import Foundations.CategoryTheory.Presentable.Equivalence
+public import Foundations.CategoryTheory.Presentable.PIE
 public import UlmerBialgebras.Monadicity.HomCatComp
 public import UlmerBialgebras.Basic.PIE
 public import UlmerBialgebras.Appendix.VCat

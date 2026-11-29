@@ -48,7 +48,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## Universal arrows for restriction, dual form -/
 
@@ -69,7 +69,7 @@ def IsACotensored (A : ObjectProperty Obj) (c : Obj) : Prop :=
 /-- The universal 2-cell `ε : r ≫ t ⟶ m`, post-composed with `f : c ⟶ d`. -/
 def cotensorWhisker {x y c d : Obj} (r : x ⟶ y) {m : x ⟶ c} {t : y ⟶ c} (ε : r ≫ t ⟶ m)
     (f : c ⟶ d) : r ≫ (t ≫ f) ⟶ m ≫ f :=
-  eqToHom (Category.assoc r t f).symm ≫ (ε ▷ f)
+  (α_ r t f).inv ≫ (ε ▷ f)
 
 /-- A 1-cell `f : c ⟶ d` **respects the `A`-cotensors** when post-composition with `f`
 carries cotensors to cotensors. -/

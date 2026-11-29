@@ -70,7 +70,8 @@ theorem preservesColimitsOfShape_of_preservesLeftKan {I C D : Cat.{v, u}} (F : C
   intro d
   constructor
   intro c hc
-  have h2 := h d.toCatHom (leftExtOfCocone c) ⟨isInitialLeftExtOfIsColimit hc⟩
+  have h2 := (preservesLeftKan_iff _ _ _).mp (h d.toCatHom) (leftExtOfCocone c)
+    ⟨isInitialLeftExtOfIsColimit hc⟩
   exact ⟨IsColimit.ofIsoColimit (isColimitCoconeOfLeftExt h2.some)
     (coconeOfLeftExtPushIso F (leftExtOfCocone c))⟩
 

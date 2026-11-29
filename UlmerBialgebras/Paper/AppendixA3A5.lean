@@ -1,6 +1,5 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -12,38 +11,21 @@ public import UlmerBialgebras.Paper.AppendixDefsForest
 open scoped CategoryTheory.Bicategory
 
 /-!
-# Checked statements that are not numbered results of the paper
+# Appendix: probes and local density (statements)
 
-Statements, with proofs left as `sorry`, of the checked theorems that the paper uses without a
-number of their own:
-
-* Section 2.2: the representables `K(x, -)` preserve and jointly reflect products, inserters and
-  equifiers (`rep_preserves_prod`, …, `rep_reflects_equif`);
-* Appendix A: the point, arrow and three-object probes (`appendix_unit_classification`,
-  `appendix_arrow_classification`, `appendix_arrow_transformations`,
-  `appendix_three_classification`), the fully faithful part of Theorem A.5
-  (`appendix_local_density`) and two related density results (`appendix_tiny_biDense`,
-  `appendix_small_biDense`).
+Checked statements for the probe classification and local density results in the appendix
+of [forsman2026syntactic].
 
 ## Main results
 
-* `UlmerBialgebras.Paper.rep_preserves_prod`, `UlmerBialgebras.Paper.rep_reflects_prod`: the
-  representables `K(x, -)` preserve products and jointly reflect them (Section 2.2); likewise for
-  inserters and equifiers.
-* `UlmerBialgebras.Paper.appendix_unit_classification`,
-  `UlmerBialgebras.Paper.appendix_three_classification`: enriched functors out of the point probe
-  classify objects, and those out of the three-object probe classify composable pairs
-  `x → C(c₀,c₁)`, `y → C(c₁,c₂)` (Lemma A.3).
-* `UlmerBialgebras.Paper.appendix_local_density`: the class of linear probes satisfies
-  `UlmerBialgebras.IsACellDense` (the fully faithful part of Theorem A.5).
-* `UlmerBialgebras.Paper.appendix_small_biDense`: the small enriched categories are bi-dense.
+* `UlmerBialgebras.Paper.appendix_arrow_classification`
+* `UlmerBialgebras.Paper.appendix_linear_biDense`
+* `UlmerBialgebras.Paper.appendix_three_classification`
 
 ## References
 
-* [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic], Section 2.2 and
-  Appendix A
-* [P. Hofstra, M. Karvonen, *Inner autoequivalences in general and those of monoidal categories
-  in particular*][hofstraInnerAutoequivalencesGeneral2024], Lemma 7.1
+* [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic],
+  Appendix A (Lemma A.3 and Theorem A.5)
 -/
 
 namespace UlmerBialgebras.Paper
@@ -65,7 +47,7 @@ morphism $f\colon x\to\C(c,c')$. Motivated by this, we write $H=H_f$.
 
 **Reading.**
 * $H\colon\mathbf{2}_x\to\C$ is choice of objects and morphism ↦ bijective correspondence of
-  enriched functors `arrowVCat Z x ⟶ C` with pairs of objects `c, c'` and morphisms
+  enriched functors `arrowVCat Z x ⟶ C` with triples of two objects `c, c'` and a morphism
   `x ⟶ (c ⟶[V] c')`: the arrow probe is free on its label.
 
 **Deviations.** none recorded.
@@ -76,7 +58,8 @@ theorem appendix_arrow_classification (Z : MonoidalInitial V) (x : V)
       (⟨F.obj .src, F.obj .tgt, F.emap .src .tgt⟩ :
         Σ c : C.carrier, Σ c' : C.carrier, x ⟶ (c ⟶[V] c'))) := sorry
 
-/-- **Appendix A, cell-density of linear probes** ([forsman2026syntactic], Appendix A).
+/-- **Appendix A, bi-density of linear probes, for carriers in any universe**
+([forsman2026syntactic], Appendix A).
 
 ```latex
 We show that 
@@ -89,16 +72,18 @@ is fully faithful and essentially surjective on objects.
 **Reading.**
 * monoidal category $\V$ with absorbing initial object ↦ `V : Type v` with
   `[Category.{w} V] [MonoidalCategory V]` and `Z : MonoidalInitial V`.
-* $2$-category $\K \coloneqq \V\text{-}\CAT$ in the paper's tensor convention at independent
-  carrier universe `u` ↦ `Appendix.PaperVCat.{w, v, u} V`.
-* fully faithful part of Theorem A.5 ↦ `IsACellDense` for the class
+* $2$-category $\K \coloneqq \V\text{-}\CAT$ ↦ `Appendix.PaperVCat.{w, v, u} V`:
+  `V`-categories whose composition is written in the paper's order `Hom(b,c) ⊗ Hom(a,b)`, with
+  their objects in a separate universe `u`.
+* Theorem A.5, fully faithful and essentially surjective ↦ `IsBiDense` for the class
   `Appendix.IsPaperLinearProbe.{w, v, u} Z` of linear probes $\{\mathbf{1}, \mathbf{2}_x,
-  \mathbf{3}_{x,y}\}$ in `Appendix.PaperVCat.{w, v, u} V`.
+  \mathbf{3}_{x,y}\}$ in `Appendix.PaperVCat.{w, v, u} V`, for carriers in any universe `u`
+  (`appendix_biDense` is the case of carriers in `Type (max u w)`).
 
 **Deviations.** none recorded.
 -/
-theorem appendix_local_density (Z : MonoidalInitial V) :
-    IsACellDense (Obj := Appendix.PaperVCat.{w, v, u} V)
+theorem appendix_linear_biDense (Z : MonoidalInitial V) :
+    IsBiDense (Obj := Appendix.PaperVCat.{w, v, u} V)
       (Appendix.IsPaperLinearProbe.{w, v, u} Z) := sorry
 
 /-- **Appendix A, three-object probe** ([forsman2026syntactic], Appendix A).

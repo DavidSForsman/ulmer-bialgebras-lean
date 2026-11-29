@@ -99,51 +99,55 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
 section Ins
 
+open CategoryTheory.Inserter (proj)
+
 variable {F G : C ⥤ D} (S : OFS C) (T : OFS D)
 
 /-- The orthogonal factorization system lifted to an inserter: Theorem 6.3 (2). -/
 def insOFS (hF : ∀ ⦃x y : C⦄ (e : x ⟶ y), S.E e → T.E (F.map e))
-    (hG : ∀ ⦃x y : C⦄ (m : x ⟶ y), S.M m → T.M (G.map m)) : OFS (Ins F G) :=
-  OFS.mk' (S.E.inverseImage (Ins.forget F G)) (S.M.inverseImage (Ins.forget F G))
+    (hG : ∀ ⦃x y : C⦄ (m : x ⟶ y), S.M m → T.M (G.map m)) : OFS (CategoryTheory.Inserter F G) :=
+  OFS.mk' (S.E.inverseImage (proj F G)) (S.M.inverseImage (proj F G))
     (by
       rintro x z f
-      obtain ⟨y, e, m, he, hm, hfac⟩ := S.fact f.base
-      have hfw : x.cell ≫ G.map f.base = F.map f.base ≫ z.cell := f.w
+      obtain ⟨y, e, m, he, hm, hfac⟩ := S.fact f.hom
+      have hfw : x.hom ≫ G.map f.hom = F.map f.hom ≫ z.hom := f.comm.symm
       obtain ⟨cy, ⟨hcy₁, hcy₂⟩, -⟩ :=
-        T.orth (hF e he) (hG m hm) (x.cell ≫ G.map e) (F.map m ≫ z.cell) (by
+        T.orth (hF e he) (hG m hm) (x.hom ≫ G.map e) (F.map m ≫ z.hom) (by
           rw [Category.assoc, ← G.map_comp, hfac, hfw, ← Category.assoc, ← F.map_comp, hfac])
-      refine ⟨⟨y, cy⟩, ⟨e, hcy₁.symm⟩, ⟨m, hcy₂⟩, he, hm, ?_⟩
-      exact Ins.hom_ext (by simpa using hfac))
+      refine ⟨CategoryTheory.Inserter.mk (obj := y) cy, ⟨e, hcy₁⟩, ⟨m, hcy₂.symm⟩, he, hm, ?_⟩
+      exact CategoryTheory.Inserter.hom_ext (by simpa using hfac))
     (by
       rintro x v y w e m he hm f g hsq
       -- the underlying lifting problem in `C`
-      have hb : f.base ≫ m.base = e.base ≫ g.base := Ins.Hom.ext_iff.mp hsq
-      obtain ⟨θ, ⟨hθ₁, hθ₂⟩, hθuniq⟩ := S.orth he hm f.base g.base hb
-      have hθ₁' : e.base ≫ θ = f.base := hθ₁
-      have hθ₂' : θ ≫ m.base = g.base := hθ₂
+      have hb : f.hom ≫ m.hom = e.hom ≫ g.hom := CategoryTheory.Inserter.Hom.ext_iff.mp hsq
+      obtain ⟨θ, ⟨hθ₁, hθ₂⟩, hθuniq⟩ := S.orth he hm f.hom g.hom hb
+      have hθ₁' : e.hom ≫ θ = f.hom := hθ₁
+      have hθ₂' : θ ≫ m.hom = g.hom := hθ₂
       -- `θ` is a morphism of the inserter, by orthogonality of `F e` and `G m` in `D`
-      have hsq' : (x.cell ≫ G.map f.base) ≫ G.map m.base
-          = F.map e.base ≫ (v.cell ≫ G.map g.base) :=
-        calc (x.cell ≫ G.map f.base) ≫ G.map m.base
-            = x.cell ≫ G.map (f.base ≫ m.base) := by rw [G.map_comp, Category.assoc]
-          _ = x.cell ≫ G.map (e.base ≫ g.base) := by rw [hb]
-          _ = (x.cell ≫ G.map e.base) ≫ G.map g.base := by rw [G.map_comp, Category.assoc]
-          _ = F.map e.base ≫ v.cell ≫ G.map g.base := by rw [e.w, Category.assoc]
+      have hsq' : (x.hom ≫ G.map f.hom) ≫ G.map m.hom
+          = F.map e.hom ≫ (v.hom ≫ G.map g.hom) :=
+        calc (x.hom ≫ G.map f.hom) ≫ G.map m.hom
+            = x.hom ≫ G.map (f.hom ≫ m.hom) := by rw [G.map_comp, Category.assoc]
+          _ = x.hom ≫ G.map (e.hom ≫ g.hom) := by rw [hb]
+          _ = (x.hom ≫ G.map e.hom) ≫ G.map g.hom := by rw [G.map_comp, Category.assoc]
+          _ = F.map e.hom ≫ v.hom ≫ G.map g.hom := by rw [e.comm.symm, Category.assoc]
       obtain ⟨_, _, huniq⟩ :=
-        T.orth (hF _ he) (hG _ hm) (x.cell ≫ G.map f.base) (v.cell ≫ G.map g.base) hsq'
-      have key : v.cell ≫ G.map θ = F.map θ ≫ y.cell := by
-        have hA : F.map e.base ≫ (v.cell ≫ G.map θ) = x.cell ≫ G.map f.base := by
-          rw [← Category.assoc, ← e.w, Category.assoc, ← G.map_comp, hθ₁']
-        have hA' : (v.cell ≫ G.map θ) ≫ G.map m.base = v.cell ≫ G.map g.base := by
+        T.orth (hF _ he) (hG _ hm) (x.hom ≫ G.map f.hom) (v.hom ≫ G.map g.hom) hsq'
+      have key : v.hom ≫ G.map θ = F.map θ ≫ y.hom := by
+        have hA : F.map e.hom ≫ (v.hom ≫ G.map θ) = x.hom ≫ G.map f.hom := by
+          rw [← Category.assoc, e.comm, Category.assoc, ← G.map_comp, hθ₁']
+        have hA' : (v.hom ≫ G.map θ) ≫ G.map m.hom = v.hom ≫ G.map g.hom := by
           rw [Category.assoc, ← G.map_comp, hθ₂']
-        have hB : F.map e.base ≫ (F.map θ ≫ y.cell) = x.cell ≫ G.map f.base := by
-          rw [← Category.assoc, ← F.map_comp, hθ₁', f.w]
-        have hB' : (F.map θ ≫ y.cell) ≫ G.map m.base = v.cell ≫ G.map g.base := by
-          rw [Category.assoc, m.w, ← Category.assoc, ← F.map_comp, hθ₂', ← g.w]
+        have hB : F.map e.hom ≫ (F.map θ ≫ y.hom) = x.hom ≫ G.map f.hom := by
+          rw [← Category.assoc, ← F.map_comp, hθ₁', f.comm.symm]
+        have hB' : (F.map θ ≫ y.hom) ≫ G.map m.hom = v.hom ≫ G.map g.hom := by
+          rw [Category.assoc, m.comm.symm, ← Category.assoc, ← F.map_comp, hθ₂', g.comm]
         rw [huniq _ ⟨hA, hA'⟩, huniq _ ⟨hB, hB'⟩]
-      refine ⟨⟨θ, key⟩, ⟨Ins.hom_ext hθ₁', Ins.hom_ext hθ₂'⟩, ?_⟩
+      refine ⟨⟨θ, key.symm⟩, ⟨CategoryTheory.Inserter.hom_ext hθ₁',
+          CategoryTheory.Inserter.hom_ext hθ₂'⟩, ?_⟩
       rintro k ⟨k1, k2⟩
-      exact Ins.hom_ext (hθuniq k.base ⟨Ins.Hom.ext_iff.mp k1, Ins.Hom.ext_iff.mp k2⟩))
+      exact CategoryTheory.Inserter.hom_ext (hθuniq k.hom
+          ⟨CategoryTheory.Inserter.Hom.ext_iff.mp k1, CategoryTheory.Inserter.Hom.ext_iff.mp k2⟩))
     (by
       have := S.e_isStableUnderRetracts
       infer_instance)
@@ -152,12 +156,12 @@ def insOFS (hF : ∀ ⦃x y : C⦄ (e : x ⟶ y), S.E e → T.E (F.map e))
       infer_instance)
 
 /-- A morphism of the inserter lies in the left class of `insOFS` iff its base lies in `S.E`. -/
-@[simp] lemma insOFS_E (hF) (hG) {x y : Ins F G} (f : x ⟶ y) :
-    (insOFS S T hF hG).E f ↔ S.E f.base := Iff.rfl
+@[simp] lemma insOFS_E (hF) (hG) {x y : CategoryTheory.Inserter F G} (f : x ⟶ y) :
+    (insOFS S T hF hG).E f ↔ S.E f.hom := Iff.rfl
 
 /-- A morphism of the inserter lies in the right class of `insOFS` iff its base lies in `S.M`. -/
-@[simp] lemma insOFS_M (hF) (hG) {x y : Ins F G} (f : x ⟶ y) :
-    (insOFS S T hF hG).M f ↔ S.M f.base := Iff.rfl
+@[simp] lemma insOFS_M (hF) (hG) {x y : CategoryTheory.Inserter F G} (f : x ⟶ y) :
+    (insOFS S T hF hG).M f ↔ S.M f.hom := Iff.rfl
 
 end Ins
 
@@ -165,12 +169,14 @@ end Ins
 
 section Equif
 
+open CategoryTheory.Equifier (proj)
+
 variable {F G : C ⥤ D} {η θ : F ⟶ G} (S : OFS C) (T : OFS D)
 
 /-- The orthogonal factorization system lifted to an equifier: Theorem 6.3 (3). -/
 def equifOFS (hF : ∀ ⦃x y : C⦄ (e : x ⟶ y), S.E e → T.E (F.map e))
-    (hG : ∀ ⦃x y : C⦄ (m : x ⟶ y), S.M m → T.M (G.map m)) : OFS (Equif η θ) :=
-  OFS.mk' (S.E.inverseImage (Equif.forget η θ)) (S.M.inverseImage (Equif.forget η θ))
+    (hG : ∀ ⦃x y : C⦄ (m : x ⟶ y), S.M m → T.M (G.map m)) : OFS (CategoryTheory.Equifier η θ) :=
+  OFS.mk' (S.E.inverseImage (proj η θ)) (S.M.inverseImage (proj η θ))
     (by
       rintro x z f
       obtain ⟨y, e, m, he, hm, hfac⟩ := S.fact f.hom
@@ -189,7 +195,7 @@ def equifOFS (hF : ∀ ⦃x y : C⦄ (e : x ⟶ y), S.E e → T.E (F.map e))
       simpa using hfac)
     (by
       rintro x v y w e m he hm f g hsq
-      have hb : f.hom ≫ m.hom = e.hom ≫ g.hom := (Equif.forget η θ).congr_map hsq
+      have hb : f.hom ≫ m.hom = e.hom ≫ g.hom := (proj η θ).congr_map hsq
       obtain ⟨δ, ⟨hδ₁, hδ₂⟩, hδuniq⟩ := S.orth he hm f.hom g.hom hb
       have hδ₁' : e.hom ≫ δ = f.hom := hδ₁
       have hδ₂' : δ ≫ m.hom = g.hom := hδ₂
@@ -197,8 +203,8 @@ def equifOFS (hF : ∀ ⦃x y : C⦄ (e : x ⟶ y), S.E e → T.E (F.map e))
       · ext; simpa using hδ₁'
       · ext; simpa using hδ₂'
       rintro k ⟨k1, k2⟩
-      have k1' : e.hom ≫ k.hom = f.hom := (Equif.forget η θ).congr_map k1
-      have k2' : k.hom ≫ m.hom = g.hom := (Equif.forget η θ).congr_map k2
+      have k1' : e.hom ≫ k.hom = f.hom := (proj η θ).congr_map k1
+      have k2' : k.hom ≫ m.hom = g.hom := (proj η θ).congr_map k2
       ext
       simpa using hδuniq k.hom ⟨k1', k2'⟩)
     (by
@@ -209,11 +215,11 @@ def equifOFS (hF : ∀ ⦃x y : C⦄ (e : x ⟶ y), S.E e → T.E (F.map e))
       infer_instance)
 
 /-- A morphism of the equifier lies in the left class of `equifOFS` iff `f.hom` lies in `S.E`. -/
-@[simp] lemma equifOFS_E (hF) (hG) {x y : Equif η θ} (f : x ⟶ y) :
+@[simp] lemma equifOFS_E (hF) (hG) {x y : CategoryTheory.Equifier η θ} (f : x ⟶ y) :
     (equifOFS S T hF hG).E f ↔ S.E f.hom := Iff.rfl
 
 /-- A morphism of the equifier lies in the right class of `equifOFS` iff `f.hom` lies in `S.M`. -/
-@[simp] lemma equifOFS_M (hF) (hG) {x y : Equif η θ} (f : x ⟶ y) :
+@[simp] lemma equifOFS_M (hF) (hG) {x y : CategoryTheory.Equifier η θ} (f : x ⟶ y) :
     (equifOFS S T hF hG).M f ↔ S.M f.hom := Iff.rfl
 
 end Equif

@@ -1,7 +1,8 @@
 module
 
--- The Mathlib modules whose declarations this file uses, without those that another import
--- already brings.
+-- The Mathlib modules that this file uses. A module that another import already brings in
+-- is left out.
+public import Mathlib.CategoryTheory.Inserter.Basic
 public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.FiniteProducts
 public import Mathlib.CategoryTheory.Monad.Adjunction
@@ -11,8 +12,8 @@ public import Mathlib.SetTheory.Ordinal.Basic
 /-!
 # A Syntactic Approach to Ulmer's Bialgebras: Theorem 5.5
 
-This file states results of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*,
-the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
+This file states results from D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*.
+The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
 
 ## What this file checks
 
@@ -20,24 +21,28 @@ the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
 
 ## How to read it
 
-* The definitions come first, in the order in which Lean needs them, grouped by topic:
-  each section heading says what the section defines. The statements come last, under
-  the heading *The statements*.
-* Each statement is proved by `sorry`. This is the format of a challenge: the
-  matching solution file proves the same statements, and Lean's Comparator checks
-  that it proves exactly these, with the axioms `propext`, `Quot.sound` and
-  `Classical.choice` only.
-* The docstring of each statement quotes the paper's statement, says how its notions are
-  read in Lean (*Reading*), and lists the differences from the paper (*Deviations*).
-* Every notion used here and not defined here is Mathlib's.
+* The definitions come first, in the order that Lean needs them. They are grouped by
+  topic, and each section heading names the topic. The statements come last, under the
+  heading *The statements*.
+* Each statement is proved by `sorry`, because this file is a challenge. The matching
+  solution file proves the same statements. Lean's Comparator checks that it proves
+  exactly these statements, using only the axioms `propext`, `Quot.sound` and
+  `Classical.choice`.
+* The docstring of each statement states or quotes the paper's result. Its *Reading*
+  part, when present, says how the paper's notions are expressed in Lean, and its
+  *Deviations* part, when present, lists where the Lean statement differs from the paper.
+* A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
+  `references.bib` at the root of this repository.
+* Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
 
-* Composition is diagrammatic: `f ≫ g` is g ∘ f and `F ⋙ G` is G ∘ F.
-* `Nonempty (IsInitial L)`, `Nonempty (RegularEpi f)`, `Nonempty (MonadicRightAdjoint U)` and the
-  like turn `Type`-valued Mathlib classes into propositions; they do not weaken the claim.
-* `κ.ord.ToType` is the initial ordinal of the cardinal `κ`, as a well-ordered type; a `κ`-chain is
-  a functor out of it.
+* Composition is written in diagram order: `f ≫ g` is g ∘ f, and `F ⋙ G` is G ∘ F.
+* Some Mathlib classes hold data (they are `Type`-valued). `Nonempty (IsInitial L)`, `Nonempty
+  (RegularEpi f)`, `Nonempty (MonadicRightAdjoint U)` and similar forms turn them into propositions.
+  This does not weaken the claim.
+* `κ.ord.ToType` is the initial ordinal of the cardinal `κ`, seen as a well-ordered type. A
+  `κ`-chain is a functor out of it.
 * Universes: `[Category.{v} C]` on `C : Type u` has objects in `u` and morphisms in `v`.
 -/
 
@@ -45,73 +50,38 @@ set_option autoImplicit false
 
 @[expose] public section
 
-/-! ## Inserter and equifier categories -/
+/-! The files of the formalization that the following sections come from do not import
+`CategoryTheory.ReflQuiver.toQuiver` (Mathlib), so it is switched off here, and they elaborate
+exactly as there. (It matters in 2-categories: with it, `⟶` between objects of a 2-category resolves
+through `ReflQuiver` instead of the 2-category's own composition.) -/
+attribute [-instance] CategoryTheory.ReflQuiver.toQuiver
+
+/-! ## Equifier categories -/
 
 section
-universe v v' u u'
+namespace CategoryTheory
 
-namespace UlmerBialgebras
+variable {C D : Type*} [Category* C] [Category* D] {F G : C ⥤ D}
 
-open CategoryTheory
+/-- The objects on which `η` and `θ` agree. -/
+def Equifier.objectProperty (η θ : F ⟶ G) : ObjectProperty C := fun X ↦ η.app X = θ.app X
 
-variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
+/-- The *equifier* of `η θ : F ⟶ G`: the full subcategory of the objects where they agree. -/
+abbrev Equifier (η θ : F ⟶ G) := (Equifier.objectProperty η θ).FullSubcategory
 
-/-! ### The inserter category -/
+namespace Equifier
 
-/-- The inserter of a parallel pair of functors `F, G : C ⥤ D`: objects are pairs of an
-object `x` of `C` and a morphism `F x ⟶ G x`. -/
-structure Ins (F G : C ⥤ D) where
-  /-- The underlying object of `C`. -/
-  pt : C
-  /-- The structure morphism. -/
-  cell : F.obj pt ⟶ G.obj pt
+variable (η θ : F ⟶ G)
 
-namespace Ins
-
-variable {F G : C ⥤ D}
-
-/-- A morphism in the inserter category: a morphism of the underlying objects compatible
-with the structure morphisms. -/
-@[ext]
-structure Hom (x y : Ins F G) where
-  /-- The underlying morphism of `C`. -/
-  base : x.pt ⟶ y.pt
-  /-- Compatibility with the structure morphisms. -/
-  w : x.cell ≫ G.map base = F.map base ≫ y.cell
-
-/-- The category structure on the inserter: composition and identities are those of `C`. -/
-instance : Category (Ins F G) where
-  Hom x y := Hom x y
-  id x := ⟨𝟙 x.pt, by simp⟩
-  comp {x y z} f g :=
-    ⟨f.base ≫ g.base, by
-      rw [F.map_comp, G.map_comp, ← Category.assoc, f.w, Category.assoc, g.w, Category.assoc]⟩
-
-/-- The forgetful functor from the inserter category. -/
-@[simps, implicit_reducible]
-def forget (F G : C ⥤ D) : Ins F G ⥤ C where
-  obj x := x.pt
-  map f := f.base
-end Ins
-
-/-! ### The equifier category -/
-
-/-- The property of an object of `C` of equifying two natural transformations. -/
-def equifProp {F G : C ⥤ D} (η θ : F ⟶ G) : ObjectProperty C := fun x => η.app x = θ.app x
-
-/-- The equifier of two natural transformations `η, θ : F ⟶ G`: the full subcategory of `C`
-spanned by the objects `x` with `η x = θ x`. -/
-abbrev Equif {F G : C ⥤ D} (η θ : F ⟶ G) : Type u := (equifProp η θ).FullSubcategory
-
-namespace Equif
-
-variable {F G : C ⥤ D} {η θ : F ⟶ G}
-
-/-- The forgetful functor from the equifier category. -/
-abbrev forget (η θ : F ⟶ G) : Equif η θ ⥤ C := (equifProp η θ).ι
-end Equif
-end UlmerBialgebras
+/-- The inclusion of the equifier, `Equifier η θ ⥤ C`. -/
+abbrev proj : Equifier η θ ⥤ C := (objectProperty η θ).ι
+end Equifier
+end CategoryTheory
 end
+
+/-! The files that the following sections come from import `CategoryTheory.ReflQuiver.toQuiver`
+(Mathlib), so it is switched back on. -/
+attribute [instance 1000] CategoryTheory.ReflQuiver.toQuiver
 
 /-! ## Relative left adjoints -/
 
@@ -138,7 +108,7 @@ structure RelLeftAdjoint (F G : C ⥤ D) (L : C ⥤ C) where
 end UlmerBialgebras
 end
 
-/-! ## Definitions: `HasChainColimitsUpTo`, `PreservesJointEpiOfShape` -/
+/-! ## Section 5: supplementary definitions -/
 
 section
 universe u v w u' v'
@@ -193,14 +163,14 @@ lF$ \cite{ulmerPropertiesDenseRelative1968}} Then the following assertions hold:
 * "$\kappa_\leq$-cocomplete" ↦ `HasChainColimitsUpTo κ C`.
 * "$G$ has an $F$-relative left adjoint $L$" ↦ `ra : RelLeftAdjoint F G L`.
 * "$F$ preserves $\kappa$-colimits" ↦ `PreservesColimitsOfShape κ.ord.ToType F`.
-* "$U\colon \Ins(F,G)\to \C$ is monadic" ↦ `MonadicRightAdjoint (Ins.forget F G)`.
+* "$U\colon \Ins(F,G)\to \C$ is monadic" ↦ `MonadicRightAdjoint (CategoryTheory.Inserter.proj F G)`.
 
 **Deviations.** none recorded.
 -/
 theorem thm_5_5_1 (κ : Cardinal.{w}) (hκ : Cardinal.aleph0 ≤ κ) (F G : C ⥤ D) (L : C ⥤ C)
     (ra : RelLeftAdjoint F G L) (hC : HasChainColimitsUpTo κ C) [HasFiniteCoproducts C]
     (hF : PreservesColimitsOfShape κ.ord.ToType F) :
-    Nonempty (MonadicRightAdjoint (Ins.forget F G)) := sorry
+    Nonempty (MonadicRightAdjoint (CategoryTheory.Inserter.proj F G)) := sorry
 
 /-- **Theorem 5.5 (2)** ([forsman2026syntactic], §5).
 
@@ -223,14 +193,15 @@ functor $U\colon \Eq(\alpha,\beta)\to \C$ is monadic.
 * "$G$ has an $F$-relative left adjoint $L$" ↦ `ra : RelLeftAdjoint F G L`.
 * "$F$ preserves joint epicness of colimiting cocones of $\kappa$-chains" ↦
   `PreservesJointEpiOfShape κ.ord.ToType F`.
-* "$U\colon \Eq(\alpha,\beta)\to \C$ is monadic" ↦ `MonadicRightAdjoint (Equif.forget α β)`.
+* "$U\colon \Eq(\alpha,\beta)\to \C$ is monadic" ↦
+  `MonadicRightAdjoint (CategoryTheory.Equifier.proj α β)`.
 
 **Deviations.** none recorded.
 -/
 theorem thm_5_5_2 (κ : Cardinal.{w}) (hκ : Cardinal.aleph0 ≤ κ) (F G : C ⥤ D) (L : C ⥤ C)
     (ra : RelLeftAdjoint F G L) (α β : F ⟶ G) (hC : HasChainColimitsUpTo κ C)
     [HasCoequalizers C] (hF : PreservesJointEpiOfShape κ.ord.ToType F) :
-    Nonempty (MonadicRightAdjoint (Equif.forget α β)) := sorry
+    Nonempty (MonadicRightAdjoint (CategoryTheory.Equifier.proj α β)) := sorry
 end Thm55
 end UlmerBialgebras.Paper
 end

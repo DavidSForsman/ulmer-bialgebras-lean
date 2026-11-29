@@ -26,7 +26,8 @@ halves, and both halves are stated *componentwise* so that no coherence is hidde
 * `UlmerBialgebras.AHomFamily A d c` — a *pseudonatural* family of functors
   `K(x, d) ⥤ K(x, c)`, `x ∈ A`: functors together with comparison isomorphisms for
   pre-composition, subject to the unit and cocycle coherence conditions.  Every 1-cell
-  `g : d ⟶ c` gives one, with identity comparisons (`UlmerBialgebras.AHomFamily.ofOneCell`).
+  `g : d ⟶ c` gives one in a strict bicategory, with identity comparisons
+  (`UlmerBialgebras.AHomFamily.ofOneCell`).
 * `UlmerBialgebras.AHomFamily.Representation` — a 1-cell inducing a given family, i.e. an object of
   the essential fibre of the restricted Yoneda 2-functor over it.
 * `UlmerBialgebras.IsAHomDense A` — **essential surjectivity on 1-cells**: every pseudonatural
@@ -64,7 +65,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## Families of 2-cells -/
 
@@ -79,12 +80,26 @@ structure ACellFamily (A : ObjectProperty Obj) {c d : Obj} (p q : c ⟶ d) where
   app : ∀ ⦃x : Obj⦄, A x → (postcomp x p ⟶ postcomp x q)
   /-- Compatibility with pre-composition. -/
   naturality : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ c),
-    u ◁ ((app hy).app k)
-      = eqToHom (Category.assoc u k p).symm ≫ (app hx).app (u ≫ k) ≫ eqToHom (Category.assoc u k q)
+    u ◁ ((app hy).app k) = (α_ u k p).inv ≫ (app hx).app (u ≫ k) ≫ (α_ u k q).hom
 
 namespace ACellFamily
 
 variable {A : ObjectProperty Obj} {c d : Obj} {p q : c ⟶ d}
+
+section Strict
+
+variable [Bicategory.Strict Obj]
+
+/-- The compatibility of a family of 2-cells in a strict bicategory, where the associators are
+identities: the strict form, with `eqToHom`. -/
+lemma naturality_eqToHom (Φ : ACellFamily A p q) ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y)
+    (k : y ⟶ c) :
+    u ◁ ((Φ.app hy).app k)
+      = eqToHom (Category.assoc u k p).symm ≫ (Φ.app hx).app (u ≫ k) ≫
+          eqToHom (Category.assoc u k q) := by
+  simpa [Bicategory.Strict.associator_eqToIso] using Φ.naturality hx hy u k
+
+end Strict
 
 /-- The family of 2-cells induced by a 2-cell of `K`. -/
 @[simps]
@@ -129,33 +144,76 @@ structure AHomFamily (A : ObjectProperty Obj) (d c : Obj) where
   /-- The comparison isomorphism for pre-composition along `u : x ⟶ y`. -/
   nat : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y),
     precomp u d ⋙ fn hx ≅ fn hy ⋙ precomp u c
-  /-- The comparison for an identity is the identity. -/
+  /-- The comparison for an identity is the left unitor. -/
   nat_id : ∀ ⦃x : Obj⦄ (hx : A x) (k : x ⟶ d),
-    (nat hx hx (𝟙 x)).hom.app k
-      = eqToHom (by simp only [Functor.comp_obj, precomp_obj, Category.id_comp])
+    (nat hx hx (𝟙 x)).hom.app k = (fn hx).map (λ_ k).hom ≫ (λ_ ((fn hx).obj k)).inv
   /-- The comparisons compose. -/
   nat_comp : ∀ ⦃x y z : Obj⦄ (hx : A x) (hy : A y) (hz : A z) (u : x ⟶ y) (v : y ⟶ z)
       (k : z ⟶ d),
     (nat hx hz (u ≫ v)).hom.app k
-      = eqToHom (by simp only [Functor.comp_obj, precomp_obj, Category.assoc]) ≫
-          (nat hx hy u).hom.app (v ≫ k) ≫
-          (u ◁ (nat hy hz v).hom.app k) ≫ eqToHom (Category.assoc u v ((fn hz).obj k)).symm
+      = (fn hx).map (α_ u v k).hom ≫ (nat hx hy u).hom.app (v ≫ k) ≫
+          (u ◁ (nat hy hz v).hom.app k) ≫ (α_ u v ((fn hz).obj k)).inv
 
 namespace AHomFamily
 
 variable {A : ObjectProperty Obj} {d c : Obj}
 
-/-- The pseudonatural family induced by a 1-cell `g : d ⟶ c`: post-composition with `g`,
-with identity comparisons. -/
+section Strict
+
+variable [Bicategory.Strict Obj]
+
+/-- In a strict bicategory, a comparison given by an `eqToHom` has the unit form of
+`AHomFamily.nat_id`. For building a family from the strict form's `eqToHom` proofs. -/
+lemma unitForm_of_eq_eqToHom {x d c : Obj} (F : (x ⟶ d) ⥤ (x ⟶ c)) (k : x ⟶ d)
+    {f : F.obj (𝟙 x ≫ k) ⟶ 𝟙 x ≫ F.obj k} (h : f = eqToHom (by simp)) :
+    f = F.map (λ_ k).hom ≫ (λ_ (F.obj k)).inv := by
+  subst h
+  simp [Bicategory.Strict.leftUnitor_eqToIso, eqToHom_map]
+
+/-- In a strict bicategory, a comparison given up to `eqToHom`s has the cocycle form of
+`AHomFamily.nat_comp`. For building a family from the strict form's `eqToHom` proofs. -/
+lemma cocycleForm_of_eq_eqToHom {x y z d c : Obj} (F : (x ⟶ d) ⥤ (x ⟶ c)) (u : x ⟶ y)
+    (v : y ⟶ z) (k : z ⟶ d) (W : z ⟶ c) {f : F.obj ((u ≫ v) ≫ k) ⟶ (u ≫ v) ≫ W}
+    {X : x ⟶ c} (m₁ : F.obj (u ≫ v ≫ k) ⟶ X) (m₂ : X ⟶ u ≫ v ≫ W)
+    (h : f = eqToHom (by simp) ≫ m₁ ≫ m₂ ≫ eqToHom (by simp)) :
+    f = F.map (α_ u v k).hom ≫ m₁ ≫ m₂ ≫ (α_ u v W).inv := by
+  subst h
+  simp [Bicategory.Strict.associator_eqToIso, eqToHom_map]
+
+/-- The unit condition in a strict bicategory, where the unitors are identities: the strict form,
+with `eqToHom`. -/
+lemma nat_id_eqToHom (G : AHomFamily A d c) ⦃x : Obj⦄ (hx : A x) (k : x ⟶ d) :
+    (G.nat hx hx (𝟙 x)).hom.app k
+      = eqToHom (by simp only [Functor.comp_obj, precomp_obj, Category.id_comp]) := by
+  rw [G.nat_id]
+  simp [Bicategory.Strict.leftUnitor_eqToIso, eqToHom_map]
+
+/-- The cocycle condition in a strict bicategory, where the associators are identities: the strict
+form, with `eqToHom`. -/
+lemma nat_comp_eqToHom (G : AHomFamily A d c) ⦃x y z : Obj⦄ (hx : A x) (hy : A y) (hz : A z)
+    (u : x ⟶ y) (v : y ⟶ z) (k : z ⟶ d) :
+    (G.nat hx hz (u ≫ v)).hom.app k
+      = eqToHom (by simp only [Functor.comp_obj, precomp_obj, Category.assoc]) ≫
+          (G.nat hx hy u).hom.app (v ≫ k) ≫
+          (u ◁ (G.nat hy hz v).hom.app k) ≫
+            eqToHom (Category.assoc u v ((G.fn hz).obj k)).symm := by
+  rw [G.nat_comp hx hy hz]
+  simp [Bicategory.Strict.associator_eqToIso, eqToHom_map]
+
+end Strict
+
+/-- The pseudonatural family induced by a 1-cell `g : d ⟶ c`: post-composition with `g`, with
+the associators as comparisons. -/
 def ofOneCell (A : ObjectProperty Obj) (g : d ⟶ c) : AHomFamily A d c where
   fn x _ := postcomp x g
-  nat := fun _ _ _ _ u => eqToIso (postcomp_comp_precomp u g).symm
-  nat_id := fun _ _ _ => by
-    simp only [eqToIso.hom, eqToHom_app]
+  nat := fun _ _ _ _ u => NatIso.ofComponents (fun k => α_ u k g) fun φ =>
+    Bicategory.associator_naturality_middle u φ g
+  nat_id := fun _ _ k => by
+    simp only [NatIso.ofComponents_hom_app, postcomp_map]
+    bicategory
   nat_comp := fun _ _ _ _ _ _ u v k => by
-    simp only [eqToIso.hom, eqToHom_app]
-    rw [Bicategory.whiskerLeft_eqToHom]
-    simp
+    simp only [NatIso.ofComponents_hom_app, postcomp_map, postcomp_obj]
+    bicategory
 
 /-- The comparison isomorphisms of a pseudonatural family are compatible with equalities of
 1-cells. -/
@@ -184,17 +242,29 @@ structure Representation (G : AHomFamily A d c) where
   /-- The comparison is compatible with the pseudonaturality isomorphisms. -/
   iso_nat : ∀ ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ d),
     (iso hx).hom.app (u ≫ k) ≫ (G.nat hx hy u).hom.app k
-      = eqToHom (Category.assoc u k g) ≫ (u ◁ (iso hy).hom.app k)
+      = (α_ u k g).hom ≫ (u ◁ (iso hy).hom.app k)
 
 /-- The tautological representation of the family induced by a 1-cell. -/
 def ofOneCellRepresentation (g : d ⟶ c) : (ofOneCell A g).Representation where
   g := g
   iso := fun x _ => Iso.refl (postcomp x g)
   iso_nat := fun _ _ _ _ u k => by
-    simp only [ofOneCell, eqToIso.hom, eqToHom_app, Iso.refl_hom, NatTrans.id_app,
-      Category.id_comp]
-    rw [show u ◁ 𝟙 ((postcomp _ g).obj k) = 𝟙 _ from Bicategory.whiskerLeft_id u _]
-    simp
+    simp [ofOneCell]
+
+section Strict
+
+variable [Bicategory.Strict Obj]
+
+/-- The compatibility of a representation in a strict bicategory: the strict form, with
+`eqToHom`. -/
+lemma Representation.iso_nat_eqToHom {G : AHomFamily A d c} (R : G.Representation)
+    ⦃x y : Obj⦄ (hx : A x) (hy : A y) (u : x ⟶ y) (k : y ⟶ d) :
+    (R.iso hx).hom.app (u ≫ k) ≫ (G.nat hx hy u).hom.app k
+      = eqToHom (Category.assoc u k R.g) ≫ (u ◁ (R.iso hy).hom.app k) := by
+  rw [R.iso_nat]
+  simp [Bicategory.Strict.associator_eqToIso]
+
+end Strict
 
 end AHomFamily
 

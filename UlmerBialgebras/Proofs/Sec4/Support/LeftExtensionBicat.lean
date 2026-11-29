@@ -1,7 +1,6 @@
 module
 
 public import UlmerBialgebras.Paper.Sec3Defs
-public import UlmerBialgebras.Paper.Sec4Defs
 public import UlmerBialgebras.Paper.Sec7Defs
 public import Mathlib.CategoryTheory.Bicategory.Kan.IsKan
 
@@ -17,8 +16,8 @@ left-extension category for the same 1-cells.
   is equivalent to Mathlib's `Bicategory.LeftExtension k d`.
 * `UlmerBialgebras.LeftExt.isInitial_iff_isKan`: a left extension is initial iff its image is a Kan
   extension in Mathlib's sense.
-* `UlmerBialgebras.LeftExt.isAbsoluteLeftKan_iff`: the project's absolute left Kan predicate agrees
-  with Mathlib's `Bicategory.LeftExtension.IsAbsKan`.
+* `UlmerBialgebras.LeftExt.isAbsoluteLeftKan_iff`: initiality of an extension and all its
+  post-compositions agrees with Mathlib's `Bicategory.LeftExtension.IsAbsKan`.
 
 ## References
 
@@ -35,7 +34,7 @@ namespace UlmerBialgebras
 open CategoryTheory
 
 variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
-variable {I X c : AsBicat.{u, v, w} Obj} (k : I ⟶ X) (d : I ⟶ c)
+variable {I X c : AsBicat Obj} (k : I ⟶ X) (d : I ⟶ c)
 
 /-- Regard a local left extension as Mathlib's bicategorical left extension. -/
 def LeftExt.toBicat : LeftExt (Obj := Obj) k d ⥤ Bicategory.LeftExtension k d where
@@ -83,29 +82,27 @@ theorem LeftExt.isInitial_iff_isKan (L : LeftExt (Obj := Obj) k d) :
   · rintro ⟨h⟩
     exact ⟨isInitialOfFullyFaithful (LeftExt.toBicat k d) h⟩
 
-/-- Translating a pushed left extension agrees with bicategorical whiskering. -/
+/-- Translating a whiskered left extension agrees with bicategorical whiskering. -/
 lemma LeftExt.toBicat_push (L : LeftExt (Obj := Obj) k d) {c' : Obj} (f : c ⟶ c') :
-    (LeftExt.toBicat k (d ≫ f)).obj ((LeftExt.push k d f).obj L) =
-      ((LeftExt.toBicat k d).obj L).whisker f := by
-  dsimp [LeftExt.toBicat, LeftExt.push, Bicategory.LeftExtension.whisker]
-  rw [Bicategory.Strict.associator_eqToIso]
-  rfl
+    (LeftExt.toBicat k (d ≫ f)).obj (L.whisker f) =
+      ((LeftExt.toBicat k d).obj L).whisker f := rfl
 
-/-- The project's absolute Kan predicate agrees with Mathlib's bicategorical one. -/
+/-- Initiality of `L` and all its post-whiskerings agrees with Mathlib's bicategorical
+`Bicategory.LeftExtension.IsAbsKan`. -/
 theorem LeftExt.isAbsoluteLeftKan_iff (L : LeftExt (Obj := Obj) k d) :
-    Paper.IsAbsoluteLeftKan k d L ↔
+    (Nonempty (Limits.IsInitial L) ∧ ∀ ⦃c' : Obj⦄ (f : c ⟶ c'),
+        Nonempty (Limits.IsInitial (L.whisker f))) ↔
       Nonempty (Bicategory.LeftExtension.IsAbsKan ((LeftExt.toBicat k d).obj L)) := by
   constructor
   · intro h
     classical
     refine ⟨fun f => ?_⟩
     rw [← LeftExt.toBicat_push]
-    exact ((LeftExt.isInitial_iff_isKan k (d ≫ f) ((LeftExt.push k d f).obj L)).mp
-      (h.2 f)).some
+    exact ((LeftExt.isInitial_iff_isKan k (d ≫ f) (L.whisker f)).mp (h.2 f)).some
   · rintro ⟨h⟩
     refine ⟨(LeftExt.isInitial_iff_isKan k d L).mpr ⟨h.isKan⟩, ?_⟩
     intro c' f
-    exact (LeftExt.isInitial_iff_isKan k (d ≫ f) ((LeftExt.push k d f).obj L)).mpr
+    exact (LeftExt.isInitial_iff_isKan k (d ≫ f) (L.whisker f)).mpr
       ⟨by simpa only [LeftExt.toBicat_push] using h f⟩
 
 end UlmerBialgebras

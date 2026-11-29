@@ -26,17 +26,17 @@ universe u
 namespace UlmerBialgebras.Paper.Appendix
 
 /-- In the linear graph `0 → 1 → ⋯ → n-1`, a path from `a` to `b` forces `a ≤ b`. -/
-lemma linear_le {n : ℕ} {a : (linearGraph.{u} n).Vertex} :
-    ∀ {b : (linearGraph.{u} n).Vertex}, (linearGraph.{u} n).Path a b → a.down.val ≤ b.down.val
+lemma linear_le {n : ℕ} {a : LinearGraph.{u} n} :
+    ∀ {b : LinearGraph.{u} n}, Quiver.Path a b → a.down.val ≤ b.down.val
   | _, .nil => le_rfl
   | _, .cons p e => by
     have := linear_le p
-    have h : _ = _ := e.down.down
+    have h : _ = _ := e.down
     omega
 
 /-- The linear graph `0 → 1 → ⋯ → n-1` underlying the linear categories of Definition A.4 is a
     forest (at most one path between any two vertices), so Lemma A.3 applies to it. -/
-theorem linearGraph_isForest (n : ℕ) : (linearGraph.{u} n).IsForest := by
+theorem linearGraph_isForest (n : ℕ) : IsForest (LinearGraph.{u} n) := by
   intro a b
   constructor
   intro p
@@ -47,23 +47,23 @@ theorem linearGraph_isForest (n : ℕ) : (linearGraph.{u} n).IsForest := by
     | nil => rfl
     | cons q e =>
       have := linear_le q
-      have h : _ = _ := e.down.down
+      have h : _ = _ := e.down
       omega
   | @cons c d p e ih =>
     intro q
     cases q with
     | nil =>
       have := linear_le p
-      have h : _ = _ := e.down.down
+      have h : _ = _ := e.down
       omega
     | @cons c' _ q e' =>
       have hc : c = c' := by
-        have h₁ : _ = _ := e.down.down
-        have h₂ : _ = _ := e'.down.down
+        have h₁ : _ = _ := e.down
+        have h₂ : _ = _ := e'.down
         exact ULift.ext (Fin.ext (by omega))
       subst hc
       have he : e = e' := by
-        rcases e with ⟨⟨_⟩⟩; rcases e' with ⟨⟨_⟩⟩; rfl
+        rcases e with ⟨_⟩; rcases e' with ⟨_⟩; rfl
       rw [ih q, he]
 
 end Appendix

@@ -34,10 +34,11 @@ namespace UlmerBialgebras.RegEpiWide
 
 open CategoryTheory Limits
 
-variable {K : Type w} [Nontrivial K]
+variable {K : Type w}
 
 section Defs
 
+variable [Nontrivial K]
 variable {X : Type u₁} [Category.{v₁} X] {Y : Type u₂} [Category.{v₂} Y]
 
 /-- The class of regular epimorphisms of `X`, as a morphism property. -/
@@ -85,7 +86,6 @@ section Wide
 
 variable {Y : Type u₂} [Category.{v₂} Y]
 
-omit [Nontrivial K] in
 /-- For a colimiting wide pushout cocone `s`, a compatible family `z, (w k)` factors through the
 apex `s.pt`. -/
 lemma exists_desc_wide {Dg : WidePushoutShape K ⥤ Y} {s : Cocone Dg} (hs : IsColimit s)
@@ -94,7 +94,6 @@ lemma exists_desc_wide {Dg : WidePushoutShape K ⥤ Y} {s : Cocone Dg} (hs : IsC
     ∃ v : s.pt ⟶ T, s.ι.app none ≫ v = z ∧ ∀ k, s.ι.app (some k) ≫ v = w k :=
   ⟨hs.desc (WidePushoutShape.mkCocone z w hw), hs.fac _ none, fun k => hs.fac _ (some k)⟩
 
-omit [Nontrivial K] in
 /-- If all legs of a wide span are epimorphisms, the colimit injection of `Dg(none)` is an
 epimorphism. -/
 lemma epi_apex {Dg : WidePushoutShape K ⥤ Y} {s : Cocone Dg} (hs : IsColimit s)
@@ -107,6 +106,8 @@ lemma epi_apex {Dg : WidePushoutShape K ⥤ Y} {s : Cocone Dg} (hs : IsColimit s
   | some k =>
     rw [← cancel_epi (Dg.map (WidePushoutShape.Hom.init k)), ← Category.assoc,
       ← Category.assoc, s.w, h]
+
+variable [Nontrivial K]
 
 /-- A cocone `s` over a wide span with epimorphic legs, with `s.ι none` epi, is colimiting as soon
 as every compatible family factors through `s.ι none`. -/
@@ -134,6 +135,7 @@ end Wide
 
 section OneVariable
 
+variable [Nontrivial K]
 variable {X : Type u₁} [Category.{v₁} X] {Y : Type u₂} [Category.{v₂} Y]
 
 /-- If `G` preserves wide pushouts (with at least two legs) of spans with legs in `M`, then `G`
@@ -141,16 +143,19 @@ sends epimorphisms in `M` to epimorphisms (via the wide cokernel pair of `g`). -
 lemma epi_map_of_preservesWide {M : MorphismProperty X}
     {G : X ⥤ Y} (hG : PreservesWidePushoutsIn K M G) {b c : X} (g : c ⟶ b) (hg : M g)
     [Epi g] : Epi (G.map g) := by
+  -- the wide span on `K` all of whose legs are `g`; the cocone on it is `𝟙 b` on every leg
   obtain ⟨k₁, k₂, hk⟩ := exists_pair_ne K
   classical
   let Dg := WidePushoutShape.wideSpan c (fun _ : K => b) (fun _ => g)
   let s : Cocone Dg := WidePushoutShape.mkCocone (X := b) g (fun _ => 𝟙 b) (fun _ => by
     simp [Dg])
+  -- `s` is a colimit because `g` is an epimorphism
   have hs : IsColimit s := isColimitOfWideCriterion s
     (by simpa [s] using (inferInstance : Epi g))
     (fun _ => by simpa [Dg] using (inferInstance : Epi g))
     (fun T z w hw => ⟨w k₁, by simpa [s, Dg] using hw k₁⟩)
   have := hG Dg (fun _ => by simpa [Dg] using hg)
+  -- `G` preserves it; two maps that agree after `G.map g` descend to one map, hence agree
   have hs' : IsColimit (G.mapCocone s) := (PreservesColimit.preserves hs).some
   constructor
   intro T u v huv
@@ -174,6 +179,7 @@ lemma exists_factor_of_codiagonalCoequalizer {M : MorphismProperty X}
     [Epi f] [Epi g] [Epi m] {T : Y} (z : G.obj c ⟶ T)
     (hz : G.map f ≫ z = G.map g ≫ z) :
     ∃ u : G.obj a ⟶ T, G.map m ≫ u = z := by
+  -- the wide span on `K` with one leg `f` and the others `g`; its pushout is `m` on every leg
   obtain ⟨k₁, k₂, hk⟩ := exists_pair_ne K
   classical
   let Dg := WidePushoutShape.wideSpan q (fun _ : K => c)
@@ -187,6 +193,7 @@ lemma exists_factor_of_codiagonalCoequalizer {M : MorphismProperty X}
     by_cases h : k = k₁
     · simpa [Dg, h] using (inferInstance : Epi f)
     · simpa [Dg, h] using (inferInstance : Epi g)
+  -- `s` is a colimit because `m` is the codiagonal coequalizer of `f` and `g`
   have hs : IsColimit s := isColimitOfWideCriterion s
     (by simpa [s] using (inferInstance : Epi (f ≫ m))) hleg
     (fun T z' w hw => by
@@ -199,6 +206,7 @@ lemma exists_factor_of_codiagonalCoequalizer {M : MorphismProperty X}
     by_cases h : k = k₁
     · simpa [Dg, h] using hf
     · simpa [Dg, h] using hg)
+  -- `G` preserves it, and `z` with its copies on the legs descends to the apex
   have hs' : IsColimit (G.mapCocone s) := (PreservesColimit.preserves hs).some
   obtain ⟨l, -, hl⟩ := exists_desc_wide hs' (G.map f ≫ z) (fun _ => z) (fun k => by
     by_cases h : k = k₁
@@ -231,8 +239,36 @@ lemma regularEpi_map_of_preservesWide (hC : RegularEpisAreCodiagonalCoequalizers
 
 end OneVariable
 
+section Projections
+
+variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
+  {D : Type u₃} [Category.{v₃} D]
+
+/-- If each `sectL A b ⋙ F` preserves the wide pushouts in `MA`, the image under it of the first
+projection of a colimiting wide pushout cocone whose legs lie in `MA` is colimiting. -/
+noncomputable def isColimitSectLFst (F : A × B ⥤ D) (MA : MorphismProperty A)
+    (hA : ∀ b : B, PreservesWidePushoutsIn K MA (Prod.sectL A b ⋙ F))
+    {Dg : WidePushoutShape K ⥤ A × B} (hDg : ∀ k, MA (Dg.map (WidePushoutShape.Hom.init k)).1)
+    {c : Cocone Dg} (hc : IsColimit c) (b : B) :
+    IsColimit ((Prod.sectL A b ⋙ F).mapCocone ((CategoryTheory.Prod.fst A B).mapCocone c)) := by
+  haveI := hA b (Dg ⋙ CategoryTheory.Prod.fst A B) hDg
+  exact (PreservesColimit.preserves (isColimitFst hc)).some
+
+/-- If each `sectR a B ⋙ F` preserves the wide pushouts in `MB`, the image under it of the second
+projection of a colimiting wide pushout cocone whose legs lie in `MB` is colimiting. -/
+noncomputable def isColimitSectRSnd (F : A × B ⥤ D) (MB : MorphismProperty B)
+    (hB : ∀ a : A, PreservesWidePushoutsIn K MB (Prod.sectR a B ⋙ F))
+    {Dg : WidePushoutShape K ⥤ A × B} (hDg : ∀ k, MB (Dg.map (WidePushoutShape.Hom.init k)).2)
+    {c : Cocone Dg} (hc : IsColimit c) (a : A) :
+    IsColimit ((Prod.sectR a B ⋙ F).mapCocone ((CategoryTheory.Prod.snd A B).mapCocone c)) := by
+  haveI := hB a (Dg ⋙ CategoryTheory.Prod.snd A B) hDg
+  exact (PreservesColimit.preserves (isColimitSnd hc)).some
+
+end Projections
+
 section Engine
 
+variable [Nontrivial K]
 variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
   {D : Type u₃} [Category.{v₃} D]
 
@@ -286,31 +322,30 @@ theorem preservesColimit_prod_of_componentwise (F : A × B ⥤ D)
     by have := hMA f hf; exact epi_map_of_preservesWide (hA b) f hf
   have L1B : ∀ (a : A) ⦃b b' : B⦄ (f : b ⟶ b'), MB f → Epi (F.map (𝟙 a ×ₘ f)) := fun a _ _ f hf =>
     by have := hMB f hf; exact epi_map_of_preservesWide (hB a) f hf
+  -- the cocone is colimiting by `isColimitOfWideCriterion`, one variable at a time
   constructor; intro c hc
   set m := fun k => Dg.map (WidePushoutShape.Hom.init k); set π := c.ι.app none
-  have colA : ∀ b : B,
-      IsColimit ((Prod.sectL A b ⋙ F).mapCocone ((CategoryTheory.Prod.fst A B).mapCocone c)) :=
-    fun b => by
-      haveI := hA b (Dg ⋙ CategoryTheory.Prod.fst A B) (fun k => (hDg k).1)
-      exact (PreservesColimit.preserves (isColimitFst hc)).some
-  have colB : ∀ a : A,
-      IsColimit ((Prod.sectR a B ⋙ F).mapCocone ((CategoryTheory.Prod.snd A B).mapCocone c)) :=
-    fun a => by
-      haveI := hB a (Dg ⋙ CategoryTheory.Prod.snd A B) (fun k => (hDg k).2)
-      exact (PreservesColimit.preserves (isColimitSnd hc)).some
+  have colA := isColimitSectLFst F MA hA (fun k => (hDg k).1) hc
+  have colB := isColimitSectRSnd F MB hB (fun k => (hDg k).2) hc
   have EπA : ∀ b : B, Epi (F.map (π.1 ×ₘ 𝟙 b)) := fun b =>
     epi_apex (colA b) (fun k => L1A b _ (hDg k).1)
   have hπ_split : π = (π.1 ×ₘ 𝟙 (Dg.obj none).2) ≫ (𝟙 c.pt.1 ×ₘ π.2) := by ext <;> simp
   have hm_split : ∀ k, m k = ((m k).1 ×ₘ 𝟙 _) ≫ (𝟙 (Dg.obj (some k)).1 ×ₘ (m k).2) :=
     fun k => by ext <;> simp
+  -- `F π` and `F (m k)` are composites of maps that move one variable at a time
+  have hFπ : (F.mapCocone c).ι.app none =
+      F.map (π.1 ×ₘ 𝟙 (Dg.obj none).2) ≫ F.map (𝟙 c.pt.1 ×ₘ π.2) :=
+    (F.congr_map hπ_split).trans (F.map_comp _ _)
   refine ⟨isColimitOfWideCriterion _ ?_ ?_ ?_⟩
-  · change Epi (F.map π); rw [hπ_split, F.map_comp]
+  · rw [hFπ]
     have := EπA (Dg.obj none).2
     have : Epi (F.map (𝟙 c.pt.1 ×ₘ π.2)) := epi_apex (colB c.pt.1) (fun k => L1B c.pt.1 _ (hDg k).2)
     exact epi_comp _ _
-  · intro k; change Epi (F.map (m k)); rw [hm_split k, F.map_comp]
+  · intro k
+    rw [Functor.comp_map, F.congr_map (hm_split k), F.map_comp]
     have := L1A (Dg.obj none).2 _ (hDg k).1; have := L1B (Dg.obj (some k)).1 _ (hDg k).2
     infer_instance
+  -- factor through the first variable, then through the second
   · intro T z w hw
     obtain ⟨v₁, hv₁, -⟩ : ∃ v₁ : F.obj (c.pt.1, (Dg.obj none).2) ⟶ T, _ ∧ _ :=
       exists_desc_wide (colA (Dg.obj none).2) z (fun k => F.map (𝟙 _ ×ₘ (m k).2) ≫ w k)
@@ -325,7 +360,7 @@ theorem preservesColimit_prod_of_componentwise (F : A × B ⥤ D)
     choose u hu using step2
     obtain ⟨v, hv, -⟩ := exists_desc_wide (colB c.pt.1) v₁ u hu
     refine ⟨v, ?_⟩
-    change F.map π ≫ v = z; rw [hπ_split, F.map_comp]
+    rw [hFπ]
     exact (Category.assoc _ _ _).trans ((whisker_eq _ hv).trans hv₁)
 
 end Engine

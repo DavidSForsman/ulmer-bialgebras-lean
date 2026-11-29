@@ -4,7 +4,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.EpiMono
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.LinearAlgebra.Isomorphisms
-public import Companion.Foundations.CategoryTheory.Monoidal.CommComonClosed
+public import Foundations.CategoryTheory.Monoidal.CommComonClosed
 public import Hopf.Basic.CoalgebraLocallyFinite
 public import Hopf.Cocommutative.Subcoalgebra
 public import Hopf.Mathlib.CocommEquivalence
@@ -38,7 +38,7 @@ it is cartesian closed, by the special adjoint functor theorem
   coalgebra is in the image of a finite-dimensional cocommutative coalgebra;
 * `UlmerBialgebras.CommComon.isSeparating_finFamily` — the cocommutative coalgebras carried by
   the modules `Fin n → k` form a small separating family;
-* `UlmerBialgebras.CommComon.monoidalClosed_moduleCat` — `CommComon (ModuleCat k)` is cartesian
+* `UlmerBialgebras.CommComon.monoidalClosedModuleCat` — `CommComon (ModuleCat k)` is cartesian
   closed.
 
 ## References
@@ -168,7 +168,7 @@ theorem isSeparating_finFamily : (ObjectProperty.ofObj (finFamily k)).IsSeparati
 /-! ## Cartesian closedness -/
 
 /-- **The category of cocommutative coalgebras over a field is cartesian closed.** -/
-noncomputable instance monoidalClosed_moduleCat :
+noncomputable instance monoidalClosedModuleCat :
     MonoidalClosed (CategoryTheory.CommComon (ModuleCat.{u} k)) :=
   monoidalClosed (isSeparating_finFamily k)
 

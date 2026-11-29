@@ -5,8 +5,7 @@ public import InternalGroups.GrpStabilizerCoset
 /-!
 # Surjectivity of Newman's correspondence onto the regular quotients
 
-Port of the surjectivity half of Newman's correspondence from the exactness development for
-internal groups (the external `RequestProject` development).  The kernel pair of a quotient
+The surjectivity half of Newman's correspondence.  The kernel pair of a quotient
 module is the coset relation of the stabilizer of its base point (`isKernelPair_cosetMul_stab`);
 a regular quotient module is therefore a quotient of the coset quotient of its stabilizer
 (`le_quot_stab`); and every regular quotient module is the coset quotient of its stabilizer up to
@@ -19,7 +18,7 @@ The proof is stated for an **arbitrary module map** `p : G ⟶ V` (`isKernelPair
 using the stabilizer `InternalGroups.stabOf p` of `InternalGroups/GrpStabilizer.lean`; the
 quotient-module case is the specialization `isKernelPair_cosetMul_stab`. Stating it at the arbitrary
 map keeps the group structure of `G` applicable at implicit transparency, which the
-`@[implicit_reducible] selfMod` object of a quotient module does not.
+`@[implicit_reducible] Mod.regular` object of a quotient module does not.
 
 ## Main results
 
@@ -38,6 +37,8 @@ map keeps the group structure of `G` applicable at implicit transparency, which 
 -/
 
 @[expose] public section
+
+attribute [local implicit_reducible] CategoryTheory.Mod.regular
 
 universe v u
 
@@ -107,7 +108,7 @@ theorem le_quot_stab (q : QuotMod G) (hq : RegularEpi q.p) : q ≤ (stab q).quot
   have hcond : hq.left ≫ (stab q).quot.p = hq.right ≫ (stab q).quot.p := by
     apply CategoryTheory.Mod.Hom.ext
     rw [CategoryTheory.Mod.comp_hom', CategoryTheory.Mod.comp_hom']
-    simp only [selfMod_X]
+    simp only [regularModule_X]
     rw [← ht₁, ← ht₂, Category.assoc, Category.assoc, cosetMul_comp_quot_p]
   exact ⟨hq.isColimit.desc (Cofork.ofπ (stab q).quot.p hcond),
     Cofork.IsColimit.π_desc hq.isColimit⟩

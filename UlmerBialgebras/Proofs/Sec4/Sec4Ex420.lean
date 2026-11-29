@@ -8,7 +8,7 @@ public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import UlmerBialgebras.Proofs.Sec4.Ex420WidePullback
 
 /-!
-# Solution: Example 4.20, the case of `Vect_k`, and the closing remark
+# Proofs: Example 4.20, the case of `Vect_k`, and the closing remark
 
 * `ex_4_20_2_vect` is `ex_4_20_2_pullback` for `C = Vect_k = ModuleCat k`: every vector space is
   flat, so tensoring preserves finite limits, and an injective linear map is a regular
@@ -21,8 +21,7 @@ public import UlmerBialgebras.Proofs.Sec4.Ex420WidePullback
   `thy_strictlyCreates_widePullbacks_of_regularMono`
   (`UlmerBialgebras/Proofs/Sec4/Ex420WidePushout.lean`,
   `UlmerBialgebras/Proofs/Sec4/Ex420WidePullback.lean`), by the paper's argument: a wide pushout of
-  regular
-  epimorphisms is the colimit of the kernel pairs of its legs, a diagram of the sifted shape
+  regular epimorphisms is the colimit of the kernel pairs of its legs, a diagram of the sifted shape
   `MultiReflexivePair`, and dually.
 
 ## References
@@ -46,7 +45,7 @@ category `Vect_k` of `k`-vector spaces."
 For a finite family of morphisms `fⱼ : xⱼ → y` of Hopf monoids in `Vect_k` whose underlying
 `k`-linear maps are injective, the forgetful functor `U : M^{T_Hopf} → Vect_k` strictly creates
 their joint pullback. -/
-theorem ex_4_20_2_vect (k : Type u) [Field k] (K : Type u) [Finite K] (J : Cat.{u, u + 1})
+theorem ex_4_20_2_vect (k : Type u) [Field k] (K : Type w) [Finite K] (J : Cat.{u, u + 1})
     (e : WidePullbackShape K ≌ (J : Type (u + 1)))
     (d : J ⟶ HopfModel.thyCat (ModuleCat.{u} k))
     (hd : ∀ j, Function.Injective ((hopfVectForget k).map
@@ -55,15 +54,18 @@ theorem ex_4_20_2_vect (k : Type u) [Field k] (K : Type u) [Finite K] (J : Cat.{
   have : ∀ X : ModuleCat.{u} k, PreservesFiniteLimits (tensorLeft X) := fun X => by
     have : Module.Flat k X := Module.Flat.of_free
     infer_instance
-  refine ex_4_20_2_pullback (ModuleCat.{u} k) K J e d (fun j => ?_)
+  let σ : K ≃ ULift.{u} (Fin (Nat.card K)) := (Finite.equivFin K).trans Equiv.ulift.symm
+  let e' : WidePullbackShape (ULift.{u} (Fin (Nat.card K))) ≌ (J : Type (u + 1)) :=
+    (WidePullbackShape.equivalenceOfEquiv _ σ).symm.trans e
+  refine ex_4_20_2_pullback (ModuleCat.{u} k) (ULift.{u} (Fin (Nat.card K))) J e' d (fun j => ?_)
   refine (RegMonoWide.Internal.isRegularMono_of_piRegMono _ (fun _ => ?_)).regularMono
   have : Mono ((hopfVectForget k).map
-      (d.toFunctor.map (e.functor.map (WidePullbackShape.Hom.term j)))) :=
-    (ModuleCat.mono_iff_injective _).2 (hd j)
+      (d.toFunctor.map (e'.functor.map (WidePullbackShape.Hom.term j)))) :=
+    (ModuleCat.mono_iff_injective _).2 (hd (σ.symm j))
   have : NormalMono ((hopfVectForget k).map
-      (d.toFunctor.map (e.functor.map (WidePullbackShape.Hom.term j)))) := normalMonoOfMono _
+      (d.toFunctor.map (e'.functor.map (WidePullbackShape.Hom.term j)))) := normalMonoOfMono _
   exact (inferInstance : IsRegularMono ((hopfVectForget k).map
-      (d.toFunctor.map (e.functor.map (WidePullbackShape.Hom.term j)))))
+      (d.toFunctor.map (e'.functor.map (WidePullbackShape.Hom.term j)))))
 
 /-- **Example 4.20** ([forsman2026syntactic]), the closing remark, items (1) and (3): "Of
 course, there is nothing special about `Hopf`. We could have chosen any bialgebraic theory `T` and
@@ -82,9 +84,9 @@ For a `Σ`-model `M` in `CAT = Cat.{v, u}` and any theory `T`, the forgetful fun
 Item (2) is `ex_4_20_general_2`. The statement is the conjunction, each part with only the
 condition it needs (`Model.SiftedColimitsComponentwise`, `Model.FinCosiftedLimitsComponentwise`,
 `UlmerBialgebras/Paper/Sec4DefsEx420.lean`). Sifted shapes are small relative to `CAT` (objects and
-morphisms
-in `Type v`), filtered shapes are the essentially small filtered `I : Cat.{v, u}`, finite cosifted
-shapes are in `Type`, and a shape `J` of a constructed kind is any `J : Cat.{v, u}` equivalent to
+morphisms in `Type v`), filtered shapes are the essentially small filtered `I : Cat.{v, u}`, finite
+cosifted shapes are in `Type`, and a shape `J` of a constructed kind is any `J : Cat.{v, u}`
+equivalent to
 the standard one. -/
 theorem ex_4_20_general [HasChosenInserters Cat.{v, u}] [HasChosenEquifiers Cat.{v, u}]
     {Sg : TwoSig.{u₁, u₂, u₃}} (M : Model Sg Cat.{v, u})
@@ -129,7 +131,7 @@ theorem ex_4_20_general_2 [HasChosenInserters Cat.{v, u}] [HasChosenEquifiers Ca
     [HasChosenProductsOfSize.{s₂} Cat.{v, u}] (T : Theory.{u₁, u₂, u₃, s₁, s₂, s₃} sg)
     [HasChosenProductsOfSize.{s₃} Cat.{v, u}] :
     (M.FinCosiftedLimitsComponentwise → M.HasCokernelPairs →
-      ∀ (K : Type v) [Finite K] (J : Cat.{v, u}) (e : WidePullbackShape K ≌ (J : Type u))
+      ∀ (K : Type w) [Finite K] (J : Cat.{v, u}) (e : WidePullbackShape K ≌ (J : Type u))
         (d : J ⟶ M.thyObj sg T),
         (∀ j, Nonempty (RegularMono ((d ≫ M.e sg T ≫ M.u sg).toFunctor.map
           (e.functor.map (WidePullbackShape.Hom.term j))))) →

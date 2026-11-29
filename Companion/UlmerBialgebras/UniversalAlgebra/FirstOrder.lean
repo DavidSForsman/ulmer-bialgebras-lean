@@ -6,8 +6,7 @@ public import UlmerBialgebras.UniversalAlgebra.Basic
 # Single-sorted universal algebra as first-order logic
 
 These definitions were Part 2 of `Companion/Statements/DefsAlgTranslations.lean`; they moved here,
-with their
-names. For a language `L`:
+with their names. For a language `L`:
 * `toFOLanguage L`: the Mathlib first-order language with the function symbols of `L` (by arity)
   and no relation symbols, so `IsAlgebraic`.
 * `Theory.toFO T`: the universal closures of the equations of `T`.

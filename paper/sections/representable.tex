@@ -1,5 +1,3 @@
-
-
 \section{Monadicity and Local Presentability in \texorpdfstring{$2$}{2}-Categories}\label{sec:representable}
 
 Using representable $2$-functors, we generalize the monadicity results of Section~\ref{sec:monadicity} to objects in PIE-complete $2$-categories with a choice of a bi-dense class of objects. For this section, we fix a $2$-category $\K$ with a class of objects $A$ and denote by $\A$ the full sub-$2$-category spanned by $A$.
@@ -64,8 +62,8 @@ for each $x\colon b\to c$ and $y\colon a\to d$. Following this natural isomorphi
     \begin{enumerate}
         \item The morphisms $g$ and $g'$ are right adjoints.
         \item The object $c$ is $A$-cocomplete and has all right Kan extensions along morphisms in $\A$.
-        \item The functors $f_a\coloneqq \K(a,f)\colon \K(a,c)\to \K(a,x)$ and $f_a'\coloneqq \K(a,f')\colon \K(a,c)\to \K(a,y)$ preserve $\kappa_a$-colimits, where $\kappa_a$ is an infinite cardinal, for each $a\in A$. 
-    \end{enumerate} 
+        \item The functors $f_a\coloneqq \K(a,f)\colon \K(a,c)\to \K(a,x)$ and $f_a'\coloneqq \K(a,f')\colon \K(a,c)\to \K(a,y)$ preserve $\kappa_a$-colimits, where $\kappa_a$ is an infinite cardinal, for each $a\in A$.
+    \end{enumerate}
     Then $u_\B\colon \BialgB\to c$ is monadic. Furthermore, if $K\xleftarrow{k}I\xrightarrow{d} \BialgB$ is a span in $\K$ so that $K\in A$, and the left Kan extensions of $ud$ and $fud$ along $k$ exist, then the left Kan extension of $d$ exists along $k$. In particular, $\BialgB$ is $A$-cocomplete.
 \end{theorem}
 \begin{proof}
@@ -82,4 +80,3 @@ for each $x\colon b\to c$ and $y\colon a\to d$. Following this natural isomorphi
 \begin{proof}
     As the cases are similar, we prove the latter comonadicity case. Assume that $c$ has and $f,f'$ preserve $\A$-colimits. By Corollary~\ref{cor:strictCreationToBialgebraicDatumObjectsKan}, we have that  $u\colon \BialgB\to c$ strictly creates $\A$-colimits and since $c$ has $\A$-colimits, $\BialgB$ has and $u$ preserves $\A$-colimits. As $\BialgB$ is $A$-cocomplete and $A$-accessible, it is $A$-locally presentable. Thus $\BialgB$ is left $\A$-locally presentable and $u$ is $\A$-cocontinuous. Since $u$ is $A$-accessible, it has a right adjoint (Corollary~\ref{cor:2-categoricalAAFT}) and hence it is comonadic by Corollary \ref{cor:GeneralMonadicity}.
 \end{proof}
-

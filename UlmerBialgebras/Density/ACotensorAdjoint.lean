@@ -70,7 +70,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## The mate of a family of left adjoints -/
 
@@ -82,7 +82,7 @@ variable {c d x y : Obj} {g : d ⟶ c} {r : x ⟶ y}
 /-- The 2-cell `r ≫ k ⟶ (r ≫ L_y k) ≫ g` obtained from the unit of `L_y ⊣ K(y, g)`. -/
 def leftMateAux (adjy : Ly ⊣ postcomp y g) (r : x ⟶ y) (k : y ⟶ c) :
     r ≫ k ⟶ (r ≫ Ly.obj k) ≫ g :=
-  (r ◁ adjy.unit.app k) ≫ eqToHom (Category.assoc r (Ly.obj k) g).symm
+  (r ◁ adjy.unit.app k) ≫ (α_ r (Ly.obj k) g).inv
 
 /-- **The mate** of the identity square relating the restrictions along `r` with
 post-composition by `g`: the comparison `L_x (r ≫ k) ⟶ r ≫ L_y k`. -/
@@ -117,14 +117,12 @@ lemma leftMateApp_naturality {k k' : y ⟶ c} (α : k ⟶ k') :
     simpa only [Functor.id_map, Functor.comp_map, postcomp_map] using
       (adjy.unit.naturality α).symm
   have hR : adjx.unit.app (r ≫ k) ≫ ((leftMateApp adjx adjy r k ≫ (r ◁ Ly.map α)) ▷ g)
-      = (r ◁ (adjy.unit.app k ≫ (Ly.map α ▷ g))) ≫ eqToHom (Category.assoc r (Ly.obj k') g).symm :=
-        by
+      = (r ◁ (adjy.unit.app k ≫ (Ly.map α ▷ g))) ≫ (α_ r (Ly.obj k') g).inv := by
     rw [Bicategory.comp_whiskerRight, ← Category.assoc (obj := _ ⟶ _), leftMateApp_unit adjx adjy k,
-        leftMateAux,
-      Bicategory.Strict.whisker_assoc' r (Ly.map α) g, Bicategory.whiskerLeft_comp]
-    simp
+      leftMateAux, Bicategory.whiskerLeft_comp, Category.assoc, Category.assoc,
+      Bicategory.associator_inv_naturality_middle]
   have hL : adjx.unit.app (r ≫ k) ≫ ((Lx.map (r ◁ α) ≫ leftMateApp adjx adjy r k') ▷ g)
-      = (r ◁ (α ≫ adjy.unit.app k')) ≫ eqToHom (Category.assoc r (Ly.obj k') g).symm := by
+      = (r ◁ (α ≫ adjy.unit.app k')) ≫ (α_ r (Ly.obj k') g).inv := by
     rw [Bicategory.comp_whiskerRight, ← Category.assoc (obj := _ ⟶ _),
         ← postcomp_map x g (Lx.map (r ◁ α)), hnatx,
       ]
@@ -157,9 +155,8 @@ lemma leftMateApp_homEquiv {c d x y : Obj} {g : d ⟶ c} {r : x ⟶ y}
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
   simp only [postcomp_map, Bicategory.comp_whiskerRight]
   rw [← Category.assoc (obj := _ ⟶ _), ← Category.assoc (obj := _ ⟶ _),
-      leftMateApp_unit adjx adjy k, leftMateAux,
-    Bicategory.Strict.whisker_assoc' r β g, cotensorWhisker, Bicategory.whiskerLeft_comp]
-  simp
+    leftMateApp_unit adjx adjy k, leftMateAux, cotensorWhisker, Bicategory.whiskerLeft_comp]
+  simp only [Category.assoc, Bicategory.associator_inv_naturality_middle_assoc]
 
 /-- The four hom-set bijections in the proof of Theorem 7.4: right Kan extension in `d`,
 the adjunction at `y`, preservation of the right Kan extension, and the adjunction at `x`.

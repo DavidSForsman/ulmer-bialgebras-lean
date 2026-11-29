@@ -65,10 +65,11 @@ theorem isInitial_push_of_strictlyCreatesLeftKan
     (hcr : StrictlyCreatesLeftKan (toOne I) d F)
     [HasColimit (d ≫ F).toFunctor]
     (L : LeftExt (toOne I) d) (hL : Nonempty (IsInitial L)) :
-    Nonempty (IsInitial ((LeftExt.push (toOne I) d F).obj L)) :=
-  preservesInitial_of_strictlyCreatesInitial _ hcr
-    (b₀ := leftExtOfCocone (colimit.cocone (d ≫ F).toFunctor))
-    ⟨isInitialLeftExtOfIsColimit (colimit.isColimit _)⟩ L hL
+    Nonempty (IsInitial (L.whisker F)) :=
+  (Limits.preservesColimit_empty_iff _).mp
+    (preservesInitial_of_strictlyCreatesInitial _ hcr
+      (b₀ := leftExtOfCocone (colimit.cocone (d ≫ F).toFunctor))
+      ⟨isInitialLeftExtOfIsColimit (colimit.isColimit _)⟩) L hL
 
 end Creation
 

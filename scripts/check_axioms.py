@@ -22,6 +22,19 @@ def validate_permitted_axioms(cfg):
     return None
 
 
+def config_names(path):
+    """The checked names of the comparator config at `path` (by default `comparator.all.json`,
+    else `comparator.json`), or None after printing why its `permitted_axioms` are invalid."""
+    cmp_path = path or ("comparator.all.json" if os.path.exists("comparator.all.json")
+                        else "comparator.json")
+    cfg = json.load(open(cmp_path, encoding="utf-8"))
+    err = validate_permitted_axioms(cfg)
+    if err:
+        print(err, file=sys.stderr)
+        return None
+    return cfg["theorem_names"]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--config", help="path to comparator.json")
@@ -29,35 +42,16 @@ def main(argv=None):
                     help="validate permitted_axioms without invoking Lean")
     args = ap.parse_args(argv)
 
-    default_cmp = "twin/ulmer/palomar/comparator.json"
-    if not args.config and os.path.exists(default_cmp):
-        sys.path.insert(0, "scripts/lib")
-        from checked_lists import CONFIGS, all_names
-        for _, rel in CONFIGS.items():
-            if os.path.exists(rel):
-                cfg_i = json.load(open(rel, encoding="utf-8"))
-                err = validate_permitted_axioms(cfg_i)
-                if err:
-                    print(f"{rel}: {err}", file=sys.stderr)
-                    return 1
-        names = all_names()
-    else:
-        default_exported = ("comparator.all.json" if os.path.exists("comparator.all.json")
-                            else "comparator.json")
-        cmp_path = args.config or (default_cmp if os.path.exists(default_cmp) else default_exported)
-        cfg = json.load(open(cmp_path, encoding="utf-8"))
-        err = validate_permitted_axioms(cfg)
-        if err:
-            print(err, file=sys.stderr)
-            return 1
-        names = cfg["theorem_names"]
+    names = config_names(args.config)
+    if names is None:
+        return 1
 
     if args.check_config_only:
         print(f"permitted_axioms OK: {sorted(EXPECTED_PERMITTED_AXIOMS)}")
         return 0
 
     allowed = set(EXPECTED_PERMITTED_AXIOMS)
-    src = "import Companion.Proofs\n\n" + "".join(f"#print axioms {n}\n" for n in names)
+    src = "import UlmerBialgebras.Proofs\n\n" + "".join(f"#print axioms {n}\n" for n in names)
     with tempfile.NamedTemporaryFile("w", suffix=".lean", dir=".", delete=False) as f:
         f.write(src)
         path = f.name

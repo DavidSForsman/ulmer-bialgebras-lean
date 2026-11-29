@@ -1,19 +1,17 @@
 module
 
 public import UlmerBialgebras.Paper.Sec3DefsPsFun
-public import UlmerBialgebras.Proofs.Sec3.TwoFunctorOplaxModel
+public import UlmerBialgebras.Proofs.Sec2.TwoFunctorOplaxModel
 
 /-!
 # Transformations between pseudofunctors as morphisms of models
 
-Helper results for Example 3.12 (`UlmerBialgebras/Proofs/Sec3/Sec3Ex.lean`) for a pseudofunctor `F :
-A → K` out of a
-bicategory: computations in the model `M_F` (`UlmerBialgebras/Paper/Sec3DefsPsFun.lean`), the
-naturality 2-cells
-`natOf L f` read off lax data `L : M_F → M_G`, and the correspondence of the transformation-symbol
-laws of `L` with the axioms of Mathlib's lax and oplax transformations. The composition and unit
-symbols are interpreted by the invertible structure 2-cells of `F` and `G`, so their laws are the
-axioms `naturality_comp`, `naturality_id` after inverting these 2-cells.
+Helper results for Example 3.12 for a pseudofunctor `F : A → K` out
+of a bicategory: computations in the model `M_F` (`UlmerBialgebras/Paper/Sec3DefsPsFun.lean`), the
+naturality 2-cells `natOf L f` read off lax data `L : M_F → M_G`, and the correspondence of the
+transformation-symbol laws of `L` with the axioms of Mathlib's lax and oplax transformations. The
+composition and unit symbols are interpreted by the invertible structure 2-cells of `F` and `G`, so
+their laws are the axioms `naturality_comp`, `naturality_id` after inverting these 2-cells.
 
 ## Main results
 
@@ -67,7 +65,43 @@ end Iso
 namespace Paper.PsFun
 
 variable {A : Type ua} [Bicategory.{wa, va} A]
-variable {K : Type u} [Bicategory.{w, v} K] [Bicategory.Strict K] [HasChosenFinProducts.{u, v, w} K]
+variable {K : Type u} [Bicategory.{w, v} K]
+
+section TransExt
+
+variable {F G : Pseudofunctor A K}
+
+/-- Extensionality for lax transformations: equal components and heterogeneously equal
+naturality 2-cells. -/
+lemma laxTrans_ext' {σ τ : Lax.LaxTrans F.toLax G.toLax} (ha : σ.app = τ.app)
+    (hn : ∀ (a b : A) (f : a ⟶ b), HEq (σ.naturality f) (τ.naturality f)) : σ = τ := by
+  obtain ⟨app, nat, _, _, _⟩ := σ
+  obtain ⟨app', nat', _, _, _⟩ := τ
+  dsimp only at ha hn
+  subst ha
+  have : @nat = @nat' := by
+    funext a b f
+    exact eq_of_heq (hn a b f)
+  subst this
+  rfl
+
+/-- Extensionality for oplax transformations: equal components and heterogeneously equal
+naturality 2-cells. -/
+lemma oplaxTrans_ext' {σ τ : Lax.OplaxTrans F.toLax G.toLax} (ha : σ.app = τ.app)
+    (hn : ∀ (a b : A) (f : a ⟶ b), HEq (σ.naturality f) (τ.naturality f)) : σ = τ := by
+  obtain ⟨app, nat, _, _, _⟩ := σ
+  obtain ⟨app', nat', _, _, _⟩ := τ
+  dsimp only at ha hn
+  subst ha
+  have : @nat = @nat' := by
+    funext a b f
+    exact eq_of_heq (hn a b f)
+  subst this
+  rfl
+
+end TransExt
+
+variable [Bicategory.Strict K] [HasChosenFinProducts.{u, v, w} K]
 
 /-! ### Computations in the model `M_F` -/
 
@@ -79,7 +113,7 @@ variable (F : Pseudofunctor A K)
 lemma interp_app1 {V : Type} {vty : V → A} {x : K} (ρ : ∀ v, x ⟶ (model F).obj (vty v))
     {a b : A} (f : a ⟶ b) (t : Trm (funSigOf A) vty a) :
     (model F).interp ρ (app1 A f t) = (model F).interp ρ t ≫ F.map f :=
-  (Category.assoc _ _ _).symm.trans (congrArg (· ≫ F.map f) (Product.lift_π _ _ 0))
+  (Category.assoc _ _ _).symm.trans (Product.lift_π _ _ 0 =≫ F.map f)
 
 /-- The identity environment of the context of a transformation symbol. -/
 def idEnv (τ : SigTr A) :
@@ -103,7 +137,7 @@ lemma trAt_of_tr (τ : SigTr A) {x : K} {u u' : F.obj τ.src ⟶ F.obj τ.tgt} (
     ConjEq ((model F).trAt τ ρ) (k ◁ θ) := by
   subst hk
   have hk : ((model F).Pctx τ).lift ρ ≫ ((model F).Pctx τ).π 0 = ρ 0 := Product.lift_π _ _ 0
-  unfold Model.trAt
+  rw [Model.trAt_eq_eqToHom]
   exact (ConjEq.conj _ _ _).trans ((ConjEq.whiskerLeft _ htr).trans
     ((ConjEq.whiskerLeft_comp₁ _ _ _).symm.trans (ConjEq.whiskerLeft_congr' hk _)))
 
@@ -167,19 +201,20 @@ section Lax
 identity environment. -/
 def natOf (L : LaxData (model F).toPreModel (model G).toPreModel) {a b : A} (f : a ⟶ b) :
     L.cell a ≫ G.map f ⟶ F.map f ≫ L.cell b :=
-  eqToHom ((congrArg (· ≫ G.map f) (Category.id_comp (L.cell a)).symm).trans
-      ((congrArg (· ≫ G.map f) (Product.lift_π _ _ 0)).symm.trans (Category.assoc _ _ _))) ≫
+  eqToHom (((Category.id_comp (L.cell a) =≫ G.map f).symm).trans
+      ((Product.lift_π _ _ 0 =≫ G.map f).symm.trans (Category.assoc _ _ _))) ≫
     L.strAt ⟨a, b, f⟩ (fun _ => 𝟙 (F.obj a)) ≫
-    eqToHom ((congrArg (· ≫ L.cell b) (Category.assoc _ _ _).symm).trans
-      (congrArg (· ≫ L.cell b) ((congrArg (· ≫ F.map f) (lift_id_π F f)).trans
-        (Category.id_comp _))))
+    eqToHom (((Category.assoc _ _ _ =≫ L.cell b).symm).trans
+      ((lift_id_π F f =≫ F.map f).trans
+        (Category.id_comp _) =≫ L.cell b))
 
 /-- `natOf F G L f` is `ConjEq` to the structure 2-cell `L.str f` whiskered by the section
 `lift (id)` of the unary product. -/
 lemma natOf_conj (L : LaxData (model F).toPreModel (model G).toPreModel) {a b : A} (f : a ⟶ b) :
     ConjEq (natOf F G L f)
-      (((model F).P ⟨a, b, f⟩).lift (fun _ => 𝟙 (F.obj a)) ◁ L.str ⟨a, b, f⟩) :=
-  (ConjEq.conj _ _ (L.strAt ⟨a, b, f⟩ (fun _ => 𝟙 (F.obj a)))).trans (ConjEq.conj _ _ _)
+      (((model F).P ⟨a, b, f⟩).lift (fun _ => 𝟙 (F.obj a)) ◁ L.str ⟨a, b, f⟩) := by
+  rw [natOf, LaxData.strAt_eq_eqToHom]
+  exact (ConjEq.conj _ _ _).trans (ConjEq.conj _ _ _)
 
 /-- The structure 2-cell of lax data `L` at the symbol `f` and an environment `g` with `g 0 = k` is
 `ConjEq` to `k ◁ natOf F G L f`. -/
@@ -275,7 +310,7 @@ lemma laxTrLaw_unit_iff (L : LaxData (model F).toPreModel (model G).toPreModel) 
   refine ConjEq.eq_iff (hi'.comp (laxEta_app1 F G L (𝟙 a))) ?_
   simp only [Bicategory.Strict.leftUnitor_eqToIso, Bicategory.Strict.rightUnitor_eqToIso,
     eqToIso.hom, eqToIso.inv]
-  refine ((ConjEq.of_eq (congrArg (· ≫ j.inv) h₁)).trans (ConjEq.of_eq (Category.id_comp _))).trans
+  refine ((ConjEq.of_eq (h₁ =≫ j.inv)).trans (ConjEq.of_eq (Category.id_comp _))).trans
     (hj'.trans (ConjEq.eqToHom_comp (ConjEq.eqToHom_comp (ConjEq.of_eq rfl) _) _).symm)
 
 /-- For lax data, the transformation-symbol law at the identity environment implies it at the
@@ -298,7 +333,7 @@ abbrev toLaxData (σ : Lax.LaxTrans F.toLax G.toLax) :
     LaxData (model F).toPreModel (model G).toPreModel where
   cell := σ.app
   str B := eqToHom ((Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ G.map B.2.2) (Product.lift_π _ _ 0)).trans (Category.assoc _ _ _))) ≫
+      ((Product.lift_π _ _ 0 =≫ G.map B.2.2).trans (Category.assoc _ _ _))) ≫
     (((model F).P B).π 0 ◁ σ.naturality B.2.2) ≫ eqToHom (Category.assoc _ _ _).symm
 
 /-- The structure 2-cell of `toLaxData σ` at `f` is `ConjEq` to `π₀ ◁ σ.naturality f`. -/
@@ -320,8 +355,10 @@ lemma laxStr_eq (L : LaxData (model F).toPreModel (model G).toPreModel) {a b : A
     ConjEq (L.str ⟨a, b, f⟩) (((model F).P ⟨a, b, f⟩).π 0 ◁ natOf F G L f) := by
   have hl : ((model F).P ⟨a, b, f⟩).lift ((model F).P ⟨a, b, f⟩).π = 𝟙 _ := by
     simpa using ((model F).P ⟨a, b, f⟩).lift_uniq (𝟙 _)
-  have h1 : ConjEq (L.strAt ⟨a, b, f⟩ ((model F).P ⟨a, b, f⟩).π) (L.str ⟨a, b, f⟩) :=
-    (ConjEq.conj _ _ _).trans ((ConjEq.whiskerLeft_congr' hl _).trans (ConjEq.id_whiskerLeft _))
+  have h1 : ConjEq (L.strAt ⟨a, b, f⟩ ((model F).P ⟨a, b, f⟩).π) (L.str ⟨a, b, f⟩) := by
+    rw [LaxData.strAt_eq_eqToHom]
+    exact (ConjEq.conj _ _ _).trans
+      ((ConjEq.whiskerLeft_congr' hl _).trans (ConjEq.id_whiskerLeft _))
   exact h1.symm.trans
     (strAt_eq F G L f ((model F).P ⟨a, b, f⟩).π (((model F).P ⟨a, b, f⟩).π 0) rfl)
 
@@ -355,21 +392,6 @@ def ofLaxMor (L : LaxMor (model F) (model G)) : Lax.LaxTrans F.toLax G.toLax whe
     (laxTrLaw_id_of_generic F G _ _ (L.trLaw _))
   naturality_id a := (laxTrLaw_unit_iff F G _ a).mp
     (laxTrLaw_id_of_generic F G _ _ (L.trLaw _))
-
-omit [Bicategory.Strict K] [HasChosenFinProducts.{u, v, w} K] in
-/-- Extensionality for lax transformations: equal components and heterogeneously equal
-naturality 2-cells. -/
-lemma laxTrans_ext' {σ τ : Lax.LaxTrans F.toLax G.toLax} (ha : σ.app = τ.app)
-    (hn : ∀ (a b : A) (f : a ⟶ b), HEq (σ.naturality f) (τ.naturality f)) : σ = τ := by
-  obtain ⟨app, nat, _, _, _⟩ := σ
-  obtain ⟨app', nat', _, _, _⟩ := τ
-  dsimp only at ha hn
-  subst ha
-  have : @nat = @nat' := by
-    funext a b f
-    exact eq_of_heq (hn a b f)
-  subst this
-  rfl
 
 variable (F G)
 
@@ -432,13 +454,13 @@ lemma laxIsStrict_iff (σ : Lax.LaxTrans F.toLax G.toLax) :
   · rintro hs ⟨a, b, f⟩
     obtain ⟨h, hh⟩ := hs f
     exact (toLaxData_str σ f).exists_eqToHom_iff.mpr
-      ⟨congrArg (fun z => ((model F).P ⟨a, b, f⟩).π 0 ≫ z) h,
+      ⟨(((model F).P ⟨a, b, f⟩).π 0 ≫= h),
         by rw [hh, Bicategory.whiskerLeft_eqToHom]⟩
   · intro H a b f
     obtain ⟨h, hh⟩ := H ⟨a, b, f⟩
     rw [← natOf_toLaxData F G σ f]
     exact (natOf_conj F G (laxEquiv F G σ).toLaxData f).exists_eqToHom_iff.mpr
-      ⟨congrArg (fun z => ((model F).P ⟨a, b, f⟩).lift (fun _ => 𝟙 (F.obj a)) ≫ z) h,
+      ⟨(((model F).P ⟨a, b, f⟩).lift (fun _ => 𝟙 (F.obj a)) ≫= h),
         by rw [hh, Bicategory.whiskerLeft_eqToHom]⟩
 
 end Lax
@@ -451,21 +473,22 @@ section Oplax
 identity environment. -/
 def opNatOf (L : OplaxData (model F).toPreModel (model G).toPreModel) {a b : A} (f : a ⟶ b) :
     F.map f ≫ L.cell b ⟶ L.cell a ≫ G.map f :=
-  eqToHom ((congrArg (· ≫ L.cell b) ((congrArg (· ≫ F.map f) (lift_id_π F f)).trans
-        (Category.id_comp _))).symm.trans
-      (congrArg (· ≫ L.cell b) (Category.assoc _ _ _))) ≫
+  eqToHom (((lift_id_π F f =≫ F.map f).trans
+        (Category.id_comp _) =≫ L.cell b).symm.trans
+      (Category.assoc _ _ _ =≫ L.cell b)) ≫
     L.strAt ⟨a, b, f⟩ (fun _ => 𝟙 (F.obj a)) ≫
     eqToHom ((Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ G.map f) (Product.lift_π _ _ 0)).trans
-        (congrArg (· ≫ G.map f) (Category.id_comp (L.cell a)))))
+      ((Product.lift_π _ _ 0 =≫ G.map f).trans
+        (Category.id_comp (L.cell a) =≫ G.map f)))
 
 /-- `opNatOf F G L f` is `ConjEq` to the structure 2-cell `L.str f` whiskered by the section
 `lift (id)` of the unary product. -/
 lemma opNatOf_conj (L : OplaxData (model F).toPreModel (model G).toPreModel) {a b : A}
     (f : a ⟶ b) :
     ConjEq (opNatOf F G L f)
-      (((model F).P ⟨a, b, f⟩).lift (fun _ => 𝟙 (F.obj a)) ◁ L.str ⟨a, b, f⟩) :=
-  (ConjEq.conj _ _ (L.strAt ⟨a, b, f⟩ (fun _ => 𝟙 (F.obj a)))).trans (ConjEq.conj _ _ _)
+      (((model F).P ⟨a, b, f⟩).lift (fun _ => 𝟙 (F.obj a)) ◁ L.str ⟨a, b, f⟩) := by
+  rw [opNatOf, OplaxData.strAt_eq_eqToHom]
+  exact (ConjEq.conj _ _ _).trans (ConjEq.conj _ _ _)
 
 /-- The structure 2-cell of oplax data `L` at the symbol `f` and an environment `g` with `g 0 = k`
 is `ConjEq` to `k ◁ opNatOf F G L f`. -/
@@ -563,7 +586,7 @@ lemma oplaxTrLaw_unit_iff (L : OplaxData (model F).toPreModel (model G).toPreMod
   refine ConjEq.eq_iff (hi'.comp (oplaxEta_app1 F G L (𝟙 a))) ?_
   simp only [Bicategory.Strict.leftUnitor_eqToIso, Bicategory.Strict.rightUnitor_eqToIso,
     eqToIso.hom, eqToIso.inv]
-  refine ((ConjEq.of_eq (congrArg (· ≫ j.inv) h₁)).trans (ConjEq.of_eq (Category.id_comp _))).trans
+  refine ((ConjEq.of_eq (h₁ =≫ j.inv)).trans (ConjEq.of_eq (Category.id_comp _))).trans
     (hj'.trans (ConjEq.eqToHom_comp (ConjEq.eqToHom_comp (ConjEq.of_eq rfl) _) _).symm)
 
 /-- For oplax data, the transformation-symbol law at the identity environment implies it at the
@@ -587,7 +610,7 @@ abbrev toOplaxData (σ : Lax.OplaxTrans F.toLax G.toLax) :
   cell := σ.app
   str B := eqToHom (Category.assoc _ _ _) ≫ (((model F).P B).π 0 ◁ σ.naturality B.2.2) ≫
     eqToHom ((Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ G.map B.2.2) (Product.lift_π _ _ 0)).symm.trans (Category.assoc _ _ _)))
+      ((Product.lift_π _ _ 0 =≫ G.map B.2.2).symm.trans (Category.assoc _ _ _)))
 
 /-- The structure 2-cell of `toOplaxData σ` at `f` is `ConjEq` to `π₀ ◁ σ.naturality f`. -/
 lemma toOplaxData_str (σ : Lax.OplaxTrans F.toLax G.toLax) {a b : A} (f : a ⟶ b) :
@@ -612,8 +635,10 @@ lemma oplaxStr_eq (L : OplaxData (model F).toPreModel (model G).toPreModel) {a b
     ConjEq (L.str ⟨a, b, f⟩) (((model F).P ⟨a, b, f⟩).π 0 ◁ opNatOf F G L f) := by
   have hl : ((model F).P ⟨a, b, f⟩).lift ((model F).P ⟨a, b, f⟩).π = 𝟙 _ := by
     simpa using ((model F).P ⟨a, b, f⟩).lift_uniq (𝟙 _)
-  have h1 : ConjEq (L.strAt ⟨a, b, f⟩ ((model F).P ⟨a, b, f⟩).π) (L.str ⟨a, b, f⟩) :=
-    (ConjEq.conj _ _ _).trans ((ConjEq.whiskerLeft_congr' hl _).trans (ConjEq.id_whiskerLeft _))
+  have h1 : ConjEq (L.strAt ⟨a, b, f⟩ ((model F).P ⟨a, b, f⟩).π) (L.str ⟨a, b, f⟩) := by
+    rw [OplaxData.strAt_eq_eqToHom]
+    exact (ConjEq.conj _ _ _).trans
+      ((ConjEq.whiskerLeft_congr' hl _).trans (ConjEq.id_whiskerLeft _))
   exact h1.symm.trans
     (opStrAt_eq F G L f ((model F).P ⟨a, b, f⟩).π (((model F).P ⟨a, b, f⟩).π 0) rfl)
 
@@ -647,21 +672,6 @@ def ofOplaxMor (L : OplaxMor (model F) (model G)) : Lax.OplaxTrans F.toLax G.toL
     (oplaxTrLaw_id_of_generic F G _ _ (L.trLaw _))
   naturality_id a := (oplaxTrLaw_unit_iff F G _ a).mp
     (oplaxTrLaw_id_of_generic F G _ _ (L.trLaw _))
-
-omit [Bicategory.Strict K] [HasChosenFinProducts.{u, v, w} K] in
-/-- Extensionality for oplax transformations: equal components and heterogeneously equal
-naturality 2-cells. -/
-lemma oplaxTrans_ext' {σ τ : Lax.OplaxTrans F.toLax G.toLax} (ha : σ.app = τ.app)
-    (hn : ∀ (a b : A) (f : a ⟶ b), HEq (σ.naturality f) (τ.naturality f)) : σ = τ := by
-  obtain ⟨app, nat, _, _, _⟩ := σ
-  obtain ⟨app', nat', _, _, _⟩ := τ
-  dsimp only at ha hn
-  subst ha
-  have : @nat = @nat' := by
-    funext a b f
-    exact eq_of_heq (hn a b f)
-  subst this
-  rfl
 
 variable (F G)
 
@@ -727,13 +737,13 @@ lemma oplaxIsStrict_iff (σ : Lax.OplaxTrans F.toLax G.toLax) :
   · rintro hs ⟨a, b, f⟩
     obtain ⟨h, hh⟩ := hs f
     exact (toOplaxData_str σ f).exists_eqToHom_iff.mpr
-      ⟨congrArg (fun z => ((model F).P ⟨a, b, f⟩).π 0 ≫ z) h,
+      ⟨(((model F).P ⟨a, b, f⟩).π 0 ≫= h),
         by rw [hh, Bicategory.whiskerLeft_eqToHom]⟩
   · intro H a b f
     obtain ⟨h, hh⟩ := H ⟨a, b, f⟩
     rw [← opNatOf_toOplaxData F G σ f]
     exact (opNatOf_conj F G (oplaxEquiv F G σ).toOplaxData f).exists_eqToHom_iff.mpr
-      ⟨congrArg (fun z => ((model F).P ⟨a, b, f⟩).lift (fun _ => 𝟙 (F.obj a)) ≫ z) h,
+      ⟨(((model F).P ⟨a, b, f⟩).lift (fun _ => 𝟙 (F.obj a)) ≫= h),
         by rw [hh, Bicategory.whiskerLeft_eqToHom]⟩
 
 end Oplax

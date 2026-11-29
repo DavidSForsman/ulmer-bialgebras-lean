@@ -5,12 +5,13 @@ public import UlmerBialgebras.Proofs.Sec5.CatAccessibleMonadicity
 public import UlmerBialgebras.Proofs.Sec5.CatCardinalMonadicity
 public import UlmerBialgebras.Proofs.Sec5.ExplicitCardinalAccessibility
 
-/-! # Solution: Sections 5–7
+/-! # Proofs: Sections 5–7
 
-The section proofs are in `Solution.Sec5Proofs`, `Solution.Sec6Proofs` and
-`Solution.Sec7Proofs`; Theorem 5.7 (`thm_5_7`) is proved here by the inserter/equifier
-construction of Theorem 5.5 and Lemma 5.6 (`Solution.ColimitsOfAlgebras`). Theorem 5.11
-(`thm_5_11`) uses the sharpened Theorem 7.7 (`Solution.CatAccessibleMonadicity`).
+The section proofs are in `UlmerBialgebras.Proofs.Sec5.Sec5Proofs`,
+`UlmerBialgebras.Proofs.Sec6.Sec6Proofs` and `UlmerBialgebras.Proofs.Sec7.Sec7Proofs`; Theorem 5.7
+(`thm_5_7`) is proved here by the inserter/equifier construction of Theorem 5.5 and Lemma 5.6
+(`UlmerBialgebras.Proofs.Sec5.ColimitsOfAlgebras`). Theorem 5.11 (`thm_5_11`) uses the sharpened
+Theorem 7.7 (`UlmerBialgebras.Proofs.Sec5.CatAccessibleMonadicity`).
 
 ## Main results
 
@@ -88,9 +89,9 @@ theorem thm_5_11 (B : BialgDatum (Obj := Cat.{w, u})) (E : Equifier B.α B.β)
 
 /-- The monadic clause of Theorem 5.11 at one fixed regular cardinal. -/
 theorem thm_5_11_1_cardinal (κ : Cardinal.{w}) [Fact κ.IsRegular]
-    (B : BialgDatum (Obj := Cat.{w, w + 1})) (E : Equifier B.α B.β)
-    [IsCardinalLocallyPresentable (B.c : Type (w + 1)) κ]
-    [IsAccessibleCategory.{w} (B.x : Type (w + 1))] [IsAccessibleCategory.{w} (B.y : Type (w + 1))]
+    (B : BialgDatum (Obj := Cat.{w, u})) (E : Equifier B.α B.β)
+    [IsCardinalLocallyPresentable (B.c : Type u) κ]
+    [IsAccessibleCategory.{w} (B.x : Type u)] [IsAccessibleCategory.{w} (B.y : Type u)]
     [(B.f).toFunctor.IsCardinalAccessible κ]
     [Functor.IsAccessible.{w} (B.g).toFunctor]
     [(B.f').toFunctor.IsCardinalAccessible κ]
@@ -98,7 +99,7 @@ theorem thm_5_11_1_cardinal (κ : Cardinal.{w}) [Fact κ.IsRegular]
     [PreservesLimitsOfSize.{w, w} (B.g).toFunctor]
     (hg' : ∀ (J : Type w) [SmallCategory J],
       PreservesJointMonoOfShape J (B.g').toFunctor) :
-    IsCardinalLocallyPresentable (E.pt : Type (w + 1)) κ ∧
+    IsCardinalLocallyPresentable (E.pt : Type u) κ ∧
       Nonempty (MonadicRightAdjoint (B.uB E).toFunctor) ∧
       (B.uB E).toFunctor.IsCardinalAccessible κ :=
   uB_isCardinalLocallyPresentable_of_jointMono κ B E hg'

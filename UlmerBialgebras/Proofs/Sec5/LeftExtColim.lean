@@ -46,7 +46,7 @@ namespace UlmerBialgebras.Paper.AbsKan
 
 open CategoryTheory Limits
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] {I X c : Obj} (k : I ⟶ X)
+variable {Obj : Type u} [Bicategory.{w, v} Obj] {I X c : Obj} (k : I ⟶ X)
 
 section Colim
 
@@ -128,20 +128,20 @@ colimit exists and is preserved by `K(X, f)`. -/
 theorem push_preservesColimit {c' : Obj} (f : c ⟶ c') [IsConnected J]
     [HasColimit (W ⋙ LeftExt.forget k e)]
     [PreservesColimit (W ⋙ LeftExt.forget k e) (postcomp X f)] :
-    PreservesColimit W (LeftExt.push k e f) := by
+    PreservesColimit W (Bicategory.LeftExtension.whiskering (f := k) (g := e) f) := by
   have := forget_preservesColimit k W
   constructor
   intro cc hc
   have h1 : IsColimit ((LeftExt.forget k e).mapCocone cc) := isColimitOfPreserves _ hc
   have h2 : IsColimit ((postcomp X f).mapCocone ((LeftExt.forget k e).mapCocone cc)) :=
     isColimitOfPreserves _ h1
-  exact ⟨isColimitOfForget k (W ⋙ LeftExt.push k e f) _ h2⟩
+  exact ⟨isColimitOfForget k (W ⋙ Bicategory.LeftExtension.whiskering (f := k) (g := e) f) _ h2⟩
 
 /-- Post-composition `LeftExt k e ⥤ LeftExt k (e ≫ f)` with `f` preserves colimits of a
     connected shape `J` when `K(X, c)` has them and `K(X, f)` preserves them. -/
 theorem push_preservesColimitsOfShape {c' : Obj} (f : c ⟶ c') (J : Type*) [Category J]
     [IsConnected J] [HasColimitsOfShape J (X ⟶ c)] [PreservesColimitsOfShape J (postcomp X f)] :
-    PreservesColimitsOfShape J (LeftExt.push k e f) :=
+    PreservesColimitsOfShape J (Bicategory.LeftExtension.whiskering (f := k) (g := e) f) :=
   ⟨fun {W} => push_preservesColimit k W f⟩
 
 end Colim
@@ -160,19 +160,19 @@ lemma step_unit_comp {x y : LeftExt k A} (h : (LeftExt.pushoutStep k ψ e₀ hp)
   (whisker_eq _ (Bicategory.whiskerLeft_comp _ _ _)).trans
     ((Category.assoc _ _ _).symm.trans (LeftExt.w h))
 
-/-- The pushout step is a `push f`-relative left adjoint of `ψ^*`. -/
+/-- The pushout step is a `whiskering f`-relative left adjoint of `ψ^*`. -/
 noncomputable def stepRel :
-    RelLeftAdjoint (LeftExt.push k A f) (LeftExt.pull k ψ) (LeftExt.pushoutStep k ψ e₀ hp) where
+    RelLeftAdjoint (Bicategory.LeftExtension.whiskering (f := k) (g := A) f) (LeftExt.pull k ψ)
+      (LeftExt.pushoutStep k ψ e₀ hp) where
   homEquiv x y :=
     { toFun := fun h => LeftExt.homMk (pushout.inr _ _ ≫ (LeftExt.homCell h))
         (by
         -- the legs of the pushout and `h`, typed by the extending 1-cells
         let a : p.ext ⟶ e₀.ext := (LeftExt.homCell (hp.to ((LeftExt.pull k ψ).obj e₀)))
-        let b : p.ext ⟶ x.ext ≫ f := (LeftExt.homCell (hp.to ((LeftExt.push k A f).obj x)))
-        let h₁ : pushout a b ⟶ y.ext := (LeftExt.homCell h)
+        let b : p.ext ⟶ x.extension ≫ f := (LeftExt.homCell (hp.to (x.whisker f)))
+        let h₁ : pushout a b ⟶ y.extension := (LeftExt.homCell h)
         have hb : p.unit ≫ k ◁ a = ψ ≫ e₀.unit := (LeftExt.w (hp.to ((LeftExt.pull k ψ).obj e₀)))
-        have ha : p.unit ≫ k ◁ b = ((LeftExt.push k A f).obj x).unit :=
-          (LeftExt.w (hp.to ((LeftExt.push k A f).obj x)))
+        have ha : p.unit ≫ k ◁ b = (x.whisker f).unit := (LeftExt.w (hp.to (x.whisker f)))
         have hs : e₀.unit ≫ k ◁ (pushout.inl a b ≫ h₁) = y.unit := step_unit_comp k ψ e₀ hp h
         have key : p.unit ≫ k ◁ (b ≫ pushout.inr a b ≫ h₁) = ψ ≫ y.unit := by
           rw [← pushout.condition_assoc, Bicategory.whiskerLeft_comp, ← Category.assoc, hb,
@@ -183,17 +183,17 @@ noncomputable def stepRel :
       invFun :=
           fun g => LeftExt.homMk (pushout.desc (LeftExt.homCell (he.to y)) (LeftExt.homCell g) (by
           have h := congr(LeftExt.homCell $(hp.hom_ext (hp.to ((LeftExt.pull k ψ).obj e₀) ≫
-            (LeftExt.pull k ψ).map (he.to y)) (hp.to ((LeftExt.push k A f).obj x) ≫ g)))
+            (LeftExt.pull k ψ).map (he.to y)) (hp.to (x.whisker f) ≫ g)))
           exact h))
           (by
         let a : p.ext ⟶ e₀.ext := (LeftExt.homCell (hp.to ((LeftExt.pull k ψ).obj e₀)))
-        let b : p.ext ⟶ x.ext ≫ f := (LeftExt.homCell (hp.to ((LeftExt.push k A f).obj x)))
-        let t : e₀.ext ⟶ y.ext := (LeftExt.homCell (he.to y))
-        let g₁ : x.ext ≫ f ⟶ y.ext := (LeftExt.homCell g)
+        let b : p.ext ⟶ x.extension ≫ f := (LeftExt.homCell (hp.to (x.whisker f)))
+        let t : e₀.ext ⟶ y.extension := (LeftExt.homCell (he.to y))
+        let g₁ : x.extension ≫ f ⟶ y.extension := (LeftExt.homCell g)
         have ht : e₀.unit ≫ k ◁ t = y.unit := (LeftExt.w (he.to y))
         have hw : a ≫ t = b ≫ g₁ := congr(LeftExt.homCell $(hp.hom_ext
           (hp.to ((LeftExt.pull k ψ).obj e₀) ≫ (LeftExt.pull k ψ).map (he.to y))
-          (hp.to ((LeftExt.push k A f).obj x) ≫ g)))
+          (hp.to (x.whisker f) ≫ g)))
         change (e₀.unit ≫ k ◁ pushout.inl a b) ≫ k ◁ pushout.desc t g₁ hw = y.unit
         rw [Category.assoc, ← Bicategory.whiskerLeft_comp, pushout.inl_desc]
         exact ht)

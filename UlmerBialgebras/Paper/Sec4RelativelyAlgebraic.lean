@@ -31,12 +31,14 @@ open CategoryTheory Limits
 section Datum
 variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
 
-/-- Relatively algebraic data have their right Kan extensions strictly created. -/
+/-- For a relatively algebraic datum `B` and an equifier `E` of `B.α`, `B.β`, the 1-cell `B.uB E`
+strictly creates the right Kan extensions of `d` along `k`. -/
 theorem def_4_9_algebraic_datum (B : BialgDatum (Obj := Obj))
     (h : B.IsRelativelyAlgebraic) (E : Equifier B.α B.β) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ E.pt) : StrictlyCreatesRightKan k d (B.uB E) := sorry
 
-/-- Relatively coalgebraic data have their left Kan extensions strictly created. -/
+/-- For a relatively coalgebraic datum `B` and an equifier `E` of `B.α`, `B.β`, the 1-cell
+`B.uB E` strictly creates the left Kan extensions of `d` along `k`. -/
 theorem def_4_9_coalgebraic_datum (B : BialgDatum (Obj := Obj))
     (h : B.IsRelativelyCoalgebraic) (E : Equifier B.α B.β) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ E.pt) : StrictlyCreatesLeftKan k d (B.uB E) := sorry

@@ -12,10 +12,10 @@ For a field `k`, the Hopf monoids in `Vect_k` are the bialgebras of the Hopf mod
 `ModuleCat.{u} k`. This file defines their forgetful functor to `ModuleCat k`, used in the `Vect_k`
 case of Example 4.20 (`UlmerBialgebras/Paper/Sec4Ex420.lean`).
 
-The closing remark of Example 4.20 asks of a `Σ`-model `M` in `CAT` that its categories `M_c`
-have, and its functors `M(B)` preserve componentwise, sifted colimits and finite cosifted limits,
-and that the categories `M_c` have kernel pairs and cokernel pairs. These are the four conditions
-`Model.SiftedColimitsComponentwise`, `Model.FinCosiftedLimitsComponentwise`,
+The closing remark of Example 4.20 asks of a `Σ`-model `M` in `CAT` that its categories `M_c` have,
+and its functors `M(B)` preserve sifted colimits componentwise and finite cosifted limits in each
+variable separately, and that the categories `M_c` have kernel pairs and cokernel pairs. These are
+the four conditions `Model.SiftedColimitsComponentwise`, `Model.FinCosiftedLimitsComponentwise`,
 `Model.HasKernelPairs` and `Model.HasCokernelPairs`.
 
 ## Main definitions

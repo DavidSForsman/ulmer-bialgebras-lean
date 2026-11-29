@@ -63,7 +63,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## The mate of a family of right adjoints -/
 
@@ -75,7 +75,7 @@ variable {c d x y : Obj} {f : c ⟶ d} {r : x ⟶ y}
 /-- The 2-cell `(r ≫ R_y k) ≫ f ⟶ r ≫ k` obtained from the counit of `K(y, f) ⊣ R_y`. -/
 def rightMateAux (adjy : postcomp y f ⊣ Ry) (r : x ⟶ y) (k : y ⟶ d) :
     (r ≫ Ry.obj k) ≫ f ⟶ r ≫ k :=
-  eqToHom (Category.assoc r (Ry.obj k) f) ≫ (r ◁ adjy.counit.app k)
+  (α_ r (Ry.obj k) f).hom ≫ (r ◁ adjy.counit.app k)
 
 /-- **The mate** of the identity square relating the restrictions along `r` with
 post-composition by `f`: the comparison `r ≫ R_y k ⟶ R_x (r ≫ k)`. -/
@@ -117,9 +117,9 @@ lemma rightMateApp_naturality {k k' : y ⟶ d} (α : k ⟶ k') :
   simp only [postcomp_map, Bicategory.comp_whiskerRight, Category.assoc]
   rw [rightMateApp_counit adjx adjy k', counit_naturality_whisker adjx (r ◁ α),
     ← Category.assoc, rightMateApp_counit adjx adjy k, rightMateAux, rightMateAux,
-    Bicategory.Strict.whisker_assoc' r (Ry.map α) f]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [← Bicategory.whiskerLeft_comp, counit_naturality_whisker adjy α, Bicategory.whiskerLeft_comp]
+    Bicategory.associator_naturality_middle_assoc, ← Bicategory.whiskerLeft_comp,
+    counit_naturality_whisker adjy α, Bicategory.whiskerLeft_comp]
+  exact (Category.assoc _ _ _).symm
 
 end Mate
 
@@ -130,44 +130,33 @@ section Coherence
 variable {c d x y z : Obj} {f : c ⟶ d}
   {Rx : (x ⟶ d) ⥤ (x ⟶ c)} {Ry : (y ⟶ d) ⥤ (y ⟶ c)} {Rz : (z ⟶ d) ⥤ (z ⟶ c)}
 
-/-- The mate along an identity 1-cell is the canonical isomorphism. -/
+/-- The mate along an identity 1-cell is the canonical isomorphism, through the left
+unitors. -/
 lemma rightMateApp_id (adjx : postcomp x f ⊣ Rx) (k : x ⟶ d) :
-    rightMateApp adjx adjx (𝟙 x) k = eqToHom (by simp only [Category.id_comp]) := by
+    rightMateApp adjx adjx (𝟙 x) k = (λ_ (Rx.obj k)).hom ≫ Rx.map (λ_ k).inv := by
   refine (rightMateApp_uniq adjx adjx k _ ?_).symm
-  have hnat : (eqToHom (congrArg Rx.obj (Category.id_comp k).symm) ▷ f) ≫
-        adjx.counit.app (𝟙 x ≫ k)
-      = adjx.counit.app k ≫ eqToHom (Category.id_comp k).symm := by
-    simpa only [eqToHom_map] using
-      counit_naturality_whisker adjx (eqToHom (Category.id_comp k).symm)
-  simp only [rightMateAux, Bicategory.Strict.id_whiskerLeft,
-    show (eqToHom (by simp only [Category.id_comp]) : 𝟙 x ≫ Rx.obj k ⟶ Rx.obj (𝟙 x ≫ k))
-      = eqToHom (Category.id_comp (Rx.obj k)) ≫ eqToHom (congrArg Rx.obj (Category.id_comp k).symm)
-        from
-      (eqToHom_trans _ _).symm,
-    Bicategory.comp_whiskerRight, Category.assoc, hnat]
-  simp
+  rw [Bicategory.comp_whiskerRight, Category.assoc, counit_naturality_whisker adjx,
+    rightMateAux]
+  obtain ⟨C, hC⟩ : ∃ C : Rx.obj k ≫ f ⟶ k, adjx.counit.app k = C := ⟨_, rfl⟩
+  rw [hC]
+  bicategory
 
-/-- The mates compose. -/
+/-- The mates compose, through the associators. -/
 lemma rightMateApp_comp (adjx : postcomp x f ⊣ Rx) (adjy : postcomp y f ⊣ Ry)
     (adjz : postcomp z f ⊣ Rz) (u : x ⟶ y) (v : y ⟶ z) (k : z ⟶ d) :
     rightMateApp adjx adjz (u ≫ v) k
-      = eqToHom (Category.assoc u v (Rz.obj k)) ≫ (u ◁ rightMateApp adjy adjz v k) ≫
-          rightMateApp adjx adjy u (v ≫ k) ≫ eqToHom (by simp only [Category.assoc]) := by
+      = (α_ u v (Rz.obj k)).hom ≫ (u ◁ rightMateApp adjy adjz v k) ≫
+          rightMateApp adjx adjy u (v ≫ k) ≫ Rx.map (α_ u v k).inv := by
   refine (rightMateApp_uniq adjx adjz k _ ?_).symm
-  have hnat : (eqToHom (congrArg Rx.obj (Category.assoc u v k).symm) ▷ f) ≫
-        adjx.counit.app ((u ≫ v) ≫ k)
-      = adjx.counit.app (u ≫ (v ≫ k)) ≫ eqToHom (Category.assoc u v k).symm := by
-    simpa only [eqToHom_map] using
-      counit_naturality_whisker adjx (eqToHom (Category.assoc u v k).symm)
   simp only [Bicategory.comp_whiskerRight, Category.assoc]
-  rw [hnat, ← Category.assoc (rightMateApp adjx adjy u (v ≫ k) ▷ f),
-    rightMateApp_counit adjx adjy (v ≫ k), rightMateAux, rightMateAux,
-    Bicategory.Strict.whisker_assoc' u (rightMateApp adjy adjz v k) f]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [← Category.assoc (u ◁ (rightMateApp adjy adjz v k ▷ f)), ← Bicategory.whiskerLeft_comp,
-    rightMateApp_counit adjy adjz k, rightMateAux, Bicategory.whiskerLeft_comp,
-    Bicategory.Strict.comp_whiskerLeft' u v (adjz.counit.app k)]
-  simp
+  rw [counit_naturality_whisker adjx, ← Category.assoc (rightMateApp adjx adjy u (v ≫ k) ▷ f),
+    rightMateApp_counit adjx adjy (v ≫ k), rightMateAux, rightMateAux]
+  simp only [Category.assoc]
+  rw [Bicategory.associator_naturality_middle_assoc, ← Bicategory.whiskerLeft_comp_assoc,
+    rightMateApp_counit adjy adjz k, rightMateAux]
+  obtain ⟨C, hC⟩ : ∃ C : Rz.obj k ≫ f ⟶ k, adjz.counit.app k = C := ⟨_, rfl⟩
+  rw [hC]
+  bicategory
 
 end Coherence
 
@@ -184,8 +173,8 @@ lemma rightMateApp_counit_comp {c d x y : Obj} {f : c ⟶ d} {r : x ⟶ y}
       = tensorWhisker r η f ≫ (r ◁ ((β ▷ f) ≫ adjy.counit.app k)) := by
   simp only [Bicategory.comp_whiskerRight, Category.assoc]
   rw [rightMateApp_counit adjx adjy k, rightMateAux, tensorWhisker,
-    Bicategory.Strict.whisker_assoc' r β f, Bicategory.whiskerLeft_comp]
-  simp
+    Bicategory.associator_naturality_middle_assoc, Bicategory.whiskerLeft_comp]
+  exact (Category.assoc _ _ _).symm
 
 /-- **The tensors make the mate invertible.**  If `c` is `A`-tensored and `f` respects the
 `A`-tensors, then the comparison `r ≫ R_y k ⟶ R_x (r ≫ k)` is an isomorphism. -/
@@ -296,15 +285,16 @@ noncomputable def aRightAdjointFamilyOfTensors
     intro x hx k
     refine eq_of_comp_eq_id ((rightMateIso hrep hc hf hx hx (𝟙 x)).hom_inv_id_app k) ?_
     rw [rightMateIso_inv_app, rightMateApp_id]
-    simp
+    simp [← Functor.map_comp_assoc]
   nat_comp := by
     intro x y z hx hy hz u v k
     refine eq_of_comp_eq_id ((rightMateIso hrep hc hf hx hz (u ≫ v)).hom_inv_id_app k) ?_
     rw [rightMateIso_inv_app,
       rightMateApp_comp (repRightAdjunction hrep hx) (repRightAdjunction hrep hy)
         (repRightAdjunction hrep hz) u v k]
-    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-    rw [← Category.assoc (rightMateApp (repRightAdjunction hrep hx)
+    simp only [Category.assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id]
+    rw [CategoryTheory.Functor.map_id, Category.id_comp,
+      ← Category.assoc (rightMateApp (repRightAdjunction hrep hx)
         (repRightAdjunction hrep hy) u (v ≫ k)),
       rightMateApp_comp_rightMateIso_hom hrep hc hf hx hy u (v ≫ k), Category.id_comp,
       ← Category.assoc (u ◁ rightMateApp (repRightAdjunction hrep hy)

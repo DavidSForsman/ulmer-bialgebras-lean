@@ -115,14 +115,14 @@ lemma sigUp_sigDown_obj (z : (upModel.{v, u} M).sigObj sg) :
 lemma sigUp_sigDown : sigUp M sg ≫ sigDown M sg = 𝟙 _ := by
   refine Cat.Hom.ext (CategoryTheory.Functor.ext (sigDown_sigUp_obj M sg) (fun y y' f => ?_))
   apply ULift.ext
-  apply Ins.hom_ext
+  apply CategoryTheory.Inserter.hom_ext
   refine Eq.trans ?_ (uliftIns_conj_base _ _ _).symm
   exact eq_conj_eqToHom_self _ _ _
 
 /-- `Ψ` is an isomorphism of categories: the other composite. -/
 lemma sigDown_sigUp : sigDown M sg ≫ sigUp M sg = 𝟙 _ := by
   refine Cat.Hom.ext (CategoryTheory.Functor.ext (sigUp_sigDown_obj M sg) (fun z z' f => ?_))
-  apply Ins.hom_ext
+  apply CategoryTheory.Inserter.hom_ext
   refine Eq.trans ?_ (ins_conj_base _ _ _).symm
   exact eq_conj_eqToHom_self _ _ _
 
@@ -195,7 +195,7 @@ lemma cellComp_tr (a : Sg.Tr) (sub : ∀ i : Fin (Sg.trn a), sg.CTrm (Sg.trt a i
   rw [UlmerBialgebras.Model.arrCell_tr, UlmerBialgebras.Model.arrCell_tr]
   refine (conjEq_app _ _ _ z).trans ?_
   refine ConjEq.symm ((conjEq_map (upFunctor _) (conjEq_app _ _ _ _)).trans ?_)
-  unfold UlmerBialgebras.Model.trAt
+  rw [UlmerBialgebras.Model.trAt_eq_eqToHom, UlmerBialgebras.Model.trAt_eq_eqToHom]
   refine ConjEq.symm ((conjEq_app _ _ _ z).trans ?_)
   refine ConjEq.symm ((conjEq_map (upFunctor _) (conjEq_app _ _ _ _)).trans ?_)
   rw [Cat.whiskerLeft_app]
@@ -299,12 +299,12 @@ def thyDown : (upModel.{v, u} M).thyObj sg T ⟶ upCat.{v, u} (M.thyObj sg T) :=
   Functor.toCatHom
     { obj := fun w =>
         (⟨(sigDown M sg).toFunctor.obj
-            (w : Equif ((upModel.{v, u} M).lhsCell sg T).toNatTrans
+            (w : CategoryTheory.Equifier ((upModel.{v, u} M).lhsCell sg T).toNatTrans
               ((upModel.{v, u} M).rhsCell sg T).toNatTrans).obj,
           (upModel_lhsCell_app_eq_iff M sg T _).1
-            (w : Equif ((upModel.{v, u} M).lhsCell sg T).toNatTrans
+            (w : CategoryTheory.Equifier ((upModel.{v, u} M).lhsCell sg T).toNatTrans
               ((upModel.{v, u} M).rhsCell sg T).toNatTrans).property⟩ :
-          Equif (M.lhsCell sg T).toNatTrans (M.rhsCell sg T).toNatTrans)
+          CategoryTheory.Equifier (M.lhsCell sg T).toNatTrans (M.rhsCell sg T).toNatTrans)
       map := fun f => ULift.up ⟨((sigDown M sg).toFunctor.map f.hom).down⟩
       map_id := fun _ => rfl
       map_comp := fun _ _ => rfl }
@@ -325,11 +325,13 @@ def thyUp : upCat.{v, u} (M.thyObj sg T) ⟶ (upModel.{v, u} M).thyObj sg T :=
   Functor.toCatHom
     { obj := fun w =>
         (⟨(sigUp M sg).toFunctor.obj
-            (w : Equif (M.lhsCell sg T).toNatTrans (M.rhsCell sg T).toNatTrans).obj,
+            (w : CategoryTheory.Equifier (M.lhsCell sg T).toNatTrans
+                (M.rhsCell sg T).toNatTrans).obj,
           (upModel_lhsCell_app_eq_iff M sg T _).2
             (equif_transport M sg T (sigDown_sigUp_obj M sg _)
-              (w : Equif (M.lhsCell sg T).toNatTrans (M.rhsCell sg T).toNatTrans).property)⟩ :
-          Equif ((upModel.{v, u} M).lhsCell sg T).toNatTrans
+              (w : CategoryTheory.Equifier (M.lhsCell sg T).toNatTrans
+                  (M.rhsCell sg T).toNatTrans).property)⟩ :
+          CategoryTheory.Equifier ((upModel.{v, u} M).lhsCell sg T).toNatTrans
             ((upModel.{v, u} M).rhsCell sg T).toNatTrans)
       map := fun f => ⟨(sigUp M sg).toFunctor.map (ULift.up f.down.hom)⟩
       map_id := fun _ => rfl
@@ -348,7 +350,7 @@ lemma thyUp_thyDown : thyUp M sg T ≫ thyDown M sg T = 𝟙 _ := by
     (fun w w' f => ?_))
   apply ULift.ext
   apply InducedCategory.hom_ext
-  apply Ins.hom_ext
+  apply CategoryTheory.Inserter.hom_ext
   refine Eq.trans ?_ (uliftEquifIns_conj_base _ _ _).symm
   exact eq_conj_eqToHom_self _ _ _
 
@@ -359,7 +361,7 @@ lemma thyDown_thyUp : thyDown M sg T ≫ thyUp M sg T = 𝟙 _ := by
     (fun w => ObjectProperty.FullSubcategory.ext (sigUp_sigDown_obj M sg _))
     (fun w w' f => ?_))
   apply InducedCategory.hom_ext
-  apply Ins.hom_ext
+  apply CategoryTheory.Inserter.hom_ext
   refine Eq.trans ?_ (equifIns_conj_base _ _ _).symm
   exact eq_conj_eqToHom_self _ _ _
 

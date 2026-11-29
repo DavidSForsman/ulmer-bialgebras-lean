@@ -2,7 +2,7 @@ module
 
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Mathlib.CategoryTheory.Limits.Shapes.Reflexive
-public import Foundations.CategoryTheory.Exact.SemiAbelian
+public import Foundations.CategoryTheory.Factorization.ExactCategory
 public import Foundations.CategoryTheory.Limits.PreservesReflexiveCoeq
 
 /-!
@@ -20,10 +20,8 @@ pullbacks and coequalizers, and such that every `D i` is a regular category, we 
 family jointly reflects regular epimorphisms and that `C` inherits regularity and
 Barr-exactness (see the main results below).
 
-Along the way we prove two facts of independent interest: an effective equivalence relation is the
-kernel pair of its own coequalizer (`CategoryTheory.isKernelPair_of_isColimitCofork`), and internal
-equivalence relations are preserved by finite-limit-preserving functors
-(`CategoryTheory.IsInternalEquivalenceRelation.map`).
+Along the way we prove that an effective equivalence relation is the kernel pair of its own
+coequalizer (`CategoryTheory.isKernelPair_of_isColimitCofork`).
 
 Compared with the statement in the paper we ask that the functors preserve the relevant
 coequalizers; this is what makes the comparison of the canonical factorisations in `C` and in
@@ -35,15 +33,14 @@ relations occurring here).
 
 * `CategoryTheory.isRegularEpi_of_forall_map`: the family jointly reflects regular epimorphisms
   (Lemma 4.1 of [forsman2026semiabeliannessaffinegroupschemes]);
-* `CategoryTheory.regular_of_jointlyConservative`: if in addition `C` has finite limits and
+* `CategoryTheory.regular_of_jointlyReflectIsomorphisms`: if in addition `C` has finite limits and
   coequalizers of kernel pairs, then `C` is regular (Lemma 4.1, regular case);
-* `CategoryTheory.isBarrExact_of_jointlyConservative`: the exact half of the lemma — if moreover the
+* `CategoryTheory.isBarrExact_of_jointlyReflectIsomorphisms`: the exact half of the lemma — if
+  moreover the
   functors preserve all finite limits, every `D i` is Barr-exact and `C` has coequalizers of
-  internal equivalence relations, then `C` is Barr-exact (Lemma 4.1, exact case);
+  equivalence relations, then `C` is Barr-exact (Lemma 4.1, exact case);
 * `CategoryTheory.isKernelPair_of_isColimitCofork`: a kernel pair `(a, b)` of a morphism is the
-  kernel pair of any coequalizer of `a` and `b`;
-* `CategoryTheory.IsInternalEquivalenceRelation.map`: internal equivalence relations are preserved
-  by finite-limit-preserving functors.
+  kernel pair of any coequalizer of `a` and `b`.
 
 ## References
 
@@ -66,21 +63,16 @@ open CategoryTheory
 variable {C : Type u} [Category.{v} C] {I : Type w} {D : I → Type u₂}
   [∀ i, Category.{v₂} (D i)]
 
-/-- A family of functors out of `C` is *jointly conservative* if a morphism of `C` which is sent
-to an isomorphism by every member of the family is itself an isomorphism. -/
-abbrev JointlyConservative (F : ∀ i, C ⥤ D i) : Prop :=
-  JointlyReflectIsomorphisms F
-
 /-- A jointly conservative family reflects an isomorphism from explicit component proofs. -/
-theorem JointlyConservative.isIso_of_forall {F : ∀ i, C ⥤ D i}
-    (h : JointlyConservative F) {X Y : C} (f : X ⟶ Y)
+theorem JointlyReflectIsomorphisms.isIso_of_forall {F : ∀ i, C ⥤ D i}
+    (h : JointlyReflectIsomorphisms F) {X Y : C} (f : X ⟶ Y)
     (hf : ∀ i, IsIso ((F i).map f)) : IsIso f := by
   have : ∀ i, IsIso ((F i).map f) := hf
   exact h.isIso f
 
 /-- Mathlib's structure has the same meaning as the explicit reflection condition. -/
-theorem jointlyConservative_iff (F : ∀ i, C ⥤ D i) :
-    JointlyConservative F ↔
+theorem jointlyReflectIsomorphisms_iff (F : ∀ i, C ⥤ D i) :
+    JointlyReflectIsomorphisms F ↔
       ∀ ⦃X Y : C⦄ (f : X ⟶ Y), (∀ i, IsIso ((F i).map f)) → IsIso f := by
   constructor
   · intro h X Y f hf
@@ -88,18 +80,18 @@ theorem jointlyConservative_iff (F : ∀ i, C ⥤ D i) :
   · intro h
     exact ⟨fun f => h f inferInstance⟩
 
-/-- An internal equivalence relation is a reflexive pair. -/
-lemma _root_.CategoryTheory.IsInternalEquivalenceRelation.isReflexivePair {R X : C} {r₁ r₂ : R ⟶ X}
-    (h : IsInternalEquivalenceRelation r₁ r₂) : IsReflexivePair r₁ r₂ := by
-  obtain ⟨d, hd₁, hd₂⟩ := h.refl
-  exact .mk' d hd₁ hd₂
+/-- An equivalence relation is a reflexive pair. -/
+lemma _root_.CategoryTheory.IsEquivalenceRelation.isReflexivePair {R X : C} {r₁ r₂ : R ⟶ X}
+    (h : IsEquivalenceRelation r₁ r₂) : IsReflexivePair r₁ r₂ := by
+  obtain ⟨e⟩ := h.nonempty_equivalenceRelation
+  exact .mk' e.r e.reflexivity₁ e.reflexivity₂
 
 variable (F : ∀ i, C ⥤ D i)
 
 /-- **Lemma 4.1** (reflection of regular epimorphisms). A jointly conservative family of
 functors preserving pullbacks and coequalizers, with regular codomains, jointly reflects
 regular epimorphisms. -/
-theorem isRegularEpi_of_forall_map (hcons : JointlyConservative F)
+theorem isRegularEpi_of_forall_map (hcons : JointlyReflectIsomorphisms F)
     [∀ i, PreservesLimitsOfShape WalkingCospan (F i)]
     (hrefl : ∀ i, PreservesReflexiveCoeq (F i))
     {R X Y : C} {f : X ⟶ Y} {a b : R ⟶ X} (k : IsKernelPair f a b)
@@ -176,7 +168,8 @@ end RegularEpiKernelPair
 /-- **Lemma 4.1** (regular case). If `C` has finite limits and coequalizers of kernel pairs,
 and admits a jointly conservative family of pullback- and coequalizer-preserving functors into
 regular categories, then `C` is regular. -/
-theorem regular_of_jointlyConservative [HasFiniteLimits C] (hcons : JointlyConservative F)
+theorem regular_of_jointlyReflectIsomorphisms [HasFiniteLimits C]
+    (hcons : JointlyReflectIsomorphisms F)
     [∀ i, PreservesLimitsOfShape WalkingCospan (F i)]
     (hrefl : ∀ i, PreservesReflexiveCoeq (F i))
     [∀ i, Regular (D i)]
@@ -244,46 +237,44 @@ theorem jointly_mono_map (G : C ⥤ D₀) [HasFiniteLimits C] [PreservesFiniteLi
   · simp only [Category.assoc, ← G.map_comp, BinaryFan.mk_snd]
     simpa using hv
 
-/-- Internal equivalence relations are preserved by finite-limit-preserving functors. -/
-theorem IsInternalEquivalenceRelation.map (G : C ⥤ D₀) [HasFiniteLimits C]
+/-- Equivalence relations are preserved by finite-limit-preserving functors. -/
+theorem _root_.CategoryTheory.IsEquivalenceRelation.map (G : C ⥤ D₀) [HasFiniteLimits C]
     [PreservesFiniteLimits G] {R X : C} {r₁ r₂ : R ⟶ X}
-    (h : IsInternalEquivalenceRelation r₁ r₂) :
-    IsInternalEquivalenceRelation (G.map r₁) (G.map r₂) where
-  jointly_mono := jointly_mono_map G h.jointly_mono
-  refl := by
-    obtain ⟨d, hd₁, hd₂⟩ := h.refl
-    exact ⟨G.map d, by rw [← G.map_comp, hd₁, G.map_id], by rw [← G.map_comp, hd₂, G.map_id]⟩
-  symm := by
-    obtain ⟨s, hs₁, hs₂⟩ := h.symm
-    exact ⟨G.map s, by rw [← G.map_comp, hs₁], by rw [← G.map_comp, hs₂]⟩
-  trans := by
-    intro T u v huv
-    obtain ⟨c, hc₁, hc₂⟩ := h.trans (pullback.fst r₂ r₁) (pullback.snd r₂ r₁) pullback.condition
-    have hd : IsPullback (G.map (pullback.fst r₂ r₁)) (G.map (pullback.snd r₂ r₁))
-        (G.map r₂) (G.map r₁) := (IsPullback.of_hasPullback r₂ r₁).map G
-    obtain ⟨l, hl₁, hl₂⟩ : ∃ l : T ⟶ G.obj (pullback r₂ r₁),
-        l ≫ G.map (pullback.fst r₂ r₁) = u ∧ l ≫ G.map (pullback.snd r₂ r₁) = v :=
-      ⟨_, (PullbackCone.IsLimit.lift' hd.isLimit u v huv).2⟩
-    refine ⟨l ≫ G.map c, ?_, ?_⟩
-    · rw [Category.assoc, ← G.map_comp, hc₁, G.map_comp, ← Category.assoc, hl₁]
-    · rw [Category.assoc, ← G.map_comp, hc₂, G.map_comp, ← Category.assoc, hl₂]
+    (h : IsEquivalenceRelation r₁ r₂) : IsEquivalenceRelation (G.map r₁) (G.map r₂) := by
+  obtain ⟨e⟩ := h.nonempty_equivalenceRelation
+  have hpb : IsPullback (G.map e.c.fst) (G.map e.c.snd) (G.map r₂) (G.map r₁) :=
+    (IsPullback.of_isLimit e.isLimit).map G
+  exact ⟨⟨{
+    right_cancellation := jointly_mono_map G e.right_cancellation
+    r := G.map e.r
+    reflexivity₁ := by rw [← G.map_comp, e.reflexivity₁, G.map_id]
+    reflexivity₂ := by rw [← G.map_comp, e.reflexivity₂, G.map_id]
+    s := G.map e.s
+    symmetry₁ := by rw [← G.map_comp, e.symmetry₁]
+    symmetry₂ := by rw [← G.map_comp, e.symmetry₂]
+    c := PullbackCone.mk (G.map e.c.fst) (G.map e.c.snd) hpb.w
+    isLimit := hpb.isLimit
+    t := G.map e.t
+    transitivity₁ := by simp only [PullbackCone.mk_fst, ← G.map_comp, e.transitivity₁]
+    transitivity₂ := by simp only [PullbackCone.mk_snd, ← G.map_comp, e.transitivity₂]
+  }⟩⟩
 
 /-- **Lemma 4.1** (exact case). If `C` has finite limits, coequalizers of kernel pairs and
-coequalizers of internal equivalence relations, and admits a jointly conservative family of
+coequalizers of equivalence relations, and admits a jointly conservative family of
 finite-limit- and coequalizer-preserving functors into Barr-exact categories, then `C` is
 Barr-exact. -/
-theorem isBarrExact_of_jointlyConservative [HasFiniteLimits C] (hcons : JointlyConservative F)
+theorem isBarrExact_of_jointlyReflectIsomorphisms [HasFiniteLimits C]
+    (hcons : JointlyReflectIsomorphisms F)
     [∀ i, PreservesFiniteLimits (F i)]
     (hrefl : ∀ i, PreservesReflexiveCoeq (F i))
-    [∀ i, IsBarrExact (D i)]
+    [∀ i, BarrExact (D i)]
     (hcoeq : ∀ {X Y Z : C} {f : X ⟶ Y} {g₁ g₂ : Z ⟶ X}, IsKernelPair f g₁ g₂ →
       HasCoequalizer g₁ g₂)
-    (hcoeqrel : ∀ {R X : C} {r₁ r₂ : R ⟶ X}, IsInternalEquivalenceRelation r₁ r₂ →
+    (hcoeqrel : ∀ {R X : C} {r₁ r₂ : R ⟶ X}, IsEquivalenceRelation r₁ r₂ →
       HasCoequalizer r₁ r₂) :
-    IsBarrExact C := by
-  have hreg : Regular C := regular_of_jointlyConservative F hcons hrefl hcoeq
-  refine { hreg with isKernelPair_of_isInternalEquivalenceRelation := ?_ }
-  intro R X r₁ r₂ h
+    BarrExact C := by
+  have hreg : Regular C := regular_of_jointlyReflectIsomorphisms F hcons hrefl hcoeq
+  refine BarrExact.mk' fun {R X} r₁ r₂ h => ?_
   have := hcoeqrel h
   have : IsReflexivePair r₁ r₂ := h.isReflexivePair
   refine ⟨coequalizer r₁ r₂, coequalizer.π r₁ r₂, ?_⟩
@@ -305,8 +296,8 @@ theorem isBarrExact_of_jointlyConservative [HasFiniteLimits C] (hcons : JointlyC
       letI := (hrefl i).preserves r₁ r₂ ‹IsReflexivePair r₁ r₂›
       isColimitCoforkMapOfIsColimit (F i) (coequalizer.condition r₁ r₂)
         (coequalizerIsCoequalizer r₁ r₂)
-    obtain ⟨Y', g, hg⟩ :=
-      CategoryTheory.IsBarrExact.isKernelPair_of_isInternalEquivalenceRelation (h.map (F i))
+    have : IsEquivalenceRelation ((F i).map r₁) ((F i).map r₂) := h.map (F i)
+    obtain ⟨Y', g, hg⟩ := BarrExact.exists_isKernelPair ((F i).map r₁) ((F i).map r₂)
     have hKP : IsKernelPair ((F i).map q) ((F i).map r₁) ((F i).map r₂) :=
       isKernelPair_of_isColimitCofork hg hcof
     -- Both `(F i).map r` and `(F i).map (pullback q q)` are kernel pairs of `(F i).map q`.

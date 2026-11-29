@@ -1,15 +1,17 @@
 # Build the Lean documentation
 
-This separate Lake package pins doc-gen4 to the Lean release used by the project. From this
-folder, run:
+This separate Lake package uses doc-gen4, pinned to the project's Lean release. The documentation is also online, at
+<https://davidsforsman.github.io/ulmer-bialgebras-lean/docs/>: this folder is only needed to
+build a copy on your own computer.
+
+Run `lake exe cache get` from the repository root to download Mathlib. Then run these commands
+from this folder:
 
 ```sh
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update doc-gen4
-lake build +Companion.Statements:docs +Companion.Proofs:docs
+lake build +UlmerBialgebras.Paper:docs +UlmerBialgebras.Proofs:docs
 python3 -m http.server --directory .lake/build/doc
 ```
 
-The generated pages are in `.lake/build/doc`. The current doc-gen4 facet also processes the
-transitive imports, including Mathlib; allow space and time for those dependencies. To generate
-paper declaration links to a published copy, run the development repository's `paper_links.py --docs-url URL`, where
-`URL` is the base URL of the generated pages.
+Pages are written to `.lake/build/doc`. The build takes time and disk space because it documents
+all imports, including Mathlib.

@@ -3,9 +3,9 @@ module
 public import UlmerBialgebras.Proofs.Sec6.AlgTheoryGrp
 
 /-!
-# Solution: equational theories as `Σ_Cart`-theories
+# Proofs: equational theories as `Σ_Cart`-theories
 
-Proofs of the statements of `Companion/Statements/ExtrasAlgTheory.lean` (an addition beyond the
+Proofs of the statements of the classical theory comparisons (an addition beyond the
 paper).
 
 * `modelCat_iso_cartThy_univ` composes the transport of models along `AsSmall.up`
@@ -61,11 +61,12 @@ theorem modelCat_type_iso_cartThy {L : MSLanguage.{s, s}} (T : L.Theory) :
   CartIso.modelCat_iso_cartThy.{s, u, max s u + 1} (Type (max s u)) T
 
 attribute [local instance] catOfSizeHom in
-/-- `grp_modelCat_iso` for sorts in any universe `s`: for a cartesian monoidal category `C`
-(objects in `Type (max s v w)`, morphisms in `Type (max s v)`), the models of the equational theory
-of groups in each sort of `S : Type s` form a category isomorphic, over `C^S`, to the category of
-models of the `Σ_Cart`-theory of groups `grpTheory S` in `C`. -/
-theorem grp_modelCat_iso_univ (C : Type (max s v w)) [Category.{max s v} C]
+/-- **The theory of groups, reconciled** (addition beyond [forsman2026syntactic]): for a set of
+sorts `S : Type s` and a cartesian monoidal category `C` (objects in `Type (max s v w)`, morphisms
+in `Type (max s v)`), the models of the equational theory of groups in each sort of `S` form a
+category isomorphic, over `C^S`, to the category of models of the `Σ_Cart`-theory of groups
+`grpTheory S` in `C`. -/
+theorem grp_modelCat_iso (C : Type (max s v w)) [Category.{max s v} C]
     [CartesianMonoidalCategory C] (S : Type s) :
     ∃ (F : (grpEqTheory S).ModelCat C ⥤
         ((cartModel C).thyObj (grpSig S) (grpTheory S) : Cat.{max s v, max s v w}))
@@ -81,20 +82,5 @@ theorem grp_modelCat_iso_univ (C : Type (max s v w)) [Category.{max s v} C]
   · rw [Functor.assoc, ← Functor.assoc G₂, hGF₂, Functor.id_comp, hGF₃]
   · rw [Functor.assoc, hforget₃]
     exact hforget₂
-
-/-- **The theory of groups, reconciled** (addition beyond [forsman2026syntactic]): for a
-cartesian monoidal category `C` (objects in `Type (max v w)`, morphisms in `Type v`), the models
-of the equational theory of groups in each sort of `S` form a category isomorphic, over `C^S`, to
-the category of models of the `Σ_Cart`-theory of groups `grpTheory S` (Corollary 6.11) in `C`. -/
-theorem grp_modelCat_iso (C : Type (max v w)) [Category.{v} C] [CartesianMonoidalCategory C]
-    (S : Type) :
-    ∃ (F : (grpEqTheory S).ModelCat C ⥤
-        ((cartModel C).thyObj (grpSig S) (grpTheory S) : Cat.{v, max v w}))
-      (G : ((cartModel C).thyObj (grpSig S) (grpTheory S) : Cat.{v, max v w}) ⥤
-        (grpEqTheory S).ModelCat C),
-      F ⋙ G = 𝟭 _ ∧ G ⋙ F = 𝟭 _ ∧
-        F ⋙ ((cartModel C).e (grpSig S) (grpTheory S) ≫ (cartModel C).u (grpSig S)).toFunctor =
-          Theory.ModelCat.forget C (grpEqTheory S) := by
-  exact grp_modelCat_iso_univ.{v, w, 0} C S
 
 end UlmerBialgebras.Paper

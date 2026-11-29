@@ -1,4 +1,3 @@
-
 \section{Detection of Colimits and Monadicity}\label{sec:monadicity}
 
 In this section, we work in the $2$-category $\CAT$. We show that, under suitable assumptions on colimits, the forgetful functor $M^T\to M_0$ is monadic for algebraic theories $T$, and that it detects Kan extensions, in particular colimits. Comonadicity for coalgebraic theories requires accessibility or local presentability assumptions (compare the duality between varieties and covarieties in \cite{adamekVarietiesCovarietiesCategory2003}), which we treat in Subsection~\ref{subsec:comonadicity}.
@@ -21,7 +20,7 @@ It should be noted that $r$ is then an absolute coequalizer of $f$ and $g$.
     $$
     \begin{tikzcd}
 a \arrow[rd, "u"'] \arrow[rr, "g"] &   &b \arrow[ld, "v"] \\
-                                       & c &                      
+                                       & c &
 \end{tikzcd}
     $$
     Assume $g$ is a right adjoint and, for each object $x$ in $\K$, the functor $v_x\colon \K(x,b)\to\K(x,c)$ is conservative and $u_x\colon \K(x,a)\to\K(x,c)$ creates $u_x$-split coequalizers. Then $g$ is monadic. In particular, for any bialgebraic data $\B$ and $\B'$ in $\K$ over the same object $c$ in $\K$, a (left) right adjoint $g\colon \BialgB\to \Bialg(\B')$, where $u_{\B'}g = u_\B$, is (co)monadic.
@@ -95,7 +94,7 @@ We define $\alpha\colon l_2\Rightarrow l_1$ and $\alpha'\colon l_2\Rightarrow fl
 \[
 fud\xRightarrow{\phi d} ud\xRightarrow{\eta_1}l_1k \quad \text{and}\quad fud\xRightarrow{f\eta_1}fl_1k.
 \]
-The forgetful functors induce the following isomorphisms: 
+The forgetful functors induce the following isomorphisms:
 $$
 \LE(ud,k)\cong l_1\backslash\K(K,c), \quad \LE(fud,k)\cong l_2\backslash\K(K,c).
 $$
@@ -103,7 +102,7 @@ By Lemma~\ref{lem:PIEExtensionsFunctors}(2), $u_*\colon \LE(d,k)\to \LE(ud,k)$ i
 $$
 f_*(l_1\Rightarrow l') = (l_2\Rightarrow fl_1\Rightarrow fl'),\quad \id_*(l_1\Rightarrow l')= (l_2\xRightarrow{\alpha} l_1\Rightarrow l').
 $$
-As $\id_*\colon l_1\backslash\K(K,c)\to l_2\backslash\K(K,c)$ is the functor $\alpha^*$ induced by the morphism $\alpha\colon l_2\Rightarrow l_1$ in $\K(K,c)$, we have that $\id_*$ has a left adjoint $\alpha_*\colon \LE(fud,k)\to \LE(ud,k)$ defined by pushouts along $\alpha$. Thus $u_*$ is isomorphic to the forgetful functor $\Ins(\alpha_*f_*,\id)\to \LE(ud,k)$ in the slice category $\CAT/\LE(ud,k)$. The functor $H$ in the statement is the functor $\alpha_*f_*\colon \LE(ud,k)\to \LE(ud,k)$. Since the forgetful functors $l_i\backslash \K(K,c)\to \K(K,c)$, for $i = 1,2$, strictly create connected colimits, $f_*\colon l_1\backslash\K(K,c)\to l_2\backslash \K(K,c)$ preserves those connected colimits that exist in $\K(K,c)$ and are preserved by $f_K$ and thus the same connected colimits are preserved by $H=\alpha_*f_*$ as $\alpha_*$ is a left adjoint which preserves all colimits. 
+As $\id_*\colon l_1\backslash\K(K,c)\to l_2\backslash\K(K,c)$ is the functor $\alpha^*$ induced by the morphism $\alpha\colon l_2\Rightarrow l_1$ in $\K(K,c)$, we have that $\id_*$ has a left adjoint $\alpha_*\colon \LE(fud,k)\to \LE(ud,k)$ defined by pushouts along $\alpha$. Thus $u_*$ is isomorphic to the forgetful functor $\Ins(\alpha_*f_*,\id)\to \LE(ud,k)$ in the slice category $\CAT/\LE(ud,k)$. The functor $H$ in the statement is the functor $\alpha_*f_*\colon \LE(ud,k)\to \LE(ud,k)$. Since the forgetful functors $l_i\backslash \K(K,c)\to \K(K,c)$, for $i = 1,2$, strictly create connected colimits, $f_*\colon l_1\backslash\K(K,c)\to l_2\backslash \K(K,c)$ preserves those connected colimits that exist in $\K(K,c)$ and are preserved by $f_K$ and thus the same connected colimits are preserved by $H=\alpha_*f_*$ as $\alpha_*$ is a left adjoint which preserves all colimits.
 
 Lastly, notice that by Theorem \ref{thm:BigMonadicity}(1), $u_*\colon\LE(d,k)\to \LE(ud,k)$ has a left adjoint if $f_K$ preserves colimits of $\kappa$-chains and $\K(K,c)$ has $\kappa_\leq$-colimits.
 \end{proof}
@@ -120,11 +119,10 @@ Lastly, notice that by Theorem \ref{thm:BigMonadicity}(1), $u_*\colon\LE(d,k)\to
 \begin{proof}
     For monadicity, it is sufficient to show that the forgetful functors $U'\colon \Ins(F,G)\to \C$ and $E\colon \BialgB\to \Ins(F,G)$ both have a left adjoint (Corollary \ref{cor:GeneralMonadicity}). Without loss of generality, we may assume that $G$ and $G'$ are the identity functors on $\C$ as in Remark \ref{rmk:AdjointsInducingIsosBetweenBialgebras} (the relative left adjoints inherit the corresponding properties from the arity functors). Since $F$ preserves $\kappa$-colimits and $\C$ has colimits of size at most $\kappa$, $U'\colon \Ins(F,\id_\C)\to \C$ is monadic and $\Ins(F,\id_\C)$ has colimits of size at most $\kappa$ (Theorem \ref{thm:BigMonadicity} (1) and Lemma \ref{lem:KanExtensionInserter}). Note also that the functor $U'\colon \Ins(F,\id_\C)\to \C$ strictly creates $\kappa$-colimits, since $F$ preserves such colimits (Theorem \ref{thm:pie_kan_creation} (2)).
 
-    Next we show that the forgetful functor $E\colon \Eq(\alpha,\beta)\to \Ins(F,\id_\C)$ has a left adjoint. Notice that $F'U'$ preserves the joint epicness of colimiting cocones of $\kappa$-chains and $\Ins(F,\id_\C)$ has coequalizers and $\kappa_\leq$-colimits. By Theorem \ref{thm:BigMonadicity}(2), $E$ has a left adjoint. 
+    Next we show that the forgetful functor $E\colon \Eq(\alpha,\beta)\to \Ins(F,\id_\C)$ has a left adjoint. Notice that $F'U'$ preserves the joint epicness of colimiting cocones of $\kappa$-chains and $\Ins(F,\id_\C)$ has coequalizers and $\kappa_\leq$-colimits. By Theorem \ref{thm:BigMonadicity}(2), $E$ has a left adjoint.
 
     Assume then that $K\xleftarrow{k} I\xrightarrow{d} \BialgB$ is a span of functors and assume that $Ud$ and $FUd$ have left Kan extensions along $k$. We show that $d$ has a left Kan extension along $k$. By Lemma \ref{lem:KanExtensionInserter} we have that the left Kan extension of $Ed$ exists along $k$ and since the right adjoint $E$ is fully faithful, the left Kan extension of $d$ along $k$ exists.
 \end{proof}
-
 
 \begin{corollary}\label{cor:BigMonadicityModel}
     Let $\kappa$ and $\lambda$ be infinite cardinals. Let $(\Sigma,\sigma)$ be a signature pair with at most $\lambda$-many symbols with an algebraic $\sigma$-theory $T$. Let $M$ be a categorical $\Sigma$-model. Assume the following:
@@ -145,7 +143,7 @@ Lastly, notice that by Theorem \ref{thm:BigMonadicity}(1), $u_*\colon\LE(d,k)\to
 \end{proof}
 
 \subsection{Accessibility and Comonadicity}\label{subsec:comonadicity}
-Consider a regular cardinal $\kappa$. A $\kappa$-accessible category is one that has a small set $A$ of objects with $\C$ having and $\C(a,-)$ preserving $\kappa$-directed colimits, for each $a\in A$, and for each object $c$ in $\C$ there is a diagram $D\colon I\to \C$ so that $c\cong \colim D$, where $I$ is a $\kappa$-directed poset and $D(\Obj(I))\subset A$ \cite{LPC}. If one such $\kappa$ exists, $\C$ is called an accessible category. A functor whose domain and codomain are $\kappa$-accessible categories and which preserves $\kappa$-directed colimits for some regular cardinal $\kappa$ is called an accessible functor. The $2$-category $\ACC$ of accessible categories, accessible functors and natural transformations is closed under PIE limits \cite{MakkaiPare1989AccessibleCategories, LPC} and an accessible category that is complete, cocomplete or locally presentable is all three \cite[Corollary 2.47]{LPC}. We explicitly state the following known theorem: 
+Consider a regular cardinal $\kappa$. A $\kappa$-accessible category is one that has a small set $A$ of objects with $\C$ having and $\C(a,-)$ preserving $\kappa$-directed colimits, for each $a\in A$, and for each object $c$ in $\C$ there is a diagram $D\colon I\to \C$ so that $c\cong \colim D$, where $I$ is a $\kappa$-directed poset and $D(\Obj(I))\subset A$ \cite{LPC}. If one such $\kappa$ exists, $\C$ is called an accessible category. A functor whose domain and codomain are $\kappa$-accessible categories and which preserves $\kappa$-directed colimits for some regular cardinal $\kappa$ is called an accessible functor. The $2$-category $\ACC$ of accessible categories, accessible functors and natural transformations is closed under PIE limits \cite{MakkaiPare1989AccessibleCategories, LPC} and an accessible category that is complete, cocomplete or locally presentable is all three \cite[Corollary 2.47]{LPC}. We explicitly state the following known theorem:
 \begin{theorem}[Accessible Adjoint Functor Theorem]\label{AAFT}
     Let $F\colon \C\to \D$ be a functor with $\C$ locally presentable. Then the following hold:
     \begin{enumerate}
@@ -154,7 +152,7 @@ Consider a regular cardinal $\kappa$. A $\kappa$-accessible category is one that
     \end{enumerate}
 \end{theorem}
 \begin{proof}
-The first claim follows from the dual of the Special Adjoint Functor Theorem \cite{MacLane1998} and the fact that a locally presentable category has a small generating set and is co-well-powered \cite{LPC}. 
+The first claim follows from the dual of the Special Adjoint Functor Theorem \cite{MacLane1998} and the fact that a locally presentable category has a small generating set and is co-well-powered \cite{LPC}.
 
 The second claim follows from the fact that the $2$-category $\ACC$ is closed under comma objects in $\CAT$ (\cite{MakkaiPare1989AccessibleCategories}) and that an accessible category is complete if and only if it is cocomplete. The right adjointness then follows from the cocompleteness of the categories $d\downarrow F$.
 \end{proof}

@@ -54,7 +54,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## Representable orthogonal factorization systems -/
 
@@ -90,6 +90,8 @@ def RepPreservesFiniteLimits {c d : Obj} (u : c ⟶ d) : Prop :=
 namespace Product
 
 variable {ι : Type s} {c : ι → Obj} (P : Product c)
+
+variable [Bicategory.Strict Obj]
 
 /-- The orthogonal factorization system on `K(x, ∏ cᵢ)` obtained from a family of
 orthogonal factorization systems on the `K(x, cᵢ)`. -/
@@ -130,6 +132,8 @@ end Product
 namespace Inserter
 
 variable {c d : Obj} {u v : c ⟶ d} (I : Inserter u v)
+
+variable [Bicategory.Strict Obj]
 
 /-- The orthogonal factorization system on `K(x, Ins(u, v))`. -/
 noncomputable def homOFS (x : Obj) (Sc : OFS (x ⟶ c)) (Sd : OFS (x ⟶ d))
@@ -199,6 +203,8 @@ lemma homOFS_M (x : Obj) (Sc : OFS (x ⟶ c)) (Sd : OFS (x ⟶ d))
     (hv : ∀ ⦃g h : x ⟶ c⦄ (α : g ⟶ h), Sc.M α → Sd.M ((postcomp x v).map α))
     {g h : x ⟶ E.pt} (α : g ⟶ h) :
     (E.homOFS x Sc Sd hu hv).M α ↔ Sc.M (α ▷ E.e) := Iff.rfl
+
+variable [Bicategory.Strict Obj]
 
 /-- **Theorem 6.3 (3), representable form**: the representable orthogonal factorization system on an
 equifier. -/

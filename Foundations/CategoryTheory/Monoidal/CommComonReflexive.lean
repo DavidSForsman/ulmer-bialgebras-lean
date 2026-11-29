@@ -24,9 +24,9 @@ weakest hypotheses of the two statements:
   (`tensorLeftForgetIso`), and preservation transfers
   (`CategoryTheory.preservesReflexiveCoeq_of_natIso`).
 
-The resulting instances give reflexive coequalizers in the categories of modules over an internal
-monoid of `CommComon V` (`CommComon.hasReflexiveCoequalizers_mod`), which are the action
-categories used in Newman's correspondence.
+With `CategoryTheory.Mod_.hasReflexiveCoequalizers_of_tensorLeft`, the resulting instances give
+reflexive coequalizers in the categories of modules over an internal monoid of `CommComon V`,
+which are the action categories used in Newman's correspondence.
 
 ## Main results
 
@@ -39,9 +39,7 @@ categories used in Newman's correspondence.
   cocommutative comonoids is the tensor product, and the forgetful functor conjugates the two;
 * `UlmerBialgebras.CommComon.preservesReflexiveCoeq_tensorLeft`,
   `preservesReflexiveCoeq_tensorRight` — the product with a fixed cocommutative comonoid
-  preserves reflexive coequalizers;
-* `UlmerBialgebras.CommComon.hasReflexiveCoequalizers_mod` — the category of modules over an
-  internal monoid of `CommComon V` has reflexive coequalizers.
+  preserves reflexive coequalizers.
 
 ## References
 
@@ -89,12 +87,14 @@ instance forgetV_preservesReflexiveCoeq [HasReflexiveCoequalizers V] :
   have := huv'
   have hV : HasColimit (parallelPair ((forgetV V).map u) ((forgetV V).map v)) :=
     HasReflexiveCoequalizers.has_coeq ((forgetV V).map u) ((forgetV V).map v)
-  have hV' : HasColimit (parallelPair u v ⋙ forgetV V) :=
-    hasColimit_of_iso (parallelPairComp (forgetV V) u v)
+  let e : parallelPair u v ⋙ forgetV V ≅
+      parallelPair ((forgetV V).map u) ((forgetV V).map v) :=
+    diagramIsoParallelPair _
+  have hV' : HasColimit (parallelPair u v ⋙ forgetV V) := hasColimit_of_iso e
   have : HasColimit (CommComon.toComonDiagram (parallelPair u v) ⋙
       CategoryTheory.Comon.forget V) := hV'
   have : CreatesColimit (parallelPair u v) (CategoryTheory.CommComon.forget₂Comon V) :=
-    CommComon.createsColimit_forget₂Comon _
+    CommComon.createsColimitForget₂Comon _
   have : HasColimit (parallelPair u v ⋙ CategoryTheory.CommComon.forget₂Comon V) :=
     ⟨_, Comon.colimitCoconeIsColimit (CommComon.toComonDiagram (parallelPair u v))⟩
   have : PreservesColimit (parallelPair u v) (CategoryTheory.CommComon.forget₂Comon V) :=
@@ -115,8 +115,10 @@ noncomputable instance hasReflexiveCoequalizers [HasReflexiveCoequalizers V] :
     have := huv'
     have hV : HasColimit (parallelPair ((forgetV V).map u) ((forgetV V).map v)) :=
       HasReflexiveCoequalizers.has_coeq ((forgetV V).map u) ((forgetV V).map v)
-    have hV' : HasColimit (parallelPair u v ⋙ forgetV V) :=
-      hasColimit_of_iso (parallelPairComp (forgetV V) u v)
+    let e : parallelPair u v ⋙ forgetV V ≅
+        parallelPair ((forgetV V).map u) ((forgetV V).map v) :=
+      diagramIsoParallelPair _
+    have hV' : HasColimit (parallelPair u v ⋙ forgetV V) := hasColimit_of_iso e
     have : HasColimit (CommComon.toComonDiagram (parallelPair u v) ⋙
         CategoryTheory.Comon.forget V) := hV'
     exact CommComon.hasColimit (F := parallelPair u v)
@@ -261,20 +263,6 @@ instance preservesColimitsOfShape_walkingReflexivePair_tensorLeft :
 end Preserves
 
 /-! ## Action categories -/
-
-section Mod
-
-variable [HasReflexiveCoequalizers V]
-variable [∀ Z : V, CategoryTheory.PreservesReflexiveCoeq (tensorLeft Z)]
-
-/-- **The category of modules over an internal monoid of `CommComon V` has reflexive
-coequalizers**, under the hypotheses that give them in `CommComon V` and make the product
-preserve them. -/
-noncomputable instance hasReflexiveCoequalizers_mod (A : CategoryTheory.CommComon V) [MonObj A] :
-    HasReflexiveCoequalizers (CategoryTheory.Mod (CategoryTheory.CommComon V) A) :=
-  CategoryTheory.Mod_.hasReflexiveCoequalizers (A := A) fun _ => inferInstance
-
-end Mod
 
 end CommComon
 

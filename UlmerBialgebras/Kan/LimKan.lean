@@ -110,11 +110,16 @@ noncomputable def isTerminalRightExtOfIsLimit {d : I ⟶ C} {R : RightExt (toOne
 /-- Pushing a right extension along a 1-cell `F` corresponds to applying `F` to the
 corresponding cone. -/
 def coneOfRightExtPushIso {d : I ⟶ C} (F : C ⟶ D) (R : RightExt (toOne I) d) :
-    coneOfRightExt ((RightExt.push (toOne I) d F).obj R) ≅
-      F.toFunctor.mapCone (coneOfRightExt R) :=
+    coneOfRightExt (R.whisker F) ≅ F.toFunctor.mapCone (coneOfRightExt R) :=
   Cone.ext (Iso.refl _) (by
     intro i
-    simp [coneOfRightExt, RightExt.push, toOne])
+    have h : RightExt.counit (R.whisker F) =
+        eqToHom (Category.assoc (toOne I) R.extension F).symm ≫
+          Bicategory.whiskerRight R.counit F :=
+      Bicategory.rightExtension_whisker_counit_strict R F
+    simp only [coneOfRightExt_π_app, Functor.mapCone_π_app, Iso.refl_hom]
+    rw [h, eqToHom_refl]
+    simp [coneOfRightExt, toOne])
 
 /-! ## Preservation -/
 
@@ -122,6 +127,7 @@ def coneOfRightExtPushIso {d : I ⟶ C} (F : C ⟶ D) (R : RightExt (toOne I) d)
 theorem preservesRightKan_of_preservesLimitsOfShape (F : C ⟶ D) (d : I ⟶ C)
     [PreservesLimitsOfShape (I : Type u) F.toFunctor] :
     PreservesRightKan (toOne I) d F := by
+  rw [preservesRightKan_iff]
   intro R hR
   refine ⟨isTerminalRightExtOfIsLimit ?_⟩
   refine IsLimit.ofIsoLimit ?_ (coneOfRightExtPushIso F R).symm

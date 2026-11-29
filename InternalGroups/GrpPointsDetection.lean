@@ -16,14 +16,14 @@ connected reduction of `InternalGroups/GrpKernelDetection.lean` reads:
 That statement itself is not formalized in this file.  What is recorded here is the ingredient
 that **equalizers of internal groups are computed in `C`**
 (`InternalGroups.ConnExact.isLimitForkGrp`), which is what lets a generalized element killed by `r₁`
-be factored through the kernel of `r₁` (`InternalGroups.ConnExact.exists_relKernel_factor`).
+be factored through the kernel of `r₁` (`InternalGroups.ConnExact.exists_kernel_factor`).
 
 ## Main results
 
 * `InternalGroups.ConnExact.eqGrp`, `InternalGroups.ConnExact.eqGrpι`,
   `InternalGroups.ConnExact.isLimitForkGrp`: the equalizer of two morphisms of internal groups,
   computed in `C`;
-* `InternalGroups.ConnExact.exists_relKernel_factor`.
+* `InternalGroups.ConnExact.exists_kernel_factor`.
 
 ## References
 
@@ -91,18 +91,16 @@ noncomputable def isLimitForkGrp : IsLimit (Fork.ofι (eqGrpι he) (eqGrp_condit
   Fork.IsLimit.mk _
     (fun s =>
       letI := CategoryTheory.GrpEqualizer.grpObj he
-      letI := CategoryTheory.MonEqualizer.isMonHom_liftMon he s.ι.hom.hom
+      letI := CategoryTheory.MonEqualizer.isMonHom_lift he s.ι.hom.hom
         (congr(($(s.condition)).hom.hom))
-      Grp.homMk (CategoryTheory.MonEqualizer.liftMon he s.ι.hom.hom
-        (congr(($(s.condition)).hom.hom))))
-    (fun s => Grp.hom_ext _ _ (CategoryTheory.MonEqualizer.liftMon_comp he s.ι.hom.hom
+      Grp.homMk (Fork.IsLimit.lift he s.ι.hom.hom (congr(($(s.condition)).hom.hom))))
+    (fun s => Grp.hom_ext _ _ (Fork.IsLimit.lift_ι' he s.ι.hom.hom
       (congr(($(s.condition)).hom.hom))))
     (fun s m hm => Grp.hom_ext _ _ (by
       have := CategoryTheory.MonEqualizer.mono_e he
       have h1 : m.hom.hom ≫ e = s.ι.hom.hom := congr(($hm).hom.hom)
       rw [← cancel_mono e, h1]
-      exact (CategoryTheory.MonEqualizer.liftMon_comp he s.ι.hom.hom
-        (congr(($(s.condition)).hom.hom))).symm))
+      exact (Fork.IsLimit.lift_ι' he s.ι.hom.hom (congr(($(s.condition)).hom.hom))).symm))
 
 end GrpEq
 
@@ -110,16 +108,15 @@ end GrpEq
 
 section RelKernel
 
-variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [HasPullbacks C]
-  [HasEqualizers C]
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [HasEqualizers C]
 
 open Internal
 
 /-- **A generalized element killed by `r₁` factors through the kernel of `r₁`.**  This uses that
 the equalizer defining the kernel is computed in `C`. -/
-theorem exists_relKernel_factor {R X : Grp C} (r₁ : R ⟶ X) {W : C} (n : W ⟶ R.X)
+theorem exists_kernel_factor {R X : Grp C} (r₁ : R ⟶ X) {W : C} (n : W ⟶ R.X)
     (hn : n ≫ r₁.hom.hom = (1 : W ⟶ X.X)) :
-    ∃ n' : W ⟶ (relKernel r₁).X, n' ≫ (relKernelι r₁).hom.hom = n := by
+    ∃ n' : W ⟶ (kernel r₁).X, n' ≫ (kernel.ι r₁).hom.hom = n := by
   classical
   -- the equalizer computed in `C`
   have hE := equalizerIsEqualizer r₁.hom.hom (0 : R ⟶ X).hom.hom
@@ -127,16 +124,16 @@ theorem exists_relKernel_factor {R X : Grp C} (r₁ : R ⟶ X) {W : C} (n : W �
   -- compare it with the kernel, which is the equalizer computed in `Grp C`
   have hK := equalizerIsEqualizer r₁ (0 : R ⟶ X)
   let φ := IsLimit.conePointUniqueUpToIso hlim hK
-  have hφ : φ.hom ≫ relKernelι r₁ = eqGrpι hE :=
+  have hφ : φ.hom ≫ kernel.ι r₁ = eqGrpι hE :=
     IsLimit.conePointUniqueUpToIso_hom_comp hlim hK WalkingParallelPair.zero
   -- the trivial morphism agrees with `1`
   have htriv : (0 : R ⟶ X).hom.hom = (1 : R.X ⟶ X.X) := zero_hom_hom
   have hn' : n ≫ r₁.hom.hom = n ≫ (0 : R ⟶ X).hom.hom := by
-    rw [htriv, hn, Pi0.comp_one_hom]
+    rw [htriv, hn, MonObj.comp_one]
   obtain ⟨n₀, hn₀⟩ : ∃ n₀ : W ⟶ equalizer r₁.hom.hom (0 : R ⟶ X).hom.hom,
       n₀ ≫ equalizer.ι _ _ = n := ⟨equalizer.lift n hn', equalizer.lift_ι _ _⟩
   refine ⟨n₀ ≫ φ.hom.hom.hom, ?_⟩
-  have h2 : φ.hom.hom.hom ≫ (relKernelι r₁).hom.hom
+  have h2 : φ.hom.hom.hom ≫ (kernel.ι r₁).hom.hom
       = equalizer.ι r₁.hom.hom (0 : R ⟶ X).hom.hom := by
     have := congr(($hφ).hom.hom)
     exact this

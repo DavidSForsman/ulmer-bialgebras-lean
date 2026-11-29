@@ -12,8 +12,8 @@ public import UlmerBialgebras.Proofs.Sec3.CategoryIso
 
 For an arbitrary `Σ_Mon`-model `M` in `CAT` (`UlmerBialgebras.MonEx.twoSig`), with the notation of
 `UlmerBialgebras/Paper/Sec3DefsMonModel.lean`, this file evaluates the arrows of the term graph that
-occur in the
-theory of monoids `T_Mon` (`UlmerBialgebras.MonEx.monTheory`) at an object `z = (x, m, e)` of `M^σ`:
+occur in the theory of monoids `T_Mon` (`UlmerBialgebras.MonEx.monTheory`) at an object `z = (x, m,
+e)` of `M^σ`:
 
 * `µ`, `u` evaluate to `m`, `e`;
 * `µ□s`, `s□µ`, `s□u`, `u□s` evaluate to `m ⊗ x`, `x ⊗ m`, `x ⊗ e`, `e ⊗ x`;
@@ -166,8 +166,8 @@ lemma tm_map_unitT_heq {p p' : ((M.P0 oneSig).pt : Type (max u v))} (b : p ⟶ p
 /-- The pointed magma `(x, m, e)` of `M`, as an object of `M^σ`. -/
 def ofMagma (x : (M.obj () : Type (max u v))) (m : tensObj x x ⟶ x) (e : unitObj M ⟶ x) :
     (M.sigObj oneSig : Type (max u v)) where
-  pt := fun _ => x
-  cell := fun f => match f with
+  obj := fun _ => x
+  hom := fun f => match f with
     | .mul => eqToHom (tm_obj_tens (fun _ => x) sTm sTm) ≫ m
     | .one => eqToHom (tm_obj_unitT (fun _ => x)) ≫ e
 
@@ -184,7 +184,7 @@ lemma one_ofMagma (x : (M.obj () : Type (max u v))) (m : tensObj x x ⟶ x) (e :
 /-- Every object of `M^σ` is the pointed magma of its parts. -/
 lemma ofMagma_ob_mul_one (z : (M.sigObj oneSig : Type (max u v))) :
     ofMagma (ob z) (mul z) (one z) = z := by
-  obtain ⟨pt, cell⟩ := z
+  obtain @⟨pt, cell⟩ := z
   change Ins.mk pt _ = Ins.mk pt cell
   congr 1
   funext f
@@ -248,7 +248,7 @@ lemma exists_hom_iff {z z' : (M.sigObj oneSig : Type (max u v))} (g : ob z ⟶ o
     exact ⟨(w_mul_iff f.base).1 (congr($(f.w) FnSym.mul)),
       (w_one_iff f.base).1 (congr($(f.w) FnSym.one))⟩
   · rintro ⟨h₁, h₂⟩
-    refine ⟨⟨fun _ => g, ?_⟩, rfl⟩
+    refine ⟨Ins.homMk (fun _ => g) ?_, rfl⟩
     funext fn
     cases fn
     · exact (w_mul_iff (z := z) (z' := z') (fun _ => g)).2 h₁
@@ -431,7 +431,7 @@ lemma arrCell_oneTensS_heq :
 /-- The arrow `α_{s,s,s}` evaluates to `M(α)_{x,x,x}`. -/
 lemma arrCell_assocArr_heq :
     HEq ((M.arrCell oneSig assocArr).toNatTrans.app z) (assocApp (ob z) (ob z) (ob z)) := by
-  rw [assocArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [assocArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [Fin.isValue, PreModel.interp_app, Category.assoc, eqToHom_trans, eqToHom_trans_assoc,
     Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor, Cat.Hom₂.eqToHom_toNatTrans,
     Cat.whiskerLeft_toNatTrans, NatTrans.comp_app, Functor.comp_obj, eqToHom_app,
@@ -441,7 +441,7 @@ lemma arrCell_assocArr_heq :
 /-- The arrow `ρ_s` evaluates to `M(ρ)_x`. -/
 lemma arrCell_runitArr_heq :
     HEq ((M.arrCell oneSig runitArr).toNatTrans.app z) (runitApp (ob z)) := by
-  rw [runitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [runitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [Fin.isValue, subst_var, PreModel.interp_app, PreModel.interp_var, eqToHom_naturality,
     eqToHom_refl, Category.id_comp, eqToHom_trans_assoc, Cat.Hom.toNatTrans_comp,
     Cat.Hom.comp_toFunctor, Cat.Hom₂.eqToHom_toNatTrans, Cat.whiskerLeft_toNatTrans,
@@ -453,7 +453,7 @@ lemma arrCell_runitArr_heq :
 /-- The arrow `λ_s` evaluates to `M(λ)_x`. -/
 lemma arrCell_lunitArr_heq :
     HEq ((M.arrCell oneSig lunitArr).toNatTrans.app z) (lunitApp (ob z)) := by
-  rw [lunitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt]
+  rw [lunitArr, Model.arrCell_transport, Model.arrCell_tr, Model.trAt_eq_eqToHom]
   simp only [Fin.isValue, subst_var, PreModel.interp_app, PreModel.interp_var, eqToHom_naturality,
     eqToHom_refl, Category.id_comp, eqToHom_trans_assoc, Cat.Hom.toNatTrans_comp,
     Cat.Hom.comp_toFunctor, Cat.Hom₂.eqToHom_toNatTrans, Cat.whiskerLeft_toNatTrans,
@@ -578,7 +578,7 @@ variable {C} in
 lemma inverseFunctor_obj_comparison_obj (t : ThyObj C) :
     (inverseFunctor C).obj ((comparison C).obj t) = t := by
   apply ObjectProperty.FullSubcategory.ext
-  obtain ⟨⟨pt, cell⟩, h⟩ := t
+  obtain ⟨@⟨pt, cell⟩, h⟩ := t
   change Ins.mk pt _ = Ins.mk pt cell
   congr 1
   funext f

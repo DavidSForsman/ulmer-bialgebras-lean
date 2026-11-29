@@ -5,7 +5,8 @@ public import Mathlib.CategoryTheory.Monad.Monadicity
 public import UlmerBialgebras.Models.Bialgebra
 public import UlmerBialgebras.Monadicity.SplitCreate
 public import UlmerBialgebras.Monadicity.HomCatComp
-public import UlmerBialgebras.Monadicity.AccTransfer
+public import Foundations.CategoryTheory.Presentable.Equivalence
+public import Foundations.CategoryTheory.Presentable.PIE
 
 /-!
 # Creation of limits and colimits by equivalences

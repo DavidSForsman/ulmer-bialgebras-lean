@@ -67,11 +67,11 @@ def ofGrpCell (x : S → B)
 
 /-- An object of the translated signature as an object of `grpSig S`. -/
 def toGrpSig (z : CartSigObj B S) : SigModel B S :=
-  ⟨base z, toGrpCell (base z) (cell z)⟩
+  Ins.mk (base z) (toGrpCell (base z) (cell z))
 
 /-- An object of `grpSig S` as an object of the translated signature. -/
 def ofGrpSig (z : SigModel B S) : CartSigObj B S :=
-  ⟨Ins.pt z, ofGrpCell (Ins.pt z) (Ins.cell z)⟩
+  Ins.mk (Ins.pt z) (ofGrpCell (Ins.pt z) (Ins.cell z))
 
 /-! ## The defining condition -/
 
@@ -195,8 +195,8 @@ noncomputable def toGrpModel : (grpEqTheory S).cartThy.{v, w, u₁} B ⥤ GrpMod
   obj t := ⟨toGrpSig t.obj, (lhsCell_eq_rhsCell_iff _).2
     ((model_iff_grpAxioms t.obj).1 ((equifProp_iff.{u₁, v, w} t.obj).1 t.property))⟩
   map g := ObjectProperty.homMk
-    { base := g.hom.base
-      w := funext fun f => by
+    { hom := g.hom.base
+      comm := Eq.symm <| funext fun f => by
         obtain ⟨s, _ | _ | _⟩ := f
         all_goals exact funext_iff.1 g.hom.w _ }
   map_id _ := rfl
@@ -209,8 +209,8 @@ noncomputable def ofGrpModel : GrpModel B S ⥤ (grpEqTheory S).cartThy.{v, w, u
       have h := grpAxioms_of_grpModel t s
       ⟨h.assoc, h.mulOne, h.oneMul, h.invMul, h.mulInv⟩))⟩
   map g := ObjectProperty.homMk
-    { base := g.hom.base
-      w := funext fun f => by
+    { hom := g.hom.base
+      comm := Eq.symm <| funext fun f => by
         obtain ⟨s, _ | _ | _⟩ := f
         all_goals exact funext_iff.1 g.hom.w _ }
   map_id _ := rfl
@@ -225,27 +225,27 @@ theorem cartThy_iso_grpModel :
           (grpEqTheory S).cartThyForget.{v, w, u₁} B := by
   refine ⟨toGrpModel B S, ofGrpModel B S, ?_, ?_, ?_⟩
   · refine CategoryTheory.Functor.ext (fun t => ?_) (fun t t' g => ?_)
-    · obtain ⟨⟨x, c⟩, hp⟩ := t
+    · obtain ⟨@⟨x, c⟩, hp⟩ := t
       refine ObjectProperty.FullSubcategory.ext (Ins.obj_ext rfl ?_)
       refine Eq.trans ?_ ((Category.id_comp _).trans (Category.comp_id _)).symm
       funext ⟨s, e⟩
       cases e
       all_goals rfl
-    · obtain ⟨⟨x, c⟩, hp⟩ := t
-      obtain ⟨⟨x', c'⟩, hp'⟩ := t'
+    · obtain ⟨@⟨x, c⟩, hp⟩ := t
+      obtain ⟨@⟨x', c'⟩, hp'⟩ := t'
       refine ObjectProperty.hom_ext _ (Ins.hom_ext ?_)
       refine Eq.trans ?_ (congrArg₂ (· ≫ ·) (fullSubcategory_eqToHom_hom_base _).symm
         ((_ ≫= (fullSubcategory_eqToHom_hom_base _)).symm))
       exact ((Category.id_comp _).trans (Category.comp_id _)).symm
   · refine CategoryTheory.Functor.ext (fun t => ?_) (fun t t' g => ?_)
-    · obtain ⟨⟨x, c⟩, hp⟩ := t
+    · obtain ⟨@⟨x, c⟩, hp⟩ := t
       refine ObjectProperty.FullSubcategory.ext (Ins.obj_ext rfl ?_)
       refine Eq.trans ?_ ((Category.id_comp _).trans (Category.comp_id _)).symm
       funext ⟨s, e⟩
       cases e
       all_goals rfl
-    · obtain ⟨⟨x, c⟩, hp⟩ := t
-      obtain ⟨⟨x', c'⟩, hp'⟩ := t'
+    · obtain ⟨@⟨x, c⟩, hp⟩ := t
+      obtain ⟨@⟨x', c'⟩, hp'⟩ := t'
       refine ObjectProperty.hom_ext _ (Ins.hom_ext ?_)
       refine Eq.trans ?_ (congrArg₂ (· ≫ ·) (fullSubcategory_eqToHom_hom_base _).symm
         ((_ ≫= (fullSubcategory_eqToHom_hom_base _)).symm))

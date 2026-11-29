@@ -13,8 +13,8 @@ The 2-category `CAT` of categories, functors and natural transformations is a st
 unital *on the nose*, and whiskering is the usual whiskering of natural transformations.
 
 This is what allows the representable notions (such as `UlmerBialgebras.RepOFS`) to be compared with
-the ordinary ones of Section 6 (`UlmerBialgebras.OFS`, `UlmerBialgebras.IsRegularCat`,
-`UlmerBialgebras.IsExactCat`); that comparison is carried out, for factorization systems, in
+the ordinary ones of Section 6 (`UlmerBialgebras.OFS`, `CategoryTheory.Regular`,
+`CategoryTheory.BarrExact`); that comparison is carried out, for factorization systems, in
 `RepCat.lean`.
 
 We also record the terminal category `UlmerBialgebras.One` and the evaluation equivalence

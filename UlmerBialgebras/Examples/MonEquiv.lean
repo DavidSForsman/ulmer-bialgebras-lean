@@ -39,11 +39,11 @@ variable {C : Type (max u v)} [Category.{v} C] [MonoidalCategory C]
 /-! ## Morphisms of pointed magmas -/
 
 /-- The underlying morphism of `C` of a morphism of pointed magmas. -/
-def bs {z z' : SigObj C} (f : z ⟶ z') : ob z ⟶ ob z' := f.base ()
+def bs {z z' : SigObj C} (f : z ⟶ z') : ob z ⟶ ob z' := f.hom ()
 
 /-- A morphism of `M^σ` is determined by its underlying morphism `bs`. -/
 lemma bs_injective {z z' : SigObj C} {f g : z ⟶ z'} (h : bs f = bs g) : f = g := by
-  apply Ins.hom_ext
+  apply CategoryTheory.Inserter.hom_ext
   funext s
   cases s
   exact h
@@ -51,23 +51,23 @@ lemma bs_injective {z z' : SigObj C} {f g : z ⟶ z'} (h : bs f = bs g) : f = g 
 /-- The multiplication square of a morphism of pointed magmas. -/
 lemma bs_mul {z z' : SigObj C} (f : z ⟶ z') :
     mul z ≫ bs f = (bs f ⊗ₘ bs f) ≫ mul z' :=
-  funext_iff.mp f.w FnSym.mul
+  funext_iff.mp f.comm.symm FnSym.mul
 
 /-- The unit triangle of a morphism of pointed magmas. -/
 lemma bs_one {z z' : SigObj C} (f : z ⟶ z') : one z ≫ bs f = one z' := by
-  have h : one z ≫ bs f = 𝟙 (𝟙_ C) ≫ one z' := funext_iff.mp f.w FnSym.one
+  have h : one z ≫ bs f = 𝟙 (𝟙_ C) ≫ one z' := funext_iff.mp f.comm.symm FnSym.one
   simpa using h
 
 /-- A morphism of pointed magmas, built from a morphism of `C` compatible with the
 multiplications and the units. -/
 def homMk {z z' : SigObj C} (g : ob z ⟶ ob z')
     (hm : mul z ≫ g = (g ⊗ₘ g) ≫ mul z') (he : one z ≫ g = one z') : z ⟶ z' where
-  base := fun _ => g
-  w := by
+  hom := fun _ => g
+  comm := by
     funext f
     cases f
-    · exact hm
-    · exact he.trans (Category.id_comp _).symm
+    · exact hm.symm
+    · exact (he.trans (Category.id_comp _).symm).symm
 
 /-! ## The objects of `M^T` -/
 
@@ -85,8 +85,8 @@ instance monObj (t : ThyObj C) : MonObj (ob t.obj) where
 
 /-- Conversely, a monoid object of `C` gives a pointed magma satisfying the theory. -/
 def ofMonSig (M : Mon C) : SigObj C where
-  pt := fun _ => M.X
-  cell := fun f =>
+  obj := fun _ => M.X
+  hom := fun f =>
     match f with
     | FnSym.mul => (MonObj.mul : M.X ⊗ M.X ⟶ M.X)
     | FnSym.one => (MonObj.one : 𝟙_ C ⟶ M.X)

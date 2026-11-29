@@ -1,6 +1,6 @@
 module
 
-meta import Companion.Proofs
+meta import UlmerBialgebras.Proofs
 meta import Lean
 
 /-!
@@ -9,6 +9,8 @@ The types must be definitionally equal and have the same binder kinds (`isDefEq`
 difference between `(x : α)` and `{x : α}`).
 Run `lake env lean scripts/check_compiled_types.lean` after building the project.
 The comparison uses the shared trusted definitions and the Solution environment.
+The Challenge environment is the statement layer's root module, in either layout (LAYOUT-ALIGN):
+`Challenge` if that module's file exists, else `UlmerBialgebras.Paper`.
 
 ## References
 
@@ -17,9 +19,7 @@ The comparison uses the shared trusted definitions and the Solution environment.
 
 open Lean Meta
 
--- BEGIN binderKinds (kept identical in `stmt_hashes.lean`, `check_compiled_types.lean` and
--- `review_cone.lean`;
--- `test_check_statements.py` checks this)
+-- BEGIN binderKinds
 /-- The binder kinds of `e` (`∀` and `fun` binders, in preorder): `0` explicit, `1` implicit,
 `2` strict implicit, `3` instance implicit. `Expr.hash` and `isDefEq` both ignore them. -/
 partial def binderKinds (e : Expr) : Array Nat := go e #[]
@@ -40,11 +40,11 @@ where
 
 set_option maxHeartbeats 2000000 in
 #eval show MetaM Unit from do
-  let challengeEnv ← importModules #[{ module := `Companion.Statements }] {} (loadExts := false)
+  let challengeRoot := if (← System.FilePath.pathExists "Challenge.lean") then `Challenge
+    else `UlmerBialgebras.Paper
+  let challengeEnv ← importModules #[{ module := challengeRoot }] {} (loadExts := false)
   let solutionEnv ← getEnv
-  let raw ← if ← System.FilePath.pathExists "scripts/lib/checked_lists.py" then
-    IO.Process.run { cmd := "python3", args := #["scripts/lib/checked_lists.py"] }
-  else if ← System.FilePath.pathExists "comparator.all.json" then
+  let raw ← if ← System.FilePath.pathExists "comparator.all.json" then
     IO.FS.readFile "comparator.all.json"
   else
     IO.FS.readFile "comparator.json"

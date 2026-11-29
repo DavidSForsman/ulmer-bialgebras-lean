@@ -1,7 +1,7 @@
 module
 
--- The Mathlib modules whose declarations this file uses, without those that another import
--- already brings.
+-- The Mathlib modules that this file uses. A module that another import already brings in
+-- is left out.
 public import Mathlib.CategoryTheory.Bicategory.Extension
 public import Mathlib.CategoryTheory.Subterminal
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
@@ -9,8 +9,8 @@ public import Mathlib.Combinatorics.Quiver.ReflQuiver
 /-!
 # A Syntactic Approach to Ulmer's Bialgebras: Theorem 4.7
 
-This file states results of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*,
-the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
+This file states results from D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*.
+The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
 
 ## What this file checks
 
@@ -22,29 +22,30 @@ the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
 
 ## How to read it
 
-* The definitions come first, in the order in which Lean needs them, grouped by topic:
-  each section heading says what the section defines. The statements come last, under
-  the heading *The statements*.
-* Each statement is proved by `sorry`. This is the format of a challenge: the
-  matching solution file proves the same statements, and Lean's Comparator checks
-  that it proves exactly these, with the axioms `propext`, `Quot.sound` and
-  `Classical.choice` only.
-* The docstring of each statement quotes the paper's statement, says how its notions are
-  read in Lean (*Reading*), and lists the differences from the paper (*Deviations*).
-* The other lemmas are stated with `sorry`: they are the properties that the definitions
-  need (the proof fields of a structure, the casts along `eqToHom`). They are not claims of
-  this file on their own: the solution file proves them, as part of the definitions.
-* Every notion used here and not defined here is Mathlib's.
+* The definitions come first, in the order that Lean needs them. They are grouped by
+  topic, and each section heading names the topic. The statements come last, under the
+  heading *The statements*.
+* Each statement is proved by `sorry`, because this file is a challenge. The matching
+  solution file proves the same statements. Lean's Comparator checks that it proves
+  exactly these statements, using only the axioms `propext`, `Quot.sound` and
+  `Classical.choice`.
+* The docstring of each statement states or quotes the paper's result. Its *Reading*
+  part, when present, says how the paper's notions are expressed in Lean, and its
+  *Deviations* part, when present, lists where the Lean statement differs from the paper.
+* A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
+  `references.bib` at the root of this repository.
+* Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
 
-* Composition is diagrammatic: `f ≫ g` is g ∘ f and `F ⋙ G` is G ∘ F.
+* Composition is written in diagram order: `f ≫ g` is g ∘ f, and `F ⋙ G` is G ∘ F.
 * `k ◁ η` and `η ▷ k` are the whiskerings of a 2-cell `η` by a 1-cell `k`, on the left and on the
   right.
-* `LeftExt k d` and `RightExt k d` take `k` first and `d` second, opposite to the paper's LE(d, k)
-  and RE(d, k).
-* `Nonempty (IsInitial L)`, `Nonempty (RegularEpi f)`, `Nonempty (MonadicRightAdjoint U)` and the
-  like turn `Type`-valued Mathlib classes into propositions; they do not weaken the claim.
+* `LeftExt k d` and `RightExt k d` take `k` first and `d` second. The paper writes LE(d, k) and
+  RE(d, k), in the opposite order.
+* Some Mathlib classes hold data (they are `Type`-valued). `Nonempty (IsInitial L)`, `Nonempty
+  (RegularEpi f)`, `Nonempty (MonadicRightAdjoint U)` and similar forms turn them into propositions.
+  This does not weaken the claim.
 * Universes: `Bicategory.{w, v}` on `Type u` has objects in `u`, 1-cells in `v` and 2-cells in `w`.
 -/
 
@@ -88,13 +89,9 @@ structure Product {ι : Type s} (c : ι → Obj) where
       (lift₂ α) ▷ π i = α i
   lift₂_uniq : ∀ {x : Obj} {f g : x ⟶ pt} (β : f ⟶ g), lift₂ (fun i => β ▷ π i) = β
 
-variable [Bicategory.Strict Obj]
-
-/-- Associativity helper for the universal property of an inserter. -/
-lemma inserter_assoc_comp {a b pt x : Obj} {k : x ⟶ pt} {u : pt ⟶ a} {h : x ⟶ a}
-    (hu : k ≫ u = h) (f : a ⟶ b) : k ≫ (u ≫ f) = h ≫ f := sorry
-
-/-- A strict inserter of a parallel pair of 1-cells, with both universal properties. -/
+/-- A strict inserter of a parallel pair of 1-cells, with both universal properties
+(Definition 2.1). The 1-cell equations are equalities, and the 2-cells are compared through the
+associators, so the notion makes sense in any bicategory. -/
 structure Inserter {a b : Obj} (f g : a ⟶ b) where
   /-- The inserter object. -/
   pt : Obj
@@ -106,22 +103,21 @@ structure Inserter {a b : Obj} (f g : a ⟶ b) where
   lift : ∀ {x : Obj} (h : x ⟶ a), (h ≫ f ⟶ h ≫ g) → (x ⟶ pt)
   /-- The induced 1-cell followed by `u` is `h`. -/
   lift_u : ∀ {x : Obj} (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g), lift h α ≫ u = h
-  /-- Whiskering `φ` by the induced 1-cell gives `α`, up to the associativity casts. -/
+  /-- Whiskering `φ` by the induced 1-cell gives `α`, through the associators and `lift_u`. -/
   lift_φ : ∀ {x : Obj} (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g),
-      (lift h α) ◁ φ
-        = eqToHom (inserter_assoc_comp (lift_u h α) f) ≫ α ≫
-            eqToHom (inserter_assoc_comp (lift_u h α) g).symm
+      (α_ (lift h α) u f).hom ≫ (lift h α ◁ φ) ≫ (α_ (lift h α) u g).inv
+        = eqToHom (congrArg (· ≫ f) (lift_u h α)) ≫ α ≫
+            eqToHom (congrArg (· ≫ g) (lift_u h α)).symm
   /-- The induced 1-cell is the only one with these two properties. -/
   lift_uniq : ∀ {x : Obj} (k : x ⟶ pt) (h : x ⟶ a) (α : h ≫ f ⟶ h ≫ g),
       (hu : k ≫ u = h) →
-      (k ◁ φ = eqToHom (inserter_assoc_comp hu f) ≫ α ≫
-        eqToHom (inserter_assoc_comp hu g).symm) →
+      ((α_ k u f).hom ≫ (k ◁ φ) ≫ (α_ k u g).inv
+        = eqToHom (congrArg (· ≫ f) hu) ≫ α ≫ eqToHom (congrArg (· ≫ g) hu).symm) →
       k = lift h α
   /-- The 2-dimensional universal property. -/
   lift₂ : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α : k₁ ≫ u ⟶ k₂ ≫ u),
-      ((eqToHom (Category.assoc k₁ u f) ≫ (k₁ ◁ φ) ≫ eqToHom (Category.assoc k₁ u g).symm) ≫ (α ▷ g)
-        = (α ▷ f) ≫ (eqToHom (Category.assoc k₂ u f) ≫ (k₂ ◁ φ) ≫
-          eqToHom (Category.assoc k₂ u g).symm)) →
+      ((α_ k₁ u f).hom ≫ (k₁ ◁ φ) ≫ (α_ k₁ u g).inv) ≫ (α ▷ g)
+        = (α ▷ f) ≫ ((α_ k₂ u f).hom ≫ (k₂ ◁ φ) ≫ (α_ k₂ u g).inv) →
       (k₁ ⟶ k₂)
   /-- Whiskering the induced 2-cell by `u` gives `α`. -/
   lift₂_u : ∀ {x : Obj} {k₁ k₂ : x ⟶ pt} (α : k₁ ≫ u ⟶ k₂ ≫ u) (h), (lift₂ α h) ▷ u = α
@@ -173,14 +169,6 @@ abbrev Subterminal {A : Type*} [Category A] (a : A) : Prop := IsSubterminal a
 /-! ### Definition 4.3 -/
 
 variable {A : Type*} [Category A] {B : Type*} [Category B]
-
-/-- A functor preserves initial objects. -/
-def PreservesInitial (F : A ⥤ B) : Prop :=
-  ∀ a : A, Nonempty (Limits.IsInitial a) → Nonempty (Limits.IsInitial (F.obj a))
-
-/-- A functor preserves terminal objects. -/
-def PreservesTerminal (F : A ⥤ B) : Prop :=
-  ∀ a : A, Nonempty (Limits.IsTerminal a) → Nonempty (Limits.IsTerminal (F.obj a))
 
 /-- A functor **strictly creates initial objects**: every initial object of the target has
 a unique preimage, and that preimage is initial. -/
@@ -235,127 +223,28 @@ abbrev LeftExt {I X c : Obj} (k : I ⟶ X) (d : I ⟶ c) := Bicategory.LeftExten
 `Bicategory.RightExtension k d`. -/
 abbrev RightExt {I X c : Obj} (k : I ⟶ X) (d : I ⟶ c) := Bicategory.RightExtension k d
 
-/-- The left extension given by a 1-cell `l` and a 2-cell `d ⟹ k l`. -/
-abbrev LeftExt.mk {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (ext : X ⟶ c) (unit : d ⟶ k ≫ ext) :
-    LeftExt k d := Bicategory.LeftExtension.mk ext unit
-
-/-- The right extension given by a 1-cell `l` and a 2-cell `k l ⟹ d`. -/
-abbrev RightExt.mk {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (ext : X ⟶ c) (counit : k ≫ ext ⟶ d) :
-    RightExt k d := Bicategory.RightExtension.mk ext counit
-
-/-- The extending 1-cell of a left extension. -/
-abbrev LeftExt.ext {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (L : LeftExt k d) : X ⟶ c :=
-  Bicategory.LeftExtension.extension L
-
-/-- The extending 1-cell of a right extension. -/
-abbrev RightExt.ext {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (L : RightExt k d) : X ⟶ c :=
-  Bicategory.RightExtension.extension L
-
-/-- The comparison 2-cell of a left extension. -/
-abbrev LeftExt.unit {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (L : LeftExt k d) : d ⟶ k ≫ L.ext :=
-  Bicategory.LeftExtension.unit L
-
-/-- The comparison 2-cell of a right extension. -/
-abbrev RightExt.counit {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} (L : RightExt k d) :
-    k ≫ L.ext ⟶ d :=
-  Bicategory.RightExtension.counit L
-
-/-! ### The interface of morphisms of extensions
-
-The category of left extensions is Mathlib's `StructuredArrow d (precomp _ k)`, and that of right
-extensions is `CostructuredArrow (precomp _ k) d`. The library uses them only through the 2-cell of
-a morphism, its compatibility with the comparison 2-cells, the morphism given by a compatible
-2-cell, and extensionality. -/
-
-namespace LeftExt
-
-variable {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} {L L' L'' : LeftExt k d}
-
-/-- The 2-cell `L.ext ⟶ L'.ext` of a morphism of left extensions. -/
-abbrev homCell (α : L ⟶ L') : L.ext ⟶ L'.ext := α.right
-
-/-- The morphism of left extensions given by a compatible 2-cell. -/
-abbrev homMk (η : L.ext ⟶ L'.ext) (w : L.unit ≫ k ◁ η = L'.unit) : L ⟶ L' :=
-  Bicategory.LeftExtension.homMk η w
-
-/-- Morphisms of left extensions are equal when their 2-cells are. -/
-@[ext] lemma hom_ext {α β : L ⟶ L'} (h : homCell α = homCell β) : α = β := sorry
-end LeftExt
-
-namespace RightExt
-
-variable {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} {L L' L'' : RightExt k d}
-
-/-- The 2-cell `L.ext ⟶ L'.ext` of a morphism of right extensions. -/
-abbrev homCell (α : L ⟶ L') : L.ext ⟶ L'.ext := α.left
-
-/-- The morphism of right extensions given by a compatible 2-cell. -/
-abbrev homMk (η : L.ext ⟶ L'.ext) (w : k ◁ η ≫ L'.counit = L.counit) : L ⟶ L' :=
-  Bicategory.RightExtension.homMk η w
-
-/-- Morphisms of right extensions are equal when their 2-cells are. -/
-@[ext] lemma hom_ext {α β : L ⟶ L'} (h : homCell α = homCell β) : α = β := sorry
-end RightExt
-end Extensions
-
-section TwoCat
-
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
-
-/-- Post-composing a morphism of left extensions with `f` is compatible with the comparison
-2-cells of the post-composed extensions. -/
-lemma LeftExt.push_w {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') {L L' : LeftExt k d}
-    (a : L ⟶ L') :
-    ((L.unit ▷ f) ≫ eqToHom (Category.assoc k L.ext f)) ≫ k ◁ (LeftExt.homCell a ▷ f) =
-      (L'.unit ▷ f) ≫ eqToHom (Category.assoc k L'.ext f) := sorry
-
-/-- Post-composition with a 1-cell `f : c ⟶ c'`, as a functor between categories of left
-extensions.  This is the functor `f∗` of Definition 4.4. -/
-@[implicit_reducible]
-def LeftExt.push {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
-    LeftExt k d ⥤ LeftExt k (d ≫ f) where
-  obj L := LeftExt.mk (L.ext ≫ f) ((L.unit ▷ f) ≫ eqToHom (Category.assoc k L.ext f))
-  map a := LeftExt.homMk (LeftExt.homCell a ▷ f) (LeftExt.push_w k d f a)
-  map_id L := LeftExt.hom_ext (Bicategory.id_whiskerRight L.ext f)
-  map_comp _ _ := LeftExt.hom_ext (Bicategory.comp_whiskerRight _ _ f)
-
-/-- Post-composing a morphism of right extensions with `f` is compatible with the comparison
-2-cells of the post-composed extensions. -/
-lemma RightExt.push_w {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') {L L' : RightExt k d}
-    (a : L ⟶ L') :
-    k ◁ (RightExt.homCell a ▷ f) ≫ (eqToHom (Category.assoc k L'.ext f).symm ≫ (L'.counit ▷ f)) =
-      eqToHom (Category.assoc k L.ext f).symm ≫ (L.counit ▷ f) := sorry
-
-/-- Post-composition with a 1-cell `f : c ⟶ c'`, as a functor between categories of right
-extensions. -/
-@[implicit_reducible]
-def RightExt.push {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
-    RightExt k d ⥤ RightExt k (d ≫ f) where
-  obj L := RightExt.mk (L.ext ≫ f) (eqToHom (Category.assoc k L.ext f).symm ≫ (L.counit ▷ f))
-  map a := RightExt.homMk (RightExt.homCell a ▷ f) (RightExt.push_w k d f a)
-  map_id L := RightExt.hom_ext (Bicategory.id_whiskerRight L.ext f)
-  map_comp _ _ := RightExt.hom_ext (Bicategory.comp_whiskerRight _ _ f)
-
 /-! ### Definition 4.4 -/
 
 variable {I X c c' : Obj}
 
 /-- `f` preserves the left Kan extension of `d` along `k`. -/
 def PreservesLeftKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  PreservesInitial (LeftExt.push k d f)
+  Limits.PreservesColimit (Functor.empty.{0} (LeftExt k d))
+    (Bicategory.LeftExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` preserves the right Kan extension of `d` along `k`. -/
 def PreservesRightKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  PreservesTerminal (RightExt.push k d f)
+  Limits.PreservesLimit (Functor.empty.{0} (RightExt k d))
+    (Bicategory.RightExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` strictly creates the left Kan extensions of `d` along `k`. -/
 def StrictlyCreatesLeftKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  StrictlyCreatesInitial (LeftExt.push k d f)
+  StrictlyCreatesInitial (Bicategory.LeftExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` strictly creates the right Kan extensions of `d` along `k`. -/
 def StrictlyCreatesRightKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  StrictlyCreatesTerminal (RightExt.push k d f)
-end TwoCat
+  StrictlyCreatesTerminal (Bicategory.RightExtension.whiskering (f := k) (g := d) f)
+end Extensions
 end UlmerBialgebras
 end
 
@@ -363,7 +252,7 @@ end
 (Mathlib), so it is switched back on. -/
 attribute [instance 1000] CategoryTheory.ReflQuiver.toQuiver
 
-/-! ## The statements: Section 4 (lifting limits and colimits) -/
+/-! ## The statements: Section 4 -/
 
 section
 universe s u v w
@@ -374,7 +263,7 @@ open CategoryTheory Limits
 
 section General
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- **Theorem 4.7 (1), preservation** ([forsman2026syntactic], §4).
 
@@ -418,12 +307,15 @@ extension.
 * "jointly strictly creates all right and left Kan extensions" ↦ `JointlyStrictlyCreatesInitial` on
   the pushed left extensions and `JointlyStrictlyCreatesTerminal` on the pushed right extensions.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_1_creates {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) :
-    JointlyStrictlyCreatesInitial (fun i : ι => LeftExt.push k d (P.π i)) ∧
-      JointlyStrictlyCreatesTerminal (fun i : ι => RightExt.push k d (P.π i)) := sorry
+    JointlyStrictlyCreatesInitial
+        (fun i : ι => Bicategory.LeftExtension.whiskering (f := k) (g := d) (P.π i)) ∧
+      JointlyStrictlyCreatesTerminal
+        (fun i : ι => Bicategory.RightExtension.whiskering (f := k) (g := d) (P.π i)) := sorry
 
 /-- **Theorem 4.7 (1), quotient initiality and subterminality** ([forsman2026syntactic], §4).
 
@@ -440,21 +332,22 @@ extension.
 ```
 
 **Reading.**
-* "jointly strictly creates and preserves (subterminality) quotient initiality" ↦ equivalence of
-  `QuotientInitial L` with componentwise quotient initiality, together with
+* "jointly strictly creates and preserves (subterminality) quotient initiality" ↦
+  `QuotientInitial L` holds iff each projection sends `L` to a quotient initial extension, with
   `JointlyStrictlyCreatesQuotientInitial`, and dually for `Subterminal R` and
   `JointlyStrictlyCreatesSubterminal`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_1_quotient {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) :
-    (∀ L : LeftExt k d,
-      QuotientInitial L ↔ ∀ i, QuotientInitial ((LeftExt.push k d (P.π i)).obj L)) ∧
-    JointlyStrictlyCreatesQuotientInitial (fun i : ι => LeftExt.push k d (P.π i)) ∧
-    (∀ R : RightExt k d,
-      Subterminal R ↔ ∀ i, Subterminal ((RightExt.push k d (P.π i)).obj R)) ∧
-    JointlyStrictlyCreatesSubterminal (fun i : ι => RightExt.push k d (P.π i)) := sorry
+    (∀ L : LeftExt k d, QuotientInitial L ↔ ∀ i, QuotientInitial (L.whisker (P.π i))) ∧
+    JointlyStrictlyCreatesQuotientInitial
+      (fun i : ι => Bicategory.LeftExtension.whiskering (f := k) (g := d) (P.π i)) ∧
+    (∀ R : RightExt k d, Subterminal R ↔ ∀ i, Subterminal (R.whisker (P.π i))) ∧
+    JointlyStrictlyCreatesSubterminal
+      (fun i : ι => Bicategory.RightExtension.whiskering (f := k) (g := d) (P.π i)) := sorry
 
 /-- **Theorem 4.7 (2), left Kan extensions** ([forsman2026syntactic], §4).
 
@@ -478,7 +371,8 @@ creates right Kan extensions that $g$ preserves.
 * "morphism $u$ strictly creates left Kan extensions that $f$ preserves" ↦
   `hf : PreservesLeftKan k (d ≫ Ins.u) f` implies `StrictlyCreatesLeftKan k d Ins.u`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_2_left {a b : Obj} {f g : a ⟶ b} (Ins : Inserter f g) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ Ins.pt) (hf : PreservesLeftKan k (d ≫ Ins.u) f) :
@@ -506,7 +400,8 @@ creates right Kan extensions that $g$ preserves.
 * "morphism $u$ strictly creates right Kan extensions that $g$ preserves" ↦
   `hg : PreservesRightKan k (d ≫ Ins.u) g` implies `StrictlyCreatesRightKan k d Ins.u`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_2_right {a b : Obj} {f g : a ⟶ b} (Ins : Inserter f g) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ Ins.pt) (hg : PreservesRightKan k (d ≫ Ins.u) g) :
@@ -529,12 +424,12 @@ Let $\K$ be a $2$-category. Then the following assertions hold:
   `hf` stating that initial left extensions are pushed by `f` to quotient initial objects, implying
   `StrictlyCreatesLeftKan k d E.e`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_3_left {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η θ)
     {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt)
-    (hf : ∀ L : LeftExt k (d ≫ E.e), Nonempty (IsInitial L) →
-      QuotientInitial ((LeftExt.push k (d ≫ E.e) f).obj L)) :
+    (hf : ∀ L : LeftExt k (d ≫ E.e), Nonempty (IsInitial L) → QuotientInitial (L.whisker f)) :
     StrictlyCreatesLeftKan k d E.e := sorry
 
 /-- **Theorem 4.7 (3), right Kan extensions** ([forsman2026syntactic], §4).
@@ -554,12 +449,12 @@ Let $\K$ be a $2$-category. Then the following assertions hold:
   `hg` stating that terminal right extensions are pushed by `g` to subterminal objects, implying
   `StrictlyCreatesRightKan k d E.e`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_3_right {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η θ)
     {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt)
-    (hg : ∀ R : RightExt k (d ≫ E.e), Nonempty (IsTerminal R) →
-      Subterminal ((RightExt.push k (d ≫ E.e) g).obj R)) :
+    (hg : ∀ R : RightExt k (d ≫ E.e), Nonempty (IsTerminal R) → Subterminal (R.whisker g)) :
     StrictlyCreatesRightKan k d E.e := sorry
 end General
 end UlmerBialgebras.Paper

@@ -3,7 +3,6 @@ module
 public import Mathlib.CategoryTheory.Presentable.PreservesCardinalPresentable
 public import Mathlib.CategoryTheory.Endofunctor.Algebra
 public import Mathlib.CategoryTheory.Limits.Shapes.SplitCoequalizer
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -13,58 +12,32 @@ public import Foundations.CategoryTheory.Factorization.ExactCategory
 public import UlmerBialgebras.Kan.SiftedModel
 public import Mathlib.CategoryTheory.EssentiallySmall
 public import Mathlib.CategoryTheory.Limits.Creates
-public import UlmerBialgebras.Basic.AccClosure
+public import Foundations.CategoryTheory.Presentable.PIE
 public import UlmerBialgebras.Kan.SiftedApplications
 
 /-!
-# Challenge: Sections 5, 6 and 7
+# Section 6: factorization systems, regularity and exactness (statements)
 
-Statements of the numbered results of Sections 5–7, with proofs left as `sorry`.
-
-Definition 5.1 (monadicity in a 2-category) is `UlmerBialgebras.Paper.IsMonadic2` in
-`UlmerBialgebras/Paper/Sec3Defs2.lean`.
+Checked statements for Section 6 of [forsman2026syntactic]: lifting orthogonal
+factorization systems, regular and Barr-exact categories, and exactness of categories of
+bialgebras and models.
 
 ## Main results
 
-* `UlmerBialgebras.Paper.lem_5_2`: `g : d ⟶ c` is monadic iff it is a right adjoint and each
-  `g_x : K(x, d) → K(x, c)` creates the coequalizers of `g_x`-split pairs (Lemma 5.2).
-* `UlmerBialgebras.Paper.thm_5_7`: under its hypotheses on a bialgebraic datum in `CAT`, `u_B` is
-  monadic, `Bialg(B)` has colimits of size at most `κ`, and `Bialg(B)` has the left Kan extensions
-  along `k` of `d` for which `d u_B` and `d u_B L₁` have them (Theorem 5.7).
-* `UlmerBialgebras.Paper.thm_5_10_1`: a colimit-preserving functor out of a locally presentable
-  category into a locally small category is a left adjoint (Theorem 5.10 (1)).
-* `UlmerBialgebras.Paper.thm_6_6_1`: under the orthogonality hypotheses on the supports,
-  `(U_B⁻¹E', U_B⁻¹M')` is the unique orthogonal factorization system on `Bialg(B)` preserved by
-  `U_B` (Theorem 6.6 (1)).
-* `UlmerBialgebras.Paper.cor_6_9`: under its hypotheses, if `M^{T₁}` is Barr-exact then so is
-  `M^{T₂}` (Corollary 6.9).
-* `UlmerBialgebras.Paper.thm_7_4`: if `A` is bi-dense, `d` has and `g` preserves right Kan
-  extensions along 1-cells of `𝒜`, and `g` is an `A`-right adjoint, then `g` is a right adjoint
-  (Theorem 7.4).
+* `UlmerBialgebras.Paper.rem_6_2`
+* `UlmerBialgebras.Paper.thm_6_3_1`, `UlmerBialgebras.Paper.thm_6_3_2`,
+  `UlmerBialgebras.Paper.thm_6_3_3`
+* `UlmerBialgebras.Paper.def_6_4_regular`, `UlmerBialgebras.Paper.def_6_4_exact`,
+  `UlmerBialgebras.Paper.lem_6_5`
+* `UlmerBialgebras.Paper.thm_6_6_1`, `UlmerBialgebras.Paper.thm_6_6_2`,
+  `UlmerBialgebras.Paper.thm_6_6_3`, `UlmerBialgebras.Paper.thm_6_6_3_coeq`
+* `UlmerBialgebras.Paper.cor_6_7`, `UlmerBialgebras.Paper.cor_6_8`,
+  `UlmerBialgebras.Paper.cor_6_9`
 
 ## References
 
 * [D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*][forsman2026syntactic],
-  Sections 5, 6, 7
-* [F. Ulmer, *Properties of dense and relative adjoint functors*][ulmerPropertiesDenseRelative1968]
-* [J. Adámek, *Free algebras and automata realizations in the language of categories*]
-  [Adamek1974]
-* [F. E. J. Linton, *Coequalizers in categories of algebras*][Linton1969]
-* [M. Barr, *Coequalizers and free triples*][barrCoequalizersFreeTriples1970]
-* [J. Adámek, *Colimits of algebras revisited*][adamekColimitsAlgebrasRevisited1977]
-* [S. Mac Lane, *Categories for the Working Mathematician*][MacLane1998]
-* [J. Adámek, J. Rosický, *Locally Presentable and Accessible Categories*][LPC]
-* [M. Makkai, R. Paré, *Accessible categories: The foundations of categorical model theory*]
-  [MakkaiPare1989AccessibleCategories]
-* [E. Riehl, *Categorical homotopy theory*][Riehl2014CategoricalHomotopyTheory], Lemma 11.2.3
-* [T. Wißmann, *Minimality notions via factorization systems and examples*]
-  [Wissmann2022Minimality], Proposition 3.7
-* [G. M. Kelly, *A note on relations relative to a factorization system*][Kelly1991],
-  Proposition 2.2(b)
-* [R. Street, *Fibrations in bicategories*][Street1980FibrationsBicategories], (1.9)
-* [R. Houston, *Linear Logic without Units*][houstonLinearLogicUnits2013], Proposition 2.35
-* [R. Street, *The formal theory of monads*][STREET1972149]
-* [S. Lack, R. Street, *The formal theory of monads II*][lackFormalTheoryMonads2002]
+  Section 6
 -/
 
 @[expose] public section
@@ -160,12 +133,12 @@ OFS on $\Ins(F,G)$ preserved by the forgetful functor $U\colon \Ins(F,G)\to \C$.
 theorem thm_6_3_2 (S : OFS C) (F G : C ⥤ D)
     (horth : ∀ ⦃a b c d : C⦄ (e : a ⟶ b) (m : c ⟶ d), S.E e → S.M m →
       Orthogonal (F.map e) (G.map m)) :
-    ∃ P : OFS (Ins F G),
-      (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P.E f ↔ S.E f.base) ∧
-      (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P.M f ↔ S.M f.base) ∧
-      ∀ P' : OFS (Ins F G),
-        (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P'.E f → S.E f.base) →
-        (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P'.M f → S.M f.base) → P' = P := sorry
+    ∃ P : OFS (CategoryTheory.Inserter F G),
+      (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P.E f ↔ S.E f.hom) ∧
+      (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P.M f ↔ S.M f.hom) ∧
+      ∀ P' : OFS (CategoryTheory.Inserter F G),
+        (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P'.E f → S.E f.hom) →
+        (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P'.M f → S.M f.hom) → P' = P := sorry
 
 /-- **Theorem 6.3 (3)** ([forsman2026syntactic], §6).
 
@@ -191,12 +164,12 @@ E^{-1}(\mathcal{M}'))$ that is preserved by $E$.
 theorem thm_6_3_3 (S : OFS C) {F G : C ⥤ D} (η θ : F ⟶ G)
     (horth : ∀ ⦃a b c d : C⦄ (e : a ⟶ b) (m : c ⟶ d), S.E e → S.M m →
       OrthogonalLE1 (F.map e) (G.map m)) :
-    ∃ P : OFS (Equif η θ),
-      (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P.E f ↔ S.E f.hom) ∧
-      (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P.M f ↔ S.M f.hom) ∧
-      ∀ P' : OFS (Equif η θ),
-        (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P'.E f → S.E f.hom) →
-        (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P'.M f → S.M f.hom) → P' = P := sorry
+    ∃ P : OFS (CategoryTheory.Equifier η θ),
+      (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P.E f ↔ S.E f.hom) ∧
+      (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P.M f ↔ S.M f.hom) ∧
+      ∀ P' : OFS (CategoryTheory.Equifier η θ),
+        (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P'.E f → S.E f.hom) →
+        (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P'.M f → S.M f.hom) → P' = P := sorry
 
 /-- **Definition 6.4, regularity** ([forsman2026syntactic], §6).
 
@@ -206,10 +179,10 @@ and a stable OFS $(\E,\M)$, where $\M$ is the class of monos in $\C$.
 ```
 
 **Reading.**
-* regular category ↦ `CategoryTheory.Regular C` in Mathlib style.
+* regular category ↦ Mathlib's `CategoryTheory.Regular C`.
 * "stable OFS $(\E,\M)$ where $\M$ is the monos" ↦
   `∃ S : OFS C, S.M = MorphismProperty.monomorphisms C ∧ S.E.IsStableUnderBaseChange`.
-* equivalence between Mathlib's notion and the paper's definition.
+* the statement: Mathlib's notion is equivalent to the paper's (finite limits and such an OFS).
 
 **Deviations.** none recorded.
 -/
@@ -304,11 +277,11 @@ OFS on $\BialgB$ preserved by $U_\B\colon \BialgB\to \C$.
 
 **Reading.**
 * bialgebraic datum in $\CAT$ ↦ `(B : BialgDatum)` at `Cat.{v, max u v}`.
-* "unique OFS on $\BialgB$ preserved by $U_\B$" ↦ existence of an OFS on `E.pt`
-  whose classes are the preimages under the forgetful functor of `S.E` and `S.M`.
+* "unique OFS on $\BialgB$ preserved by $U_\B$" ↦ an OFS `P` on `E.pt` whose classes are the
+  preimages of `S.E` and `S.M` under `B.uB E`; any OFS `P'` with classes sent into them equals `P`.
 
 **Deviations.**
-- different (size): in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_1 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     (S : OFS (B.c : Type (max u v)))
@@ -348,13 +321,13 @@ $U$ strictly creating pullbacks and preserving regular epimorphisms.
   `S.M = MorphismProperty.monomorphisms (B.c : Type (max u v))`,
   `HasTerminal (E.pt : Type (max u v))`.
 * "$\BialgB$ is regular" ↦ `Regular (E.pt : Type (max u v))`.
-* "$U$ strictly creates pullbacks" ↦ `StrictlyCreatesRightKan (toOne J) d (B.uB E)` for any shape
-  `J` equivalent to `WalkingCospan`.
+* "$U$ strictly creates pullbacks" ↦ `StrictlyCreatesRightKan (toOne J) d (B.uB E)` for every
+  `d : J ⟶ E.pt`, `J ≌ WalkingCospan`; a right Kan extension along `toOne J` is a limit of `d`.
 * "$U$ preserves regular epimorphisms" ↦ preservation of regular epimorphisms by the
   forgetful functor `B.uB E`.
 
 **Deviations.**
-- different (size): in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_2 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     (S : OFS (B.c : Type (max u v))) [Regular (B.c : Type (max u v))]
@@ -395,7 +368,7 @@ pairs.
 * strict creation of coequalizers of kernel pairs is formalized in `thm_6_6_3_coeq`.
 
 **Deviations.**
-- different (size): in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_3 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     [BarrExact (B.c : Type (max u v))] (hterm : HasTerminal (E.pt : Type (max u v)))
@@ -430,7 +403,7 @@ pairs.
 **Deviations.**
 - stronger: omits the hypothesis that $\BialgB$ has a terminal object (CHALLENGE.md, *Stronger than
   the paper*).
-- different (size): in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_3_coeq (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     [BarrExact (B.c : Type (max u v))]
@@ -465,7 +438,7 @@ OFS on $M^T$ that is preserved by $U$.
 * states algebraic case (item 1), coalgebraic case (item 1 dual), and general case (item 2).
 
 **Deviations.**
-- different (size): in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem cor_6_7 {Sg : TwoSig.{u₁, u₂, u₃}} (M : Model Sg Cat.{v, max u v})
     (sg : OneSig.{u₁, u₂, u₃, s₁, s₂} Sg) [HasChosenProductsOfSize.{s₁} Cat.{v, max u v}]
@@ -513,7 +486,7 @@ then $\Bialg(\B_1)$ is exact.
   reflection `BarrExact E₂.pt → HasTerminal E₁.pt → BarrExact E₁.pt`.
 
 **Deviations.**
-- different (size): in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
 -/
 theorem cor_6_8 (B₁ B₂ : BialgDatum (Obj := Cat.{v, max u v})) (E₁ : Equifier B₁.α B₁.β)
     (E₂ : Equifier B₂.α B₂.β) (F : B₁.c ⟶ B₂.c) (Fb : E₁.pt ⟶ E₂.pt)
@@ -557,7 +530,7 @@ exact, then so is $M^{T_2}$.
   `BarrExact (M.thyObj sg T)`.
 
 **Deviations.**
-- different (size): stated in `Cat.{v, max u v}` (CHALLENGE.md, *Size migration*); the reflexive
+- size: stated in `Cat.{v, max u v}` (CHALLENGE.md, *Size migration*); the reflexive
   pairs that `M(B)` preserves componentwise are of the shape `WalkingReflexivePair`.
 - stronger: allows maps of symbols and equations of the sub-signature to be non-injective
   (CHALLENGE.md, *Stronger than the paper*).

@@ -145,7 +145,7 @@ theorem galFull_tmul_eq_conj (x y : H) :
     galFull_tmul_repr x y r]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Repr.antipode, TensorProduct.map_tmul]
-  rw [antipode_mul, antipode_antipode, antipode_antipode, antipode_antipode]
+  rw [antipode_mul_antidistrib, antipode_antipode, antipode_antipode, antipode_antipode]
 
 variable (k H) in
 /-- The antipode of a cocommutative Hopf algebra as a linear involution. -/

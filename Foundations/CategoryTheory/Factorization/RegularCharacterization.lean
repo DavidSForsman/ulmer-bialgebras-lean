@@ -51,7 +51,7 @@ universe v u
 
 namespace UlmerBialgebras
 
-open CategoryTheory Limits CategoryTheory.LiftedOFS
+open CategoryTheory Limits
 
 variable {𝒞 : Type u} [Category.{v} 𝒞]
 
@@ -114,7 +114,7 @@ section ImpliesStableOFS
 variable [HasFiniteLimits 𝒞]
 
 /-- An extremal epimorphism (as a class) is in the paper's class `extremalEpi`. -/
-lemma extremalEpi_of_isExtremalEpi {X Y : 𝒞} {f : X ⟶ Y} (hf : IsExtremalEpi f) :
+lemma extremalEpi_of_isExtremalEpi {X Y : 𝒞} {f : X ⟶ Y} (hf : ExtremalEpi f) :
     extremalEpi 𝒞 f := by
   intro Z W m hm
   have : StrongEpi f := (extremalEpi_iff_strongEpi_of_hasPullbacks (f := f)).mp hf
@@ -214,9 +214,10 @@ variable (hstab : S.E.IsStableUnderBaseChange)
 
 include S hM hstab
 
-/-- In a stable OFS with monic right class, every left-class morphism is stably `S`-epic. -/
+/-- In a stable OFS with monic right class, every left-class morphism is stably
+section-extremal. -/
 lemma stablySEpi_of_stablyExtremal {X Y : 𝒞} {f : X ⟶ Y} (hf : S.E f) :
-    SectionEpi.StablySEpi f := by
+    ClassEpi.StablySEpi (MorphismProperty.splitMonomorphisms 𝒞) f := by
   have hE : S.E = extremalEpi 𝒞 := S.e_eq_extremalEpi hM
   intro P Z fst snd g hpb M k s hs hks
   have he : extremalEpi 𝒞 snd := hE ▸ hstab.of_isPullback hpb hf
@@ -239,7 +240,8 @@ theorem isRegularEpi_of_extremalEpi_of_stableOFS {X Y : 𝒞} {f : X ⟶ Y}
     rw [hM] at hm
     exact hm
   have : Mono m := hm'
-  have hse : SectionEpi.StablySEpi e := stablySEpi_of_stablyExtremal S hM hstab he
+  have hse : ClassEpi.StablySEpi (MorphismProperty.splitMonomorphisms 𝒞) e :=
+    stablySEpi_of_stablyExtremal S hM hstab he
   have hkpu : IsKernelPair u₀ (pullback.fst e e) (pullback.snd e e) := by
     rw [← hfac]
     exact isKernelPair_comp_of_mono e m
@@ -313,7 +315,7 @@ theorem condition3_of_stableExtremalOFS (h : StableExtremalOFS 𝒞) :
       (sq : IsPullback f' g' g f) (hg : (MorphismProperty.regularEpi 𝒞) g) => ?_⟩
     have hreg : IsRegularEpi g := (MorphismProperty.regularEpi_iff g).1 hg
     have : IsRegularEpi g := hreg
-    have hgextr : extremalEpi 𝒞 g := extremalEpi_of_isExtremalEpi (inferInstance : IsExtremalEpi g)
+    have hgextr : extremalEpi 𝒞 g := extremalEpi_of_isExtremalEpi (inferInstance : ExtremalEpi g)
     have hg'extr : extremalEpi 𝒞 g' := hE ▸ hstab.of_isPullback sq (hE ▸ hgextr)
     exact (MorphismProperty.regularEpi_iff g').2
       (isRegularEpi_of_extremalEpi_of_stableOFS S hM hstab hg'extr)
@@ -355,16 +357,17 @@ end Characterization2
 extremal epimorphisms (an `S`-extremal morphism is epic: it factors through the equalizer of any
 two morphisms it equalizes). -/
 theorem isSEpi_monomorphisms_iff [HasEqualizers 𝒞] {X Y : 𝒞} (f : X ⟶ Y) :
-    ClassEpi.IsSEpi (MorphismProperty.monomorphisms 𝒞) f ↔ IsExtremalEpi f := by
+    ClassEpi.IsSEpi (MorphismProperty.monomorphisms 𝒞) f ↔ ExtremalEpi f := by
   constructor
   · intro h
-    refine IsExtremalEpi.mk ⟨fun {Z} g g' hgg' => ?_⟩ (fun e m hm fac => h e m hm fac)
+    refine { toEpi := ⟨fun {Z} g g' hgg' => ?_⟩, isIso := fun e m fac _ => h e m inferInstance fac }
     have : IsIso (equalizer.ι g g') :=
       h (equalizer.lift f hgg') (equalizer.ι g g') (MorphismProperty.monomorphisms.infer_property _)
         (equalizer.lift_ι _ _)
     exact (cancel_epi (equalizer.ι g g')).1 (equalizer.condition g g')
   · intro h M k s hs hks
-    exact h.isIso_of_mono k s hs hks
+    have : Mono s := hs
+    exact h.isIso k s hks
 
 /-- With equalizers, the stably `S`-extremal epimorphisms for the class `S` of monomorphisms are
 the stably extremal epimorphisms. -/
@@ -398,11 +401,14 @@ theorem regular_iff_classEpi [HasFiniteLimits 𝒞] :
 
 /-! ## The paper's regular categories and Mathlib's agree -/
 
-/-- **A category regular in the sense of Definition 6.4 is Mathlib-regular.** -/
-theorem regular_of_isRegularCat (h : IsRegularCat 𝒞) : Regular 𝒞 := by
-  have := h.hasFiniteLimits
-  obtain ⟨S, hSM⟩ := h.exists_ofs
+/-- **Definition 6.4 gives Mathlib's regular categories:** a category with finite limits, an
+orthogonal factorization system whose right class is the class of monomorphisms, and extremal
+epimorphisms stable under pullback is regular. -/
+theorem _root_.CategoryTheory.Regular.of_ofs [HasFiniteLimits 𝒞]
+    (hofs : ∃ S : OFS 𝒞, S.M = MorphismProperty.monomorphisms 𝒞)
+    (hstable : (extremalEpi 𝒞).IsStableUnderBaseChange) : Regular 𝒞 := by
+  obtain ⟨S, hSM⟩ := hofs
   have hSE : S.E = extremalEpi 𝒞 := S.e_eq_extremalEpi hSM
-  exact condition3_of_stableExtremalOFS ⟨S, hSM, hSE ▸ h.stable⟩
+  exact condition3_of_stableExtremalOFS ⟨S, hSM, hSE ▸ hstable⟩
 
 end UlmerBialgebras

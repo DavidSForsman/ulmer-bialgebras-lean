@@ -15,15 +15,17 @@ associators and unitors given by `eqToHom`.  We record this on a type synonym
 `UlmerBialgebras.AsBicat Obj`, so that no `Category`/`Bicategory` instance is imposed on `Obj`
 itself, and use it to import Mathlib's calculus of adjunctions and mates in a bicategory
 (`Mathlib.CategoryTheory.Bicategory.Adjunction.Mate`) into the language of field-wise strict
-2-categories (`UlmerBialgebras.TwoAdj`).
+2-categories: Mathlib's `Bicategory.Adjunction`, with its triangle identities in strict form.
 
 ## Main results
 
 * `UlmerBialgebras.AsBicat`: a type synonym for a strict 2-category.
 * `UlmerBialgebras.AsBicat`: the bicategory structure on `UlmerBialgebras.AsBicat Obj`.
-* `UlmerBialgebras.TwoAdj`: adjunctions `f ⊣ g` between 1-cells of a strict 2-category.
-* `UlmerBialgebras.TwoAdj.mk'`: an adjunction built from a unit, a counit and the two triangle
-  identities.
+* `CategoryTheory.Bicategory.Adjunction.left_triangle'`,
+  `CategoryTheory.Bicategory.Adjunction.right_triangle'`: the triangle identities of an
+  adjunction in a strict 2-category, up to `eqToHom`.
+* `CategoryTheory.Bicategory.Adjunction.mk'`: an adjunction in a strict 2-category built from a
+  unit, a counit and the two triangle identities.
 
 ## References
 
@@ -40,18 +42,20 @@ namespace UlmerBialgebras
 open CategoryTheory
 
 /-- A type synonym for a strict 2-category, carrying the induced `Bicategory` structure. -/
-abbrev AsBicat (Obj : Type u) [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] : Type u := Obj
+abbrev AsBicat (Obj : Type u) : Type u := Obj
 
 namespace AsBicat
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- The underlying object of the strict 2-category. -/
-def down (X : AsBicat.{u, v, w} Obj) : Obj := X
+def down (X : AsBicat Obj) : Obj := X
 
 section Simp
 
-variable {X Y Z W : AsBicat.{u, v, w} Obj}
+variable {X Y Z W : AsBicat Obj}
+
+variable [Bicategory.Strict Obj]
 
 /-- The associator of `AsBicat Obj` is `eqToHom` of the strict associativity law. -/
 @[simp] lemma associator_hom (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W) :
@@ -89,63 +93,44 @@ end AsBicat
 
 /-! ## Adjunctions -/
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
-/-- An adjunction `f ⊣ g` between 1-cells of a strict 2-category. -/
-abbrev TwoAdj {a b : Obj} (f : a ⟶ b) (g : b ⟶ a) : Type w :=
-  Bicategory.Adjunction (B := AsBicat.{u, v, w} Obj) f g
-
-namespace TwoAdj
+section Adjunction
 
 variable {a b : Obj} {f : a ⟶ b} {g : b ⟶ a}
 
-/-- The unit of an adjunction, in the language of strict 2-categories. -/
-abbrev unit' (A : TwoAdj f g) : 𝟙 a ⟶ f ≫ g := A.unit
-
-/-- The counit of an adjunction, in the language of strict 2-categories. -/
-abbrev counit' (A : TwoAdj f g) : g ≫ f ⟶ 𝟙 b := A.counit
+variable [Bicategory.Strict Obj]
 
 /-- The left triangle identity of a 2-adjunction `f ⊣ g`, in the strict form
 `(η ▷ f) ≫ (f ◁ ε) = 𝟙` up to `eqToHom`. -/
-theorem left_triangle' (A : TwoAdj f g) :
-    (A.unit' ▷ f) ≫ eqToHom (Category.assoc f g f) ≫ (f ◁ A.counit')
+theorem _root_.CategoryTheory.Bicategory.Adjunction.left_triangle'
+    (A : Bicategory.Adjunction f g) :
+    (A.unit ▷ f) ≫ eqToHom (Category.assoc f g f) ≫ (f ◁ A.counit)
       = eqToHom (Category.id_comp f) ≫ eqToHom (Category.comp_id f).symm := by
   have := A.left_triangle
   simpa [Bicategory.leftZigzag, bicategoricalComp] using this
 
 /-- The right triangle identity of a 2-adjunction `f ⊣ g`, in the strict form
 `(g ◁ η) ≫ (ε ▷ g) = 𝟙` up to `eqToHom`. -/
-theorem right_triangle' (A : TwoAdj f g) :
-    (g ◁ A.unit') ≫ eqToHom (Category.assoc g f g).symm ≫ (A.counit' ▷ g)
+theorem _root_.CategoryTheory.Bicategory.Adjunction.right_triangle'
+    (A : Bicategory.Adjunction f g) :
+    (g ◁ A.unit) ≫ eqToHom (Category.assoc g f g).symm ≫ (A.counit ▷ g)
       = eqToHom (Category.comp_id g) ≫ eqToHom (Category.id_comp g).symm := by
   have := A.right_triangle
   simpa [Bicategory.rightZigzag, bicategoricalComp] using this
 
 /-- Construct an adjunction in a strict 2-category from the two triangle identities. -/
-def mk' (unit : 𝟙 a ⟶ f ≫ g) (counit : g ≫ f ⟶ 𝟙 b)
+def _root_.CategoryTheory.Bicategory.Adjunction.mk' (unit : 𝟙 a ⟶ f ≫ g) (counit : g ≫ f ⟶ 𝟙 b)
     (hl : (unit ▷ f) ≫ eqToHom (Category.assoc f g f) ≫ (f ◁ counit)
       = eqToHom (Category.id_comp f) ≫ eqToHom (Category.comp_id f).symm)
     (hr : (g ◁ unit) ≫ eqToHom (Category.assoc g f g).symm ≫ (counit ▷ g)
-      = eqToHom (Category.comp_id g) ≫ eqToHom (Category.id_comp g).symm) : TwoAdj f g where
+      = eqToHom (Category.comp_id g) ≫ eqToHom (Category.id_comp g).symm) :
+    Bicategory.Adjunction f g where
   unit := unit
   counit := counit
   left_triangle := by simpa [Bicategory.leftZigzag, bicategoricalComp] using hl
   right_triangle := by simpa [Bicategory.rightZigzag, bicategoricalComp] using hr
 
-/-! ## Mates -/
-
-section Mate
-
-variable {c d e : Obj} {a' b' : Obj}
-
-end Mate
-
-/-! ## Pasting of squares -/
-
-section Paste
-
-end Paste
-
-end TwoAdj
+end Adjunction
 
 end UlmerBialgebras

@@ -132,11 +132,15 @@ noncomputable def isInitialLeftExtOfIsColimit {d : I ⟶ C} {L : LeftExt (toOne 
 /-- Pushing a left extension along a 1-cell `F` corresponds to applying `F` to the
 corresponding cocone. -/
 def coconeOfLeftExtPushIso {d : I ⟶ C} (F : C ⟶ D) (L : LeftExt (toOne I) d) :
-    coconeOfLeftExt ((LeftExt.push (toOne I) d F).obj L) ≅
-      F.toFunctor.mapCocone (coconeOfLeftExt L) :=
+    coconeOfLeftExt (L.whisker F) ≅ F.toFunctor.mapCocone (coconeOfLeftExt L) :=
   Cocone.ext (Iso.refl _) (by
     intro i
-    simp [coconeOfLeftExt, LeftExt.push, toOne])
+    have h : LeftExt.unit (L.whisker F) =
+        Bicategory.whiskerRight L.unit F ≫ eqToHom (Category.assoc (toOne I) L.extension F) :=
+      Bicategory.leftExtension_whisker_unit_strict L F
+    simp only [coconeOfLeftExt_ι_app, Functor.mapCocone_ι_app, Iso.refl_hom]
+    rw [h]
+    simp [coconeOfLeftExt, toOne])
 
 /-! ## Preservation -/
 
@@ -144,6 +148,7 @@ def coconeOfLeftExtPushIso {d : I ⟶ C} (F : C ⟶ D) (L : LeftExt (toOne I) d)
 theorem preservesLeftKan_of_preservesColimitsOfShape (F : C ⟶ D) (d : I ⟶ C)
     [PreservesColimitsOfShape (I : Type u) F.toFunctor] :
     PreservesLeftKan (toOne I) d F := by
+  rw [preservesLeftKan_iff]
   intro L hL
   refine ⟨isInitialLeftExtOfIsColimit ?_⟩
   refine IsColimit.ofIsoColimit ?_ (coconeOfLeftExtPushIso F L).symm

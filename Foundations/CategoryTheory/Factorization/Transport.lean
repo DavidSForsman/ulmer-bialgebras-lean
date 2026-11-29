@@ -4,7 +4,8 @@ public import Mathlib.CategoryTheory.Adjunction.Limits
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import Mathlib.CategoryTheory.Limits.Preserves.Creates.Finite
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
-public import Foundations.CategoryTheory.Factorization.RegularExact
+public import Foundations.CategoryTheory.Factorization.RegularMathlib
+public import Foundations.CategoryTheory.Exact.SemiAbelianEquiv
 
 /-!
 # Transport of factorization systems, regularity and exactness along an equivalence
@@ -21,7 +22,7 @@ equivalences.
 
 * `UlmerBialgebras.OFS.transport` — an orthogonal factorization system transports along an
   equivalence (its two classes are the inverse images along `e.inverse`);
-* `UlmerBialgebras.IsRegularCat.of_equivalence`, `UlmerBialgebras.IsExactCat.of_equivalence` —
+* `CategoryTheory.Regular.of_equivalence`, `CategoryTheory.BarrExact.of_equivalence` —
   regularity and exactness are invariant under equivalences of categories.
 
 ## References
@@ -104,40 +105,21 @@ lemma transport_M {X Y : B} (f : X ⟶ Y) : (S.transport e).M f ↔ S.M (e.inver
 end OFS
 
 /-- Regularity is invariant under equivalences of categories. -/
-theorem IsRegularCat.of_equivalence (h : IsRegularCat A) (e : A ≌ B) : IsRegularCat B := by
+theorem _root_.CategoryTheory.Regular.of_equivalence (h : Regular A) (e : A ≌ B) : Regular B := by
   have := h.hasFiniteLimits
   have : HasFiniteLimits B := ⟨fun _ _ _ => Adjunction.hasLimitsOfShape_of_equivalence e.inverse⟩
   obtain ⟨S, hS⟩ := h.exists_ofs
   have hSE := S.e_eq_extremalEpi hS
-  refine isRegularCat_of_faithful e.inverse h (S.transport e) ?_ ?_
+  refine regular_of_faithful e.inverse h (S.transport e) ?_ ?_
   · intro X Y f
     rw [OFS.transport_M, hS, MorphismProperty.monomorphisms.iff]
   · intro X Y f
     rw [OFS.transport_E, hSE]
 
 /-- Exactness is invariant under equivalences of categories. -/
-theorem IsExactCat.of_equivalence (h : IsExactCat A) (e : A ≌ B) : IsExactCat B := by
-  have := h.regular.hasFiniteLimits
-  have : HasFiniteLimits B := ⟨fun _ _ _ => Adjunction.hasLimitsOfShape_of_equivalence e.inverse⟩
-  refine ⟨h.regular.of_equivalence e, ?_⟩
-  intro R c r s hrs
-  have hbase : IsEquivRel (e.inverse.map r) (e.inverse.map s) := hrs.map e.inverse
-  obtain ⟨d, f, hk, ⟨hcolim⟩⟩ := h.effective _ _ hbase
-  refine ⟨e.functor.obj d, (e.counitIso.app c).inv ≫ e.functor.map f, ?_, ?_⟩
-  · -- the transported morphism has the same kernel pair
-    refine isKernelPair_of_map e.inverse ?_ ?_
-    · rw [← Category.assoc, ← Category.assoc]
-      have h1 : r ≫ (e.counitIso.app c).inv = (e.counitIso.app _).inv ≫
-          e.functor.map (e.inverse.map r) := by simp
-      have h2 : s ≫ (e.counitIso.app c).inv = (e.counitIso.app _).inv ≫
-          e.functor.map (e.inverse.map s) := by simp
-      rw [h1, h2, Category.assoc, Category.assoc, ← e.functor.map_comp, ← e.functor.map_comp, hk.w]
-    · have hmap : e.inverse.map ((e.counitIso.app c).inv ≫ e.functor.map f)
-          = f ≫ e.unit.app d := by
-        simp
-      rw [hmap]
-      exact hk.comp_of_mono
-  · refine ⟨isColimitOfReflects e.inverse ((isColimitMapCoconeCoforkEquiv e.inverse _).symm ?_)⟩
-    exact IsColimit.ofIsoColimit hcolim (Cofork.ext (e.unitIso.app d) (by simp))
+theorem _root_.CategoryTheory.BarrExact.of_equivalence (h : BarrExact A) (e : A ≌ B) :
+    BarrExact B := by
+  have := h
+  exact isBarrExact_of_equivalence e.symm
 
 end UlmerBialgebras

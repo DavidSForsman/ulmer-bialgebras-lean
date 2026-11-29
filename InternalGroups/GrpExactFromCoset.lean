@@ -85,10 +85,9 @@ theorem relNormalDetectsQuotient_of_cosetInjective (hinj : CosetInjective C) :
   have : IsReflexivePair r₁ r₂ := IsReflexivePair.mk' d hd₁ hd₂
   have : Mono (Internal.relNormal r₁ r₂) := Internal.mono_relNormal r₁ r₂ hjm
   have : Mono (Internal.relNormal r₁ r₂).hom.hom := mono_hom_of_mono _
-  have := hasReflexiveCoequalizers_mod X.X
   let s : SubGrp X.X :=
-    { N := (Internal.relKernel r₁).X, i := (Internal.relNormal r₁ r₂).hom.hom }
-  have hsi : s.i = (Internal.relKernelι r₁).hom.hom ≫ r₂.hom.hom := rfl
+    { N := (kernel r₁).X, i := (Internal.relNormal r₁ r₂).hom.hom }
+  have hsi : s.i = (kernel.ι r₁).hom.hom ≫ r₂.hom.hom := rfl
   have hd₁' : d.hom.hom ≫ r₁.hom.hom = 𝟙 X.X := congr(($hd₁).hom.hom)
   have hd₂' : d.hom.hom ≫ r₂.hom.hom = 𝟙 X.X := congr(($hd₂).hom.hom)
   -- the coset quotient of the normal subobject coequalizes the relation
@@ -96,8 +95,8 @@ theorem relNormalDetectsQuotient_of_cosetInjective (hinj : CosetInjective C) :
     have hn : ((r₁.hom.hom ≫ d.hom.hom)⁻¹ * 𝟙 R.X) ≫ r₁.hom.hom = (1 : R.X ⟶ X.X) := by
       rw [MonObj.mul_comp, GrpObj.inv_comp, Category.assoc, hd₁', Category.comp_id,
         Category.id_comp, inv_mul_cancel]
-    obtain ⟨n', hn'⟩ := ConnExact.exists_relKernel_factor r₁ _ hn
-    have hk : (n' ≫ (Internal.relKernelι r₁).hom.hom ≫ r₂.hom.hom)
+    obtain ⟨n', hn'⟩ := ConnExact.exists_kernel_factor r₁ _ hn
+    have hk : (n' ≫ (kernel.ι r₁).hom.hom ≫ r₂.hom.hom)
         = r₁.hom.hom⁻¹ * r₂.hom.hom := by
       rw [← Category.assoc, hn', MonObj.mul_comp, GrpObj.inv_comp, Category.assoc, hd₂',
         Category.comp_id, Category.id_comp]
@@ -127,7 +126,8 @@ theorem relNormalDetectsQuotient_of_cosetInjective (hinj : CosetInjective C) :
   have : IsMonHom (z ≫ (Internal.relNormal r₁ r₂).hom.hom) := by
     rw [show z ≫ (Internal.relNormal r₁ r₂).hom.hom = t.hom.hom from hz]
     infer_instance
-  have := Internal.isMonHom_of_comp_mono z (Internal.relNormal r₁ r₂).hom.hom
+  have := isMonHom_of_comp_mono z (Internal.relNormal r₁ r₂).hom.hom
+    inferInstance inferInstance inferInstance
   exact ⟨Grp.homMk z, Grp.hom_ext _ _ (by simpa using hz)⟩
 
 /-- **`Grp C` is Barr exact** granting the injectivity of Newman's correspondence and the
@@ -141,7 +141,7 @@ epimorphisms, `M` = monomorphisms — this is the case of a regular category `C`
 formalized here. -/
 theorem isBarrExact_grp_of_cosetInjective_of_stableRegularEpi
     (hstab : MorphismProperty.IsStableUnderBaseChange (MorphismProperty.regularEpi (Grp C)))
-    (hinj : CosetInjective C) : IsBarrExact (Grp C) :=
+    (hinj : CosetInjective C) : BarrExact (Grp C) :=
   Internal.isBarrExact_of_relNormalDetectsQuotient
     (relNormalDetectsQuotient_of_cosetInjective hinj) hstab
 

@@ -7,9 +7,8 @@ public import UlmerBialgebras.Basic.InsEqCat
 # Hom-categories of a 2-category and the representable comparison equivalences
 
 For Section 7 of *A Syntactic Approach to Ulmer's Bialgebras* we need the functors
-between hom-categories of a strict 2-category induced by pre- and post-composition, and
-the comparison between the hom-category of a PIE limit and the corresponding PIE limit of
-hom-categories:
+between hom-categories of a bicategory induced by pre- and post-composition, and the comparison
+between the hom-category of a PIE limit and the corresponding PIE limit of hom-categories:
 
 * `UlmerBialgebras.precomp f c : (y ⟶ c) ⥤ (x ⟶ c)` for `f : x ⟶ y` and
   `UlmerBialgebras.postcomp x u : (x ⟶ c) ⥤ (x ⟶ d)` for `u : c ⟶ d`;
@@ -18,7 +17,7 @@ hom-categories:
 * `UlmerBialgebras.Equifier.homEquiv E x : (x ⟶ E.pt) ≌ Equif (postcompNat x η) (postcompNat x θ)`.
 
 Each comparison is the functor given by composing with the canonical 1-cell out of the PIE
-limit; the strict universal properties of `UlmerBialgebras.Product`, `UlmerBialgebras.Inserter` and
+limit; the universal properties of `UlmerBialgebras.Product`, `UlmerBialgebras.Inserter` and
 `UlmerBialgebras.Equifier` say precisely that these functors are full, faithful and (strictly)
 essentially surjective.
 
@@ -52,9 +51,11 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
-
 /-! ## Pre- and post-composition functors -/
+
+section Composition
+
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- Pre-composition with `f : x ⟶ y` as a functor `K(y, c) ⥤ K(x, c)`. -/
 @[simps, implicit_reducible]
@@ -75,6 +76,32 @@ def postcompNat (x : Obj) {a b : Obj} {f g : a ⟶ b} (η : f ⟶ g) :
     postcomp x f ⟶ postcomp x g where
   app h := h ◁ η
   naturality _ _ α := Eq.symm <| Bicategory.whisker_exchange α η
+
+/-- Post-composition with a composite 1-cell `f ≫ g` is post-composition with `f` followed by
+post-composition with `g`, through the inverse associators `(k ≫ f) ≫ g ≅ k ≫ (f ≫ g)`. -/
+@[simps!]
+def postcompCompAssocIso (x : Obj) {c d e : Obj} (f : c ⟶ d) (g : d ⟶ e) :
+    postcomp x (f ≫ g) ≅ postcomp x f ⋙ postcomp x g :=
+  NatIso.ofComponents (fun k => (α_ k f g).symm) fun α =>
+    Bicategory.associator_inv_naturality_left α f g
+
+/-- Post-composition with an identity 1-cell is the identity functor, through the right
+unitors `k ≫ 𝟙 c ≅ k`. -/
+@[simps!]
+def postcompIdIso (x c : Obj) : postcomp x (𝟙 c) ≅ 𝟭 (x ⟶ c) :=
+  NatIso.ofComponents (fun k => ρ_ k) fun α => Bicategory.rightUnitor_naturality α
+
+/-- For a cone `e` with `e ◁ η = e ◁ θ`, each composite `k ≫ e` lies in the equifier of
+`η ∘ -` and `θ ∘ -`, in any bicategory. -/
+lemma Equifier.equifProp_comp (x : Obj) {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} {pt : Obj}
+    (e : pt ⟶ a) (hcond : e ◁ η = e ◁ θ) (k : x ⟶ pt) :
+    CategoryTheory.Equifier.objectProperty (postcompNat x η) (postcompNat x θ) (k ≫ e) := by
+  change (k ≫ e) ◁ η = (k ≫ e) ◁ θ
+  rw [Bicategory.comp_whiskerLeft k e η, Bicategory.comp_whiskerLeft k e θ, hcond]
+
+end Composition
+
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-! ## Products -/
 
@@ -118,78 +145,60 @@ namespace Inserter
 
 variable {a b : Obj} {f g : a ⟶ b} (I : Inserter f g) (x : Obj)
 
-/-- The structure 2-cell of the inserter, transported to the hom-category. -/
+/-- The structure 2-cell of the inserter, transported to the hom-category: `k ◁ φ` conjugated by
+the associators. -/
 def homCell (k : x ⟶ I.pt) :
     (postcomp x f).obj (k ≫ I.u) ⟶ (postcomp x g).obj (k ≫ I.u) :=
-  eqToHom (Category.assoc k I.u f) ≫ (k ◁ I.φ) ≫ eqToHom (Category.assoc k I.u g).symm
-
-/-- Naturality in `k` of the 2-cell `eqToHom ≫ k ◁ φ ≫ eqToHom` transported from a cone
-`(u, φ : u ≫ f ⟶ u ≫ g)` over `f, g` to the hom-category: it commutes with the whiskered
-2-cells `α ▷ u`. -/
-lemma cell_naturality {pt : Obj} (u : pt ⟶ a) (φ : u ≫ f ⟶ u ≫ g) {k k' : x ⟶ pt}
-    (α : k ⟶ k') :
-    (eqToHom (Category.assoc k u f) ≫ (k ◁ φ) ≫ eqToHom (Category.assoc k u g).symm) ≫
-        (postcomp x g).map (α ▷ u)
-      = (postcomp x f).map (α ▷ u) ≫
-        (eqToHom (Category.assoc k' u f) ≫ (k' ◁ φ) ≫ eqToHom (Category.assoc k' u g).symm) := by
-  have hex : α ▷ (u ≫ f) ≫ k' ◁ φ = k ◁ φ ≫ α ▷ (u ≫ g) :=
-    Eq.symm <| Bicategory.whisker_exchange α φ
-  have e1 : (α ▷ u) ▷ f
-      = eqToHom (Category.assoc k u f) ≫ (α ▷ (u ≫ f)) ≫
-        eqToHom (Category.assoc k' u f).symm := by
-    rw [Bicategory.Strict.whiskerRight_comp]; simp
-  have e2 : (α ▷ u) ▷ g
-      = eqToHom (Category.assoc k u g) ≫ (α ▷ (u ≫ g)) ≫
-        eqToHom (Category.assoc k' u g).symm := by
-    rw [Bicategory.Strict.whiskerRight_comp]; simp
-  simp only [postcomp_map, e1, e2, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp]
-  have key : k ◁ φ ≫ α ▷ (u ≫ g) ≫ eqToHom (Category.assoc k' u g).symm
-      = α ▷ (u ≫ f) ≫ k' ◁ φ ≫ eqToHom (Category.assoc k' u g).symm := by
-    rw [← Category.assoc (obj := _ ⟶ _), ← hex, Category.assoc (obj := _ ⟶ _)]
-  rw [key]
+  I.phiAt k
 
 /-- The 2-cells `homCell I x k` are natural in `k`, so that they form an object of the
 inserter of `f ∘ -` and `g ∘ -`. -/
 lemma homCell_naturality {k k' : x ⟶ I.pt} (α : k ⟶ k') :
     homCell I x k ≫ (postcomp x g).map (α ▷ I.u)
       = (postcomp x f).map (α ▷ I.u) ≫ homCell I x k' :=
-  cell_naturality x I.u I.φ α
+  I.phiAt_square α
 
 /-- The comparison functor `K(x, Ins(f, g)) ⥤ Ins(f ∘ -, g ∘ -)`. -/
 @[simps]
-def homFunctor : (x ⟶ I.pt) ⥤ Ins (postcomp x f) (postcomp x g) where
-  obj k := ⟨k ≫ I.u, homCell I x k⟩
-  map α := ⟨α ▷ I.u, homCell_naturality I x α⟩
+def homFunctor : (x ⟶ I.pt) ⥤ CategoryTheory.Inserter (postcomp x f) (postcomp x g) where
+  obj k := { obj := k ≫ I.u, hom := homCell I x k }
+  map α := ⟨α ▷ I.u, (homCell_naturality I x α).symm⟩
   map_id k := by ext; exact Bicategory.id_whiskerRight k I.u
   map_comp α β := by ext; exact Bicategory.comp_whiskerRight α β I.u
 
 /-- The comparison functor `K(x, Ins(f, g)) ⥤ Ins(f ∘ -, g ∘ -)` is faithful. -/
 instance : (homFunctor I x).Faithful where
-  map_injective h := I.lift₂_uniq _ _ (Ins.Hom.ext_iff.mp h)
+  map_injective h := I.lift₂_uniq _ _ (congrArg CategoryTheory.Inserter.Hom.hom h)
 
 /-- The comparison functor `K(x, Ins(f, g)) ⥤ Ins(f ∘ -, g ∘ -)` is full. -/
 instance : (homFunctor I x).Full where
-  map_surjective {k k'} β := by
-    refine ⟨I.lift₂ β.base β.w, ?_⟩
-    ext
-    exact I.lift₂_u β.base _
+  map_surjective {k k'} β := ⟨I.lift₂' β.hom β.comm.symm, by ext; exact I.lift₂'_u β.hom _⟩
 
 /-- The comparison functor `K(x, Ins(f, g)) ⥤ Ins(f ∘ -, g ∘ -)` is essentially surjective. -/
 instance : (homFunctor I x).EssSurj where
-  mem_essImage y := by
-    refine ⟨I.lift y.pt y.cell, ⟨eqToIso ?_⟩⟩
-    refine Ins.obj_ext (I.lift_u y.pt y.cell) ?_
-    rw [homFunctor_obj_cell, homCell, I.lift_φ y.pt y.cell]
-    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
-    congr 1
+  mem_essImage y :=
+    ⟨I.lift y.obj y.hom, ⟨eqToIso (CategoryTheory.Inserter.obj_ext (I.lift_u y.obj y.hom)
+      (I.phiAt_lift y.obj y.hom))⟩⟩
 
 /-- The comparison functor `K(x, Ins(f, g)) ⥤ Ins(f ∘ -, g ∘ -)` is an equivalence. -/
 instance : (homFunctor I x).IsEquivalence where
 
 /-- The comparison equivalence `K(x, Ins(f, g)) ≌ Ins(f ∘ -, g ∘ -)`. -/
-noncomputable def homEquiv : (x ⟶ I.pt) ≌ Ins (postcomp x f) (postcomp x g) :=
+noncomputable def homEquiv : (x ⟶ I.pt) ≌ CategoryTheory.Inserter (postcomp x f) (postcomp x g) :=
   (homFunctor I x).asEquivalence
+
+section Strict
+
+variable [Bicategory.Strict Obj]
+
+/-- In a strict bicategory, `homCell I x k` is `k ◁ φ` between the identities
+`Category.assoc`. -/
+lemma homCell_eq_eqToHom (k : x ⟶ I.pt) :
+    homCell I x k =
+      eqToHom (Category.assoc k I.u f) ≫ (k ◁ I.φ) ≫ eqToHom (Category.assoc k I.u g).symm :=
+  I.phiAt_eq_eqToHom k
+
+end Strict
 
 end Inserter
 
@@ -199,22 +208,15 @@ namespace Equifier
 
 variable {a b : Obj} {f g : a ⟶ b} {η θ : f ⟶ g} (E : Equifier η θ) (x : Obj)
 
-/-- For a cone `e` with `e ◁ η = e ◁ θ`, each composite `k ≫ e` lies in the equifier of
-`η ∘ -` and `θ ∘ -`. -/
-lemma equifProp_comp {pt : Obj} (e : pt ⟶ a) (hcond : e ◁ η = e ◁ θ) (k : x ⟶ pt) :
-    equifProp (postcompNat x η) (postcompNat x θ) (k ≫ e) := by
-  change (k ≫ e) ◁ η = (k ≫ e) ◁ θ
-  rw [Bicategory.Strict.comp_whiskerLeft k e η, Bicategory.Strict.comp_whiskerLeft k e θ, hcond]
-
 /-- For `k : x ⟶ Eq(η, θ)`, the composite `k ≫ e` lies in the equifier of `η ∘ -` and
 `θ ∘ -`. -/
 lemma homProp (k : x ⟶ E.pt) :
-    equifProp (postcompNat x η) (postcompNat x θ) (k ≫ E.e) :=
+    CategoryTheory.Equifier.objectProperty (postcompNat x η) (postcompNat x θ) (k ≫ E.e) :=
   equifProp_comp x E.e E.cond k
 
 /-- The comparison functor `K(x, Eq(η, θ)) ⥤ Eq(η ∘ -, θ ∘ -)`. -/
 @[simps]
-def homFunctor : (x ⟶ E.pt) ⥤ Equif (postcompNat x η) (postcompNat x θ) where
+def homFunctor : (x ⟶ E.pt) ⥤ CategoryTheory.Equifier (postcompNat x η) (postcompNat x θ) where
   obj k := ⟨k ≫ E.e, homProp E x k⟩
   map α := ObjectProperty.homMk (α ▷ E.e)
   map_id k := by ext; exact Bicategory.id_whiskerRight k E.e
@@ -222,7 +224,7 @@ def homFunctor : (x ⟶ E.pt) ⥤ Equif (postcompNat x η) (postcompNat x θ) wh
 
 /-- The comparison functor `K(x, Eq(η, θ)) ⥤ Eq(η ∘ -, θ ∘ -)` is faithful. -/
 instance : (homFunctor E x).Faithful where
-  map_injective h := E.faithful _ _ ((Equif.forget _ _).congr_map h)
+  map_injective h := E.faithful _ _ ((CategoryTheory.Equifier.proj _ _).congr_map h)
 
 /-- The comparison functor `K(x, Eq(η, θ)) ⥤ Eq(η ∘ -, θ ∘ -)` is full. -/
 instance : (homFunctor E x).Full where
@@ -240,7 +242,8 @@ instance : (homFunctor E x).EssSurj where
 instance : (homFunctor E x).IsEquivalence where
 
 /-- The comparison equivalence `K(x, Eq(η, θ)) ≌ Eq(η ∘ -, θ ∘ -)`. -/
-noncomputable def homEquiv : (x ⟶ E.pt) ≌ Equif (postcompNat x η) (postcompNat x θ) :=
+noncomputable def homEquiv : (x ⟶ E.pt) ≌ CategoryTheory.Equifier (postcompNat x η)
+    (postcompNat x θ) :=
   (homFunctor E x).asEquivalence
 
 end Equifier

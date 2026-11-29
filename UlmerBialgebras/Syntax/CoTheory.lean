@@ -177,7 +177,7 @@ lemma Model.trAt_co (M : Model Sg Obj) (a : Sg.Tr) {x : Co Obj}
         @eqToHom (Co.unop x ⟶ M.obj (Sg.trty a)) _ _ _
           (M.toPreModel.co_interp (x := x) ρ (Sg.trtgt a)).symm := by
   dsimp only [Co.uncell]
-  rw [Model.trAt, Model.trAt]
+  rw [Model.trAt_eq_eqToHom, Model.trAt_eq_eqToHom]
   simp only [Co.comp_eq, Co.eqToHom_eq, Co.whiskerLeft_eq, Category.assoc]
   have htr_co := M.co_tr a
   dsimp only [Co.uncell] at htr_co ⊢

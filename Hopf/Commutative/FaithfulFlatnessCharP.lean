@@ -96,9 +96,9 @@ theorem faithfullyFlat_of_injective_of_charP
     faithfullyFlat_of_isReduced φ hφalg
       (by intro a b hab; exact hφinj (by rw [hφalg, hφalg, hab]))
   -- the quotients `L = K/A⁺K` and `M = H/A⁺H` are Hopf algebras
-  have : Fact (IsHopfIdeal k (augIdealB k (↥A) K)) := fact_isHopfIdeal_augIdealB fAK halgK
-  have : Fact (IsHopfIdeal k (augIdealB k (↥A) H)) :=
-    fact_isHopfIdeal_augIdealB φ (fun a => (hφalg a).symm)
+  have : (augIdealB k (↥A) K).IsHopfIdeal k := isHopfIdeal_augIdealB fAK halgK
+  have : (augIdealB k (↥A) H).IsHopfIdeal k :=
+    isHopfIdeal_augIdealB φ (fun a => (hφalg a).symm)
   have : Module.FaithfullyFlat k H := HopfAlgebra.Commutative.faithfullyFlat_over_base
   set q : QuotAug k (↥A) K →ₐc[k] QuotAug k (↥A) H := quotAugBialgHom j fAK halgK halgH with hq
   have hqinj : Function.Injective q := quotAugMap_injective j fAK halgK halgH hinj

@@ -18,7 +18,7 @@ be the coradical filtration of the irreducible component `H₁` of the unit. It 
 filtration (`Coalgebra.Coradical.mul_wedgePow_le`), a coalgebra filtration
 (`Coalgebra.Coradical.comul_wedgePow_le`), stable under the antipode (the antipode of a
 cocommutative Hopf algebra is a coalgebra map,
-`HopfAlgebra.Cocommutative.comul_comp_antipode_of_isCocomm`), and almost commutative
+`HopfAlgebra.comul_comp_antipode_of_isCocomm`), and almost commutative
 (`Coalgebra.Coradical.comm_oneFiltration_le`).
 
 Consequently the filtration underlies a `HopfAlgebra.Graded.HopfSplit`, for any choice of splitting,
@@ -56,7 +56,7 @@ theorem antipode_oneFiltration_le (n : ℕ) :
   have hcomul : TensorProduct.map (HopfAlgebra.antipode (R := k) : H →ₗ[k] H)
       (HopfAlgebra.antipode (R := k) : H →ₗ[k] H) ∘ₗ (comul : H →ₗ[k] H ⊗[k] H)
       = comul ∘ₗ (HopfAlgebra.antipode (R := k) : H →ₗ[k] H) :=
-    (HopfAlgebra.Cocommutative.comul_comp_antipode_of_isCocomm (k := k) (H := H)).symm
+    (HopfAlgebra.comul_comp_antipode_of_isCocomm (k := k) (H := H)).symm
   have hmap := map_wedgePow_le (f := (HopfAlgebra.antipode (R := k) : H →ₗ[k] H)) hcomul
     (Submodule.span k {((1 : GroupLike k H) : H)}) n
   have hspan : Submodule.map (HopfAlgebra.antipode (R := k) : H →ₗ[k] H)

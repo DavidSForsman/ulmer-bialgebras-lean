@@ -46,6 +46,8 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
 namespace Equif
 
+open CategoryTheory.Equifier (proj)
+
 variable {F G : C ⥤ D} {L : D ⥤ C}
 
 /-- The successor structure of the reflection chain: one step is the coequalizer of the
@@ -58,7 +60,7 @@ noncomputable def equifSuccStruct (adj : L ⊣ G) (η θ : F ⟶ G) [HasCoequali
   toSucc Y := equifStepMap adj η θ Y
 
 /-- Any morphism into an object of the equifier coequalizes the two transposes. -/
-lemma transposeComp_eq (adj : L ⊣ G) (η θ : F ⟶ G) (Z : Equif η θ) {x : C}
+lemma transposeComp_eq (adj : L ⊣ G) (η θ : F ⟶ G) (Z : CategoryTheory.Equifier η θ) {x : C}
     (w : x ⟶ Z.obj) :
     equifTranspose adj η x ≫ w = equifTranspose adj θ x ≫ w := by
   rw [← equifTranspose_naturality adj η w, ← equifTranspose_naturality adj θ w,
@@ -124,8 +126,8 @@ lemma reflChain_map_comp {i j k : J} (hij : i ≤ j) (hjk : j ≤ k) :
       = (reflChain adj η θ X (J := J)).map (homOfLE (hij.trans hjk)) := by
   rw [← Functor.map_comp, homOfLE_comp]
 
-/-- The reflection chain maps `i ≤ i` to the identity. -/
-@[simp]
+/-- The reflection chain maps `i ≤ i` to the identity. Not `@[simp]`: `simp` proves it from
+`homOfLE_refl` and `Functor.map_id`. -/
 lemma reflChain_map_refl (i : J) :
     (reflChain adj η θ X (J := J)).map (homOfLE (le_refl i)) = 𝟙 _ :=
   (reflChain adj η θ X (J := J)).map_id i
@@ -170,7 +172,7 @@ lemma equifProp_reflPtOfShape :
 
 /-- The reflection of `X` into the equifier. -/
 @[implicit_reducible]
-noncomputable def reflOfShape : Equif η θ :=
+noncomputable def reflOfShape : CategoryTheory.Equifier η θ :=
   ⟨reflPtOfShape adj η θ X (J := J), equifProp_reflPtOfShape adj η θ X⟩
 
 /-- The unit of the reflection. -/
@@ -181,7 +183,7 @@ end Colimit
 
 section Descent
 
-variable (Z : Equif η θ) (h : X ⟶ Z.obj)
+variable (Z : CategoryTheory.Equifier η θ) (h : X ⟶ Z.obj)
 
 variable {adj η θ X Z h}
 
@@ -291,7 +293,7 @@ variable [NoMaxOrder J]
 
 /-- The morphism induced on the reflection by a morphism `X ⟶ Z` into an object of the
 equifier. -/
-noncomputable def reflLiftOfShape (Z : Equif η θ) (h : X ⟶ Z.obj) :
+noncomputable def reflLiftOfShape (Z : CategoryTheory.Equifier η θ) (h : X ⟶ Z.obj) :
     reflPtOfShape adj η θ X (J := J) ⟶ Z.obj :=
   colimit.desc _
     { pt := Z.obj
@@ -308,7 +310,7 @@ noncomputable def reflLiftOfShape (Z : Equif η θ) (h : X ⟶ Z.obj) :
 /-- The colimit injection at `j` followed by `reflLiftOfShape` is the chosen compatible
 morphism of `existsUnique_descent` at stage `j`. -/
 @[reassoc]
-lemma reflι_reflLiftOfShape (Z : Equif η θ) (h : X ⟶ Z.obj) (j : J) :
+lemma reflι_reflLiftOfShape (Z : CategoryTheory.Equifier η θ) (h : X ⟶ Z.obj) (j : J) :
     reflιOfShape adj η θ X j ≫ reflLiftOfShape adj η θ X Z h
       = (existsUnique_descent adj η θ X Z h j).choose :=
   colimit.ι_desc _ _
@@ -316,7 +318,7 @@ lemma reflι_reflLiftOfShape (Z : Equif η θ) (h : X ⟶ Z.obj) (j : J) :
 variable [PreservesColimitsOfShape J F] [PreservesColimitsOfShape J L]
 
 /-- `reflLiftOfShape` extends `h` along the unit: `reflUnitOfShape ≫ reflLiftOfShape Z h = h`. -/
-lemma reflUnit_reflLiftOfShape (Z : Equif η θ) (h : X ⟶ Z.obj) :
+lemma reflUnit_reflLiftOfShape (Z : CategoryTheory.Equifier η θ) (h : X ⟶ Z.obj) :
     reflUnitOfShape adj η θ X (J := J) ≫ reflLiftOfShape adj η θ X Z h = h := by
   have h0 := (existsUnique_descent adj η θ X Z h (⊥ : J)).choose_spec.1
   have h1 : (𝟙 ((reflChain adj η θ X (J := J)).obj ⊥)) ≫
@@ -329,7 +331,7 @@ lemma reflUnit_reflLiftOfShape (Z : Equif η θ) (h : X ⟶ Z.obj) :
     Iso.inv_hom_id, Category.id_comp]
 
 /-- Any `m` with `reflUnitOfShape ≫ m = h` equals `reflLiftOfShape Z h`. -/
-lemma reflLiftOfShape_uniq (Z : Equif η θ) (h : X ⟶ Z.obj)
+lemma reflLiftOfShape_uniq (Z : CategoryTheory.Equifier η θ) (h : X ⟶ Z.obj)
     (m : reflPtOfShape adj η θ X (J := J) ⟶ Z.obj)
     (hm : reflUnitOfShape adj η θ X (J := J) ≫ m = h) :
     m = reflLiftOfShape adj η θ X Z h := by
@@ -344,7 +346,7 @@ lemma reflLiftOfShape_uniq (Z : Equif η θ) (h : X ⟶ Z.obj)
 /-- **Reflections into an equifier**: the comma category `X ↓ Equif.forget η θ` has an
 initial object. -/
 noncomputable def isInitialStructuredArrowRefl :
-    IsInitial (StructuredArrow.mk (S := X) (T := Equif.forget η θ)
+    IsInitial (StructuredArrow.mk (S := X) (T := proj η θ)
       (Y := reflOfShape adj η θ X (J := J)) (reflUnitOfShape adj η θ X)) := by
   refine IsInitial.ofUniqueHom (fun A => StructuredArrow.homMk
     (⟨reflLiftOfShape adj η θ X A.right A.hom⟩ :
@@ -365,7 +367,7 @@ theorem hasInitial_structuredArrow_of_shape {F G : C ⥤ D} {L : D ⥤ C} (adj :
     [HasCoequalizers C] (X : C)
     (J : Type w) [LinearOrder J] [OrderBot J] [SuccOrder J] [WellFoundedLT J] [NoMaxOrder J]
     [HasIterationOfShape J C] [PreservesColimitsOfShape J F] [PreservesColimitsOfShape J L] :
-    HasInitial (StructuredArrow X (Equif.forget η θ)) :=
+    HasInitial (StructuredArrow X (proj η θ)) :=
   (isInitialStructuredArrowRefl adj η θ X (J := J)).hasInitial
 
 /-- **The inclusion of an equifier has a left adjoint** (Theorem 5.5 (2) of
@@ -374,7 +376,7 @@ theorem forget_isRightAdjoint_of_shape {F G : C ⥤ D} {L : D ⥤ C} (adj : L �
     [HasCoequalizers C]
     (J : Type w) [LinearOrder J] [OrderBot J] [SuccOrder J] [WellFoundedLT J] [NoMaxOrder J]
     [HasIterationOfShape J C] [PreservesColimitsOfShape J F] :
-    (Equif.forget η θ).IsRightAdjoint := by
+    (proj η θ).IsRightAdjoint := by
   have : PreservesColimitsOfShape J L :=
     adj.leftAdjoint_preservesColimits.preservesColimitsOfShape
   have := fun X : C => hasInitial_structuredArrow_of_shape adj η θ X J

@@ -8,9 +8,8 @@ public import Foundations.CategoryTheory.Limits.PiLimits
 public import Foundations.CategoryTheory.Exact.JointlyConservative
 public import Foundations.CategoryTheory.Grp.GrpReflexiveCoeq
 public import Foundations.CategoryTheory.Grp.GrpLimits
-public import UlmerBialgebras.Proofs.Sec6.ExactBridge
+public import UlmerBialgebras.Proofs.Sec5.ExactBridge
 public import Foundations.CategoryTheory.Grp.GrpTensorReflexive
-public import UlmerBialgebras.Proofs.Sec6.GrpDescent
 public import UlmerBialgebras.Proofs.Sec6.Support.CartTransport
 public import Foundations.CategoryTheory.Exact.SemiAbelianEquiv
 
@@ -27,9 +26,9 @@ product of exact categories. Corollary 6.9 then passes from the theory of groups
 
 ## Main results
 
-* `UlmerBialgebras.Paper.Cart.isExactCat_grpModel`: if `Grp B` is Barr-exact, the models of the
+* `UlmerBialgebras.Paper.Cart.barrExact_grpModel`: if `Grp B` is Barr-exact, the models of the
   theory of groups in `B` form an exact category.
-* `UlmerBialgebras.Paper.Cart.isExactCat_grpExtTheory`: if `Grp B` is Barr-exact, `B^T` is exact for
+* `UlmerBialgebras.Paper.Cart.barrExact_grpExtTheory`: if `Grp B` is Barr-exact, `B^T` is exact for
   every algebraic theory `T` extending the theory of groups in each sort (the abstract core of
   Corollary 6.11).
 
@@ -56,8 +55,8 @@ variable {B : Type (max u₁ u)} [Category.{max u₁ u} B] [CartesianMonoidalCat
 
 include B in
 /-- A power of the Barr-exact category `Grp B` is Barr-exact. -/
-theorem isBarrExact_pi_grp (S : Type u₁) (h : CategoryTheory.IsBarrExact (Grp B)) :
-    CategoryTheory.IsBarrExact (S → Grp B) := by
+theorem isBarrExact_pi_grp (S : Type u₁) (h : CategoryTheory.BarrExact (Grp B)) :
+    CategoryTheory.BarrExact (S → Grp B) := by
   -- The evaluations `S → Grp B ⥤ Grp B` are jointly conservative and preserve the relevant
   -- limits and coequalizers, which are computed sortwise; so exactness of `Grp B` transfers.
   classical
@@ -84,24 +83,24 @@ theorem isBarrExact_pi_grp (S : Type u₁) (h : CategoryTheory.IsBarrExact (Grp 
       piIsColimitOfEval fun _ => colimit.isColimit _⟩⟩⟩
   -- the four hypotheses of the transfer: joint conservativity, preservation, and coequalizers
   -- of kernel pairs and of equivalence relations
-  refine CategoryTheory.isBarrExact_of_jointlyConservative (D := fun _ : S => Grp B)
+  refine CategoryTheory.isBarrExact_of_jointlyReflectIsomorphisms (D := fun _ : S => Grp B)
     (fun s => Pi.eval (fun _ : S => Grp B) s) ?_ ?_ ?_ ?_
   · refine ⟨?_⟩
     intro X Y f hf
     exact (isIso_pi_iff f).2 hf
   · exact fun _ => ⟨fun _ _ _ _ _ => inferInstance⟩
   · intro X Y Z f g₁ g₂ hk
-    exact hrefl g₁ g₂ (UlmerBialgebras.Paper.GrpDescent.isReflexivePair_of_isKernelPair hk)
+    exact hrefl g₁ g₂ (IsReflexivePair.mk' (hk.lift (𝟙 _) (𝟙 _) rfl) (hk.lift_fst _ _ _)
+      (hk.lift_snd _ _ _))
   · intro R X r₁ r₂ hr
     exact hrefl r₁ r₂ hr.isReflexivePair
 
 include B in
 /-- Models of the theory of groups in `B` form an exact category. -/
-theorem isExactCat_grpModel (S : Type u₁) (h : CategoryTheory.IsBarrExact (Grp B)) :
-    IsExactCat (GrpModels.GrpModel B S) := by
+theorem barrExact_grpModel (S : Type u₁) (h : CategoryTheory.BarrExact (Grp B)) :
+    BarrExact (GrpModels.GrpModel B S) := by
   have := isBarrExact_pi_grp S h
-  exact (CategoryTheory.isExactCat_of_isBarrExact (C := S → Grp B)).of_equivalence
-    (GrpModels.grpModelEquiv B S).symm
+  exact isBarrExact_of_equivalence (GrpModels.grpModelEquiv B S)
 
 end GrpModel
 
@@ -141,21 +140,21 @@ include B in
 /-- **The abstract core of Corollary 6.11** ([forsman2026syntactic]). If `Grp B` is Barr-exact,
 then `B^T` is exact for every multi-sorted theory `T` extending the theory of groups in each
 sort. -/
-theorem isExactCat_grpExtTheory (h : CategoryTheory.IsBarrExact (Grp B)) (S : Type) (Fn' : Type)
+theorem barrExact_grpExtTheory (h : CategoryTheory.BarrExact (Grp B)) (S : Type) (Fn' : Type)
     (dom' cod' : Fn' → Trm cartFunSig (fun _ : S => ()) ()) {E' : Type}
     (edom ecod : E' → (grpExtSig S Fn' dom' cod').CTrm ())
     (elhs erhs : ∀ e, (grpExtSig S Fn' dom' cod').Path (edom e) (ecod e))
     (halg : (grpExtTheory S Fn' dom' cod' edom ecod elhs erhs).IsAlgebraic) :
-    IsExactCat ((cartModel B).thyObj (grpExtSig S Fn' dom' cod')
+    BarrExact ((cartModel B).thyObj (grpExtSig S Fn' dom' cod')
       (grpExtTheory S Fn' dom' cod' edom ecod elhs erhs) : Type u) :=
-  isExactCat_thyObj_of_restrict.{u, u, _, _, _, _, _, _} (cartModel B)
+  barrExact_thyObj_of_restrict.{u, u, _, _, _, _, _, _} (cartModel B)
     (grpExtSig S Fn' dom' cod') Sum.inl
     (grpExtTheory S Fn' dom' cod' edom ecod elhs erhs) Sum.inl (fun r => grpEqnLhs r)
     (fun r => grpEqnRhs r) (fun _ => rfl) (fun _ => rfl) halg
     (fun _ => (inferInstance : HasFiniteLimits B))
     (fun _ => (inferInstance : HasReflexiveCoequalizers B))
     cartModel_preservesReflexiveCoeqComponentwise
-    (isExactCat_grpModel.{u, 0} S h)
+    (barrExact_grpModel.{u, 0} S h)
 
 section Univ
 
@@ -166,18 +165,18 @@ universe vB uB
 /-- **The abstract core of Corollary 6.11, at independent universes.** For a cartesian category
 `B` with objects in `Type (max uB vB)` and morphisms in `Type vB`: if `Grp B` is Barr-exact, then
 `B^T` is exact for every algebraic theory `T` extending the theory of groups in each sort. It
-follows from `isExactCat_grpExtTheory` for `CartU B` (the hom-sets lifted to `Type (max uB vB)`),
+follows from `barrExact_grpExtTheory` for `CartU B` (the hom-sets lifted to `Type (max uB vB)`),
 whose cartesian model is the change of universe of that of `B` (`cartModel_cartU`). -/
-theorem isExactCat_grpExtTheory_univ {B : Type (max uB vB)} [Category.{vB} B]
+theorem barrExact_grpExtTheory_univ {B : Type (max uB vB)} [Category.{vB} B]
     [CartesianMonoidalCategory B] [HasFiniteLimits B] [HasReflexiveCoequalizers B]
     [∀ Z : B, CategoryTheory.PreservesReflexiveCoeq (tensorLeft Z)]
     [∀ Z : B, CategoryTheory.PreservesReflexiveCoeq (tensorRight Z)]
-    (h : CategoryTheory.IsBarrExact (Grp B)) (S : Type) (Fn' : Type)
+    (h : CategoryTheory.BarrExact (Grp B)) (S : Type) (Fn' : Type)
     (dom' cod' : Fn' → Trm cartFunSig (fun _ : S => ()) ()) {E' : Type}
     (edom ecod : E' → (grpExtSig S Fn' dom' cod').CTrm ())
     (elhs erhs : ∀ e, (grpExtSig S Fn' dom' cod').Path (edom e) (ecod e))
     (halg : (grpExtTheory S Fn' dom' cod' edom ecod elhs erhs).IsAlgebraic) :
-    IsExactCat ((cartModel B).thyObj (grpExtSig S Fn' dom' cod')
+    BarrExact ((cartModel B).thyObj (grpExtSig S Fn' dom' cod')
       (grpExtTheory S Fn' dom' cod' edom ecod elhs erhs) : Type (max uB vB)) := by
   let e := cartUEquiv.{vB, uB} B
   have : HasFiniteLimits (CartU.{vB, uB} B) := hasFiniteLimits_of_equivalence e.symm
@@ -193,9 +192,9 @@ theorem isExactCat_grpExtTheory_univ {B : Type (max uB vB)} [Category.{vB} B]
   have : ∀ Z : CartU.{vB, uB} B, CategoryTheory.PreservesReflexiveCoeq (tensorRight Z) :=
     fun Z => inferInstanceAs (CategoryTheory.PreservesReflexiveCoeq
       (e.inverse ⋙ tensorRight (e.inverse.obj Z) ⋙ e.functor))
-  have h' : CategoryTheory.IsBarrExact (Grp (CartU.{vB, uB} B)) :=
+  have h' : CategoryTheory.BarrExact (Grp (CartU.{vB, uB} B)) :=
     isBarrExact_of_equivalence e.mapGrp.symm
-  have hU := isExactCat_grpExtTheory (B := CartU.{vB, uB} B) h' S Fn' dom' cod' edom ecod elhs
+  have hU := barrExact_grpExtTheory (B := CartU.{vB, uB} B) h' S Fn' dom' cod' edom ecod elhs
     erhs halg
   rw [cartModel_cartU] at hU
   exact hU.of_equivalence ((thyEquiv _).trans (upEquiv _).symm)

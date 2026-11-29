@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Foundations.CategoryTheory.Monoidal.CocommProducts
-public import Foundations.CategoryTheory.Monoidal.ComonColimits
+public import Foundations.CategoryTheory.Monoidal.CommComonClosed
 public import Foundations.CategoryTheory.Monoidal.CommComonReflexive
 public import Foundations.CategoryTheory.Grp.GrpTensorReflexive
 
@@ -60,13 +60,6 @@ instance forget₂Comon_preservesColimitsOfShape {J : Type w} [Category.{w'} J]
     [HasColimitsOfShape J V] :
     PreservesColimitsOfShape J (CategoryTheory.CommComon.forget₂Comon V) where
   preservesColimit := preservesColimit_of_createsColimit_and_hasColimit _ _
-
-/-- The forgetful functor `CommComon V ⥤ V` preserves colimits of shape `J` whenever `V` has them.
--/
-instance forgetV_preservesColimitsOfShape {J : Type w} [Category.{w'} J]
-    [HasColimitsOfShape J V] : PreservesColimitsOfShape J (forgetV V) := by
-  unfold forgetV
-  exact comp_preservesColimitsOfShape _ _
 
 /-! ## The case of modules over a commutative ring -/
 

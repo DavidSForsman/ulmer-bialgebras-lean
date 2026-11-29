@@ -1,7 +1,6 @@
 module
 
 public import UlmerBialgebras.Paper.Sec3Defs
-public import UlmerBialgebras.Paper.Sec4Defs
 public import UlmerBialgebras.Paper.Sec7Defs
 public import UlmerBialgebras.Kan.Kan
 
@@ -32,21 +31,23 @@ namespace UlmerBialgebras.Paper
 
 open CategoryTheory Limits
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- A datum is relatively algebraic when its function coarity preserves right Kan
 extensions and its equational coarity preserves their subterminality. -/
 def BialgDatum.IsRelativelyAlgebraic (B : BialgDatum (Obj := Obj)) : Prop :=
   (∀ {I X : Obj} (k : I ⟶ X) (d : I ⟶ B.c), PreservesRightKan k d B.g) ∧
   (∀ {I X : Obj} (k : I ⟶ X) (d : I ⟶ B.c) (R : RightExt k d),
-    Nonempty (IsTerminal R) → Subterminal ((RightExt.push k d B.g').obj R))
+    Nonempty (IsTerminal R) → Subterminal (R.whisker B.g'))
 
 /-- Dually, a datum is relatively coalgebraic when its function arity preserves left Kan
 extensions and its equational arity preserves their quotient initiality. -/
 def BialgDatum.IsRelativelyCoalgebraic (B : BialgDatum (Obj := Obj)) : Prop :=
   (∀ {I X : Obj} (k : I ⟶ X) (d : I ⟶ B.c), PreservesLeftKan k d B.f) ∧
   (∀ {I X : Obj} (k : I ⟶ X) (d : I ⟶ B.c) (L : LeftExt k d),
-    Nonempty (IsInitial L) → QuotientInitial ((LeftExt.push k d B.f').obj L))
+    Nonempty (IsInitial L) → QuotientInitial (L.whisker B.f'))
+
+variable [Bicategory.Strict Obj]
 
 /-- A theory is relatively algebraic in a model when its induced datum is. -/
 noncomputable def Model.IsRelativelyAlgebraic [HasChosenFinProducts.{u, v, w} Obj]

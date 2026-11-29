@@ -61,12 +61,12 @@ noncomputable def mixedGaloisInv (j : K →ₐc[k] H) : K ⊗[k] H →ₗ[k] K �
 variable (j : K →ₐc[k] H)
 
 /-- `mixedGalois (x ⊗ y) = ∑ᵢ x₁ⁱ ⊗ j(x₂ⁱ) y` for any representation `Δ x = ∑ᵢ x₁ⁱ ⊗ x₂ⁱ`. -/
-@[simp] lemma mixedGalois_tmul (x : K) (y : H) {ι : Type*} (r : Coalgebra.Repr k x ι) :
+lemma mixedGalois_tmul (x : K) (y : H) {ι : Type*} (r : Coalgebra.Repr k x ι) :
     mixedGalois k K H j (x ⊗ₜ[k] y) = ∑ i ∈ r.index, r.left i ⊗ₜ[k] (j (r.right i) * y) := by
   simp [mixedGalois, ← r.eq, TensorProduct.sum_tmul, map_sum]
 
 /-- `mixedGaloisInv (x ⊗ y) = ∑ᵢ x₁ⁱ ⊗ j(S x₂ⁱ) y` for any representation `Δ x = ∑ᵢ x₁ⁱ ⊗ x₂ⁱ`. -/
-@[simp] lemma mixedGaloisInv_tmul (x : K) (y : H) {ι : Type*} (r : Coalgebra.Repr k x ι) :
+lemma mixedGaloisInv_tmul (x : K) (y : H) {ι : Type*} (r : Coalgebra.Repr k x ι) :
     mixedGaloisInv k K H j (x ⊗ₜ[k] y)
       = ∑ i ∈ r.index, r.left i ⊗ₜ[k] (j (antipode k (r.right i)) * y) := by
   simp [mixedGaloisInv, ← r.eq, TensorProduct.sum_tmul, map_sum]

@@ -68,7 +68,7 @@ variable {A : Type u} [Category.{v} A] [MonoidalCategory.{v} A] [SymmetricCatego
 Newman's correspondence holds for every internal group of `CommComon A`, then
 `Grp (CommComon A)` is Barr exact.  The hypotheses on `A` are those of the table above. -/
 theorem isBarrExact_grp_commComon (h : SubgroupCorrespondence (CommComon A)) :
-    IsBarrExact (Grp (CommComon A)) :=
+    BarrExact (Grp (CommComon A)) :=
   have : HasFiniteLimits (CommComon A) := hasFiniteLimits_commComon
   isBarrExact_grp_of_subgroupCorrespondence h
 
@@ -98,7 +98,7 @@ correspondence is bijective for every internal group of `CommComon A`, then `Grp
 is Barr exact. -/
 theorem isBarrExact_grp_commComon_of_biIdeal
     (h : ∀ (H : CommComon A) [GrpObj H], Function.Bijective (biIdealMap H)) :
-    IsBarrExact (Grp (CommComon A)) :=
+    BarrExact (Grp (CommComon A)) :=
   isBarrExact_grp_commComon (forall_biIdealMap_bijective_iff.1 h)
 
 /-- **Newman's bi-ideal correspondence, translated, for abelian `A` with exact tensor product.**

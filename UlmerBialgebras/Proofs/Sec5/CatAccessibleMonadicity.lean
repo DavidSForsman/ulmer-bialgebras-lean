@@ -10,10 +10,9 @@ public import UlmerBialgebras.Kan.KanId
 The class `{1}` is bi-dense in `Cat.{v, u}` (`UlmerBialgebras.Paper.isBiDense_one`), and the
 `{1}`-properties of objects and 1-cells of `CAT` are the ordinary ones
 (`UlmerBialgebras/Proofs/Sec5/CatTwoBridge.lean`; accessibility and joint (co)monicness are
-transported here). The
-Kan-extension parts of `𝒜`-(co)completeness and `𝒜`-(co)continuity are automatic, since the only
-1-cell `1 ⟶ 1` is the identity and Kan extensions along an identity are the extensions with
-invertible (co)unit. So the sharpened Theorem 7.7
+transported here). The Kan-extension parts of `𝒜`-(co)completeness and `𝒜`-(co)continuity are
+automatic, since the only 1-cell `1 ⟶ 1` is the identity and Kan extensions along an identity are
+the extensions with invertible (co)unit. So the sharpened Theorem 7.7
 (`UlmerBialgebras.Paper.isAAccessible_bialg_of_jointMono`,
 `UlmerBialgebras.Paper.isMonadic2_uB_of_jointMono`) specialises to Theorem 5.11
 (`UlmerBialgebras.Paper.uB_comonadic_monadic_of_jointMono_cat`), with the same hypotheses and
@@ -54,21 +53,23 @@ variable {X c : Cat.{v, u}} {e : X ⟶ c}
 
 /-- Right Kan extensions along the 1-cells of `{1}` exist in `CAT`. -/
 theorem hasARightKan_one (c : Cat.{v, u}) :
-    HasARightKan (Obj := Cat.{v, u}) (fun X => X = One.{v, u}) c := by
+    ∀ ⦃i x : Cat.{v, u}⦄, i = One.{v, u} → x = One.{v, u} → ∀ (k : i ⟶ x) (d : i ⟶ c),
+      HasTerminal (Bicategory.RightExtension k d) := by
   intro i x hi hx k d
   subst hi; subst hx
   obtain rfl := eq_id₁_of_one k
   have : IsIso (RightExt.idExt d).counit := inferInstanceAs (IsIso (𝟙 d))
-  exact ⟨_, ⟨RightExt.isTerminalOfIsIsoCounit (RightExt.idExt d)⟩⟩
+  exact (RightExt.isTerminalOfIsIsoCounit (RightExt.idExt d)).hasTerminal
 
 /-- Left Kan extensions along the 1-cells of `{1}` exist in `CAT`. -/
 theorem hasALeftKan_one (c : Cat.{v, u}) :
-    HasALeftKan (Obj := Cat.{v, u}) (fun X => X = One.{v, u}) c := by
+    ∀ ⦃i x : Cat.{v, u}⦄, i = One.{v, u} → x = One.{v, u} → ∀ (k : i ⟶ x) (d : i ⟶ c),
+      Bicategory.HasLeftKanExtension k d := by
   intro i x hi hx k d
   subst hi; subst hx
   obtain rfl := eq_id₁_of_one k
   have : IsIso (LeftExt.idExt d).unit := inferInstanceAs (IsIso (𝟙 d))
-  exact ⟨_, ⟨LeftExt.isInitialOfIsIsoUnit (LeftExt.idExt d)⟩⟩
+  exact ⟨(LeftExt.isInitialOfIsIsoUnit (LeftExt.idExt d)).hasInitial⟩
 
 /-- Every 1-cell of `CAT` preserves the right Kan extensions along the 1-cells of `{1}`. -/
 theorem preservesRightKan_one {c c' : Cat.{v, u}} (g : c ⟶ c') :
@@ -109,9 +110,9 @@ theorem isAAccessibleObj_one_iff.{w₀} (c : Cat.{v, u}) :
       IsAccessibleCategory.{w₀} c := by
   refine ⟨fun h => ?_, fun h a ha => ?_⟩
   · have : IsAccessibleCategory.{w₀} (One.{v, u} ⟶ c) := h rfl
-    exact isAccessibleCategory_of_isEquivalence' (homOneEval c).asEquivalence.inverse
+    exact (homOneEval c).asEquivalence.isAccessibleCategory
   · subst ha
-    exact isAccessibleCategory_of_isEquivalence' (homOneEval c)
+    exact (homOneEval c).asEquivalence.symm.isAccessibleCategory
 
 /-- A 1-cell of `CAT` is `{1}`-accessible if and only if it is an accessible functor between
 accessible categories. -/
@@ -121,8 +122,8 @@ theorem isAAccessibleMor'_one_iff.{w₀} (f : c ⟶ d) :
         Functor.IsAccessible.{w₀} f.toFunctor := by
   refine ⟨fun h => ?_, fun ⟨hc, hd, hf⟩ a ha => ?_⟩
   · obtain ⟨hc, hd, hf⟩ := h rfl
-    refine ⟨isAccessibleCategory_of_isEquivalence' (homOneEval c).asEquivalence.inverse,
-      isAccessibleCategory_of_isEquivalence' (homOneEval d).asEquivalence.inverse, ?_⟩
+    refine ⟨(homOneEval c).asEquivalence.isAccessibleCategory,
+      (homOneEval d).asEquivalence.isAccessibleCategory, ?_⟩
     have : Functor.IsAccessible.{w₀} (homOneEval c ⋙ f.toFunctor) := by
       rw [← postcomp_one_comp_homOneEval]; infer_instance
     exact isAccessible_of_natIso
@@ -131,8 +132,8 @@ theorem isAAccessibleMor'_one_iff.{w₀} (f : c ⟶ d) :
         Functor.leftUnitor _ :
         (homOneEval c).asEquivalence.inverse ⋙ (homOneEval c ⋙ f.toFunctor) ≅ _)
   · subst ha
-    refine ⟨isAccessibleCategory_of_isEquivalence' (homOneEval c),
-      isAccessibleCategory_of_isEquivalence' (homOneEval d), ?_⟩
+    refine ⟨(homOneEval c).asEquivalence.symm.isAccessibleCategory,
+      (homOneEval d).asEquivalence.symm.isAccessibleCategory, ?_⟩
     have : Functor.IsAccessible.{w₀} (postcomp One.{v, u} f ⋙ homOneEval d) := by
       rw [postcomp_one_comp_homOneEval]; infer_instance
     exact isAccessible_of_natIso
@@ -165,7 +166,8 @@ theorem isAJointMonoMor_one.{w₀} (g : c ⟶ d)
     (hg : ∀ (J : Type w₀) [SmallCategory J], PreservesJointMonoOfShape J g.toFunctor) :
     IsAJointMonoMor.{w₀} (Obj := Cat.{v, u}) (fun X => X = One.{v, u}) g := by
   refine ⟨fun a ha J _ => ?_, fun i x hi hx k e R hR =>
-    subterminal_of_isTerminal (preservesRightKan_one g hi hx k e R hR).some⟩
+    subterminal_of_isTerminal
+      ((preservesRightKan_iff _ _ _).mp (preservesRightKan_one g hi hx k e) R hR).some⟩
   subst ha
   exact postcomp_one_preservesJointMonoOfShape g (hg J)
 
@@ -175,7 +177,8 @@ theorem isAJointEpiMor_one.{w₀} (f : c ⟶ d)
     (hf : ∀ (J : Type w₀) [SmallCategory J], PreservesJointEpiOfShape J f.toFunctor) :
     IsAJointEpiMor.{w₀} (Obj := Cat.{v, u}) (fun X => X = One.{v, u}) f := by
   refine ⟨fun a ha J _ => ?_, fun i x hi hx k e L hL =>
-    quotientInitial_of_isInitial (preservesLeftKan_one f hi hx k e L hL).some⟩
+    quotientInitial_of_isInitial
+      ((preservesLeftKan_iff _ _ _).mp (preservesLeftKan_one f hi hx k e) L hL).some⟩
   subst ha
   exact postcomp_one_preservesJointEpiOfShape f (hf J)
 
@@ -225,24 +228,24 @@ theorem uB_comonadic_monadic_of_jointMono_cat (B : BialgDatum (Obj := Cat.{w, u}
   refine ⟨⟨hEacc, ((isAAccessibleMor'_one_iff _).1 huB).2.2⟩, fun ⟨hg, hg'⟩ => ?_,
     fun ⟨hf, hf'⟩ => ?_⟩
   · have hc : IsCalAComplete.{w} (fun X => X = One.{w, u}) B.c :=
-      ⟨(isAComplete_one_iff B.c).2 (hasLimitsOfSize_of_isLocallyPresentable _),
+      ⟨(isAComplete_one_iff B.c).2 (IsLocallyPresentable.hasLimitsOfSize _),
         hasARightKan_one B.c⟩
     have hgc : IsCalAContinuous.{w} (fun X => X = One.{w, u}) B.g :=
       ⟨(isAContinuous_one_iff B.g).2 hg, preservesRightKan_one B.g⟩
     have hg'm := isAJointMonoMor_one B.g' hg'
     obtain ⟨⟨-, hElim, -⟩, -⟩ := h1 hc hgc hg'm
     have : HasLimitsOfSize.{w, w} (E.pt : Type u) := (isAComplete_one_iff E.pt).1 hElim
-    exact ⟨isLocallyPresentable_of_isAccessibleCategory _ (Or.inl this),
+    exact ⟨IsAccessibleCategory.isLocallyPresentable_of_hasLimits _,
       (isMonadic2_iff _).1 (m1 hc hgc hg'm)⟩
   · have hc : IsCalACocomplete.{w} (fun X => X = One.{w, u}) B.c :=
-      ⟨(isACocomplete_one_iff B.c).2 (hasColimitsOfSize_of_isLocallyPresentable _),
+      ⟨(isACocomplete_one_iff B.c).2 inferInstance,
         hasALeftKan_one B.c⟩
     have hfc : IsCalACocontinuous.{w} (fun X => X = One.{w, u}) B.f :=
       ⟨(isACocontinuous_one_iff B.f).2 hf, preservesLeftKan_one B.f⟩
     have hf'm := isAJointEpiMor_one B.f' hf'
     obtain ⟨⟨-, hEcolim, -⟩, -⟩ := h2 hc hfc hf'm
     have : HasColimitsOfSize.{w, w} (E.pt : Type u) := (isACocomplete_one_iff E.pt).1 hEcolim
-    exact ⟨isLocallyPresentable_of_isAccessibleCategory _ (Or.inr this),
+    exact ⟨IsAccessibleCategory.isLocallyPresentable_of_hasColimits _,
       (isComonadic2_iff _).1 (m2 hc hfc hf'm)⟩
 
 end UlmerBialgebras.Paper

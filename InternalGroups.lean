@@ -2,8 +2,6 @@ module
 
 public import InternalGroups.AugMonBasic
 public import InternalGroups.CommComonModQuotient
-public import InternalGroups.CosetEffective
-public import InternalGroups.CosetKernel
 public import InternalGroups.GrpExactCriterion
 public import InternalGroups.GrpExactFromCoset
 public import InternalGroups.GrpImageFactorization
@@ -28,12 +26,8 @@ public import InternalGroups.GrpStabilizerCoset
 public import InternalGroups.GrpStabilizerOps
 public import InternalGroups.GrpStabilizerTwisted
 public import InternalGroups.GrpStablyEpi
-public import InternalGroups.GrpSubQuot
 public import InternalGroups.HomomorphismDetection
-public import InternalGroups.Pi0ConnectedReduction
-public import InternalGroups.SubGrpObjAsGrp
 public import InternalGroups.SubMonQuotGalois
-public import InternalGroups.SubgroupCorrespondence
 
 /-!
 # InternalGroups

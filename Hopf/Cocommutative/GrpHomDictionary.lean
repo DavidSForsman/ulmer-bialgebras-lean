@@ -1,7 +1,8 @@
 module
 
 public import Hopf.Cocommutative.GrpCocommHopf
-public import InternalGroups.SubGrpObjAsGrp
+public import Foundations.CategoryTheory.Grp.GrpRegular
+public import Hopf.Basic.IsSubHopfAlgebra
 
 /-!
 # Morphisms of group objects of `Comon_k^coc` are bialgebra maps
@@ -11,26 +12,19 @@ The cartesian structure on `Comon_k^coc = CommComon (ModuleCat k)` is given by F
 the
 tensor product of coalgebras and the projections are the counit projections, by definition. A group
 object `H` is therefore a cocommutative Hopf algebra on the nose
-(`Hopf/Cocommutative/GrpCocommHopf.lean`), and this file reads off morphisms:
-
-* `HopfAlgebra.Cocommutative.GrpDict.tensorHom_hom_hom`: the product of two morphisms is their
-  tensor product;
-* `HopfAlgebra.Cocommutative.GrpDict.mulHom_eq`: the multiplication of `H` is `μ[H.X]`;
-* `HopfAlgebra.Cocommutative.GrpDict.map_mul`, `map_one`: the underlying linear map of a morphism of
-  group objects is multiplicative and unital, i.e. a morphism of bialgebras;
-* `HopfAlgebra.Cocommutative.GrpDict.elemLinearMap`: the underlying linear map of a generalized
-  element `T ⟶ H`, typed so that its values carry the Hopf algebra structure of `H`.
+(`Hopf/Cocommutative/GrpCocommHopf.lean`), and this file reads off morphisms. The general facts
+(Fox's product of morphisms is their tensor product, `mulHom` and `unitHom` are `μ` and `η`, and
+morphisms of group objects intertwine them) are the case `V = ModuleCat k` of
+`Hopf/Cocommutative/GrpConvolution.lean`.
 
 ## Main results
 
-* `HopfAlgebra.Cocommutative.GrpDict.tensorHom_hom_hom`: the categorical product of two morphisms of
-  cocommutative coalgebras has underlying linear map their tensor product.
-* `HopfAlgebra.Cocommutative.GrpDict.mulHom_eq`: the multiplication of a group object `H` is
-  `μ[H.X]`.
 * `HopfAlgebra.Cocommutative.GrpDict.map_mul`: the underlying linear map of a morphism of group
   objects is multiplicative.
 * `HopfAlgebra.Cocommutative.GrpDict.map_one`: the underlying linear map of a morphism of group
   objects is unital.
+* `HopfAlgebra.Cocommutative.GrpDict.elemLinearMap`: the underlying linear map of a generalized
+  element `T ⟶ H`, typed so that its values carry the Hopf algebra structure of `H`.
 
 ## References
 
@@ -55,47 +49,19 @@ attribute [local instance_reducible] CommComon.toComon
 
 variable {k : Type u} [CommRing k]
 
-/-- **The categorical product of two morphisms of cocommutative coalgebras is their tensor
-product.** -/
-lemma tensorHom_hom_hom {A B A' B' : CommComon (ModuleCat.{u} k)} (f : A ⟶ A') (g : B ⟶ B') :
-    (f ⊗ₘ g).hom.hom = f.hom.hom ⊗ₘ g.hom.hom := by
-  change Δ[(CommComon.tensorObj A B).X] ≫
-      ((CocommComon.fst A.X B.X ≫ f.hom.hom) ⊗ₘ (CocommComon.snd A.X B.X ≫ g.hom.hom)) = _
-  rw [← MonoidalCategory.tensorHom_comp_tensorHom, ← Category.assoc, CocommComon.lift_fst_snd,
-    Category.id_comp]
+/-! The categorical product of two morphisms is their tensor product (`tensorHom_hom_hom`), the
+multiplication and the unit are `μ` and `η` (`mulHom_eq`, `unitHom_eq`), and a morphism of group
+objects intertwines them (`mulHom_comp`, `unitHom_comp`): the case `V = ModuleCat k` of
+`Hopf/Cocommutative/GrpConvolution.lean`. -/
 
-/-- The comparison `eHom` of `GrpCocommHopf.lean` is the identity for Fox's product. -/
-lemma eHom_eq_id (X Y : CommComon (ModuleCat.{u} k)) : eHom X Y = 𝟙 _ :=
-  CartesianMonoidalCategory.lift_fst_snd
-
-/-- The multiplication of a group object is its structure morphism `μ`. -/
-lemma mulHom_eq (H : Grp (CommComon (ModuleCat.{u} k))) : mulHom H = μ[H.X].hom.hom := by
-  rw [mulHom, eHom_eq_id, Category.id_comp]
+open UlmerBialgebras.GrpHopf
 
 section Hom
 
 variable {G H : Grp (CommComon (ModuleCat.{u} k))} (f : G ⟶ H)
 
-/-- The underlying morphism of `k`-modules of a morphism of group objects. -/
-abbrev modHom : (G.X.X : ModuleCat.{u} k) ⟶ H.X.X := f.hom.hom.hom.hom
-
 /-- The underlying linear map of a morphism of group objects. -/
-abbrev linearMap : (G.X.X : ModuleCat.{u} k) →ₗ[k] (H.X.X : ModuleCat.{u} k) := (modHom f).hom
-
-/-- **A morphism of group objects intertwines the multiplications.** -/
-lemma mulHom_comp : mulHom G ≫ modHom f = (modHom f ⊗ₘ modHom f) ≫ mulHom H := by
-  have h : μ[G.X] ≫ f.hom.hom = (f.hom.hom ⊗ₘ f.hom.hom) ≫ μ[H.X] :=
-    IsMonHom.mul_hom (f := f.hom.hom)
-  have h2 := congr(($h).hom.hom)
-  rw [CommComon.comp_hom, CommComon.comp_hom, tensorHom_hom_hom] at h2
-  rw [mulHom_eq, mulHom_eq, modHom, h2]
-
-/-- **A morphism of group objects preserves the units.** -/
-lemma unitHom_comp : unitHom G ≫ modHom f = unitHom H := by
-  have h : η[G.X] ≫ f.hom.hom = η[H.X] := IsMonHom.one_hom (f := f.hom.hom)
-  have h1 : oneMor G ≫ f.hom.hom = oneMor H := by
-    rw [oneMor, oneMor, CategoryTheory.Hom.one_def, CategoryTheory.Hom.one_def, Category.assoc, h]
-  exact congr(($h1).hom.hom)
+abbrev linearMap : (G.X.X : ModuleCat.{u} k) →ₗ[k] (H.X.X : ModuleCat.{u} k) := (underlying f).hom
 
 /-- The underlying linear map of a morphism `f : G ⟶ H` of group objects in `Comon_k^coc` is
 multiplicative for the Hopf algebra multiplications: `f (a * b) = f a * f b`. -/
@@ -107,6 +73,52 @@ lemma map_mul (a b : (G.X.X : ModuleCat.{u} k)) :
 `f 1 = 1`. -/
 lemma map_one : linearMap f 1 = 1 := by
   simpa [one_def] using congr(($(unitHom_comp f)).hom (1 : k))
+
+/-- The underlying linear map of a morphism of group objects commutes with the antipodes. -/
+lemma map_antipode (a : (G.X.X : ModuleCat.{u} k)) :
+    linearMap f (HopfAlgebra.antipode k a) = HopfAlgebra.antipode k (linearMap f a) := by
+  have hinv : ι[G.X] ≫ f.hom.hom = f.hom.hom ≫ ι[H.X] := by
+    have := GrpObj.inv_comp (𝟙 G.X) f.hom.hom
+    rwa [Category.id_comp, CategoryTheory.Hom.inv_def, CategoryTheory.Hom.inv_def,
+      Category.id_comp] at this
+  have h := congr(($hinv).hom.hom.hom a)
+  simp only [CommComon.comp_hom, ModuleCat.hom_comp] at h
+  exact h
+
+/-- The underlying linear map of a morphism of group objects commutes with the comultiplications. -/
+lemma map_comul (a : (G.X.X : ModuleCat.{u} k)) :
+    Coalgebra.comul (R := k) (linearMap f a) =
+      TensorProduct.map (linearMap f) (linearMap f) (Coalgebra.comul (R := k) a) :=
+  congr(($(IsComonHom.hom_comul (f := f.hom.hom.hom.hom))).hom a)
+
+/-- **The image of a morphism of group objects**, as a subalgebra of the underlying Hopf algebra
+of its codomain. -/
+noncomputable def rangeSubalgebra : Subalgebra k (H.X.X : ModuleCat.{u} k) :=
+  Submodule.toSubalgebra (LinearMap.range (linearMap f)) ⟨1, map_one f⟩
+    fun _ _ ⟨a, ha⟩ ⟨b, hb⟩ => ⟨a * b, by rw [map_mul, ha, hb]⟩
+
+/-- The underlying submodule of `rangeSubalgebra f` is the range of `f`. -/
+lemma toSubmodule_rangeSubalgebra :
+    Subalgebra.toSubmodule (rangeSubalgebra f) = LinearMap.range (linearMap f) :=
+  Submodule.toSubalgebra_toSubmodule _ _ _
+
+/-- The comultiplication sends the image of a morphism of group objects into the image of its
+tensor square. -/
+lemma comul_mem_range {b : (H.X.X : ModuleCat.{u} k)} (hb : b ∈ LinearMap.range (linearMap f)) :
+    Coalgebra.comul (R := k) b ∈ LinearMap.range
+      (TensorProduct.mapIncl (LinearMap.range (linearMap f)) (LinearMap.range (linearMap f))) := by
+  obtain ⟨a, rfl⟩ := hb
+  refine ⟨TensorProduct.map (linearMap f).rangeRestrict (linearMap f).rangeRestrict
+    (Coalgebra.comul (R := k) a), ?_⟩
+  rw [map_comul, TensorProduct.mapIncl, ← LinearMap.comp_apply, ← TensorProduct.map_comp]
+  rfl
+
+/-- **The image of a morphism of group objects is a sub-Hopf algebra.** -/
+theorem isSubHopf_rangeSubalgebra : HopfAlgebra.IsSubHopfAlgebra k (rangeSubalgebra f) where
+  comul_mem _ hb := comul_mem_range f hb
+  antipode_mem := by
+    rintro _ ⟨a, rfl⟩
+    exact ⟨HopfAlgebra.antipode k a, map_antipode f a⟩
 
 end Hom
 

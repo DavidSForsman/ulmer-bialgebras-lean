@@ -98,18 +98,22 @@ lemma LeftExt.isIso_unit_of_isInitial {L : LeftExt (𝟙 X) e} (hL : IsInitial L
 
 /-- In `CAT`, every 1-cell preserves the right Kan extensions along an identity. -/
 lemma preservesRightKan_id {c' : Cat.{v, u}} (g : c ⟶ c') : PreservesRightKan (𝟙 X) e g := by
+  rw [preservesRightKan_iff]
   rintro R ⟨hR⟩
   have := RightExt.isIso_counit_of_isTerminal hR
-  have : IsIso ((RightExt.push (𝟙 X) e g).obj R).counit :=
-    inferInstanceAs (IsIso (eqToHom _ ≫ (postcomp X g).map R.counit))
+  have : IsIso (R.whisker g).counit := by
+    rw [Bicategory.rightExtension_whisker_counit_strict]
+    exact inferInstanceAs (IsIso (eqToHom _ ≫ (postcomp X g).map R.counit))
   exact ⟨RightExt.isTerminalOfIsIsoCounit _⟩
 
 /-- In `CAT`, every 1-cell preserves the left Kan extensions along an identity. -/
 lemma preservesLeftKan_id {c' : Cat.{v, u}} (f : c ⟶ c') : PreservesLeftKan (𝟙 X) e f := by
+  rw [preservesLeftKan_iff]
   rintro L ⟨hL⟩
   have := LeftExt.isIso_unit_of_isInitial hL
-  have : IsIso ((LeftExt.push (𝟙 X) e f).obj L).unit :=
-    inferInstanceAs (IsIso ((postcomp X f).map L.unit ≫ eqToHom _))
+  have : IsIso (L.whisker f).unit := by
+    rw [Bicategory.leftExtension_whisker_unit_strict]
+    exact inferInstanceAs (IsIso ((postcomp X f).map L.unit ≫ eqToHom _))
   exact ⟨LeftExt.isInitialOfIsIsoUnit _⟩
 
 end UlmerBialgebras

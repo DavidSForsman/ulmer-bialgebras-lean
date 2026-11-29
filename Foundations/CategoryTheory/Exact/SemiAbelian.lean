@@ -13,21 +13,17 @@ A category is *semi-abelian* when it is pointed, protomodular, Barr-exact and ha
 coproducts; it is *co-semi-abelian* when its opposite is semi-abelian.
 
 Mathlib already provides `CategoryTheory.Regular` (regular categories, item 2 of the
-definition), `CategoryTheory.Limits.HasZeroObject` (item 1) and
-`CategoryTheory.IsKernelPair`, so here we add the missing notions: jointly extremal
-epimorphic pairs, protomodularity, internal equivalence relations and Barr exactness. The
-(co-)semi-abelian categories themselves are not defined here.
+definition), `CategoryTheory.Limits.HasZeroObject` (item 1), `CategoryTheory.IsKernelPair`, and
+`CategoryTheory.IsEquivalenceRelation`, while `ExactCategory.lean` provides
+`CategoryTheory.BarrExact` (item 3). Here we add the remaining notions: jointly extremal
+epimorphic pairs and protomodularity. The (co-)semi-abelian categories themselves are not defined
+here.
 
 ## Main results
 
 * `CategoryTheory.JointlyExtremalEpiPair`: jointly extremal epimorphic pairs of morphisms;
 * `CategoryTheory.Protomodular`: protomodular categories (Definition 2.1 (4) of
-  [forsman2026semiabeliannessaffinegroupschemes]);
-* `CategoryTheory.IsInternalEquivalenceRelation`: internal equivalence relations, i.e. jointly monic
-  pairs which are reflexive, symmetric and transitive;
-* `CategoryTheory.IsBarrExact`: Barr-exact categories, regular categories in which every internal
-  equivalence relation is a kernel pair (Definition 2.1 (3) of
-  [forsman2026semiabeliannessaffinegroupschemes]; cf. Definition 6.4 of [forsman2026syntactic]).
+  [forsman2026semiabeliannessaffinegroupschemes]).
 
 ## References
 
@@ -92,29 +88,5 @@ class Protomodular : Prop where
   jointlyExtremalEpiPair : ∀ {x y a b : C} {r : x ⟶ y} {s : y ⟶ x}, s ≫ r = 𝟙 y →
     ∀ {k : a ⟶ x} {t : a ⟶ b} {u : b ⟶ y}, IsPullback t k u r →
       JointlyExtremalEpiPair C s k
-
-variable {C}
-
-/-- An internal equivalence relation on `X`: a jointly monic pair `r₁, r₂ : R ⟶ X` which is
-reflexive, symmetric and transitive (the latter two expressed on generalized elements). -/
-structure IsInternalEquivalenceRelation {R X : C} (r₁ r₂ : R ⟶ X) : Prop where
-  /-- `(r₁, r₂)` is a jointly monic pair, i.e. `R` really is a relation. -/
-  jointly_mono : ∀ ⦃T : C⦄ (a b : T ⟶ R), a ≫ r₁ = b ≫ r₁ → a ≫ r₂ = b ≫ r₂ → a = b
-  /-- Reflexivity. -/
-  refl : ∃ d : X ⟶ R, d ≫ r₁ = 𝟙 X ∧ d ≫ r₂ = 𝟙 X
-  /-- Symmetry. -/
-  symm : ∃ σ : R ⟶ R, σ ≫ r₁ = r₂ ∧ σ ≫ r₂ = r₁
-  /-- Transitivity. -/
-  trans : ∀ ⦃T : C⦄ (a b : T ⟶ R), a ≫ r₂ = b ≫ r₁ →
-    ∃ c : T ⟶ R, c ≫ r₁ = a ≫ r₁ ∧ c ≫ r₂ = b ≫ r₂
-
-variable (C)
-
-/-- **Definition 2.1 (3)**: a category is *(Barr-)exact* if it is regular and every internal
-equivalence relation is a kernel pair. -/
-class IsBarrExact extends Regular C where
-  /-- Every internal equivalence relation is the kernel pair of some morphism. -/
-  isKernelPair_of_isInternalEquivalenceRelation : ∀ {R X : C} {r₁ r₂ : R ⟶ X},
-    IsInternalEquivalenceRelation r₁ r₂ → ∃ (Y : C) (f : X ⟶ Y), IsKernelPair f r₁ r₂
 
 end CategoryTheory

@@ -42,14 +42,14 @@ lemma hasReflexiveCoequalizers_pi [∀ i, HasReflexiveCoequalizers (D i)] :
   exact hasReflexiveCoequalizers_iff.1 inferInstance
 
 /-- Products of Barr-exact categories with reflexive coequalizers are Barr-exact. -/
-lemma isBarrExact_pi [∀ i, CategoryTheory.IsBarrExact (D i)]
-    [∀ i, HasReflexiveCoequalizers (D i)] : CategoryTheory.IsBarrExact (∀ i, D i) := by
+lemma isBarrExact_pi [∀ i, CategoryTheory.BarrExact (D i)]
+    [∀ i, HasReflexiveCoequalizers (D i)] : CategoryTheory.BarrExact (∀ i, D i) := by
   have := hasReflexiveCoequalizers_pi (D := D)
-  have hcons : CategoryTheory.JointlyConservative (fun i => Pi.eval D i) := by
+  have hcons : CategoryTheory.JointlyReflectIsomorphisms (fun i => Pi.eval D i) := by
     constructor
     intro X Y f hf
     exact (isIso_pi_iff f).2 fun i => hf i
-  refine CategoryTheory.isBarrExact_of_jointlyConservative (fun i => Pi.eval D i)
+  refine CategoryTheory.isBarrExact_of_jointlyReflectIsomorphisms (fun i => Pi.eval D i)
     hcons ?_ ?_ ?_
   · refine fun i => ⟨fun X Y r s h => ?_⟩
     have := h
@@ -66,11 +66,11 @@ lemma isBarrExact_pi [∀ i, CategoryTheory.IsBarrExact (D i)]
 conservative family of functors `F i : C ⥤ D i` to Barr-exact categories preserves finite limits
 and reflexive coequalizers (Lemma 6.5 (3) for the functor into the product). -/
 theorem isBarrExact_of_family_transfer {C : Type u} [Category.{v} C] [HasFiniteLimits C]
-    [HasReflexiveCoequalizers C] [∀ i, CategoryTheory.IsBarrExact (D i)]
+    [HasReflexiveCoequalizers C] [∀ i, CategoryTheory.BarrExact (D i)]
     [∀ i, HasReflexiveCoequalizers (D i)] (F : ∀ i, C ⥤ D i)
     [∀ i, PreservesFiniteLimits (F i)]
     (hrefl : ∀ i, CategoryTheory.PreservesReflexiveCoeq (F i))
-    (hcons : CategoryTheory.JointlyConservative F) : CategoryTheory.IsBarrExact C := by
+    (hcons : CategoryTheory.JointlyReflectIsomorphisms F) : CategoryTheory.BarrExact C := by
   let U := Functor.pi' F
   have : U.ReflectsIsomorphisms := ⟨fun f hf => hcons.isIso_of_forall f fun i => by
     have : IsIso (U.map f) := hf
@@ -84,13 +84,11 @@ theorem isBarrExact_of_family_transfer {C : Type u} [Category.{v} C] [HasFiniteL
   have hce : ∀ ⦃R X : C⦄ (r s : R ⟶ X), IsEquivalenceRelation r s →
       HasCoequalizer r s ∧ PreservesColimit (parallelPair r s) U := by
     intro R X r s h
-    have hr := ((CategoryTheory.isInternalEquivalenceRelation_iff r s).2 h).isReflexivePair
+    have hr := h.isReflexivePair
     have := hr
     have : ∀ i, PreservesColimit (parallelPair r s) (F i) := fun i => (hrefl i).preserves r s hr
     exact ⟨inferInstance, inferInstance⟩
   have := isBarrExact_pi (D := D)
-  exact CategoryTheory.isBarrExact_iff_barrExact.2
-    ((lem_6_5 U hmono).2.2 hce inferInstance
-      (CategoryTheory.isBarrExact_iff_barrExact.1 inferInstance))
+  exact (lem_6_5 U hmono).2.2 hce inferInstance inferInstance
 
 end UlmerBialgebras.Paper

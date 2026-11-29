@@ -1,11 +1,12 @@
 module
 
--- The Mathlib modules whose declarations this file uses, without those that another import
--- already brings.
+-- The Mathlib modules that this file uses. A module that another import already brings in
+-- is left out.
 -- No declaration uses `Mathlib.CategoryTheory.MorphismProperty.Retract`,
 -- `Mathlib.CategoryTheory.Limits.Shapes.Reflexive`, but without them the elaboration of a
--- declaration below changes (its instances are part of the environment that the fingerprints
--- were taken in).
+-- declaration below changes: its instances are needed for every declaration below to elaborate
+-- to the same type as in the solution file.
+public import Mathlib.CategoryTheory.Inserter.Basic
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.CategoryTheory.MorphismProperty.Retract
 public import Mathlib.CategoryTheory.Limits.Shapes.Reflexive
@@ -13,8 +14,8 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Reflexive
 /-!
 # A Syntactic Approach to Ulmer's Bialgebras: Theorem 6.3
 
-This file states results of D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*,
-the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
+This file states results from D. Forsman, *A Syntactic Approach to Ulmer's Bialgebras*.
+The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
 
 ## What this file checks
 
@@ -23,20 +24,23 @@ the numbers follow version 2 of the paper (version 1 is arXiv:2607.19587).
 
 ## How to read it
 
-* The definitions come first, in the order in which Lean needs them, grouped by topic:
-  each section heading says what the section defines. The statements come last, under
-  the heading *The statements*.
-* Each statement is proved by `sorry`. This is the format of a challenge: the
-  matching solution file proves the same statements, and Lean's Comparator checks
-  that it proves exactly these, with the axioms `propext`, `Quot.sound` and
-  `Classical.choice` only.
-* The docstring of each statement quotes the paper's statement, says how its notions are
-  read in Lean (*Reading*), and lists the differences from the paper (*Deviations*).
-* Every notion used here and not defined here is Mathlib's.
+* The definitions come first, in the order that Lean needs them. They are grouped by
+  topic, and each section heading names the topic. The statements come last, under the
+  heading *The statements*.
+* Each statement is proved by `sorry`, because this file is a challenge. The matching
+  solution file proves the same statements. Lean's Comparator checks that it proves
+  exactly these statements, using only the axioms `propext`, `Quot.sound` and
+  `Classical.choice`.
+* The docstring of each statement states or quotes the paper's result. Its *Reading*
+  part, when present, says how the paper's notions are expressed in Lean, and its
+  *Deviations* part, when present, lists where the Lean statement differs from the paper.
+* A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
+  `references.bib` at the root of this repository.
+* Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
 
-* Composition is diagrammatic: `f ≫ g` is g ∘ f and `F ⋙ G` is G ∘ F.
+* Composition is written in diagram order: `f ≫ g` is g ∘ f, and `F ⋙ G` is G ∘ F.
 * Universes: `[Category.{v} C]` on `C : Type u` has objects in `u` and morphisms in `v`.
 -/
 
@@ -44,65 +48,26 @@ set_option autoImplicit false
 
 @[expose] public section
 
-/-! ## Inserter and equifier categories -/
-
-section
-universe v v' u u'
-
-namespace UlmerBialgebras
-
-open CategoryTheory
-
-variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
-
-/-! ### The inserter category -/
-
-/-- The inserter of a parallel pair of functors `F, G : C ⥤ D`: objects are pairs of an
-object `x` of `C` and a morphism `F x ⟶ G x`. -/
-structure Ins (F G : C ⥤ D) where
-  /-- The underlying object of `C`. -/
-  pt : C
-  /-- The structure morphism. -/
-  cell : F.obj pt ⟶ G.obj pt
-
-namespace Ins
-
-variable {F G : C ⥤ D}
-
-/-- A morphism in the inserter category: a morphism of the underlying objects compatible
-with the structure morphisms. -/
-@[ext]
-structure Hom (x y : Ins F G) where
-  /-- The underlying morphism of `C`. -/
-  base : x.pt ⟶ y.pt
-  /-- Compatibility with the structure morphisms. -/
-  w : x.cell ≫ G.map base = F.map base ≫ y.cell
-
-/-- The category structure on the inserter: composition and identities are those of `C`. -/
-instance : Category (Ins F G) where
-  Hom x y := Hom x y
-  id x := ⟨𝟙 x.pt, by simp⟩
-  comp {x y z} f g :=
-    ⟨f.base ≫ g.base, by
-      rw [F.map_comp, G.map_comp, ← Category.assoc, f.w, Category.assoc, g.w, Category.assoc]⟩
-end Ins
-
-/-! ### The equifier category -/
-
-/-- The property of an object of `C` of equifying two natural transformations. -/
-def equifProp {F G : C ⥤ D} (η θ : F ⟶ G) : ObjectProperty C := fun x => η.app x = θ.app x
-
-/-- The equifier of two natural transformations `η, θ : F ⟶ G`: the full subcategory of `C`
-spanned by the objects `x` with `η x = θ x`. -/
-abbrev Equif {F G : C ⥤ D} (η θ : F ⟶ G) : Type u := (equifProp η θ).FullSubcategory
-end UlmerBialgebras
-end
-
 /-! The files of the formalization that the following sections come from do not import
 `CategoryTheory.ReflQuiver.toQuiver` (Mathlib), so it is switched off here, and they elaborate
 exactly as there. (It matters in 2-categories: with it, `⟶` between objects of a 2-category resolves
 through `ReflQuiver` instead of the 2-category's own composition.) -/
 attribute [-instance] CategoryTheory.ReflQuiver.toQuiver
+
+/-! ## Equifier categories -/
+
+section
+namespace CategoryTheory
+
+variable {C D : Type*} [Category* C] [Category* D] {F G : C ⥤ D}
+
+/-- The objects on which `η` and `θ` agree. -/
+def Equifier.objectProperty (η θ : F ⟶ G) : ObjectProperty C := fun X ↦ η.app X = θ.app X
+
+/-- The *equifier* of `η θ : F ⟶ G`: the full subcategory of the objects where they agree. -/
+abbrev Equifier (η θ : F ⟶ G) := (Equifier.objectProperty η θ).FullSubcategory
+end CategoryTheory
+end
 
 /-! ## Orthogonal factorization systems -/
 
@@ -140,6 +105,10 @@ structure OFS (C : Type u) [Category.{v} C] where
   M_eq : M = rightOrth E
   /-- `E = ⊥M`. -/
   E_eq : E = leftOrth M
+
+-- `OFS.mk` takes mutually rewriting equality hypotheses `M_eq : M = rightOrth E` and
+-- `E_eq : E = leftOrth M`, so `simpNF`'s `simp only [*]` loops on the generated lemmas.
+attribute [nolint simpNF] OFS.mk.injEq OFS.mk.sizeOf_spec
 end UlmerBialgebras
 end
 
@@ -147,7 +116,7 @@ end
 (Mathlib), so it is switched back on. -/
 attribute [instance 1000] CategoryTheory.ReflQuiver.toQuiver
 
-/-! ## Definitions: `OrthogonalLE1` -/
+/-! ## Section 6: supplementary definitions -/
 
 section
 universe u v
@@ -231,12 +200,12 @@ OFS on $\Ins(F,G)$ preserved by the forgetful functor $U\colon \Ins(F,G)\to \C$.
 theorem thm_6_3_2 (S : OFS C) (F G : C ⥤ D)
     (horth : ∀ ⦃a b c d : C⦄ (e : a ⟶ b) (m : c ⟶ d), S.E e → S.M m →
       Orthogonal (F.map e) (G.map m)) :
-    ∃ P : OFS (Ins F G),
-      (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P.E f ↔ S.E f.base) ∧
-      (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P.M f ↔ S.M f.base) ∧
-      ∀ P' : OFS (Ins F G),
-        (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P'.E f → S.E f.base) →
-        (∀ ⦃x y : Ins F G⦄ (f : x ⟶ y), P'.M f → S.M f.base) → P' = P := sorry
+    ∃ P : OFS (CategoryTheory.Inserter F G),
+      (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P.E f ↔ S.E f.hom) ∧
+      (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P.M f ↔ S.M f.hom) ∧
+      ∀ P' : OFS (CategoryTheory.Inserter F G),
+        (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P'.E f → S.E f.hom) →
+        (∀ ⦃x y : CategoryTheory.Inserter F G⦄ (f : x ⟶ y), P'.M f → S.M f.hom) → P' = P := sorry
 
 /-- **Theorem 6.3 (3)** ([forsman2026syntactic], §6).
 
@@ -262,12 +231,12 @@ E^{-1}(\mathcal{M}'))$ that is preserved by $E$.
 theorem thm_6_3_3 (S : OFS C) {F G : C ⥤ D} (η θ : F ⟶ G)
     (horth : ∀ ⦃a b c d : C⦄ (e : a ⟶ b) (m : c ⟶ d), S.E e → S.M m →
       OrthogonalLE1 (F.map e) (G.map m)) :
-    ∃ P : OFS (Equif η θ),
-      (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P.E f ↔ S.E f.hom) ∧
-      (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P.M f ↔ S.M f.hom) ∧
-      ∀ P' : OFS (Equif η θ),
-        (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P'.E f → S.E f.hom) →
-        (∀ ⦃x y : Equif η θ⦄ (f : x ⟶ y), P'.M f → S.M f.hom) → P' = P := sorry
+    ∃ P : OFS (CategoryTheory.Equifier η θ),
+      (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P.E f ↔ S.E f.hom) ∧
+      (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P.M f ↔ S.M f.hom) ∧
+      ∀ P' : OFS (CategoryTheory.Equifier η θ),
+        (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P'.E f → S.E f.hom) →
+        (∀ ⦃x y : CategoryTheory.Equifier η θ⦄ (f : x ⟶ y), P'.M f → S.M f.hom) → P' = P := sorry
 end Sec6
 end UlmerBialgebras.Paper
 end

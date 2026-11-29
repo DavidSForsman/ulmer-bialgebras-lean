@@ -54,9 +54,9 @@ theorem exists_isRelInvMod_of_isSubcomoduleMod {J : Ideal H} {v : V}
   obtain ⟨g, rfl⟩ := Ideal.Quotient.mk_surjective ρ
   exact ⟨g, hρ⟩
 
-variable (I : Ideal H) [Fact (IsHopfIdeal k I)]
+variable (I : Ideal H) [I.IsHopfIdeal k]
 
-omit [Fact (IsHopfIdeal k I)] in
+omit [I.IsHopfIdeal k] in
 /-- Reducing the second factor and then both factors is reducing both factors. -/
 lemma rTensor_mk_lTensorQuot (t : H ⊗[k] H) :
     LinearMap.rTensor (H ⧸ I) (Ideal.Quotient.mkₐ k I).toLinearMap (lTensorQuot I t)

@@ -58,7 +58,7 @@ lemma arrCell_assoc_app (z : SigObj C) :
       (OneSig.Arr.tr (sg := LaxEx.oneSig SigEx.smonSig) SigEx.SMonTr.assoc
         (LaxEx.subS SigEx.smonSig SigEx.SMonTr.assoc))).toNatTrans.app z =
       (α_ (ob z) (ob z) (ob z)).hom := by
-  rw [Model.arrCell_tr, Model.trAt, smonModel_tr]
+  rw [Model.arrCell_tr, Model.trAt_eq_eqToHom, smonModel_tr]
   simp only [Fin.isValue, PreModel.interp_app, Category.assoc, eqToHom_trans,
     eqToHom_trans_assoc, Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor,
     Cat.Hom₂.eqToHom_toNatTrans, NatTrans.comp_app, Functor.comp_obj, eqToHom_app]
@@ -71,7 +71,7 @@ lemma arrCell_assocInv_app (z : SigObj C) :
       (OneSig.Arr.tr (sg := LaxEx.oneSig SigEx.smonSig) SigEx.SMonTr.assocInv
         (LaxEx.subS SigEx.smonSig SigEx.SMonTr.assocInv))).toNatTrans.app z =
       (α_ (ob z) (ob z) (ob z)).inv := by
-  rw [Model.arrCell_tr, Model.trAt, smonModel_tr]
+  rw [Model.arrCell_tr, Model.trAt_eq_eqToHom, smonModel_tr]
   simp only [Fin.isValue, PreModel.interp_app, Category.assoc, eqToHom_trans,
     eqToHom_trans_assoc, Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor,
     Cat.Hom₂.eqToHom_toNatTrans, NatTrans.comp_app, Functor.comp_obj, eqToHom_app]
@@ -84,7 +84,7 @@ lemma arrCell_lunit_app (z : SigObj C) :
       (OneSig.Arr.tr (sg := LaxEx.oneSig SigEx.smonSig) SigEx.SMonTr.lunit
         (LaxEx.subS SigEx.smonSig SigEx.SMonTr.lunit))).toNatTrans.app z =
       (λ_ (ob z)).hom := by
-  rw [Model.arrCell_tr, Model.trAt, smonModel_tr]
+  rw [Model.arrCell_tr, Model.trAt_eq_eqToHom, smonModel_tr]
   simp only [Fin.isValue, PreModel.interp_app, PreModel.interp_var, Category.assoc,
     eqToHom_trans, eqToHom_trans_assoc, Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor,
     Cat.Hom₂.eqToHom_toNatTrans, NatTrans.comp_app, Functor.comp_obj, eqToHom_app,
@@ -98,7 +98,7 @@ lemma arrCell_lunitInv_app (z : SigObj C) :
       (OneSig.Arr.tr (sg := LaxEx.oneSig SigEx.smonSig) SigEx.SMonTr.lunitInv
         (LaxEx.subS SigEx.smonSig SigEx.SMonTr.lunitInv))).toNatTrans.app z =
       (λ_ (ob z)).inv := by
-  rw [Model.arrCell_tr, Model.trAt, smonModel_tr]
+  rw [Model.arrCell_tr, Model.trAt_eq_eqToHom, smonModel_tr]
   simp only [Fin.isValue, PreModel.interp_var, PreModel.interp_app, Category.assoc,
     eqToHom_trans, eqToHom_trans_assoc, Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor,
     Cat.Hom₂.eqToHom_toNatTrans, NatTrans.comp_app, Functor.comp_obj, cat_finProd_π_obj,
@@ -112,7 +112,7 @@ lemma arrCell_runit_app (z : SigObj C) :
       (OneSig.Arr.tr (sg := LaxEx.oneSig SigEx.smonSig) SigEx.SMonTr.runit
         (LaxEx.subS SigEx.smonSig SigEx.SMonTr.runit))).toNatTrans.app z =
       (ρ_ (ob z)).hom := by
-  rw [Model.arrCell_tr, Model.trAt, smonModel_tr]
+  rw [Model.arrCell_tr, Model.trAt_eq_eqToHom, smonModel_tr]
   simp only [Fin.isValue, PreModel.interp_app, PreModel.interp_var, Category.assoc,
     eqToHom_trans, eqToHom_trans_assoc, Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor,
     Cat.Hom₂.eqToHom_toNatTrans, NatTrans.comp_app, Functor.comp_obj, eqToHom_app,
@@ -126,7 +126,7 @@ lemma arrCell_runitInv_app (z : SigObj C) :
       (OneSig.Arr.tr (sg := LaxEx.oneSig SigEx.smonSig) SigEx.SMonTr.runitInv
         (LaxEx.subS SigEx.smonSig SigEx.SMonTr.runitInv))).toNatTrans.app z =
       (ρ_ (ob z)).inv := by
-  rw [Model.arrCell_tr, Model.trAt, smonModel_tr]
+  rw [Model.arrCell_tr, Model.trAt_eq_eqToHom, smonModel_tr]
   simp only [Fin.isValue, PreModel.interp_var, PreModel.interp_app, Category.assoc,
     eqToHom_trans, eqToHom_trans_assoc, Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor,
     Cat.Hom₂.eqToHom_toNatTrans, NatTrans.comp_app, Functor.comp_obj, cat_finProd_π_obj,
@@ -140,7 +140,7 @@ lemma arrCell_sym_app (z : SigObj C) :
       (OneSig.Arr.tr (sg := LaxEx.oneSig SigEx.smonSig) SigEx.SMonTr.sym
         (LaxEx.subS SigEx.smonSig SigEx.SMonTr.sym))).toNatTrans.app z =
       (β_ (ob z) (ob z)).hom := by
-  rw [Model.arrCell_tr, Model.trAt, smonModel_tr]
+  rw [Model.arrCell_tr, Model.trAt_eq_eqToHom, smonModel_tr]
   simp only [Fin.isValue, PreModel.interp_app, Category.assoc, eqToHom_trans,
     eqToHom_trans_assoc, Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor,
     Cat.Hom₂.eqToHom_toNatTrans, NatTrans.comp_app, Functor.comp_obj, eqToHom_app]
@@ -158,11 +158,8 @@ lemma eqn_assoc (z : SigObj C) :
           (LaxEx.subS SigEx.smonSig SigEx.SMonTr.assoc)) ↔
     (α_ (ob z) (ob z) (ob z)).hom ≫ MonoidalCategory.whiskerLeft (ob z) (mul z) ≫ mul z =
       MonoidalCategory.whiskerRight (mul z) (ob z) ≫ mul z := by
-  rw [arrCell_assoc_app]
-  change (α_ (ob z) (ob z) (ob z)).hom ≫
-      ((𝟙 (ob z) ⊗ₘ ((𝟙 (ob z) ⊗ₘ 𝟙 (ob z)) ≫ mul z)) ≫ mul z) =
-      ((((𝟙 (ob z) ⊗ₘ 𝟙 (ob z)) ≫ mul z) ⊗ₘ 𝟙 (ob z)) ≫ mul z) ↔ _
-  simp
+  rw [arrCell_assoc_app, semAt_smonModel_trtgt_assoc, semAt_smonModel_trsrc_assoc]
+  exact Iff.rfl
 
 /-- The `T_Lax` equation of the transformation symbol `assocInv`, evaluated at `z ∈ M^σ`, holds
     iff (`x = ob z`, `µ = mul z`, `u = one z`) `α_⁻¹ ≫ (µ ▷ x) ≫ µ = (x ◁ µ) ≫ µ`. -/
@@ -176,11 +173,8 @@ lemma eqn_assocInv (z : SigObj C) :
           (LaxEx.subS SigEx.smonSig SigEx.SMonTr.assocInv)) ↔
     (α_ (ob z) (ob z) (ob z)).inv ≫ MonoidalCategory.whiskerRight (mul z) (ob z) ≫ mul z =
       MonoidalCategory.whiskerLeft (ob z) (mul z) ≫ mul z := by
-  rw [arrCell_assocInv_app]
-  change (α_ (ob z) (ob z) (ob z)).inv ≫
-      ((((𝟙 (ob z) ⊗ₘ 𝟙 (ob z)) ≫ mul z) ⊗ₘ 𝟙 (ob z)) ≫ mul z) =
-      ((𝟙 (ob z) ⊗ₘ ((𝟙 (ob z) ⊗ₘ 𝟙 (ob z)) ≫ mul z)) ≫ mul z) ↔ _
-  simp
+  rw [arrCell_assocInv_app, semAt_smonModel_trtgt_assocInv, semAt_smonModel_trsrc_assocInv]
+  exact Iff.rfl
 
 /-- The `T_Lax` equation of the transformation symbol `lunit`, evaluated at `z ∈ M^σ`, holds
     iff (`x = ob z`, `µ = mul z`, `u = one z`) `λ_ x = (u ▷ x) ≫ µ`. -/
@@ -193,11 +187,8 @@ lemma eqn_lunit (z : SigObj C) :
       semAt (Loc.smonModel C) z ((SigEx.smonSig.trsrc SigEx.SMonTr.lunit).subst
           (LaxEx.subS SigEx.smonSig SigEx.SMonTr.lunit)) ↔
     (λ_ (ob z)).hom = MonoidalCategory.whiskerRight (one z) (ob z) ≫ mul z := by
-  rw [arrCell_lunit_app]
-  change (λ_ (ob z)).hom ≫
-      𝟙 (ob z) =
-      (((𝟙 (𝟙_ C) ≫ one z) ⊗ₘ 𝟙 (ob z)) ≫ mul z) ↔ _
-  simp
+  rw [arrCell_lunit_app, semAt_smonModel_trtgt_lunit, semAt_smonModel_trsrc_lunit]
+  exact ⟨fun h => (Category.comp_id _).symm.trans h, fun h => (Category.comp_id _).trans h⟩
 
 /-- The `T_Lax` equation of the transformation symbol `lunitInv`, evaluated at `z ∈ M^σ`, holds
     iff (`x = ob z`, `µ = mul z`, `u = one z`) `(λ_ x)⁻¹ ≫ (u ▷ x) ≫ µ = 𝟙 x`. -/
@@ -210,11 +201,8 @@ lemma eqn_lunitInv (z : SigObj C) :
       semAt (Loc.smonModel C) z ((SigEx.smonSig.trsrc SigEx.SMonTr.lunitInv).subst
           (LaxEx.subS SigEx.smonSig SigEx.SMonTr.lunitInv)) ↔
     (λ_ (ob z)).inv ≫ MonoidalCategory.whiskerRight (one z) (ob z) ≫ mul z = 𝟙 (ob z) := by
-  rw [arrCell_lunitInv_app]
-  change (λ_ (ob z)).inv ≫
-      (((𝟙 (𝟙_ C) ≫ one z) ⊗ₘ 𝟙 (ob z)) ≫ mul z) =
-      𝟙 (ob z) ↔ _
-  simp
+  rw [arrCell_lunitInv_app, semAt_smonModel_trtgt_lunitInv, semAt_smonModel_trsrc_lunitInv]
+  exact Iff.rfl
 
 /-- The `T_Lax` equation of the transformation symbol `runit`, evaluated at `z ∈ M^σ`, holds
     iff (`x = ob z`, `µ = mul z`, `u = one z`) `ρ_ x = (x ◁ u) ≫ µ`. -/
@@ -227,11 +215,8 @@ lemma eqn_runit (z : SigObj C) :
       semAt (Loc.smonModel C) z ((SigEx.smonSig.trsrc SigEx.SMonTr.runit).subst
           (LaxEx.subS SigEx.smonSig SigEx.SMonTr.runit)) ↔
     (ρ_ (ob z)).hom = MonoidalCategory.whiskerLeft (ob z) (one z) ≫ mul z := by
-  rw [arrCell_runit_app]
-  change (ρ_ (ob z)).hom ≫
-      𝟙 (ob z) =
-      ((𝟙 (ob z) ⊗ₘ (𝟙 (𝟙_ C) ≫ one z)) ≫ mul z) ↔ _
-  simp
+  rw [arrCell_runit_app, semAt_smonModel_trtgt_runit, semAt_smonModel_trsrc_runit]
+  exact ⟨fun h => (Category.comp_id _).symm.trans h, fun h => (Category.comp_id _).trans h⟩
 
 /-- The `T_Lax` equation of the transformation symbol `runitInv`, evaluated at `z ∈ M^σ`, holds
     iff (`x = ob z`, `µ = mul z`, `u = one z`) `(ρ_ x)⁻¹ ≫ (x ◁ u) ≫ µ = 𝟙 x`. -/
@@ -244,11 +229,8 @@ lemma eqn_runitInv (z : SigObj C) :
       semAt (Loc.smonModel C) z ((SigEx.smonSig.trsrc SigEx.SMonTr.runitInv).subst
           (LaxEx.subS SigEx.smonSig SigEx.SMonTr.runitInv)) ↔
     (ρ_ (ob z)).inv ≫ MonoidalCategory.whiskerLeft (ob z) (one z) ≫ mul z = 𝟙 (ob z) := by
-  rw [arrCell_runitInv_app]
-  change (ρ_ (ob z)).inv ≫
-      ((𝟙 (ob z) ⊗ₘ (𝟙 (𝟙_ C) ≫ one z)) ≫ mul z) =
-      𝟙 (ob z) ↔ _
-  simp
+  rw [arrCell_runitInv_app, semAt_smonModel_trtgt_runitInv, semAt_smonModel_trsrc_runitInv]
+  exact Iff.rfl
 
 /-- The `T_Lax` equation of the transformation symbol `sym`, evaluated at `z ∈ M^σ`, holds
     iff (`x = ob z`, `µ = mul z`, `u = one z`) `β_ x x ≫ µ = µ` (commutativity). -/
@@ -261,11 +243,8 @@ lemma eqn_sym (z : SigObj C) :
       semAt (Loc.smonModel C) z ((SigEx.smonSig.trsrc SigEx.SMonTr.sym).subst
           (LaxEx.subS SigEx.smonSig SigEx.SMonTr.sym)) ↔
     (β_ (ob z) (ob z)).hom ≫ mul z = mul z := by
-  rw [arrCell_sym_app]
-  change (β_ (ob z) (ob z)).hom ≫
-      ((𝟙 (ob z) ⊗ₘ 𝟙 (ob z)) ≫ mul z) =
-      ((𝟙 (ob z) ⊗ₘ 𝟙 (ob z)) ≫ mul z) ↔ _
-  simp
+  rw [arrCell_sym_app, semAt_smonModel_trtgt_sym, semAt_smonModel_trsrc_sym]
+  exact Iff.rfl
 
 /-- **The defining condition of `M^{T_Lax}`** for the model of `C`: the axioms of a
 commutative monoid. -/
@@ -320,8 +299,9 @@ lemma bs_one {z z' : SigObj C} (f : z ⟶ z') : one z ≫ bs f = one z' := by
 the units. -/
 def homMk {z z' : SigObj C} (g : ob z ⟶ ob z')
     (hm : mul z ≫ g = (g ⊗ₘ g) ≫ mul z') (he : one z ≫ g = one z') : z ⟶ z' where
-  base := fun _ => g
-  w := by
+  hom := fun _ => g
+  comm := by
+    refine Eq.symm ?_
     funext f
     cases f
     · exact hm
@@ -343,8 +323,8 @@ instance commObj (t : ThyObj (Loc.smonModel C)) : IsCommMonObj (ob t.obj) where
 
 /-- A commutative monoid of `C`, as an object of `M^σ`. -/
 def ofSig (M : CommMon C) : SigObj C where
-  pt := fun _ => M.X
-  cell := fun B => match B with
+  obj := fun _ => M.X
+  hom := fun B => match B with
     | SigEx.MonFun.tens => (MonObj.mul : M.X ⊗ M.X ⟶ M.X)
     | SigEx.MonFun.unit => (MonObj.one : 𝟙_ C ⟶ M.X)
 
@@ -394,7 +374,7 @@ lemma inverseFunctor_comp_comparison : inverseFunctor C ⋙ comparison C = 𝟭 
 lemma inverseFunctor_obj_comparison_obj (t : ThyObj (Loc.smonModel C)) :
     (inverseFunctor C).obj ((comparison C).obj t) = t := by
   apply ObjectProperty.FullSubcategory.ext
-  obtain ⟨⟨pt, cell⟩, h⟩ := t
+  obtain ⟨@⟨pt, cell⟩, h⟩ := t
   change Ins.mk pt _ = Ins.mk pt cell
   congr 1
   funext s

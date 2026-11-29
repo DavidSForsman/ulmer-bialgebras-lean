@@ -39,7 +39,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
   {Sg : TwoSig}
 
@@ -47,12 +47,14 @@ namespace OplaxData
 
 variable {M N : PreModel Sg Obj} (F : OplaxData M N)
 
+variable [Bicategory.Strict Obj] in
 /-- The structure 2-cells at arbitrary arguments agree. -/
 lemma toLax_strAt (B : Sg.Fun) {x : Obj} (g : ∀ i, x ⟶ M.obj (Sg.art B i)) :
     (F.toLax.strAt (x := Co.op x) B g :
       (((M.P B).lift g ≫ M.fn B) ≫ F.cell (Sg.fcod B)) ⟶
         ((N.P B).lift (fun i => g i ≫ F.cell (Sg.art B i)) ≫ N.fn B)) = F.strAt B g := by
-  simp only [LaxData.strAt, OplaxData.strAt, Co.comp_eq, Co.eqToHom_eq, Category.assoc]
+  simp only [LaxData.strAt_eq_eqToHom, OplaxData.strAt_eq_eqToHom, Co.comp_eq, Co.eqToHom_eq,
+    Category.assoc]
   rfl
 
 private lemma strAt_eq_of_eq (B : Sg.Fun) {x : Obj} {g g' : ∀ i, x ⟶ M.obj (Sg.art B i)}
@@ -68,6 +70,8 @@ private lemma appCell_conj (Pm : PreModel Sg Obj) (B : Sg.Fun) {x : Obj}
       eqToHom (by rw [h]) ≫ Pm.appCell B δ ≫ eqToHom (by rw [h']) := by
   subst h h'
   simp
+
+variable [Bicategory.Strict Obj]
 
 /-- The comparison 2-cells `η_t` agree. -/
 lemma toLax_eta {V : Type uᵥ} {vty : V → Sg.Cat} {x : Obj} (ρ : ∀ v, x ⟶ M.obj (vty v))
@@ -116,6 +120,8 @@ namespace OplaxData
 
 variable {M N : Model Sg Obj} (F : OplaxData M.toPreModel N.toPreModel)
 
+variable [Bicategory.Strict Obj]
+
 /-- The compatibility of oplax data with a transformation symbol is the lax compatibility of the
 dual data. -/
 lemma tr_compat_iff_co (a : Sg.Tr) :
@@ -141,6 +147,8 @@ lemma tr_compat_iff_co (a : Sg.Tr) :
 
 end OplaxData
 
+variable [Bicategory.Strict Obj]
+
 /-- An oplax morphism in `K` as a lax morphism of the dual models in `K^co`. -/
 @[implicit_reducible]
 def OplaxMor.toLax {M N : Model Sg Obj} (F : OplaxMor M N) : LaxMor M.co N.co where
@@ -152,7 +160,7 @@ lemma OplaxData.comp_toLax {M N P : PreModel Sg Obj} (F : OplaxData M N) (G : Op
     (F.comp G).toLax = F.toLax.comp G.toLax := by
   have h : ∀ B, (F.toLax.comp G.toLax).str B = (F.comp G).toLax.str B := by
     intro B
-    simp only [LaxData.comp, OplaxData.comp, OplaxData.toLax, Co.comp_eq, Co.eqToHom_eq,
+    simp only [LaxData.comp_str, OplaxData.comp_str, OplaxData.toLax, Co.comp_eq, Co.eqToHom_eq,
       Category.assoc]
     exact congrArg (fun t => eqToHom _ ≫ F.str B ▷ G.cell _ ≫ t ≫ eqToHom _)
       (G.toLax_strAt B _)

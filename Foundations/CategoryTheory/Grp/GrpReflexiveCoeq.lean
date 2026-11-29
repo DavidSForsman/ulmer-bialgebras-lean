@@ -16,6 +16,12 @@ This is the group-object half of the argument of Theorem 4.2 of
 
   D. Forsman, *On the Semi-Abelianness of Affine Group Schemes*.
 
+For a monoidal closed `D`, the paper's lifting of colimits gives the same result for group
+objects seen as bialgebras: Corollary 4.17, through Example 4.20
+(`UlmerBialgebras.Paper.ex_4_20_1_coeq`). The direct argument here needs only that the product
+preserves reflexive coequalizers componentwise, at any universes. The case
+`D = (CommAlgCat k)ᵒᵖ`, which is not closed, uses it.
+
 ## Main results
 
 * `CategoryTheory.GrpReflexiveCoeq.grpObj`: the group structure on the coequalizer;

@@ -1,6 +1,5 @@
 module
 
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -15,8 +14,8 @@ open scoped CategoryTheory.Bicategory
 # Remark 3.2: the transposed bialgebraic datum
 
 Definitions for Remark 3.2. Let `r` be an `f`-relative left adjoint of `g` (`RelLeftAdj2 f g r`).
-Then 2-cells `p f ⟶ q g` correspond to 2-cells `p r ⟶ q`, through
-`UlmerBialgebras.Paper.Rem32.transpose`.
+Then 2-cells `p f ⟶ q g` correspond to 2-cells `p r ⟶ q` (juxtaposition is in diagrammatic order:
+`p f` is `p ≫ f`, first `p`), through `UlmerBialgebras.Paper.Rem32.transpose`.
 
 Let `I'` be any inserter of `r, id_c`. Its universal 2-cell, transposed, induces the canonical
 comparison `UlmerBialgebras.Paper.Rem32.comparison : I' ⟶ Ins(f, g)` over `c`; Remark 3.2 asserts
@@ -25,6 +24,10 @@ that it is an isomorphism, `Ins(f, g) ≅ Ins(r, id_c)`. The bialgebraic datum `
 restricted along the comparison and transposed along the `f'`-relative adjunction `r'`. An
 adjunction `l ⊣ g` makes `f l` an `f`-relative left adjoint of `g`
 (`UlmerBialgebras.Paper.Rem32.relOfAdj`), which is the first case of the remark.
+
+The transposition, the comparison and the datum are stated for any bicategory: `transpose` goes
+through the right unitor and `transposedEqn` through the associators. `relOfAdj` uses a strict
+bicategory, as `Bicategory.Adjunction.relEquiv` does.
 
 These are definitions only; the facts about them are proved in
 `UlmerBialgebras/Proofs/Sec3/TransposedDatum.lean`.
@@ -49,20 +52,15 @@ namespace UlmerBialgebras.Paper.Rem32
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 section Transpose
 
 variable {c x : Obj} {f g : c ⟶ x} {r : c ⟶ c} (R : RelLeftAdj2 f g r)
 
-/-- The bijection `(p r ⟶ q id) ≃ (p f ⟶ q g)`. -/
-def transpose {z : Obj} (p q : z ⟶ c) : (p ≫ r ⟶ q ≫ 𝟙 c) ≃ (p ≫ f ⟶ q ≫ g) where
-  toFun γ := R.equiv p q (γ ≫ eqToHom (Category.comp_id q))
-  invFun δ := (R.equiv p q).symm δ ≫ eqToHom (Category.comp_id q).symm
-  left_inv _ := (comp_eqToHom_iff _ _ _).2 ((R.equiv p q).symm_apply_apply _)
-  right_inv δ :=
-    (congrArg (R.equiv p q) ((comp_eqToHom_iff _ _ _).2 rfl)).trans
-      ((R.equiv p q).apply_symm_apply δ)
+/-- The bijection `(p r ⟶ q id) ≃ (p f ⟶ q g)`: the right unitor, then `R.equiv`. -/
+def transpose {z : Obj} (p q : z ⟶ c) : (p ≫ r ⟶ q ≫ 𝟙 c) ≃ (p ≫ f ⟶ q ≫ g) :=
+  (ρ_ q).homToEquiv.trans (R.equiv p q)
 
 end Transpose
 
@@ -87,11 +85,10 @@ variable (B : BialgDatum (Obj := Obj)) {r r' : B.c ⟶ B.c} (R : RelLeftAdj2 B.f
 transposed along `r'`: a 2-cell `u' r' ⟶ u'` on `I'`. -/
 def transposedEqn (γ : B.ins.u ≫ B.f' ⟶ B.ins.u ≫ B.g') : I'.u ≫ r' ⟶ I'.u ≫ 𝟙 B.c :=
   (transpose R' I'.u I'.u).symm
-    (eqToHom (show I'.u ≫ B.f' = comparison R B.ins I' ≫ B.ins.u ≫ B.f' from
-        (eq_whisker (B.ins.lift_u _ _).symm B.f').trans (Category.assoc _ _ _)) ≫
-      (comparison R B.ins I' ◁ γ) ≫
-      eqToHom (show comparison R B.ins I' ≫ B.ins.u ≫ B.g' = I'.u ≫ B.g' from
-        (Category.assoc _ _ _).symm.trans (eq_whisker (B.ins.lift_u _ _) B.g')))
+    ((eqToHom (show I'.u = comparison R B.ins I' ≫ B.ins.u from (B.ins.lift_u _ _).symm) ▷ B.f') ≫
+      (α_ (comparison R B.ins I') B.ins.u B.f').hom ≫ (comparison R B.ins I' ◁ γ) ≫
+      (α_ (comparison R B.ins I') B.ins.u B.g').inv ≫
+      (eqToHom (show comparison R B.ins I' ≫ B.ins.u = I'.u from B.ins.lift_u _ _) ▷ B.g'))
 
 /-- The bialgebraic datum `B'` of Remark 3.2 of [forsman2026syntactic], with supports `r, id_c`
 and `r', id_c`, on an arbitrary inserter `I'` of `r, id_c`. Its equations are those of `B`,
@@ -112,7 +109,8 @@ end Datum
 
 section Adj
 
-variable {c x : Obj} {l : x ⟶ c} {g : c ⟶ x} (A : TwoAdj l g) (f : c ⟶ x)
+variable [Bicategory.Strict Obj] {c x : Obj} {l : x ⟶ c} {g : c ⟶ x} (A : Bicategory.Adjunction l g)
+    (f : c ⟶ x)
 
 /-- An adjunction `l ⊣ g` makes `f l` an `f`-relative left adjoint of `g` (the first case of
 Remark 3.2 of [forsman2026syntactic]). -/
@@ -120,7 +118,7 @@ def relOfAdj : RelLeftAdj2 f g (f ≫ l) where
   equiv p q := A.relEquiv f p q
   nat_left σ γ := A.relEquiv_nat_left f σ γ
   nat_right γ τ := A.relEquiv_nat_right f γ τ
-  nat_z h _ _ γ := A.relEquiv_nat_z f h γ
+  nat_z h _ _ γ := A.relEquiv_nat_z_associator f h γ
 
 end Adj
 

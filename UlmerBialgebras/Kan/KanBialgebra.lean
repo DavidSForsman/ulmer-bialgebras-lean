@@ -35,9 +35,11 @@ namespace UlmerBialgebras
 
 open CategoryTheory Limits
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 namespace Inserter
+
+variable [Bicategory.Strict Obj]
 
 /-- **Corollary 4.8** ([forsman2026syntactic]) for an inserter followed by an equifier. -/
 theorem strictlyCreates_leftKan_equifier {c x y : Obj} {f g : c ⟶ x}
@@ -45,7 +47,7 @@ theorem strictlyCreates_leftKan_equifier {c x y : Obj} {f g : c ⟶ x}
     (E : Equifier α β) {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt)
     (hf : PreservesLeftKan k (d ≫ (E.e ≫ Ins.u)) f)
     (hf' : ∀ L : LeftExt k (d ≫ (E.e ≫ Ins.u)), Nonempty (IsInitial L) →
-      QuotientInitial ((LeftExt.push k (d ≫ (E.e ≫ Ins.u)) f').obj L)) :
+      QuotientInitial (L.whisker f')) :
     StrictlyCreatesLeftKan k d (E.e ≫ Ins.u) := by
   have hins : StrictlyCreatesLeftKan k (d ≫ E.e) Ins.u :=
     Inserter.strictlyCreates_leftKan Ins k (d ≫ E.e)
@@ -58,13 +60,14 @@ theorem strictlyCreates_leftKan_equifier {c x y : Obj} {f g : c ⟶ x}
   intro L hL
   refine quotientInitial_of_reindex k (Category.assoc (d ≫ E.e) Ins.u f').symm ?_
   rw [← LeftExt.push_push_obj]
-  have hiso : (LeftExt.push k (d ≫ E.e) Ins.u).obj L ≅
+  have hiso : L.whisker Ins.u ≅
       (LeftExt.reindex k (Category.assoc d E.e Ins.u).symm).obj b :=
-    (LeftExt.push k (d ≫ E.e) Ins.u).mapIso
+    (Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ E.e) Ins.u).mapIso
       (IsInitial.uniqueUpToIso hL.some (hinit a₀ ha₀).some) ≪≫ eqToIso ha₀
   refine QuotientInitial.of_iso
-    ((LeftExt.push k ((d ≫ E.e) ≫ Ins.u) f').mapIso hiso).symm ?_
-  rw [LeftExt.push_reindex_obj]
+    ((Bicategory.LeftExtension.whiskering (f := k) (g := (d ≫ E.e) ≫ Ins.u) f').mapIso hiso).symm
+    ?_
+  rw [Bicategory.LeftExtension.whiskering_obj, LeftExt.push_reindex_obj]
   exact quotientInitial_reindex _ _ (hf' b hb)
 
 /-- The right half of Corollary 4.8 is the left half applied in `K^co`. -/
@@ -73,7 +76,7 @@ theorem strictlyCreates_rightKan_equifier {c x y : Obj} {f g : c ⟶ x}
     (E : Equifier α β) {I X : Obj} (k : I ⟶ X) (d : I ⟶ E.pt)
     (hg : PreservesRightKan k (d ≫ (E.e ≫ Ins.u)) g)
     (hg' : ∀ R : RightExt k (d ≫ (E.e ≫ Ins.u)), Nonempty (IsTerminal R) →
-      Subterminal ((RightExt.push k (d ≫ (E.e ≫ Ins.u)) g').obj R)) :
+      Subterminal (R.whisker g')) :
     StrictlyCreatesRightKan k d (E.e ≫ Ins.u) := by
   refine (Co.strictlyCreatesLeftKan_iff k d (E.e ≫ Ins.u)).1 ?_
   refine strictlyCreates_leftKan_equifier (Co.inserter Ins) (Co.equifier E)

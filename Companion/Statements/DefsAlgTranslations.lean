@@ -6,7 +6,8 @@ public import Companion.UlmerBialgebras.UniversalAlgebra.FirstOrder
 /-!
 # `Σ_Cart`-theories as universal algebra
 
-Definitions for an addition beyond the paper.
+Definitions for `Companion/Proofs/ExtrasAlgTranslations.lean`, an addition
+beyond the paper.
 
 **Part 1, `Σ_Cart` to universal algebra** (the converse of `MSLanguage.Theory.toCartTheory`). For a
 1-signature `sg` relative to `Σ_Cart` and a `sg`-theory `T`:
@@ -60,9 +61,9 @@ def factors : ∀ {c : Unit}, sg.CTrm c → Σ n : ℕ, Fin n → sg.Srt
   | _, .app CartFun.unit _ => ⟨0, Fin.elim0⟩
 
 variable (sg) in
-/-- **The language `σ'` of a `Σ_Cart`-signature**: the sorts of `sg`, and for each function symbol
-`B : t₁ → t₂` and each factor `j` of `t₂` an operation `(B, j)` from the factors of `t₁` to the
-`j`-th factor of `t₂`. -/
+/-- **The many-sorted language of a 1-signature relative to `Σ_Cart`**: the sorts of `sg`, and for
+each function symbol `B : t₁ → t₂` and each factor `j` of `t₂` an operation `(B, j)` from the
+factors of `t₁` to the `j`-th factor of `t₂`. -/
 def toMSLanguage : MSLanguage.{s, s} where
   Sorts := sg.Srt
   Functions := Σ f : sg.Fn, Fin (factors (sg.fncod f)).1
@@ -130,8 +131,8 @@ def pathTuple : ∀ {c : Unit} {t₁ t₂ : sg.CTrm c}, sg.Path t₁ t₂ → Tu
   | _, _, _, .nil t => Tuple.id t
   | _, _, _, .cons g p => (arrTuple g).comp (pathTuple p)
 
-/-- **The theory `T'` of a `Σ_Cart`-theory**: for each equation `p = q : t₁ → t₂` of `T` and each
-factor `j` of `t₂`, the equation `p_j = q_j` in the variables `factors t₁`. -/
+/-- **The equational theory of a `Σ_Cart`-theory**: for each equation `p = q : t₁ → t₂` of `T` and
+each factor `j` of `t₂`, the equation `p_j = q_j` in the variables `factors t₁`. -/
 def toMSTheory (T : Theory.{0, 0, 0, s, s, s} sg) : (toMSLanguage sg).Theory :=
   Set.range fun x : Σ e : T.Eqn, Fin (factors (T.cod e)).1 =>
     (⟨_, (factors (T.dom x.1)).2, (factors (T.cod x.1)).2 x.2, pathTuple (T.lhs x.1) x.2,

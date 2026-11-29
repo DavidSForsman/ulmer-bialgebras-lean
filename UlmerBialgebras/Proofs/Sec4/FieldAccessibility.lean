@@ -3,7 +3,7 @@ module
 public import Mathlib.CategoryTheory.Presentable.Adjunction
 public import UlmerBialgebras.Proofs.Sec4.FieldUnitsCreation
 public import Mathlib.CategoryTheory.Presentable.Type
-public import UlmerBialgebras.Basic.AccClosure
+public import Foundations.CategoryTheory.Presentable.PIE
 public import Foundations.CategoryTheory.Limits.PiColimits
 
 /-!
@@ -20,7 +20,7 @@ accessibility clause of Corollary 4.21.
 * `UlmerBialgebras.Paper.fieldCat_isAccessibleCategory`: `FieldCat` is an accessible category (the
   accessibility clause of Corollary 4.21).
 * `UlmerBialgebras.Paper.smallIndexPi_isAccessibleCategory`: a product of accessible categories over
-  an index type in `Type` is accessible in universe `u`.
+  an index type in `Type` is accessible.
 
 ## References
 
@@ -32,35 +32,35 @@ accessibility clause of Corollary 4.21.
 
 @[expose] public section
 
-universe u
+universe w v u v' u'
 
 namespace UlmerBialgebras.Paper
 
 open CategoryTheory Limits FieldEx
 
-/-- A product of accessible categories (objects in `Type (u + 1)`, morphisms in `Type u`) over an
-index type `ι : Type` is accessible in universe `u`. -/
+/-- A product of categories accessible in universe `w`, over an index type `ι : Type`, is accessible
+in universe `w`. -/
 theorem smallIndexPi_isAccessibleCategory {ι : Type}
-    (C : ι → Type (u + 1)) [∀ i, Category.{u} (C i)]
-    [∀ i, IsAccessibleCategory.{u} (C i)] :
-    IsAccessibleCategory.{u} (∀ i, C i) := by
-  have : IsAccessibleCategory.{u}
-      (∀ i : ULift.{u} ι, C ((Equiv.ulift : ULift.{u} ι ≃ ι) i)) :=
-    UlmerBialgebras.Pi.isAccessibleCategory
+    (C : ι → Type u) [∀ i, Category.{v} (C i)]
+    [∀ i, IsAccessibleCategory.{w} (C i)] :
+    IsAccessibleCategory.{w} (∀ i, C i) := by
+  have : IsAccessibleCategory.{w}
+      (∀ i : ULift.{w} ι, C ((Equiv.ulift : ULift.{w} ι ≃ ι) i)) :=
+    CategoryTheory.Pi.isAccessibleCategory
   exact (CategoryTheory.Pi.equivalenceOfEquiv C Equiv.ulift).isAccessibleCategory
 
 /-- For an index type `ι : Type`, the functor `Functor.pi' F` into a product of categories is
-accessible in universe `u` when every `F i` is. -/
+accessible in universe `w` when every `F i` is. -/
 theorem smallIndexPi_isAccessible {ι : Type}
-    {A : Type (u + 1)} [Category.{u} A]
-    {C : ι → Type (u + 1)} [∀ i, Category.{u} (C i)]
-    (F : ∀ i, A ⥤ C i) [∀ i, Functor.IsAccessible.{u} (F i)] :
-    Functor.IsAccessible.{u} (Functor.pi' F) := by
-  have h : ∀ i, ∃ (κ : Cardinal.{u}) (_ : Fact κ.IsRegular),
+    {A : Type u'} [Category.{v'} A]
+    {C : ι → Type u} [∀ i, Category.{v} (C i)]
+    (F : ∀ i, A ⥤ C i) [∀ i, Functor.IsAccessible.{w} (F i)] :
+    Functor.IsAccessible.{w} (Functor.pi' F) := by
+  have h : ∀ i, ∃ (κ : Cardinal.{w}) (_ : Fact κ.IsRegular),
       (F i).IsCardinalAccessible κ :=
     fun i => Functor.IsAccessible.exists_cardinal (F := F i)
   choose S hSreg hSacc using h
-  obtain ⟨κ, hκ, hle⟩ := exists_regular_ge S
+  obtain ⟨κ, hκ, hle⟩ := Cardinal.exists_isRegular_forall_le S
   have := hκ
   have : ∀ i, (F i).IsCardinalAccessible κ := by
     intro i
@@ -120,9 +120,9 @@ theorem fieldModel_isAccessibleCategory : IsAccessibleCategory.{u} ThyObj.{u} :=
   have : Functor.IsAccessible.{u} ((model.{u}).codCell oneSig).toFunctor :=
     smallIndexPi_isAccessible
       (fun f => ((model.{u}).tm oneSig (oneSig.fncod f)).toFunctor)
-  have : IsAccessibleCategory.{u} SigObj.{u} := Ins.isAccessibleCategory
+  have : IsAccessibleCategory.{u} SigObj.{u} := CategoryTheory.Inserter.isAccessibleCategory
   have : Functor.IsAccessible.{u} ((model.{u}).u oneSig).toFunctor :=
-    Ins.forget_isAccessible
+    CategoryTheory.Inserter.isAccessible_proj
   have hsig : ∀ {c : twoSig.Cat} (t : oneSig.CTrm c),
       Functor.IsAccessible.{u} ((model.{u}).sigTm oneSig t).toFunctor := by
     intro c t
@@ -147,7 +147,7 @@ theorem fieldModel_isAccessibleCategory : IsAccessibleCategory.{u} ThyObj.{u} :=
         (fun r => (model.{u}).sigTm oneSig (theory.cod r))).toFunctor :=
     smallIndexPi_isAccessible
       (fun r => ((model.{u}).sigTm oneSig (theory.cod r)).toFunctor)
-  exact Equif.isAccessibleCategory
+  exact CategoryTheory.Equifier.isAccessibleCategory
     (η := ((model.{u}).lhsCell oneSig theory).toNatTrans) (θ := ((model.{u}).rhsCell oneSig
         theory).toNatTrans)
 

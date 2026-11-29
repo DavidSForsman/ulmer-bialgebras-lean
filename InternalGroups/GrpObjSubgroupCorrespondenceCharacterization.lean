@@ -68,18 +68,6 @@ namespace InternalGroups
 
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [HasPullbacks C]
 
-/-! ## An auxiliary transport lemma -/
-
-omit [CartesianMonoidalCategory C] [HasPullbacks C] in
-/-- A pullback square is invariant under an isomorphism of its apex that respects the two legs.
-This is Mathlib's `IsPullback.of_iso'` with the two horizontal isomorphisms trivial. -/
-lemma isPullback_of_apex_iso {X Y Z W W' : C} {f : X ⟶ Z} {g : Y ⟶ Z}
-    {a : W ⟶ X} {b : W ⟶ Y} {a' : W' ⟶ X} {b' : W' ⟶ Y}
-    (e : W' ≅ W) (ha : e.hom ≫ a = a') (hb : e.hom ≫ b = b')
-    (h : IsPullback a b f g) : IsPullback a' b' f g :=
-  h.of_iso' e (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simpa using ha) (by simpa using hb)
-    (by simp) (by simp)
-
 /-! ## Newman's map and the two properties -/
 
 /-- **Newman's monotone map** from subgroup objects to quotient modules: a subgroup is sent to its
@@ -144,48 +132,13 @@ def CosetEffective : Prop :=
 
 variable {C}
 
-section Effectivity
-
-variable {G : C} [GrpObj G] [HasReflexiveCoequalizers (CategoryTheory.Mod C G)]
-
-/-- **The coset relation of a subgroup object is effective as soon as the subgroup is recovered
-from its coset quotient.**  If `stab (G / N) ≤ N`, then `N` and `stab (G / N)` contain each
-other; `SubGrp.isoOfLe` gives an isomorphism over `G`, and the kernel pair
-`isKernelPair_cosetMul_stab` of the coset quotient is transported along the induced isomorphism
-`G ⊗ N ≅ G ⊗ stab (G / N)` of the apex. -/
-theorem isKernelPair_cosetMul_of_stab_le {s : SubGrp G} (hstab : stab s.quot ≤ s) :
-    IsKernelPair (s.quot).p.hom (cosetMul s) (fst G s.N) := by
-  let e₀ := SubGrp.isoOfLe (s := s) (t := stab s.quot) (le_stab_quot s) hstab
-  let e : s.N ≅ (stab s.quot).N := (Grp.forget C).mapIso e₀
-  have he : e.hom ≫ (stab s.quot).i = s.i := by
-    have h := SubGrp.isoOfLe_hom_inclGrp (s := s) (t := stab s.quot) (le_stab_quot s) hstab
-    exact congrArg (fun m => m.hom.hom) h
-  have hfst : (G ◁ e.hom) ≫ fst G (stab s.quot).N = fst G s.N := by
-    simp
-  have hsnd : (G ◁ e.hom) ≫ snd G (stab s.quot).N = snd G s.N ≫ e.hom := by
-    simp
-  have ha : (G ◁ e.hom) ≫ cosetMul (stab s.quot) = cosetMul s := by
-    calc (G ◁ e.hom) ≫ cosetMul (stab s.quot)
-        = ((G ◁ e.hom) ≫ fst G (stab s.quot).N) *
-            (((G ◁ e.hom) ≫ snd G (stab s.quot).N) ≫ (stab s.quot).i) :=
-            comp_cosetMul (stab s.quot) (G ◁ e.hom)
-      _ = fst G s.N * (snd G s.N ≫ e.hom ≫ (stab s.quot).i) := by
-            rw [hfst, hsnd]
-            simp only [Category.assoc]
-      _ = fst G s.N * (snd G s.N ≫ s.i) := by rw [he]
-      _ = cosetMul s := rfl
-  exact isPullback_of_apex_iso (MonoidalCategory.whiskerLeftIso G e) ha hfst
-    (isKernelPair_cosetMul_stab (G := G) s.quot)
-
-end Effectivity
-
 /-- **Recovery of a subgroup from its coset quotient is equivalent to effectivity of its coset
 relation.**  This is the explicit equivalence behind `subgroupCorrespondence_injective_iff`: the
 recovery form `CosetInjective` and the effectivity form `CosetEffective` are the same property. -/
 theorem cosetInjective_iff_cosetEffective : CosetInjective C ↔ CosetEffective C := by
   constructor
   · intro hinj G _ _ s
-    exact isKernelPair_cosetMul_of_stab_le (s := s) (hinj G s)
+    exact isEffectiveCoset_of_stab_quot_le s (hinj G s)
   · intro heff G _ _ s
     exact stab_quot_le s (heff G s)
 

@@ -56,7 +56,7 @@ def LeftCreation (p : Obj) (e : p ⟶ M.sigObj sg) : Prop :=
   ∀ d : I ⟶ p,
     (∀ f : sg.Fn, PreservesLeftKan k (d ≫ (e ≫ M.u sg)) (M.funArity sg f)) →
     (∀ r : T.Eqn, ∀ L : LeftExt k (d ≫ (e ≫ M.u sg)), Nonempty (IsInitial L) →
-      QuotientInitial ((LeftExt.push k _ (M.eqnArity sg T r)).obj L)) →
+      QuotientInitial (L.whisker (M.eqnArity sg T r))) →
     StrictlyCreatesLeftKan k d (e ≫ M.u sg)
 
 /-- The right creation assertion, for a variable equifier projection. -/
@@ -64,7 +64,7 @@ def RightCreation (p : Obj) (e : p ⟶ M.sigObj sg) : Prop :=
   ∀ d : I ⟶ p,
     (∀ f : sg.Fn, PreservesRightKan k (d ≫ (e ≫ M.u sg)) (M.funCoarity sg f)) →
     (∀ r : T.Eqn, ∀ R : RightExt k (d ≫ (e ≫ M.u sg)), Nonempty (IsTerminal R) →
-      Subterminal ((RightExt.push k _ (M.eqnCoarity sg T r)).obj R)) →
+      Subterminal (R.whisker (M.eqnCoarity sg T r))) →
     StrictlyCreatesRightKan k d (e ≫ M.u sg)
 
 /-- Componentwise support hypotheses imply the product-valued left hypotheses of 4.8. -/
@@ -72,8 +72,7 @@ lemma left_of_bialgebraic (E : Equifier (modelDatum M sg T).α (modelDatum M sg 
     (hcreate : ∀ d : I ⟶ E.pt,
       PreservesLeftKan k (d ≫ (E.e ≫ M.u sg)) (M.domCell sg) →
       (∀ L : LeftExt k (d ≫ (E.e ≫ M.u sg)), Nonempty (IsInitial L) →
-        QuotientInitial ((LeftExt.push k _
-          ((M.Peq sg T).lift (fun r => M.tm sg (T.dom r)))).obj L)) →
+        QuotientInitial (L.whisker ((M.Peq sg T).lift (fun r => M.tm sg (T.dom r))))) →
       StrictlyCreatesLeftKan k d (E.e ≫ M.u sg)) :
     LeftCreation M sg T k E.pt E.e := by
   intro d hfn heq
@@ -88,8 +87,7 @@ lemma right_of_bialgebraic (E : Equifier (modelDatum M sg T).α (modelDatum M sg
     (hcreate : ∀ d : I ⟶ E.pt,
       PreservesRightKan k (d ≫ (E.e ≫ M.u sg)) (M.codCell sg) →
       (∀ R : RightExt k (d ≫ (E.e ≫ M.u sg)), Nonempty (IsTerminal R) →
-        Subterminal ((RightExt.push k _
-          ((M.Peq sg T).lift (fun r => M.tm sg (T.cod r)))).obj R)) →
+        Subterminal (R.whisker ((M.Peq sg T).lift (fun r => M.tm sg (T.cod r))))) →
       StrictlyCreatesRightKan k d (E.e ≫ M.u sg)) :
     RightCreation M sg T k E.pt E.e := by
   intro d hfn heq

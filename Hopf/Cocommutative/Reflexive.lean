@@ -7,8 +7,8 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Reflexive
 # From (co)reflexive (co)equalizers to all finite (co)limits
 
 This file collects the elementary category-theoretic constructions needed to verify the
-standing hypotheses of Newman's correspondence (`InternalGroups/SubgroupCorrespondence.lean`) in
-concrete categories of (co)monoid objects.
+standing hypotheses of Newman's correspondence
+(`InternalGroups/GrpObjSubgroupCorrespondence.lean`) in concrete categories of (co)monoid objects.
 
 The categories of interest — commutative monoid objects and cocommutative comonoid objects of
 a symmetric monoidal category — do not have all (co)limits computed in the base, but they do

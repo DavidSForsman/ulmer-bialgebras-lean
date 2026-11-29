@@ -79,15 +79,19 @@ lemma comp_comp_eq_of_inv : (d ≫ f) ≫ g = d := by
 
 /-- The inverse of pushing along `f`: push along `g`, then transport along `(d ≫ f) ≫ g = d`. -/
 def LeftExt.pushInv : LeftExt k (d ≫ f) ⥤ LeftExt k d :=
-  LeftExt.push k (d ≫ f) g ⋙ LeftExt.reindex k (comp_comp_eq_of_inv d hfg)
+  Bicategory.LeftExtension.whiskering (f := k) (g := d ≫ f) g ⋙
+    LeftExt.reindex k (comp_comp_eq_of_inv d hfg)
 
 include hfg in
 /-- Pushing along `f` and then along its inverse gives back the extension. -/
 lemma LeftExt.pushInv_push_obj (L : LeftExt k d) :
-    (LeftExt.pushInv k d hfg).obj ((LeftExt.push k d f).obj L) = L := by
+    (LeftExt.pushInv k d hfg).obj (L.whisker f) = L := by
   refine LeftExt.ext_of_heq (comp_comp_eq_of_inv L.ext hfg) ?_
-  simp only [LeftExt.pushInv, Functor.comp_obj, LeftExt.reindex_obj_unit, LeftExt.push_obj_unit,
-    Bicategory.comp_whiskerRight, Bicategory.eqToHom_whiskerRight]
+  have hu : ((LeftExt.pushInv k d hfg).obj (L.whisker f)).unit =
+      eqToHom (comp_comp_eq_of_inv d hfg).symm ≫ ((L.whisker f).whisker g).unit := rfl
+  rw [hu, Bicategory.leftExtension_whisker_unit_strict,
+    Bicategory.leftExtension_whisker_unit_strict, Bicategory.comp_whiskerRight,
+    Bicategory.eqToHom_whiskerRight]
   refine (eqToHom_comp_heq _ _).trans ?_
   refine (comp_eqToHom_heq _ _).trans ?_
   refine (comp_eqToHom_heq _ _).trans ?_
@@ -96,9 +100,10 @@ lemma LeftExt.pushInv_push_obj (L : LeftExt k d) :
 include hgf in
 /-- Pushing along the inverse and then along `f` gives back the extension. -/
 lemma LeftExt.push_pushInv_obj (L : LeftExt k (d ≫ f)) :
-    (LeftExt.push k d f).obj ((LeftExt.pushInv k d hfg).obj L) = L := by
+    ((LeftExt.pushInv k d hfg).obj L).whisker f = L := by
   refine LeftExt.ext_of_heq (comp_comp_eq_of_inv L.ext hgf) ?_
-  simp only [LeftExt.pushInv, Functor.comp_obj, LeftExt.reindex_obj_unit, LeftExt.push_obj_unit]
+  simp only [LeftExt.pushInv, Functor.comp_obj, LeftExt.reindex_obj_unit,
+    Bicategory.LeftExtension.whiskering_obj, Bicategory.leftExtension_whisker_unit_strict]
   refine (comp_eqToHom_heq _ _).trans ?_
   refine (whiskerRight_congr_heq (comp_comp_eq_of_inv d hfg).symm ?_
     ((eqToHom_comp_heq _ _).trans (comp_eqToHom_heq _ _)) f).trans ?_
@@ -108,7 +113,8 @@ lemma LeftExt.push_pushInv_obj (L : LeftExt k (d ≫ f)) :
 include hfg in
 /-- Pushing along a 1-cell with a right inverse is faithful. -/
 lemma LeftExt.push_map_injective {L L' : LeftExt k d} {α β : L ⟶ L'}
-    (h : (LeftExt.push k d f).map α = (LeftExt.push k d f).map β) : α = β := by
+    (h : (Bicategory.LeftExtension.whiskering (f := k) (g := d) f).map α =
+      (Bicategory.LeftExtension.whiskering (f := k) (g := d) f).map β) : α = β := by
   have h1 : LeftExt.homCell α ▷ f = LeftExt.homCell β ▷ f := LeftExt.hom_ext_iff.mp h
   apply LeftExt.hom_ext
   exact eq_of_heq ((whiskerRight_whiskerRight_heq (LeftExt.homCell α) hfg).symm.trans
@@ -121,7 +127,7 @@ end Inverse
 theorem strictlyCreatesLeftKan_of_inv (k : I ⟶ X) (d : I ⟶ c) {f : c ⟶ c'} {g : c' ⟶ c}
     (hfg : f ≫ g = 𝟙 c) (hgf : g ≫ f = 𝟙 c') : StrictlyCreatesLeftKan k d f := by
   intro b hb
-  set P := LeftExt.push k d f
+  set P := Bicategory.LeftExtension.whiskering (f := k) (g := d) f
   set Q := LeftExt.pushInv k d hfg
   have hPQ : P.obj (Q.obj b) = b := LeftExt.push_pushInv_obj k d hfg hgf b
   refine ⟨⟨Q.obj b, hPQ, fun a ha => ?_⟩, fun a ha => ?_⟩

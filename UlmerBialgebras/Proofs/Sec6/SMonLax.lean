@@ -1,16 +1,23 @@
 module
 
-public import UlmerBialgebras.Proofs.Sec6.Support.ModelEval
+public import UlmerBialgebras.Proofs.Sec3.Support.ModelEval
 public import UlmerBialgebras.Paper.Sec3DefsLoc
 public import UlmerBialgebras.Paper.Sec6DefsLoc
 
 /-!
-# A braided monoidal functor is a strong morphism of `Σ_SMon`-models
+# A lax braided monoidal functor is a lax morphism of `Σ_SMon`-models
+
+The structure 2-cells are the tensorator `μ` (for `⊗`) and the unit morphism `ε` (for `I`). The
+compatibility with the associator, the unitors and their inverses is the lax monoidal structure, and
+the compatibility with the symmetry is the braiding condition. For a braided strong monoidal functor
+the morphism is strong (`UlmerBialgebras.Paper.Loc.smonLaxMor_strong`).
 
 ## Main results
 
-* `UlmerBialgebras.Paper.Loc.smonLaxMor`: a braided monoidal functor `C ⥤ D` as a lax morphism of
-  `Σ_SMon`-models.
+* `UlmerBialgebras.Paper.Loc.smonLaxMor`: a lax braided monoidal functor `C ⥤ D` as a lax morphism
+  of `Σ_SMon`-models.
+* `UlmerBialgebras.Paper.Loc.smonLaxMor_strong`: for a braided strong monoidal functor the lax
+  morphism is strong.
 
 ## References
 
@@ -26,10 +33,12 @@ namespace UlmerBialgebras.Paper.Loc
 
 open CategoryTheory MonoidalCategory Functor.LaxMonoidal Functor.OplaxMonoidal
 
-variable {C D : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C]
-  [Category.{v} D] [MonoidalCategory D] [SymmetricCategory D] (F : C ⥤ D) [F.Braided]
+section Lax
 
-/-- The lax data of a monoidal functor: `μ` and `ε`. -/
+variable {C D : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C]
+  [Category.{v} D] [MonoidalCategory D] [SymmetricCategory D] (F : C ⥤ D) [F.LaxBraided]
+
+/-- The lax data of a lax monoidal functor: `μ` and `ε`. -/
 def smonLaxData : LaxData (smonPreModel C) (smonPreModel D) where
   cell := fun _ => F.toCatHom
   str := fun B =>
@@ -122,7 +131,7 @@ lemma smonLaxData_eta_tens_tens_var {V : Type} {vty : V → SigEx.smonSig.Cat} {
   rw [smonLaxData_eta_tens_app, smonLaxData_eta_tens_var_var, smonLaxData_eta_var_app]
   exact tensorHom_id _ _ =≫ _
 
-/-- **A braided monoidal functor is a lax morphism of `Σ_SMon`-models.** -/
+/-- **A lax braided monoidal functor is a lax morphism of `Σ_SMon`-models.** -/
 def smonLaxMor : LaxMor (smonModel C) (smonModel D) where
   toLaxData := smonLaxData F
   tr_compat := by
@@ -167,7 +176,29 @@ def smonLaxMor : LaxMor (smonModel C) (smonModel D) where
     case sym =>
       exact (smonModel_trAt_sym_app D _ p =≫ _).trans
         ((_ ≫= smonLaxData_eta_tens_var_var F _ 1 0 p).trans
-          ((Functor.Braided.braided (F := F) (p 0) (p 1)).symm.trans
+          ((Functor.LaxBraided.braided (F := F) (p 0) (p 1)).symm.trans
             (smonLaxData_eta_tens_var_var F _ 0 1 p =≫ _).symm))
+
+end Lax
+
+/-- For a braided strong monoidal functor `F`, the lax morphism of `Σ_SMon`-models induced by `F` is
+strong: its structure 2-cells (`μ` for `⊗`, `ε` for `I`) are invertible. -/
+theorem smonLaxMor_strong {C D : Type u} [Category.{v} C] [MonoidalCategory C]
+    [SymmetricCategory C] [Category.{v} D] [MonoidalCategory D] [SymmetricCategory D]
+    (F : C ⥤ D) [F.Braided] : ∀ B, IsIso ((smonLaxMor F).str B) := by
+  intro B
+  cases B with
+  | tens =>
+    have : ∀ X : Fin 2 → C, IsIso (((smonLaxMor F).str SigEx.MonFun.tens).toNatTrans.app X) :=
+      fun X => (inferInstance : IsIso (Functor.LaxMonoidal.μ F (X 0) (X 1)))
+    have : IsIso (((smonLaxMor F).str SigEx.MonFun.tens).toNatTrans) :=
+      @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ this
+    exact (Cat.Hom.isoMk (asIso (((smonLaxMor F).str SigEx.MonFun.tens).toNatTrans))).isIso_hom
+  | unit =>
+    have : ∀ X : Fin 0 → C, IsIso (((smonLaxMor F).str SigEx.MonFun.unit).toNatTrans.app X) :=
+      fun X => (inferInstance : IsIso (Functor.LaxMonoidal.ε F))
+    have : IsIso (((smonLaxMor F).str SigEx.MonFun.unit).toNatTrans) :=
+      @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ this
+    exact (Cat.Hom.isoMk (asIso (((smonLaxMor F).str SigEx.MonFun.unit).toNatTrans))).isIso_hom
 
 end UlmerBialgebras.Paper.Loc

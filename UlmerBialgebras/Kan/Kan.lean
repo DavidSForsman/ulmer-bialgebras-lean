@@ -3,22 +3,28 @@ module
 public import UlmerBialgebras.Models.Bialgebra
 public import Mathlib.CategoryTheory.Bicategory.Extension
 public import Mathlib.CategoryTheory.Subterminal
+public import Foundations.CategoryTheory.Limits.EmptyPreserves
+public import Foundations.CategoryTheory.Bicategory.KanBridges
 
 /-!
 # Internal limits: Kan extensions and their lifting along PIE limits
 
 This file formalizes the basic definitions of Section 4 of *A Syntactic Approach to Ulmer's
-Bialgebras*, Definitions 4.1--4.4:
+Bialgebras*, Definitions 4.1--4.4, in Mathlib's vocabulary and for any bicategory:
 
 * `UlmerBialgebras.QuotientInitial`, `UlmerBialgebras.Subterminal` — Definition 4.1;
-* `UlmerBialgebras.LeftExt`, `UlmerBialgebras.RightExt` — Definition 4.2, the categories of left
-  resp. right extensions of `d` along `k` in a strict 2-category, together with the post-composition
-  functors `UlmerBialgebras.LeftExt.push` and `UlmerBialgebras.RightExt.push` induced by a 1-cell
-  `f`;
-* `UlmerBialgebras.PreservesInitial`, `UlmerBialgebras.StrictlyCreatesInitial`,
-  `UlmerBialgebras.JointlyStrictlyCreatesInitial` (and their duals) — Definition 4.3;
-* `UlmerBialgebras.PreservesLeftKan`, `UlmerBialgebras.StrictlyCreatesLeftKan` (and their duals) —
-  Definition 4.4.
+* `UlmerBialgebras.LeftExt`, `UlmerBialgebras.RightExt` — Definition 4.2, Mathlib's categories
+  `Bicategory.LeftExtension` and `Bicategory.RightExtension`, with post-composition `f_*` given by
+  `Bicategory.LeftExtension.whiskering` and `Bicategory.RightExtension.whiskering`;
+* `UlmerBialgebras.StrictlyCreatesInitial`, `UlmerBialgebras.CreatesInitial`,
+  `UlmerBialgebras.JointlyPreservesInitial`, `UlmerBialgebras.JointlyReflectsInitial`,
+  `UlmerBialgebras.JointlyCreatesInitial`, `UlmerBialgebras.JointlyStrictlyCreatesInitial`
+  (and their terminal duals) — Definition 4.3, with single-functor preservation and reflection
+  given by Mathlib's `Limits.PreservesColimit (Functor.empty.{0} _)` and
+  `Limits.ReflectsColimit (Functor.empty.{0} _)` (and limit duals);
+* `UlmerBialgebras.PreservesLeftKan`, `UlmerBialgebras.ReflectsLeftKan`,
+  `UlmerBialgebras.CreatesLeftKan`, `UlmerBialgebras.StrictlyCreatesLeftKan` (and their right
+  duals) — Definition 4.4.
 
 Theorem 4.7 (lifting of Kan extensions along products, inserters and equifiers) is proved
 in `KanProduct.lean`, `KanInserter.lean` and `KanEquifier.lean`; Corollary 4.8 is in
@@ -30,7 +36,7 @@ in `KanProduct.lean`, `KanInserter.lean` and `KanEquifier.lean`; Corollary 4.8 i
 * `UlmerBialgebras.QuotientInitial`, `UlmerBialgebras.Subterminal`: Definition 4.1.
 * `UlmerBialgebras.LeftExt`, `UlmerBialgebras.RightExt`: the categories of left and right extensions
   (Definition 4.2), Mathlib's `Bicategory.LeftExtension` and `Bicategory.RightExtension`.
-* `UlmerBialgebras.PreservesInitial`, `UlmerBialgebras.StrictlyCreatesInitial`,
+* `UlmerBialgebras.StrictlyCreatesInitial`, `UlmerBialgebras.CreatesInitial`,
   `UlmerBialgebras.JointlyStrictlyCreatesInitial`: Definition 4.3.
 * `UlmerBialgebras.preservesInitial_of_strictlyCreatesInitial`: a functor strictly creating initial
   objects preserves them.
@@ -85,6 +91,19 @@ noncomputable def isInitialObjOfFullyFaithful {C : Type*} [Category C] {D : Type
   rw [← hm]
   simp
 
+/-- A fully faithful functor which is surjective on objects preserves terminal objects. -/
+noncomputable def isTerminalObjOfFullyFaithful {C : Type*} [Category C] {D : Type*} [Category D]
+    (F : C ⥤ D) [F.Full] (hsurj : ∀ b : D, ∃ a : C, F.obj a = b) {X : C}
+    (h : Limits.IsTerminal X) : Limits.IsTerminal (F.obj X) := by
+  refine Limits.IsTerminal.ofUniqueHom
+    (fun b => eqToHom (hsurj b).choose_spec.symm ≫ F.map (h.from (hsurj b).choose)) ?_
+  intro b m
+  have hm : eqToHom (hsurj b).choose_spec ≫ m = F.map (h.from (hsurj b).choose) := by
+    rw [← F.map_preimage (eqToHom (hsurj b).choose_spec ≫ m)]
+    exact F.congr_map (h.hom_ext _ _)
+  rw [← hm]
+  simp
+
 /-! ## Initial and terminal objects in a product of categories -/
 
 /-- A componentwise initial family is initial in the product category. -/
@@ -131,14 +150,6 @@ noncomputable def isTerminalPiApply {ι : Type*} {B : ι → Type*} [∀ i, Cate
 
 variable {A : Type*} [Category A] {B : Type*} [Category B]
 
-/-- A functor preserves initial objects. -/
-def PreservesInitial (F : A ⥤ B) : Prop :=
-  ∀ a : A, Nonempty (Limits.IsInitial a) → Nonempty (Limits.IsInitial (F.obj a))
-
-/-- A functor preserves terminal objects. -/
-def PreservesTerminal (F : A ⥤ B) : Prop :=
-  ∀ a : A, Nonempty (Limits.IsTerminal a) → Nonempty (Limits.IsTerminal (F.obj a))
-
 /-- A functor **strictly creates initial objects**: every initial object of the target has
 a unique preimage, and that preimage is initial. -/
 def StrictlyCreatesInitial (F : A ⥤ B) : Prop :=
@@ -153,7 +164,9 @@ def StrictlyCreatesTerminal (F : A ⥤ B) : Prop :=
 /-- A functor strictly creating initial objects preserves them, as soon as the target has an
 initial object. -/
 lemma preservesInitial_of_strictlyCreatesInitial (F : A ⥤ B) (h : StrictlyCreatesInitial F)
-    {b₀ : B} (hb₀ : Nonempty (Limits.IsInitial b₀)) : PreservesInitial F := by
+    {b₀ : B} (hb₀ : Nonempty (Limits.IsInitial b₀)) :
+    Limits.PreservesColimit (Functor.empty.{0} A) F := by
+  rw [Limits.preservesColimit_empty_iff]
   intro a ha
   obtain ⟨⟨a₀, ha₀, -⟩, hinit⟩ := h b₀ hb₀
   have i : a ≅ a₀ := ha.some.uniqueUpToIso (hinit a₀ ha₀).some
@@ -187,27 +200,22 @@ def JointlyStrictlyCreatesSubterminal {ι : Type*} {B : ι → Type*} [∀ i, Ca
   ∀ b : ∀ i, B i, (∀ i, Subterminal (b i)) →
     (∃! a : A, ∀ i, (F i).obj a = b i) ∧ ∀ a : A, (∀ i, (F i).obj a = b i) → Subterminal a
 
-/-! ### Definition 4.3 (2) and (4): reflection and creation -/
-
-/-- A functor **reflects initial objects** (Definition 4.3 (2)): "an object `c` in `C` is an
-initial object whenever `Fc` is". -/
-def ReflectsInitial (F : A ⥤ B) : Prop :=
-  ∀ a : A, Nonempty (Limits.IsInitial (F.obj a)) → Nonempty (Limits.IsInitial a)
-
-/-- A functor **reflects terminal objects**: the dual of `ReflectsInitial`. -/
-def ReflectsTerminal (F : A ⥤ B) : Prop :=
-  ∀ a : A, Nonempty (Limits.IsTerminal (F.obj a)) → Nonempty (Limits.IsTerminal a)
+/-! ### Definition 4.3 (4): creation and joint forms -/
 
 /-- A functor **creates initial objects** (Definition 4.3 (4)): "whenever `D` has an initial
 object, then `C` has one and `F` preserves and reflects initial objects". -/
 def CreatesInitial (F : A ⥤ B) : Prop :=
-  (∃ b : B, Nonempty (Limits.IsInitial b)) →
-    (∃ a : A, Nonempty (Limits.IsInitial a)) ∧ PreservesInitial F ∧ ReflectsInitial F
+  Limits.HasInitial B →
+    Limits.HasInitial A ∧
+      Limits.PreservesColimit (Functor.empty.{0} A) F ∧
+      Limits.ReflectsColimit (Functor.empty.{0} A) F
 
 /-- A functor **creates terminal objects**: the dual of `CreatesInitial`. -/
 def CreatesTerminal (F : A ⥤ B) : Prop :=
-  (∃ b : B, Nonempty (Limits.IsTerminal b)) →
-    (∃ a : A, Nonempty (Limits.IsTerminal a)) ∧ PreservesTerminal F ∧ ReflectsTerminal F
+  Limits.HasTerminal B →
+    Limits.HasTerminal A ∧
+      Limits.PreservesLimit (Functor.empty.{0} A) F ∧
+      Limits.ReflectsLimit (Functor.empty.{0} A) F
 
 /-! The joint forms. Definition 4.3 identifies a family `(F_i : C → D_i)_i` with the induced
 functor `C → ∏_i D_i`, which is `Functor.pi' F`. -/
@@ -217,16 +225,20 @@ section Jointly
 variable {ι : Type*} {B : ι → Type*} [∀ i, Category (B i)]
 
 /-- A family of functors **jointly preserves initial objects** (Definition 4.3 (1)). -/
-def JointlyPreservesInitial (F : ∀ i, A ⥤ B i) : Prop := PreservesInitial (Functor.pi' F)
+def JointlyPreservesInitial (F : ∀ i, A ⥤ B i) : Prop :=
+  Limits.PreservesColimit (Functor.empty.{0} A) (Functor.pi' F)
 
 /-- A family of functors **jointly preserves terminal objects**. -/
-def JointlyPreservesTerminal (F : ∀ i, A ⥤ B i) : Prop := PreservesTerminal (Functor.pi' F)
+def JointlyPreservesTerminal (F : ∀ i, A ⥤ B i) : Prop :=
+  Limits.PreservesLimit (Functor.empty.{0} A) (Functor.pi' F)
 
 /-- A family of functors **jointly reflects initial objects** (Definition 4.3 (2)). -/
-def JointlyReflectsInitial (F : ∀ i, A ⥤ B i) : Prop := ReflectsInitial (Functor.pi' F)
+def JointlyReflectsInitial (F : ∀ i, A ⥤ B i) : Prop :=
+  Limits.ReflectsColimit (Functor.empty.{0} A) (Functor.pi' F)
 
 /-- A family of functors **jointly reflects terminal objects**. -/
-def JointlyReflectsTerminal (F : ∀ i, A ⥤ B i) : Prop := ReflectsTerminal (Functor.pi' F)
+def JointlyReflectsTerminal (F : ∀ i, A ⥤ B i) : Prop :=
+  Limits.ReflectsLimit (Functor.empty.{0} A) (Functor.pi' F)
 
 /-- A family of functors **jointly creates initial objects** (Definition 4.3 (4)). -/
 def JointlyCreatesInitial (F : ∀ i, A ⥤ B i) : Prop := CreatesInitial (Functor.pi' F)
@@ -241,7 +253,9 @@ end Jointly
 /-- A functor strictly creating terminal objects preserves them, as soon as the target has a
 terminal object. -/
 lemma preservesTerminal_of_strictlyCreatesTerminal (F : A ⥤ B) (h : StrictlyCreatesTerminal F)
-    {b₀ : B} (hb₀ : Nonempty (Limits.IsTerminal b₀)) : PreservesTerminal F := by
+    {b₀ : B} (hb₀ : Nonempty (Limits.IsTerminal b₀)) :
+    Limits.PreservesLimit (Functor.empty.{0} A) F := by
+  rw [Limits.preservesLimit_empty_iff]
   intro a ha
   obtain ⟨⟨a₀, ha₀, -⟩, hterm⟩ := h b₀ hb₀
   have i : a ≅ a₀ := ha.some.uniqueUpToIso (hterm a₀ ha₀).some
@@ -250,38 +264,48 @@ lemma preservesTerminal_of_strictlyCreatesTerminal (F : A ⥤ B) (h : StrictlyCr
 /-- Strict creation of initial objects implies creation. -/
 lemma createsInitial_of_strictlyCreatesInitial (F : A ⥤ B) (h : StrictlyCreatesInitial F) :
     CreatesInitial F := by
-  rintro ⟨b₀, hb₀⟩
+  intro hB
+  obtain ⟨b₀, hb₀⟩ := (Limits.hasInitial_iff_exists_isInitial B).mp hB
   obtain ⟨⟨a₀, ha₀, -⟩, hinit⟩ := h b₀ hb₀
-  exact ⟨⟨a₀, hinit a₀ ha₀⟩, preservesInitial_of_strictlyCreatesInitial F h hb₀,
-    fun a ha => (h (F.obj a) ha).2 a rfl⟩
+  refine ⟨(Limits.hasInitial_iff_exists_isInitial A).mpr ⟨a₀, hinit a₀ ha₀⟩,
+    preservesInitial_of_strictlyCreatesInitial F h hb₀, ?_⟩
+  rw [Limits.reflectsColimit_empty_iff]
+  exact fun a ha => (h (F.obj a) ha).2 a rfl
 
 /-- Strict creation of terminal objects implies creation. -/
 lemma createsTerminal_of_strictlyCreatesTerminal (F : A ⥤ B) (h : StrictlyCreatesTerminal F) :
     CreatesTerminal F := by
-  rintro ⟨b₀, hb₀⟩
+  intro hB
+  obtain ⟨b₀, hb₀⟩ := (Limits.hasTerminal_iff_exists_isTerminal B).mp hB
   obtain ⟨⟨a₀, ha₀, -⟩, hterm⟩ := h b₀ hb₀
-  exact ⟨⟨a₀, hterm a₀ ha₀⟩, preservesTerminal_of_strictlyCreatesTerminal F h hb₀,
-    fun a ha => (h (F.obj a) ha).2 a rfl⟩
+  refine ⟨(Limits.hasTerminal_iff_exists_isTerminal A).mpr ⟨a₀, hterm a₀ ha₀⟩,
+    preservesTerminal_of_strictlyCreatesTerminal F h hb₀, ?_⟩
+  rw [Limits.reflectsLimit_empty_iff]
+  exact fun a ha => (h (F.obj a) ha).2 a rfl
 
 /-- A functor creating initial objects preserves them, as soon as the target has one. -/
 lemma preservesInitial_of_createsInitial (F : A ⥤ B) (h : CreatesInitial F) {b₀ : B}
-    (hb₀ : Nonempty (Limits.IsInitial b₀)) : PreservesInitial F :=
-  (h ⟨b₀, hb₀⟩).2.1
+    (hb₀ : Nonempty (Limits.IsInitial b₀)) :
+    Limits.PreservesColimit (Functor.empty.{0} A) F :=
+  (h ((Limits.hasInitial_iff_exists_isInitial B).mpr ⟨b₀, hb₀⟩)).2.1
 
 /-- A functor creating initial objects reflects them, as soon as the target has one. -/
 lemma reflectsInitial_of_createsInitial (F : A ⥤ B) (h : CreatesInitial F) {b₀ : B}
-    (hb₀ : Nonempty (Limits.IsInitial b₀)) : ReflectsInitial F :=
-  (h ⟨b₀, hb₀⟩).2.2
+    (hb₀ : Nonempty (Limits.IsInitial b₀)) :
+    Limits.ReflectsColimit (Functor.empty.{0} A) F :=
+  (h ((Limits.hasInitial_iff_exists_isInitial B).mpr ⟨b₀, hb₀⟩)).2.2
 
 /-- A functor creating terminal objects preserves them, as soon as the target has one. -/
 lemma preservesTerminal_of_createsTerminal (F : A ⥤ B) (h : CreatesTerminal F) {b₀ : B}
-    (hb₀ : Nonempty (Limits.IsTerminal b₀)) : PreservesTerminal F :=
-  (h ⟨b₀, hb₀⟩).2.1
+    (hb₀ : Nonempty (Limits.IsTerminal b₀)) :
+    Limits.PreservesLimit (Functor.empty.{0} A) F :=
+  (h ((Limits.hasTerminal_iff_exists_isTerminal B).mpr ⟨b₀, hb₀⟩)).2.1
 
 /-- A functor creating terminal objects reflects them, as soon as the target has one. -/
 lemma reflectsTerminal_of_createsTerminal (F : A ⥤ B) (h : CreatesTerminal F) {b₀ : B}
-    (hb₀ : Nonempty (Limits.IsTerminal b₀)) : ReflectsTerminal F :=
-  (h ⟨b₀, hb₀⟩).2.2
+    (hb₀ : Nonempty (Limits.IsTerminal b₀)) :
+    Limits.ReflectsLimit (Functor.empty.{0} A) F :=
+  (h ((Limits.hasTerminal_iff_exists_isTerminal B).mpr ⟨b₀, hb₀⟩)).2.2
 
 section Jointly
 
@@ -470,90 +494,19 @@ lemma LeftExt.unit_congr {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} {L L' : LeftE
     (h : L = L') : L.unit ≫ eqToHom (by rw [h]) = L'.unit := by
   subst h; simp
 
-end Extensions
-
-section TwoCat
-
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
-
-/-- Post-composing a morphism of left extensions with `f` is compatible with the comparison
-2-cells of the post-composed extensions. -/
-lemma LeftExt.push_w {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') {L L' : LeftExt k d}
-    (a : L ⟶ L') :
-    ((L.unit ▷ f) ≫ eqToHom (Category.assoc k L.ext f)) ≫ k ◁ (LeftExt.homCell a ▷ f) =
-      (L'.unit ▷ f) ≫ eqToHom (Category.assoc k L'.ext f) := by
-  rw [Bicategory.Strict.whisker_assoc]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [← Category.assoc (obj := _ ⟶ _), ← Bicategory.comp_whiskerRight, LeftExt.w a]
-
-/-- Post-composition with a 1-cell `f : c ⟶ c'`, as a functor between categories of left
-extensions.  This is the functor `f∗` of Definition 4.4. -/
-@[implicit_reducible]
-def LeftExt.push {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
-    LeftExt k d ⥤ LeftExt k (d ≫ f) where
-  obj L := LeftExt.mk (L.ext ≫ f) ((L.unit ▷ f) ≫ eqToHom (Category.assoc k L.ext f))
-  map a := LeftExt.homMk (LeftExt.homCell a ▷ f) (LeftExt.push_w k d f a)
-  map_id L := LeftExt.hom_ext (Bicategory.id_whiskerRight L.ext f)
-  map_comp _ _ := LeftExt.hom_ext (Bicategory.comp_whiskerRight _ _ f)
-
-/-- The extending 1-cell of `f_* L` is `L.ext ≫ f`. -/
-@[simp] lemma LeftExt.push_obj_ext {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c')
-    (L : LeftExt k d) : ((LeftExt.push k d f).obj L).ext = L.ext ≫ f := rfl
-
-/-- The comparison 2-cell of `f_* L` is `L.unit ▷ f`, up to associativity. -/
-@[simp] lemma LeftExt.push_obj_unit {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c')
-    (L : LeftExt k d) :
-    ((LeftExt.push k d f).obj L).unit = (L.unit ▷ f) ≫ eqToHom (Category.assoc k L.ext f) := rfl
-
-/-- The 2-cell of `f_* a` is `a ▷ f`. -/
-@[simp] lemma LeftExt.push_map_homCell {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c')
-    {L L' : LeftExt k d} (a : L ⟶ L') :
-    LeftExt.homCell ((LeftExt.push k d f).map a) = LeftExt.homCell a ▷ f := rfl
+/-- The comparison 2-cells of equal right extensions agree. -/
+lemma RightExt.counit_congr {I X c : Obj} {k : I ⟶ X} {d : I ⟶ c} {R R' : RightExt k d}
+    (h : R = R') : eqToHom congr(k ≫ ($h).ext) ≫ R'.counit = R.counit := by
+  subst h; simp
 
 /-- Whiskering a 2-cell `γ : f ⟹ g` by the extending 1-cell of a left extension `L` commutes
-with the comparison 2-cells of `f_* L` and of `g_* L` twisted by `d ◁ γ`. -/
-lemma LeftExt.unit_whiskerLeft_whiskerLeft {I X c c' : Obj} (k : I ⟶ X) {d : I ⟶ c}
+with the comparison 2-cells of `L.whisker f` and of `L.whisker g` twisted by `d ◁ γ`. -/
+lemma LeftExt.whisker_unit_whiskerLeft {I X c c' : Obj} (k : I ⟶ X) {d : I ⟶ c}
     {f g : c ⟶ c'} (γ : f ⟶ g) (L : LeftExt k d) :
-    ((L.unit ▷ f) ≫ eqToHom (Category.assoc k L.ext f)) ≫ (k ◁ (L.ext ◁ γ))
-      = d ◁ γ ≫ (L.unit ▷ g) ≫ eqToHom (Category.assoc k L.ext g) := by
-  rw [Category.assoc, Bicategory.Strict.comp_whiskerLeft']
-  simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+    (L.whisker f).unit ≫ (k ◁ (L.ext ◁ γ)) = d ◁ γ ≫ (L.whisker g).unit := by
+  simp only [Bicategory.LeftExtension.whisker_unit, Category.assoc]
+  rw [← Bicategory.associator_naturality_right]
   simp only [← Category.assoc, ← Bicategory.whisker_exchange]
-
-/-- Post-composing a morphism of right extensions with `f` is compatible with the comparison
-2-cells of the post-composed extensions. -/
-lemma RightExt.push_w {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') {L L' : RightExt k d}
-    (a : L ⟶ L') :
-    k ◁ (RightExt.homCell a ▷ f) ≫ (eqToHom (Category.assoc k L'.ext f).symm ≫ (L'.counit ▷ f)) =
-      eqToHom (Category.assoc k L.ext f).symm ≫ (L.counit ▷ f) := by
-  rw [Bicategory.Strict.whisker_assoc]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [← Bicategory.comp_whiskerRight, RightExt.w a]
-
-/-- Post-composition with a 1-cell `f : c ⟶ c'`, as a functor between categories of right
-extensions. -/
-@[implicit_reducible]
-def RightExt.push {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
-    RightExt k d ⥤ RightExt k (d ≫ f) where
-  obj L := RightExt.mk (L.ext ≫ f) (eqToHom (Category.assoc k L.ext f).symm ≫ (L.counit ▷ f))
-  map a := RightExt.homMk (RightExt.homCell a ▷ f) (RightExt.push_w k d f a)
-  map_id L := RightExt.hom_ext (Bicategory.id_whiskerRight L.ext f)
-  map_comp _ _ := RightExt.hom_ext (Bicategory.comp_whiskerRight _ _ f)
-
-/-- The extending 1-cell of `f_* L` is `L.ext ≫ f`. -/
-@[simp] lemma RightExt.push_obj_ext {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c')
-    (L : RightExt k d) : ((RightExt.push k d f).obj L).ext = L.ext ≫ f := rfl
-
-/-- The comparison 2-cell of `f_* L` is `L.counit ▷ f`, up to associativity. -/
-@[simp] lemma RightExt.push_obj_counit {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c')
-    (L : RightExt k d) :
-    ((RightExt.push k d f).obj L).counit =
-      eqToHom (Category.assoc k L.ext f).symm ≫ (L.counit ▷ f) := rfl
-
-/-- The 2-cell of `f_* a` is `a ▷ f`. -/
-@[simp] lemma RightExt.push_map_homCell {I X c c' : Obj} (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c')
-    {L L' : RightExt k d} (a : L ⟶ L') :
-    RightExt.homCell ((RightExt.push k d f).map a) = RightExt.homCell a ▷ f := rfl
 
 /-! ## Definition 4.4 -/
 
@@ -561,39 +514,74 @@ variable {I X c c' : Obj}
 
 /-- `f` preserves the left Kan extension of `d` along `k`. -/
 def PreservesLeftKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  PreservesInitial (LeftExt.push k d f)
+  Limits.PreservesColimit (Functor.empty.{0} (LeftExt k d))
+    (Bicategory.LeftExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` preserves the right Kan extension of `d` along `k`. -/
 def PreservesRightKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  PreservesTerminal (RightExt.push k d f)
+  Limits.PreservesLimit (Functor.empty.{0} (RightExt k d))
+    (Bicategory.RightExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` strictly creates the left Kan extensions of `d` along `k`. -/
 def StrictlyCreatesLeftKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  StrictlyCreatesInitial (LeftExt.push k d f)
+  StrictlyCreatesInitial (Bicategory.LeftExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` strictly creates the right Kan extensions of `d` along `k`. -/
 def StrictlyCreatesRightKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  StrictlyCreatesTerminal (RightExt.push k d f)
+  StrictlyCreatesTerminal (Bicategory.RightExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` reflects the left Kan extension of `d` along `k` (Definition 4.4): `f_*` reflects
 initial objects. -/
 def ReflectsLeftKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  ReflectsInitial (LeftExt.push k d f)
+  Limits.ReflectsColimit (Functor.empty.{0} (LeftExt k d))
+    (Bicategory.LeftExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` reflects the right Kan extension of `d` along `k`. -/
 def ReflectsRightKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  ReflectsTerminal (RightExt.push k d f)
+  Limits.ReflectsLimit (Functor.empty.{0} (RightExt k d))
+    (Bicategory.RightExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` creates the left Kan extension of `d` along `k` (Definition 4.4): `f_*` creates initial
 objects. -/
 def CreatesLeftKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  CreatesInitial (LeftExt.push k d f)
+  CreatesInitial (Bicategory.LeftExtension.whiskering (f := k) (g := d) f)
 
 /-- `f` creates the right Kan extension of `d` along `k`. -/
 def CreatesRightKan (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') : Prop :=
-  CreatesTerminal (RightExt.push k d f)
+  CreatesTerminal (Bicategory.RightExtension.whiskering (f := k) (g := d) f)
 
-/-! ### Sanity lemmas for Definition 4.4 -/
+/-! ### Sanity and characterization lemmas for Definition 4.4 -/
+
+/-- `PreservesLeftKan k d f` holds iff `f`-whiskering sends every initial left extension to an
+initial one. -/
+lemma preservesLeftKan_iff (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
+    PreservesLeftKan k d f ↔
+      ∀ L : LeftExt k d,
+        Nonempty (Limits.IsInitial L) → Nonempty (Limits.IsInitial (L.whisker f)) :=
+  Limits.preservesColimit_empty_iff (Bicategory.LeftExtension.whiskering (f := k) (g := d) f)
+
+/-- `PreservesRightKan k d f` holds iff `f`-whiskering sends every terminal right extension to a
+terminal one. -/
+lemma preservesRightKan_iff (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
+    PreservesRightKan k d f ↔
+      ∀ R : RightExt k d,
+        Nonempty (Limits.IsTerminal R) → Nonempty (Limits.IsTerminal (R.whisker f)) :=
+  Limits.preservesLimit_empty_iff (Bicategory.RightExtension.whiskering (f := k) (g := d) f)
+
+/-- `ReflectsLeftKan k d f` holds iff a left extension is initial whenever its `f`-whiskering is. -/
+lemma reflectsLeftKan_iff (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
+    ReflectsLeftKan k d f ↔
+      ∀ L : LeftExt k d,
+        Nonempty (Limits.IsInitial (L.whisker f)) → Nonempty (Limits.IsInitial L) :=
+  Limits.reflectsColimit_empty_iff (Bicategory.LeftExtension.whiskering (f := k) (g := d) f)
+
+/-- `ReflectsRightKan k d f` holds iff a right extension is terminal whenever its `f`-whiskering
+is. -/
+lemma reflectsRightKan_iff (k : I ⟶ X) (d : I ⟶ c) (f : c ⟶ c') :
+    ReflectsRightKan k d f ↔
+      ∀ R : RightExt k d,
+        Nonempty (Limits.IsTerminal (R.whisker f)) → Nonempty (Limits.IsTerminal R) :=
+  Limits.reflectsLimit_empty_iff (Bicategory.RightExtension.whiskering (f := k) (g := d) f)
 
 /-- Strict creation of a left Kan extension implies its creation. -/
 lemma createsLeftKan_of_strictlyCreatesLeftKan {k : I ⟶ X} {d : I ⟶ c} {f : c ⟶ c'}
@@ -619,6 +607,6 @@ lemma preservesRightKan_and_reflectsRightKan_of_createsRightKan {k : I ⟶ X} {d
     (hR : Nonempty (Limits.IsTerminal R)) : PreservesRightKan k d f ∧ ReflectsRightKan k d f :=
   ⟨preservesTerminal_of_createsTerminal _ h hR, reflectsTerminal_of_createsTerminal _ h hR⟩
 
-end TwoCat
+end Extensions
 
 end UlmerBialgebras

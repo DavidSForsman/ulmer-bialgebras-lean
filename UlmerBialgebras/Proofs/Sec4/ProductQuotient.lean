@@ -76,10 +76,10 @@ end Transfer
 open scoped CategoryTheory.Bicategory
 
 /-- Quotient initiality of a left extension into a product is detected componentwise. -/
-theorem product_quotientInitial_iff {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+theorem product_quotientInitial_iff {Obj : Type u} [Bicategory.{w, v} Obj]
     {ι : Type s} {cs : ι → Obj} (P : Product cs) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) (L : LeftExt k d) :
-    QuotientInitial L ↔ ∀ i, QuotientInitial ((LeftExt.push k d (P.π i)).obj L) := by
+    QuotientInitial L ↔ ∀ i, QuotientInitial (L.whisker (P.π i)) := by
   classical
   have hsurj : ∀ b : (∀ i, LeftExt k (d ≫ P.π i)),
       ∃ a, (Product.kanFunctorLeft P k d).obj a = b := fun b => by

@@ -1,7 +1,6 @@
 module
 
 public import UlmerBialgebras.Factorization.SubTheoryExact
-public import UlmerBialgebras.Paper.Sec3Defs2
 public import UlmerBialgebras.Paper.Sec4Defs2
 public import UlmerBialgebras.Paper.Sec5Defs2
 public import UlmerBialgebras.Paper.Sec6Defs2
@@ -17,7 +16,7 @@ of the paper, numbered 5.11 in an earlier version) are formalized for a sub-theo
 
 This file generalizes that machinery to **sub-1-signatures `σ₁ ⊆ σ₂` and the corresponding
 sub-theories**, using `UlmerBialgebras.OneSig.restrictFn` and `UlmerBialgebras.Theory.restrictSig`
-from `UlmerBialgebras/Paper/Sec3Defs2.lean`:
+from `UlmerBialgebras/Paper/Sec6Defs2.lean`:
 
 * `UlmerBialgebras.Model.PfnSub`, `UlmerBialgebras.Model.sigSubCell` — the projections and 2-cells
   restricting the interpretation of function symbols along `jFn : Fn₁ → sg.Fn`;
@@ -54,7 +53,7 @@ variable {Sg : TwoSig.{u₁, u₂, u₃}}
 
 /-! ## Sub-theories over a sub-1-signature and the forgetful 1-cells -/
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
   [HasChosenFinProducts.{u, v, w} Obj]
 
 namespace Model
@@ -75,6 +74,8 @@ variable [HasChosenProductsOfSize.{s₁, u, v, w} Obj]
     M.tm (sg.restrictFn jFn) t = M.tm sg t := rfl
 
 end Terms
+
+variable [Bicategory.Strict Obj]
 
 variable [HasChosenProductsOfSize.{s₂, u, v, w} Obj]
 
@@ -129,7 +130,7 @@ def sigSubForget : M.sigObj sg ⟶ M.sigObj (sg.restrictFn jFn) :=
     M.sigSubForget sg jFn ◁ (M.sigIns (sg.restrictFn jFn)).φ =
       eqToHom (by rw [← Category.assoc, M.sigSubForget_u sg jFn]) ≫ M.sigSubCell sg jFn ≫
         eqToHom (by rw [← Category.assoc, M.sigSubForget_u sg jFn]) :=
-  (M.sigIns (sg.restrictFn jFn)).lift_φ _ _
+  (M.sigIns (sg.restrictFn jFn)).lift_φ_eqToHom _ _
 
 /-- `M^{σ₁}(t) ∘ sigSubForget = M^σ(t)` for every closed term `t`. -/
 lemma sigSubForget_sigTm {c : Sg.Cat} (t : sg.CTrm c) :
@@ -170,7 +171,7 @@ lemma sigSubForget_arrCell : ∀ {c : Sg.Cat} {t t' : (sg.restrictFn jFn).CTrm c
         eqToHom_trans_assoc]
       have hπ : M.PfnSub sg jFn ≫ (M.Pfn (sg.restrictFn jFn)).π f₁ = (M.Pfn sg).π (jFn f₁) :=
         M.pfnSub_π sg jFn f₁
-      have hcongr := Bicategory.whiskerRight_congr (M.sigIns sg).φ hπ
+      have hcongr := Bicategory.whiskerRight_congr hπ.symm (M.sigIns sg).φ
       rw [Bicategory.Strict.whiskerRight_comp' (M.sigIns sg).φ (M.PfnSub sg jFn)
           ((M.Pfn (sg.restrictFn jFn)).π f₁)]
       simp [reassoc_of% hcongr]

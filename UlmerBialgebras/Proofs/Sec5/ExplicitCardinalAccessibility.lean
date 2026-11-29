@@ -26,9 +26,9 @@ clauses. Note on Theorem 5.11 (2): on paper, Theorem 5.11 (2) asks `f` to be a l
 `uB_isCardinalAccessible_of_sharplyLT_of_adjunction` assumes `f ⊣ r` and `f' ⊣ r'`. They
 preserve `κ`-presentable objects as soon as their right adjoints are `κ`-accessible
 (`CategoryTheory.Adjunction.preservesCardinalPresentable`). The coarity `g` must be
-`κ`-accessible here: by the counterexample `exists_not_isCardinalAccessibleCategory`, written as
-a comonadic `Bialg(B)` (argued on paper only, not formalized), the hypotheses of
-Theorem 5.11 (2) with `g` only accessible do not give `κ`-accessibility at the fixed `κ`.
+`κ`-accessible here: with `g` only accessible, the hypotheses of Theorem 5.11 (2) do not give
+`κ`-accessibility at the fixed `κ`, by a counterexample written as a comonadic `Bialg(B)` (argued
+on paper only).
 
 Whether one jump suffices (`κ'` in place of `κ''`, by closing under the cell witnesses and the
 equation witnesses at once) is not settled here.
@@ -84,7 +84,7 @@ theorem postcomp_insU_isCardinalAccessible_of_sharplyLT (a : Obj) {κ κ' : Card
   have hF : ∀ X : a ⟶ B.c, IsCardinalPresentable X κ →
       IsCardinalPresentable ((postcomp a B.f).obj X) κ := fun _ _ => inferInstance
   have : IsCardinalAccessibleCategory.{w₀} (Ins (postcomp a B.f) (postcomp a B.g)) κ' :=
-    Ins.isCardinalAccessibleCategory_general hF h
+    CategoryTheory.Inserter.isCardinalAccessibleCategory _ _ κ' h
   have := Ins.forget_preservesCardinalPresentable_of_sharplyLT (G := postcomp a B.g) hF h
   have : IsCardinalAccessibleCategory.{w₀} (a ⟶ B.c) κ' := h.isCardinalAccessibleCategory _
   have : (postcomp a B.f).IsCardinalAccessible κ' :=
@@ -132,7 +132,7 @@ theorem postcomp_uB_isCardinalAccessible_of_sharplyLT (a : Obj) {κ κ' κ'' : C
     rw [postcomp_comp₁]
     infer_instance
   have : IsCardinalAccessibleCategory.{w₀} (Equif (postcompNat a B.α) (postcompNat a B.β)) κ'' :=
-    Equif.isCardinalAccessibleCategory_general (fun _ _ => inferInstance) h₂
+    CategoryTheory.Equifier.isCardinalAccessibleCategory _ _ κ'' h₂
   have : IsCardinalAccessibleCategory.{w₀} (a ⟶ B.ins.pt) κ'' := h₂.isCardinalAccessibleCategory _
   have : (postcomp a (B.ins.u ≫ B.f')).IsCardinalAccessible κ'' :=
     Functor.isCardinalAccessible_of_le (postcomp a (B.ins.u ≫ B.f')) h₂.le

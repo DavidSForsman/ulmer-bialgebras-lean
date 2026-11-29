@@ -338,11 +338,11 @@ variable (B T)
 
 /-- The model of `T'` of a model of `T`: the family with the cells `cmp ≫ funMap f`. -/
 noncomputable def toCartObj (A : T.ModelCat B) : T.cartThy B where
-  obj := ⟨A.Carrier, fun f => (cmp A.Carrier (L.argSorts f)).hom ≫ A.struc.funMap f⟩
+  obj := Ins.mk A.Carrier fun f => (cmp A.Carrier (L.argSorts f)).hom ≫ A.struc.funMap f
   property := by
-    refine (equifProp_iff.{s, v, w} (B := B) (T := T) ⟨A.Carrier, _⟩).2 ?_
-    have h : struc ⟨A.Carrier, fun f => (cmp A.Carrier (L.argSorts f)).hom ≫ A.struc.funMap f⟩ =
-        A.struc := by
+    refine (equifProp_iff.{s, v, w} (B := B) (T := T) (Ins.mk A.Carrier _)).2 ?_
+    have h : struc (Ins.mk A.Carrier fun f =>
+        (cmp A.Carrier (L.argSorts f)).hom ≫ A.struc.funMap f) = A.struc := by
       obtain @⟨A, S, _⟩ := A
       obtain ⟨g⟩ := S
       exact congrArg Structure.mk (funext fun f => Iso.inv_hom_id_assoc _ (g f))
@@ -352,8 +352,8 @@ noncomputable def toCartObj (A : T.ModelCat B) : T.cartThy B where
 noncomputable def toCart : T.ModelCat B ⥤ T.cartThy B where
   obj := toCartObj B T
   map {A A'} g := ObjectProperty.homMk
-    { base := fun a => g.toFun a
-      w := funext fun f => by
+    { hom := fun a => g.toFun a
+      comm := Eq.symm <| funext fun f => by
         refine (Category.assoc _ _ _).trans (((cmp A.Carrier _).hom ≫= g.map_fun' f).trans ?_)
         exact ((pmap_cmp_assoc (fun a => g.toFun a) (L.argSorts f) _).symm) }
   map_id _ := rfl
@@ -387,12 +387,12 @@ lemma toCart_ofCart : toCart B T ⋙ ofCart B T = 𝟭 _ := by
 /-- `ofCart` is a right inverse of `toCart`. -/
 lemma ofCart_toCart : ofCart B T ⋙ toCart B T = 𝟭 _ := by
   refine CategoryTheory.Functor.ext (fun t => ?_) (fun t t' g => ?_)
-  · obtain ⟨⟨x, c⟩, hp⟩ := t
+  · obtain ⟨@⟨x, c⟩, hp⟩ := t
     refine ObjectProperty.FullSubcategory.ext (Ins.obj_ext rfl ?_)
     exact (funext fun f => Iso.hom_inv_id_assoc _ (c f)).trans
       ((Category.id_comp _).trans (Category.comp_id _)).symm
-  · obtain ⟨⟨x, c⟩, hp⟩ := t
-    obtain ⟨⟨x', c'⟩, hp'⟩ := t'
+  · obtain ⟨@⟨x, c⟩, hp⟩ := t
+    obtain ⟨@⟨x', c'⟩, hp'⟩ := t'
     refine ObjectProperty.hom_ext _ (Ins.hom_ext ?_)
     refine Eq.trans ?_ (congrArg₂ (· ≫ ·) (fullSubcategory_eqToHom_hom_base _).symm
       ((_ ≫= fullSubcategory_eqToHom_hom_base _).symm))

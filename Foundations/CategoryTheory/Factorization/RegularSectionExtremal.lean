@@ -1,24 +1,28 @@
 module
 
+public import Mathlib.CategoryTheory.ExtremalEpi
 public import Mathlib.CategoryTheory.Limits.Shapes.KernelPair
-public import Foundations.CategoryTheory.Factorization.LiftedFactorizationSystem
+public import Mathlib.CategoryTheory.Limits.Shapes.RegularMono
 
 /-!
 # Extremal epimorphisms are regular when regular epimorphisms are stably section-extremal
 
-Let `𝒞` be a category with pullbacks in which every kernel pair has a coequalizer.  Let `S` be
-the class of **sections** (split monomorphisms).  A morphism `f` is an **`S`-epimorphism**
-(`UlmerBialgebras.SectionEpi.IsSEpi`) if in every factorization `f = k ≫ s` with `s` a section,
-`s` is an isomorphism, and it is **stably `S`-epic** (`SectionEpi.StablySEpi`) if each of its base
-changes is an `S`-epimorphism.  If every regular epimorphism is stably `S`-epic, then every
-extremal epimorphism is a regular epimorphism, and every
-morphism factors as a regular epimorphism followed by a monomorphism.
+Let `𝒞` be a category with pullbacks in which every kernel pair has a coequalizer.  For a class
+`S` of morphisms (`MorphismProperty 𝒞`), a morphism `f` is **`S`-extremal epic**
+(`UlmerBialgebras.ClassEpi.IsSEpi S`) if in every factorization `f = k ≫ s` with `s` in `S`, `s`
+is an isomorphism, and it is **stably `S`-extremal** (`ClassEpi.StablySEpi S`) if each of its base
+changes is `S`-extremal.  When `S` is the class of **sections** (Mathlib's
+`MorphismProperty.splitMonomorphisms 𝒞`), or any class containing it (`ClassEpi.ContainsSections`),
+if every regular epimorphism is stably `S`-extremal, then every extremal epimorphism is a regular
+epimorphism, and every morphism factors as a regular epimorphism followed by a monomorphism.
 
 These results, stably section-extremal epimorphisms and the mono lemma, are due to D. Forsman.
 They were announced by the author and will appear in a forthcoming preprint.
 
 ## Main results
 
+* `UlmerBialgebras.ClassEpi.IsSEpi`, `UlmerBialgebras.ClassEpi.StablySEpi`,
+  `UlmerBialgebras.ClassEpi.RegularEpiStablySEpi`, `UlmerBialgebras.ClassEpi.ContainsSections`;
 * `UlmerBialgebras.SectionEpi.sectionPullbackCondition_of_regularEpiStablySEpi`;
 * `UlmerBialgebras.SectionEpi.isPullback_id_coeq` — the base change of `k` along `f` is an
   isomorphism;
@@ -26,18 +30,13 @@ They were announced by the author and will appear in a forthcoming preprint.
 * `UlmerBialgebras.SectionEpi.mono_of_regularEpiStablySEpi` — `k` is a monomorphism;
 * `UlmerBialgebras.SectionEpi.isRegularEpi_of_isExtremalEpi` — extremal epimorphisms are regular;
 * `UlmerBialgebras.SectionEpi.mono_of_stablySEpi_of_comp_of_isPullback` — the mono lemma: if
-  `f = e ≫ m`, `e` and `f` have the same kernel pair and `e` is stably `S`-epic, then `m` is a
-  monomorphism, using only a pullback of `f` and `m` and a kernel pair of `m` (the `HasPullbacks`
-  form `mono_of_stablySEpi_of_comp` is a corollary);
-* `UlmerBialgebras.HasCoequalizersOfKernelPairs` and
-  `UlmerBialgebras.SectionEpi.exists_regularEpi_mono_factorization_of_regularEpiStablySEpi`.
-
-For a class `S` of morphisms (a `MorphismProperty`), `UlmerBialgebras.ClassEpi.IsSEpi S` and
-`UlmerBialgebras.ClassEpi.StablySEpi S` are the `S`-extremal and stably `S`-extremal
-epimorphisms; for the class of sections (`ClassEpi.sections`) they are the notions above. When `S`
-contains the sections, the results above hold for `S`:
-`UlmerBialgebras.ClassEpi.mono_of_stablySEpi_of_comp` and
-`UlmerBialgebras.ClassEpi.exists_regularEpi_mono_factorization`.
+  `f = e ≫ m`, `e` and `f` have the same kernel pair and `e` is stably section-extremal, then `m`
+  is a monomorphism, using only a pullback of `f` and `m` and a kernel pair of `m` (the
+  `HasPullbacks` form `mono_of_stablySEpi_of_comp` is a corollary);
+* `UlmerBialgebras.HasCoequalizersOfKernelPairs`,
+  `UlmerBialgebras.SectionEpi.exists_regularEpi_mono_factorization_of_regularEpiStablySEpi`,
+  `UlmerBialgebras.ClassEpi.mono_of_stablySEpi_of_comp`, and
+  `UlmerBialgebras.ClassEpi.exists_regularEpi_mono_factorization`.
 
 ## References
 
@@ -53,26 +52,53 @@ open CategoryTheory Limits
 
 namespace UlmerBialgebras
 
-open CategoryTheory.LiftedOFS
+/-! ## `S`-extremal epimorphisms for a class `S` of morphisms -/
+
+namespace ClassEpi
+
+variable {𝒞 : Type u} [Category.{v} 𝒞] (S : MorphismProperty 𝒞)
+
+/-- `f` is an **`S`-extremal epimorphism**: in every factorization `f = k ≫ s` of `f` through a
+morphism `s` of `S`, `s` is an isomorphism. -/
+def IsSEpi {X Y : 𝒞} (f : X ⟶ Y) : Prop :=
+  ∀ ⦃M : 𝒞⦄ (k : X ⟶ M) (s : M ⟶ Y), S s → k ≫ s = f → IsIso s
+
+/-- `f` is a **stably `S`-extremal epimorphism**: each base change of `f` is `S`-extremal. -/
+def StablySEpi {X Y : 𝒞} (f : X ⟶ Y) : Prop :=
+  ∀ ⦃P Z : 𝒞⦄ (fst : P ⟶ X) (snd : P ⟶ Z) (g : Z ⟶ Y), IsPullback fst snd f g → IsSEpi S snd
+
+/-- The hypothesis that **every regular epimorphism is stably `S`-extremal**. -/
+def RegularEpiStablySEpi : Prop :=
+  ∀ ⦃X Y : 𝒞⦄ (f : X ⟶ Y), IsRegularEpi f → StablySEpi S f
+
+/-- `S` **contains the sections** (split monomorphisms). -/
+def ContainsSections : Prop := MorphismProperty.splitMonomorphisms 𝒞 ≤ S
+
+variable {S}
+
+/-- An `S`-extremal epimorphism is extremal for any smaller class. -/
+theorem IsSEpi.anti {S' : MorphismProperty 𝒞} (hS : S' ≤ S) {X Y : 𝒞} {f : X ⟶ Y}
+    (hf : IsSEpi S f) : IsSEpi S' f :=
+  fun _ k s hs hks => hf k s (hS _ hs) hks
+
+/-- A stably `S`-extremal epimorphism is stably extremal for any smaller class. -/
+theorem StablySEpi.anti {S' : MorphismProperty 𝒞} (hS : S' ≤ S) {X Y : 𝒞} {f : X ⟶ Y}
+    (hf : StablySEpi S f) : StablySEpi S' f :=
+  fun _ _ fst snd g h => (hf fst snd g h).anti hS
+
+/-- If regular epimorphisms are stably `S`-extremal, they are stably `S'`-extremal for any smaller
+class `S'`. -/
+theorem RegularEpiStablySEpi.anti {S' : MorphismProperty 𝒞} (hS : S' ≤ S)
+    (h : RegularEpiStablySEpi S) : RegularEpiStablySEpi S' :=
+  fun _ _ f hf => (h f hf).anti hS
+
+end ClassEpi
 
 namespace SectionEpi
 
 variable {𝒞 : Type u} [Category.{v} 𝒞]
 
-/-! ## `S`-epimorphisms, `S` the class of sections -/
-
-/-- `f` is an **`S`-epimorphism**: in every factorization `f = k ≫ s` of `f` through a section
-`s`, the section `s` is an isomorphism. -/
-def IsSEpi {X Y : 𝒞} (f : X ⟶ Y) : Prop :=
-  ∀ ⦃M : 𝒞⦄ (k : X ⟶ M) (s : M ⟶ Y), IsSplitMono s → k ≫ s = f → IsIso s
-
-/-- `f` is **stably `S`-epic**: each base change of `f` is an `S`-epimorphism. -/
-def StablySEpi {X Y : 𝒞} (f : X ⟶ Y) : Prop :=
-  ∀ ⦃P Z : 𝒞⦄ (fst : P ⟶ X) (snd : P ⟶ Z) (g : Z ⟶ Y), IsPullback fst snd f g → IsSEpi snd
-
-/-- The hypothesis that **every regular epimorphism is stably `S`-epic**. -/
-def RegularEpiStablySEpi (𝒞 : Type u) [Category.{v} 𝒞] : Prop :=
-  ∀ ⦃X Y : 𝒞⦄ (f : X ⟶ Y), IsRegularEpi f → StablySEpi f
+/-! ## The section pullback condition -/
 
 /-- The hypothesis used below: *if a regular epimorphism `f` factors as `f = s ≫ k` with `s` a
 section, and the pullback `g` of `f` along `k` factors as `g = t ≫ s`, then `s` is an
@@ -81,8 +107,9 @@ def SectionPullbackCondition (𝒞 : Type u) [Category.{v} 𝒞] : Prop :=
   ∀ ⦃X Y M R : 𝒞⦄ (f : X ⟶ Y) (s : X ⟶ M) (k : M ⟶ Y) (fst : R ⟶ X) (g : R ⟶ M) (t : R ⟶ X),
     IsRegularEpi f → IsSplitMono s → s ≫ k = f → IsPullback fst g f k → g = t ≫ s → IsIso s
 
-/-- If every regular epimorphism is stably `S`-epic, then the section condition holds. -/
-theorem sectionPullbackCondition_of_regularEpiStablySEpi (h : RegularEpiStablySEpi 𝒞) :
+/-- If every regular epimorphism is stably section-extremal, then the section condition holds. -/
+theorem sectionPullbackCondition_of_regularEpiStablySEpi
+    (h : ClassEpi.RegularEpiStablySEpi (MorphismProperty.splitMonomorphisms 𝒞)) :
     SectionPullbackCondition 𝒞 := by
   intro X Y M R f s k fst g t hf hs _ hpb hg
   exact h f hf fst g k hpb t s hs hg.symm
@@ -210,11 +237,12 @@ theorem isPullback_diagonal (hP : IsPullback (𝟙 A) q f k) :
 end Diagonal
 
 /-- **The morphism induced on the kernel-pair coequalizer is a monomorphism**, granted that
-regular epimorphisms are stably `S`-epic. -/
+regular epimorphisms are stably section-extremal. -/
 theorem mono_of_regularEpiStablySEpi {A B Q Rf : 𝒞} {f : A ⟶ B} {f₁ f₂ : Rf ⟶ A} {q : A ⟶ Q}
     {k : Q ⟶ B} (hf : IsKernelPair f f₁ f₂) (hq₁ : f₁ ≫ q = f₂ ≫ q) (hk : q ≫ k = f)
     {Rk : 𝒞} {k₁ k₂ : Rk ⟶ Q} (hkp : IsKernelPair k k₁ k₂) [HasPullbacks 𝒞]
-    (h : RegularEpiStablySEpi 𝒞) (hq : IsColimit (Cofork.ofπ q hq₁)) : Mono k := by
+    (h : ClassEpi.RegularEpiStablySEpi (MorphismProperty.splitMonomorphisms 𝒞))
+    (hq : IsColimit (Cofork.ofπ q hq₁)) : Mono k := by
   have hqreg : IsRegularEpi q :=
     ⟨⟨{ W := Rf, left := f₁, right := f₂, w := hq₁, isColimit := hq }⟩⟩
   have hP : IsPullback (𝟙 A) q f k :=
@@ -232,13 +260,13 @@ theorem mono_of_regularEpiStablySEpi {A B Q Rf : 𝒞} {f : A ⟶ B} {f₁ f₂ 
   exact hkp.mono_of_isIso_fst
 
 /-- **Extremal epimorphisms are regular epimorphisms** in a category with pullbacks in which
-kernel pairs have coequalizers and every regular epimorphism is stably `S`-epic. -/
+kernel pairs have coequalizers and every regular epimorphism is stably section-extremal. -/
 theorem isRegularEpi_of_isExtremalEpi {A B Q Rf : 𝒞} {f : A ⟶ B} {f₁ f₂ : Rf ⟶ A} {q : A ⟶ Q}
     {k : Q ⟶ B} (hf : IsKernelPair f f₁ f₂) (hq₁ : f₁ ≫ q = f₂ ≫ q) (hk : q ≫ k = f)
-    [HasPullbacks 𝒞] (h : RegularEpiStablySEpi 𝒞) (hq : IsColimit (Cofork.ofπ q hq₁))
-    (hextr : IsExtremalEpi f) : IsRegularEpi f := by
+    [HasPullbacks 𝒞] (h : ClassEpi.RegularEpiStablySEpi (MorphismProperty.splitMonomorphisms 𝒞))
+    (hq : IsColimit (Cofork.ofπ q hq₁)) (hextr : ExtremalEpi f) : IsRegularEpi f := by
   have : Mono k := mono_of_regularEpiStablySEpi hf hq₁ hk (IsPullback.of_hasPullback k k) h hq
-  have : IsIso k := hextr.isIso_of_mono q k inferInstance hk
+  have : IsIso k := hextr.isIso q k hk
   exact ⟨⟨RegularEpi.ofArrowIso (Arrow.isoMk (Iso.refl A) (asIso k) (by simpa using hk.symm))
     { W := Rf, left := f₁, right := f₂, w := hq₁, isColimit := hq }⟩⟩
 
@@ -255,11 +283,12 @@ section StablySEpiMono
 variable {A B Q Rf : 𝒞} {f : A ⟶ B} {e : A ⟶ Q} {m : Q ⟶ B}
 variable {f₁ f₂ : Rf ⟶ A}
 
-/-- The base change of a stably `S`-epic morphism `e` along `f` is an isomorphism, when `e` and
-`f` have the same kernel pair. -/
+/-- The base change of a stably section-extremal morphism `e` along `f` is an isomorphism, when
+`e` and `f` have the same kernel pair. -/
 theorem isPullback_id_stablySEpi {P : 𝒞} {pA : P ⟶ A} {φ : P ⟶ Q}
     (hPB : IsPullback pA φ f m) (hf : IsKernelPair f f₁ f₂) (hq₁ : f₁ ≫ e = f₂ ≫ e)
-    (hk : e ≫ m = f) (hse : StablySEpi e) : IsPullback (𝟙 A) e f m := by
+    (hk : e ≫ m = f) (hse : ClassEpi.StablySEpi (MorphismProperty.splitMonomorphisms 𝒞) e) :
+    IsPullback (𝟙 A) e f m := by
   set σ := hPB.lift (𝟙 A) e (by rw [Category.id_comp, hk]) with hσ
   have hσ₁ : σ ≫ pA = 𝟙 A := hPB.lift_fst _ _ _
   have hσ₂ : σ ≫ φ = e := hPB.lift_snd _ _ _
@@ -276,16 +305,16 @@ theorem isPullback_id_stablySEpi {P : 𝒞} {pA : P ⟶ A} {φ : P ⟶ Q}
   · simp
   · simp
 
-/-- **The mono lemma, from one pullback**: if `f = e ≫ m` with `e` stably `S`-epic and `e` and `f`
-having the same kernel pair, then `m` is a monomorphism. The only limits used are a pullback of
-`f` and `m` (`hPB`) and a kernel pair of `m` (`hkp`); no `HasPullbacks` is assumed. Some pullback
-of `f` and `m` is needed: `StablySEpi e` speaks only of the base changes of `e` that exist, and the
-proof uses the base change of `e` along the first projection of the kernel pair of `m`, whose
-apex is a pullback of `f` and `m`. -/
+/-- **The mono lemma, from one pullback**: if `f = e ≫ m` with `e` stably section-extremal and `e`
+and `f` having the same kernel pair, then `m` is a monomorphism. The only limits used are a
+pullback of `f` and `m` (`hPB`) and a kernel pair of `m` (`hkp`); no `HasPullbacks` is assumed.
+Some pullback of `f` and `m` is needed: `ClassEpi.StablySEpi` speaks only of the base changes of
+`e` that exist, and the proof uses the base change of `e` along the first projection of the kernel
+pair of `m`, whose apex is a pullback of `f` and `m`. -/
 theorem mono_of_stablySEpi_of_comp_of_isPullback {P : 𝒞} {pA : P ⟶ A} {φ : P ⟶ Q}
     (hPB : IsPullback pA φ f m) {Rm : 𝒞} {m₁ m₂ : Rm ⟶ Q} (hkp : IsKernelPair m m₁ m₂)
     (hf : IsKernelPair f f₁ f₂) (hq₁ : f₁ ≫ e = f₂ ≫ e) (hk : e ≫ m = f)
-    (hse : StablySEpi e) : Mono m := by
+    (hse : ClassEpi.StablySEpi (MorphismProperty.splitMonomorphisms 𝒞) e) : Mono m := by
   have hP : IsPullback (𝟙 A) e f m := isPullback_id_stablySEpi hPB hf hq₁ hk hse
   let Δ := hkp.lift (𝟙 Q) (𝟙 Q) rfl
   have hΔ₁ : Δ ≫ m₁ = 𝟙 Q := hkp.lift_fst _ _ _
@@ -301,22 +330,21 @@ theorem mono_of_stablySEpi_of_comp_of_isPullback {P : 𝒞} {pA : P ⟶ A} {φ :
 (`mono_of_stablySEpi_of_comp_of_isPullback`). -/
 theorem mono_of_stablySEpi_of_comp_of_hasPullback [HasPullback f m] [HasPullback m m]
     (hf : IsKernelPair f f₁ f₂) (hq₁ : f₁ ≫ e = f₂ ≫ e) (hk : e ≫ m = f)
-    (hse : StablySEpi e) : Mono m :=
+    (hse : ClassEpi.StablySEpi (MorphismProperty.splitMonomorphisms 𝒞) e) : Mono m :=
   mono_of_stablySEpi_of_comp_of_isPullback (IsPullback.of_hasPullback f m)
     (IsKernelPair.of_hasPullback m) hf hq₁ hk hse
 
-/-- **If `f = e ≫ m` with `e` stably `S`-epic and `e` and `f` having the same kernel pair, then
-`m` is a monomorphism** (in a category with pullbacks; a corollary of
+/-- **If `f = e ≫ m` with `e` stably section-extremal and `e` and `f` having the same kernel pair,
+then `m` is a monomorphism** (in a category with pullbacks; a corollary of
 `mono_of_stablySEpi_of_comp_of_isPullback`). -/
 theorem mono_of_stablySEpi_of_comp [HasPullbacks 𝒞] (hf : IsKernelPair f f₁ f₂)
-    (hq₁ : f₁ ≫ e = f₂ ≫ e) (hk : e ≫ m = f) (hse : StablySEpi e) : Mono m :=
+    (hq₁ : f₁ ≫ e = f₂ ≫ e) (hk : e ≫ m = f)
+    (hse : ClassEpi.StablySEpi (MorphismProperty.splitMonomorphisms 𝒞) e) : Mono m :=
   mono_of_stablySEpi_of_comp_of_hasPullback hf hq₁ hk hse
 
 end StablySEpiMono
 
 end SectionEpi
-
-
 
 /-! ## Coequalizers of kernel pairs and the factorization -/
 
@@ -329,9 +357,11 @@ namespace SectionEpi
 variable {𝒞 : Type u} [Category.{v} 𝒞] [HasPullbacks 𝒞]
 
 /-- **Every morphism factors as a regular epimorphism followed by a monomorphism** when regular
-epimorphisms are stably `S`-epic. -/
+epimorphisms are stably section-extremal. -/
 theorem exists_regularEpi_mono_factorization_of_regularEpiStablySEpi
-    (hkc : HasCoequalizersOfKernelPairs 𝒞) (h : RegularEpiStablySEpi 𝒞) {X Y : 𝒞} (f : X ⟶ Y) :
+    (hkc : HasCoequalizersOfKernelPairs 𝒞)
+    (h : ClassEpi.RegularEpiStablySEpi (MorphismProperty.splitMonomorphisms 𝒞))
+    {X Y : 𝒞} (f : X ⟶ Y) :
     ∃ (I : 𝒞) (e : X ⟶ I) (m : I ⟶ Y), IsRegularEpi e ∧ Mono m ∧ e ≫ m = f := by
   have := hkc f
   let hq := coequalizerIsCoequalizer (pullback.fst f f) (pullback.snd f f)
@@ -343,57 +373,17 @@ theorem exists_regularEpi_mono_factorization_of_regularEpiStablySEpi
     ⟨⟨RegularEpi.mk (pullback f f) (pullback.fst f f) (pullback.snd f f)
       (coequalizer.condition (pullback.fst f f) (pullback.snd f f)) hq⟩⟩
   -- the mono lemma (`mono_of_stablySEpi_of_comp`): the coequalizer of the kernel pair of `f` has
-  -- the kernel pair of `f`, and it is a regular, hence stably `S`-epic, epimorphism
+  -- the kernel pair of `f`, and it is a regular, hence stably section-extremal, epimorphism
   exact ⟨_, coequalizer.π _ _, m, hπ, mono_of_stablySEpi_of_comp (IsKernelPair.of_hasPullback f)
     (coequalizer.condition _ _) hqm (h _ hπ), hqm⟩
 
 end SectionEpi
 
-/-! ## `S`-extremal epimorphisms for a class `S` of monomorphisms -/
+/-! ## The mono lemma and factorization for any class `S` containing the sections -/
 
 namespace ClassEpi
 
-variable {𝒞 : Type u} [Category.{v} 𝒞] (S : MorphismProperty 𝒞)
-
-/-- `f` is an **`S`-extremal epimorphism**: in every factorization `f = k ≫ s` of `f` through a
-morphism `s` of `S`, `s` is an isomorphism. -/
-def IsSEpi {X Y : 𝒞} (f : X ⟶ Y) : Prop :=
-  ∀ ⦃M : 𝒞⦄ (k : X ⟶ M) (s : M ⟶ Y), S s → k ≫ s = f → IsIso s
-
-/-- `f` is a **stably `S`-extremal epimorphism**: each base change of `f` is `S`-extremal. -/
-def StablySEpi {X Y : 𝒞} (f : X ⟶ Y) : Prop :=
-  ∀ ⦃P Z : 𝒞⦄ (fst : P ⟶ X) (snd : P ⟶ Z) (g : Z ⟶ Y), IsPullback fst snd f g → IsSEpi S snd
-
-/-- The class of **sections** (split monomorphisms). -/
-def sections : MorphismProperty 𝒞 := fun _ _ s => IsSplitMono s
-
-/-- `S` **contains the sections**. -/
-def ContainsSections : Prop := sections ≤ S
-
-variable {S}
-
-/-- An `S`-extremal epimorphism is extremal for any smaller class. -/
-theorem IsSEpi.anti {S' : MorphismProperty 𝒞} (hS : S' ≤ S) {X Y : 𝒞} {f : X ⟶ Y}
-    (hf : IsSEpi S f) : IsSEpi S' f :=
-  fun _ k s hs hks => hf k s (hS _ hs) hks
-
-/-- A stably `S`-extremal epimorphism is stably extremal for any smaller class. -/
-theorem StablySEpi.anti {S' : MorphismProperty 𝒞} (hS : S' ≤ S) {X Y : 𝒞} {f : X ⟶ Y}
-    (hf : StablySEpi S f) : StablySEpi S' f :=
-  fun _ _ fst snd g h => (hf fst snd g h).anti hS
-
-/-- For the class of sections, `S`-extremal epimorphisms are `SectionEpi.IsSEpi`. -/
-theorem isSEpi_sections_iff {X Y : 𝒞} (f : X ⟶ Y) :
-    IsSEpi sections f ↔ SectionEpi.IsSEpi f := Iff.rfl
-
-/-- For the class of sections, stably `S`-extremal epimorphisms are `SectionEpi.StablySEpi`. -/
-theorem stablySEpi_sections_iff {X Y : 𝒞} (f : X ⟶ Y) :
-    StablySEpi sections f ↔ SectionEpi.StablySEpi f := Iff.rfl
-
-/-- If `S` contains the sections, a stably `S`-extremal epimorphism is stably section-extremal. -/
-theorem StablySEpi.sectionEpi (hS : ContainsSections S) {X Y : 𝒞} {f : X ⟶ Y}
-    (hf : StablySEpi S f) : SectionEpi.StablySEpi f :=
-  (stablySEpi_sections_iff f).1 (hf.anti hS)
+variable {𝒞 : Type u} [Category.{v} 𝒞] {S : MorphismProperty 𝒞}
 
 /-- **The mono lemma for a class `S` containing the sections, from one pullback**: if
 `f = e ≫ m`, `e` and `f` have the same kernel pair and `e` is stably `S`-extremal, then `m` is a
@@ -403,7 +393,7 @@ theorem mono_of_stablySEpi_of_comp_of_isPullback (hS : ContainsSections S)
     {pA : P ⟶ A} {φ : P ⟶ Q} (hPB : IsPullback pA φ f m) {m₁ m₂ : Rm ⟶ Q}
     (hkp : IsKernelPair m m₁ m₂) (hf : IsKernelPair f f₁ f₂) (hq₁ : f₁ ≫ e = f₂ ≫ e)
     (hk : e ≫ m = f) (hse : StablySEpi S e) : Mono m :=
-  SectionEpi.mono_of_stablySEpi_of_comp_of_isPullback hPB hkp hf hq₁ hk (hse.sectionEpi hS)
+  SectionEpi.mono_of_stablySEpi_of_comp_of_isPullback hPB hkp hf hq₁ hk (hse.anti hS)
 
 /-- **The mono lemma for a class `S` containing the sections**: if `f = e ≫ m`, `e` and `f` have
 the same kernel pair and `e` is stably `S`-extremal, then `m` is a monomorphism. -/
@@ -411,17 +401,7 @@ theorem mono_of_stablySEpi_of_comp [HasPullbacks 𝒞] (hS : ContainsSections S)
     {A B Q Rf : 𝒞} {f : A ⟶ B} {e : A ⟶ Q} {m : Q ⟶ B} {f₁ f₂ : Rf ⟶ A}
     (hf : IsKernelPair f f₁ f₂) (hq₁ : f₁ ≫ e = f₂ ≫ e) (hk : e ≫ m = f)
     (hse : StablySEpi S e) : Mono m :=
-  SectionEpi.mono_of_stablySEpi_of_comp hf hq₁ hk (hse.sectionEpi hS)
-
-/-- The hypothesis that **every regular epimorphism is stably `S`-extremal**. -/
-def RegularEpiStablySEpi (S : MorphismProperty 𝒞) : Prop :=
-  ∀ ⦃X Y : 𝒞⦄ (f : X ⟶ Y), IsRegularEpi f → StablySEpi S f
-
-/-- If `S` contains the sections and every regular epimorphism is stably `S`-extremal, then every
-regular epimorphism is stably section-extremal. -/
-theorem RegularEpiStablySEpi.sectionEpi (hS : ContainsSections S)
-    (h : RegularEpiStablySEpi S) : SectionEpi.RegularEpiStablySEpi 𝒞 :=
-  fun _ _ f hf => (h f hf).sectionEpi hS
+  SectionEpi.mono_of_stablySEpi_of_comp hf hq₁ hk (hse.anti hS)
 
 /-- **Every morphism factors as a regular epimorphism followed by a monomorphism** when kernel
 pairs have coequalizers and regular epimorphisms are stably `S`-extremal for a class `S`
@@ -430,8 +410,7 @@ theorem exists_regularEpi_mono_factorization [HasPullbacks 𝒞]
     (hkc : HasCoequalizersOfKernelPairs 𝒞) (hS : ContainsSections S)
     (h : RegularEpiStablySEpi S) {X Y : 𝒞} (f : X ⟶ Y) :
     ∃ (I : 𝒞) (e : X ⟶ I) (m : I ⟶ Y), IsRegularEpi e ∧ Mono m ∧ e ≫ m = f :=
-  SectionEpi.exists_regularEpi_mono_factorization_of_regularEpiStablySEpi hkc
-    (h.sectionEpi hS) f
+  SectionEpi.exists_regularEpi_mono_factorization_of_regularEpiStablySEpi hkc (h.anti hS) f
 
 end ClassEpi
 

@@ -16,8 +16,7 @@ interpreted terms.
 Corollary 4.11 follows from the common bialgebraic creation result of Corollary 4.8,
 applied to the conjugated theory equifier of Proposition 3.15. The checked paper-level
 proofs in `UlmerBialgebras/Proofs/Sec4/Sec4.lean` explicitly use that proposition and its
-object/1-cell
-identifications. The right case uses the dual bialgebraic result in `K^co`.
+object/1-cell identifications. The right case uses the dual bialgebraic result in `K^co`.
 
 The algebraic, coalgebraic and term-preservation consequences (Corollary 4.12) reuse this
 common proof.
@@ -53,7 +52,7 @@ namespace UlmerBialgebras
 
 open CategoryTheory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj] [HasChosenFinProducts.{u,
+variable {Obj : Type u} [Bicategory.{w, v} Obj] [HasChosenFinProducts.{u,
   v, w} Obj]
 variable {Sg : TwoSig.{u₁, u₂, u₃}}
 
@@ -86,6 +85,8 @@ def eqnCoarity (T : Theory.{u₁, u₂, u₃, s₁, s₂, s₃} sg) (r : T.Eqn) 
 of the arguments followed by the interpretation `M.fn B` of the function symbol. -/
 @[simp] lemma tm_app {B : Sg.Fun} (args : ∀ i, sg.CTrm (Sg.art B i)) :
     M.tm sg (Trm.app B args) = (M.P B).lift (fun i => M.tm sg (args i)) ≫ M.fn B := rfl
+
+variable [Bicategory.Strict Obj]
 
 /-- A term which is a sort is interpreted by a product projection, hence preserves all left
 Kan extensions. -/
@@ -166,7 +167,7 @@ whose quotient initiality the equational arity supports preserve. -/
 theorem thy_strictlyCreates_leftKan {I X : Obj} (k : I ⟶ X) (d : I ⟶ M.thyObj sg T)
     (hfn : ∀ f : sg.Fn, PreservesLeftKan k (d ≫ M.thyForget sg T) (M.funArity sg f))
     (heq : ∀ r : T.Eqn, ∀ L : LeftExt k (d ≫ M.thyForget sg T), Nonempty (Limits.IsInitial L) →
-      QuotientInitial ((LeftExt.push k _ (M.eqnArity sg T r)).obj L)) :
+      QuotientInitial (L.whisker (M.eqnArity sg T r))) :
     StrictlyCreatesLeftKan k d (M.thyForget sg T) := by
   refine Inserter.strictlyCreates_leftKan_equifier (M.sigIns sg)
     (M.theoryKanEquifier sg T) k d ?_ ?_
@@ -179,7 +180,7 @@ theorem thy_strictlyCreates_leftKan {I X : Obj} (k : I ⟶ X) (d : I ⟶ M.thyOb
 theorem thy_strictlyCreates_rightKan {I X : Obj} (k : I ⟶ X) (d : I ⟶ M.thyObj sg T)
     (hfn : ∀ f : sg.Fn, PreservesRightKan k (d ≫ M.thyForget sg T) (M.funCoarity sg f))
     (heq : ∀ r : T.Eqn, ∀ L : RightExt k (d ≫ M.thyForget sg T), Nonempty (Limits.IsTerminal L) →
-      Subterminal ((RightExt.push k _ (M.eqnCoarity sg T r)).obj L)) :
+      Subterminal (L.whisker (M.eqnCoarity sg T r))) :
     StrictlyCreatesRightKan k d (M.thyForget sg T) := by
   refine Inserter.strictlyCreates_rightKan_equifier (M.sigIns sg)
     (M.theoryKanEquifier sg T) k d ?_ ?_
@@ -196,7 +197,8 @@ theorem thy_strictlyCreates_rightKan_of_algebraic (halg : T.IsAlgebraic) {I X : 
   refine M.thy_strictlyCreates_rightKan sg T k d
     (fun f => M.preservesRightKan_tm_of_isVar sg _ (halg.1 f) k _) (fun r L hL => ?_)
   exact subterminal_of_isTerminal
-    ((M.preservesRightKan_tm_of_isVar sg _ (halg.2 r) k _ L hL).some)
+    (((preservesRightKan_iff _ _ _).mp
+      (M.preservesRightKan_tm_of_isVar sg _ (halg.2 r) k _) L hL).some)
 
 /-- Consequence of Corollary 4.11 (see the text following it): if `T` is coalgebraic, the
 forgetful 1-cell strictly creates all left Kan extensions. -/
@@ -206,7 +208,8 @@ theorem thy_strictlyCreates_leftKan_of_coalgebraic (hcoalg : T.IsCoalgebraic) {I
   refine M.thy_strictlyCreates_leftKan sg T k d
     (fun f => M.preservesLeftKan_tm_of_isVar sg _ (hcoalg.1 f) k _) (fun r L hL => ?_)
   exact quotientInitial_of_isInitial
-    ((M.preservesLeftKan_tm_of_isVar sg _ (hcoalg.2 r) k _ L hL).some)
+    (((preservesLeftKan_iff _ _ _).mp
+      (M.preservesLeftKan_tm_of_isVar sg _ (hcoalg.2 r) k _) L hL).some)
 
 /-- Corollary 4.12, second part: if every functor symbol preserves left Kan extensions along
 `k`, then the forgetful 1-cell `u : M^T → M₀` strictly creates all left Kan extensions
@@ -217,7 +220,8 @@ theorem thy_strictlyCreates_leftKan_of_fn {I X : Obj} (k : I ⟶ X)
     StrictlyCreatesLeftKan k d (M.thyForget sg T) := by
   refine M.thy_strictlyCreates_leftKan sg T k d
     (fun f => M.tm_preserves_leftKan sg k hB _ _) (fun r L hL => ?_)
-  exact quotientInitial_of_isInitial ((M.tm_preserves_leftKan sg k hB _ _ L hL).some)
+  exact quotientInitial_of_isInitial
+    (((preservesLeftKan_iff _ _ _).mp (M.tm_preserves_leftKan sg k hB _ _) L hL).some)
 
 /-- The dual of Corollary 4.12, second part: if every functor symbol preserves right Kan
 extensions along `k`, then the forgetful 1-cell `u : M^T → M₀` strictly creates all right
@@ -228,7 +232,8 @@ theorem thy_strictlyCreates_rightKan_of_fn {I X : Obj} (k : I ⟶ X)
     StrictlyCreatesRightKan k d (M.thyForget sg T) := by
   refine M.thy_strictlyCreates_rightKan sg T k d
     (fun f => M.tm_preserves_rightKan sg k hB _ _) (fun r L hL => ?_)
-  exact subterminal_of_isTerminal ((M.tm_preserves_rightKan sg k hB _ _ L hL).some)
+  exact subterminal_of_isTerminal
+    (((preservesRightKan_iff _ _ _).mp (M.tm_preserves_rightKan sg k hB _ _) L hL).some)
 
 end Model
 

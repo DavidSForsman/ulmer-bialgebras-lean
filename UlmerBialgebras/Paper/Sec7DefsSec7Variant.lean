@@ -1,7 +1,6 @@
 module
 
 public import UlmerBialgebras.Paper.Sec3Defs
-public import UlmerBialgebras.Paper.Sec4Defs
 public import UlmerBialgebras.Paper.Sec7Defs
 public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
 public import Foundations.CategoryTheory.Bicategory.BiDense
@@ -13,7 +12,7 @@ The full sub-2-category of a strict 2-category `K` spanned by a class of objects
 bicategory in Mathlib's sense, and its inclusion pseudofunctor into `K` (seen as a bicategory
 through `UlmerBialgebras.AsBicat`). Hofstra–Karvonen bi-density of this pseudofunctor
 (`CategoryTheory.Pseudofunctor.IsBiDense`, see
-    the development repository's `Foundations/CategoryTheory/Bicategory/BiDense`)
+`Foundations/CategoryTheory/Bicategory/BiDense.lean`)
 is compared with the paper's bi-density of the class `A` (`UlmerBialgebras.Paper.IsBiDense`) in
 `UlmerBialgebras/Paper/Sec7Variant.lean`.
 
@@ -38,19 +37,19 @@ namespace UlmerBialgebras.Paper
 
 open CategoryTheory Bicategory
 
-variable {Obj : Type u} [Bicategory.{w, v} Obj] [Bicategory.Strict Obj]
+variable {Obj : Type u} [Bicategory.{w, v} Obj]
 
 /-- The objects of `K` satisfying `A`, as objects of `K` seen as a bicategory. -/
-def fullSubBicatObj (A : ObjectProperty Obj) : {x : Obj // A x} → AsBicat.{u, v, w} Obj :=
+def fullSubBicatObj (A : ObjectProperty Obj) : {x : Obj // A x} → AsBicat Obj :=
   fun x ↦ x.1
 
 /-- The full sub-2-category of `K` spanned by a class of objects `A`, as a bicategory: its
 objects are the objects of `K` satisfying `A`, and its 1- and 2-cells are those of `K`. -/
 abbrev FullSubBicat (A : ObjectProperty Obj) : Type u :=
-  InducedBicategory (AsBicat.{u, v, w} Obj) (fullSubBicatObj A)
+  InducedBicategory (AsBicat Obj) (fullSubBicatObj A)
 
 /-- The inclusion of the full sub-2-category spanned by `A` into `K`, as a pseudofunctor. -/
-abbrev fullSubBicatι (A : ObjectProperty Obj) : FullSubBicat A ⥤ᵖ AsBicat.{u, v, w} Obj :=
+abbrev fullSubBicatι (A : ObjectProperty Obj) : FullSubBicat A ⥤ᵖ AsBicat Obj :=
   (InducedBicategory.forget (F := fullSubBicatObj A)).toPseudofunctor
 
 end UlmerBialgebras.Paper
