@@ -103,12 +103,10 @@ Of the 125 checked statements, 124 state the paper's results ([`comparator.json`
 1 is the result beyond the paper ([`UlmerBialgebras/Extras/comparator.json`](UlmerBialgebras/Extras/comparator.json)).
 
 In the paper, a box such as [Lean 1 2] after a result's number links to its Lean statements in
-release `v1.0.0` of this repository, one link for each. A box holds at most four links,
-and "+n" leads to the others, in the
-[`PAPER_LINKS.md`](https://github.com/DavidSForsman/ulmer-bialgebras-lean/blob/v1.0.0/PAPER_LINKS.md) of that release. A word after
-the box (*stronger*, *weaker*, *different*, or *partial*: part of the result is left out) marks a
-difference from the paper. The boxes of `paper/paper.pdf` (from `paper/lean-links.tex`) date from
-release `v1.0.0`; where they differ from the tables of this release, the tables are current.
+release `v1.2.0` of this repository, one link for each. A box holds at most four links, and "+n"
+leads to the others, in [`docs/PAPER_LINKS.md`](docs/PAPER_LINKS.md). A word after the box
+(*stronger*, *weaker*, *different*, or *partial*: part of the result is left out) marks a difference
+from the paper.
 
 The whole repository:
 
@@ -299,6 +297,8 @@ These are proved and built with the rest:
 - **4 other declarations were renamed.**
 - **253 declarations were removed:** lemmas, definitions and instances that no proof of the release
   used, some of them moved to the tests, which are not released.
+- **The paper links into this release.** The boxes of `paper/paper.pdf` link each result to its Lean
+  statements in release `v1.2.0`, no longer in release `v1.0.0`; the paper's text is unchanged.
 
 [`docs/v1.2.0-names.tsv`](docs/v1.2.0-names.tsv) lists each renamed or removed declaration. From
 v1.2.0 on, the names of checked statements do not change; other declaration names and file paths

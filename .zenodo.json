@@ -1,7 +1,7 @@
 {
   "title": "A Syntactic Approach to Ulmer's Bialgebras: a Lean 4 formalization",
   "upload_type": "software",
-  "description": "A formalization in Lean 4 and Mathlib of the results of the paper A Syntactic Approach to Ulmer's Bialgebras: 125 checked statements, proved with the axioms propext, Quot.sound and Classical.choice only. Beyond the paper, it also proves Takeuchi's and Newman's correspondences for commutative and cocommutative Hopf algebras over a field (proved, not checked by the Comparator). The paper in paper/ is released under CC BY 4.0. Exported at commit 5b5a7c448a521626a8549b7ed3d4e7b870fc8387.",
+  "description": "A formalization in Lean 4 and Mathlib of the results of the paper A Syntactic Approach to Ulmer's Bialgebras: 125 checked statements, proved with the axioms propext, Quot.sound and Classical.choice only. Beyond the paper, it also proves Takeuchi's and Newman's correspondences for commutative and cocommutative Hopf algebras over a field (proved, not checked by the Comparator). The paper in paper/ is released under CC BY 4.0. Exported at commit 1ead5917b88663c4e6bf24e1bfb71166e0f0db89.",
   "creators": [
     {
       "name": "Forsman, David",
