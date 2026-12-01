@@ -36,9 +36,10 @@ The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
   *Deviations* part, when present, lists where the Lean statement differs from the paper.
 * A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
   `references.bib` at the root of this repository.
-* Some other lemmas are also stated with `sorry`. They are properties that the definitions
-  need, such as the proof fields of a structure or the casts along `eqToHom`. They are not
-  results of this file. The solution file proves them as part of the definitions.
+* Some other lemmas are also stated, with `sorry` or with a proof. They are properties that
+  the definitions need, such as the proof fields of a structure or the casts along `eqToHom`.
+  They are not results of this file. The solution file proves them as part of the
+  definitions, and those are the proofs that Lean's Comparator checks.
 * Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions

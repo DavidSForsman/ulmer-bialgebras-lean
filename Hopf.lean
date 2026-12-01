@@ -42,11 +42,14 @@ public import Hopf.Cocommutative.CoinvAntipode
 public import Hopf.Cocommutative.CoinvBaseChange
 public import Hopf.Cocommutative.CoinvSubcoalgebra
 public import Hopf.Cocommutative.CommCocommHopf
+public import Hopf.Cocommutative.CommComonCartesianClosed
 public import Hopf.Cocommutative.CommComonTensor
 public import Hopf.Cocommutative.ComonCoreflexiveEq
 public import Hopf.Cocommutative.CoreflexiveTensor
 public import Hopf.Cocommutative.Correspondence.Formal
+public import Hopf.Cocommutative.Correspondence.LeftCoideal
 public import Hopf.Cocommutative.Correspondence.Main
+public import Hopf.Cocommutative.Correspondence.MainExtra
 public import Hopf.Cocommutative.Correspondence.Structure
 public import Hopf.Cocommutative.Descent
 public import Hopf.Cocommutative.DescentAlgClosure
@@ -104,6 +107,7 @@ public import Hopf.Commutative.LineGroupLike
 public import Hopf.Commutative.LineIdeal
 public import Hopf.Commutative.MixedDescent
 public import Hopf.Commutative.NIdeal
+public import Hopf.Commutative.NormalHopfIdealCorrespondence
 public import Hopf.Commutative.PointConjugation
 public import Hopf.Commutative.PointDensity
 public import Hopf.Commutative.PointSpan
@@ -133,6 +137,7 @@ public import Hopf.Coradical.WedgeAssoc
 public import Hopf.Coradical.WedgeComm
 public import Hopf.Coradical.WedgeComul
 public import Hopf.Coradical.WedgeMul
+public import Hopf.Embed.UnitsHopf
 public import Hopf.Graded.AssocGraded
 public import Hopf.Graded.AssocGradedCoalg
 public import Hopf.Graded.AssocGradedHopf
@@ -159,8 +164,8 @@ public import Hopf.Mathlib.HopfEquivalence
 /-!
 # Hopf
 
-The library `Hopf`: Hopf algebras over a field, the supporting results that the paper's proofs use
-(Section 6).
+Hopf algebras over a field. Most of it is the supporting results that the paper's proofs use
+(Section 6); a few modules serve the results beyond the paper (`UlmerBialgebras/Extras/`).
 
 ## References
 

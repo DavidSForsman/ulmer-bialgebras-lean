@@ -283,7 +283,8 @@ extension.
 * "projections preserve all right and left Kan extensions" ↦ `PreservesLeftKan k d (P.π i)` and
   `PreservesRightKan k d (P.π i)` for each index `i`.
 
-**Deviations.** none recorded.
+**Deviations.**
+- stronger: holds in any bicategory, not only in a strict 2-category.
 -/
 theorem thm_4_7_1_preserves {ι : Type s} {c : ι → Obj} (P : Product c) {I X : Obj}
     (k : I ⟶ X) (d : I ⟶ P.pt) (i : ι) :

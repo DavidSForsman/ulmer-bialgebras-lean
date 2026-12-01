@@ -279,7 +279,7 @@ exists.
   `CAT`'s, as in `cor_5_8`.
 
 **Deviations.**
-- size: in `Cat.{w, max u w}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{w, max u w}`, independent universes (docs/CHALLENGE.md, *Size migration*).
 -/
 theorem thm_5_7 (κ : Cardinal.{w}) (hκ : Cardinal.aleph0 ≤ κ)
     (B : BialgDatum (Obj := Cat.{w, max u w})) (E : Equifier B.α B.β)

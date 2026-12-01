@@ -22,7 +22,8 @@ cocommutative Hopf monoids.
 
 ## Main definitions
 
-* `UlmerBialgebras.GrpHopf.mulHom`, `unitHom`, `invHom`: the multiplication, unit and antipode of
+* `UlmerBialgebras.GrpHopf.mulHom`, `unitHom`, `invHom` (in
+  `Hopf/Cocommutative/GrpConvolution.lean`): the multiplication, unit and antipode of
   `H.X.X`, read off from the group object `H`;
 * `UlmerBialgebras.GrpHopf.instHopfObj`: the Hopf monoid structure on `H.X.X`;
 * `UlmerBialgebras.GrpHopf.toHopf`: the functor `Grp (CommComon V) ⥤ Hopf V`;
@@ -31,8 +32,9 @@ cocommutative Hopf monoids.
 
 ## Main results
 
-* `UlmerBialgebras.GrpHopf.mul_hom_eq`: the product of two generalized elements `x y : T ⟶ H.X`
-  has underlying morphism the convolution `lift x y ≫ mulHom H`;
+* `UlmerBialgebras.GrpHopf.mul_hom_eq` (in `Hopf/Cocommutative/GrpConvolution.lean`): the product of
+  two generalized elements `x y : T ⟶ H.X` has underlying morphism the convolution
+  `lift x y ≫ mulHom H`;
 * `UlmerBialgebras.GrpHopf.associator_hom_hom`, `leftUnitor_hom_hom`, `rightUnitor_hom_hom`: the
   structure morphisms of the cartesian structure of `CommComon V` are those of `V`;
 * `UlmerBialgebras.GrpHopf.isComonHom_antipode`: the antipode of a cocommutative Hopf monoid is a

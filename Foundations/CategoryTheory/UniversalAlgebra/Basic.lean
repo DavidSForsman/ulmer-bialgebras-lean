@@ -18,12 +18,12 @@ This file gives the **many-sorted, algebraic (relation-free)** analogue, interpr
 category with finite products, with the same vocabulary, following
 Adámek–Rosický–Vitale [ARV, Ch. 1 and 14]. The bridge `MSLanguage.ofLanguage` shows the
 single-sorted Set case is Mathlib's notion (`ofLanguage_model_iff`, `ofLanguage_isHom_iff` in
-`Companion/Proofs/ExtrasAlgTheoryFO.lean`).
+`UlmerBialgebras/Implicit/FirstOrderSemantics.lean`).
 
-These definitions were in `UlmerBialgebras/Paper/Sec6DefsAlgTheory.lean`, then in
-`UlmerBialgebras/UniversalAlgebra/Basic.lean` (now a re-export of this file); they moved here, with
-their names, so that the trusted base holds the translation to `Σ_Cart` and the statements only,
-and so that `Foundations` can build on them. The import of
+These definitions were in `UlmerBialgebras/Sec6/DefsAlgTheory.lean`, then in
+`UlmerBialgebras/Sec6/UniversalAlgebra/Basic.lean` (now a re-export of this file); they moved here,
+with their names, so that the trusted base holds the translation to `Σ_Cart` and the statements
+only, and so that `Foundations` can build on them. The import of
 `Mathlib.Combinatorics.Quiver.ReflQuiver` keeps the instance path of `⟶` (through
 `catToReflQuiver`) that the definitions had there, so their elaborated terms, and the cone
 fingerprints of the statements that use them, are unchanged.

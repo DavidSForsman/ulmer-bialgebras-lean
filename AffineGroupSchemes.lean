@@ -3,11 +3,11 @@ module
 public import AffineGroupSchemes.CoexactEffective
 public import AffineGroupSchemes.CoexactHopfModule
 public import AffineGroupSchemes.CoexactNormal
+public import AffineGroupSchemes.CoexactOfCoeffective
 public import AffineGroupSchemes.CoexactPushout
 public import AffineGroupSchemes.CoexactQuotient
 public import AffineGroupSchemes.CoexactSetup
 public import AffineGroupSchemes.CoexactTheorem
-public import AffineGroupSchemes.CoexactUnconditional
 public import AffineGroupSchemes.FaithfullyFlatPushout
 public import AffineGroupSchemes.HopfBijectiveIso
 public import AffineGroupSchemes.HopfCoregular
@@ -27,8 +27,9 @@ public import AffineGroupSchemes.VonNeumannRegularUnconditional
 /-!
 # AffineGroupSchemes
 
-The library `AffineGroupSchemes`: affine group schemes, the supporting results that the paper's
-proofs use (Section 6).
+Affine group schemes over a field. Their category is Barr-exact, as Corollary 6.11 cites;
+`MainTheorem.lean` records the main theorem of another paper of the author, *On the Semi-Abelianness
+of Affine Group Schemes*.
 
 ## References
 

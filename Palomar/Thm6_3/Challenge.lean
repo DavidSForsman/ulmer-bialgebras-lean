@@ -192,8 +192,8 @@ OFS on $\Ins(F,G)$ preserved by the forgetful functor $U\colon \Ins(F,G)\to \C$.
 
 **Reading.**
 * "$F(\E') \perp G(\M')$" ↦ `Orthogonal (F.map e) (G.map m)` for all `e ∈ S.E`, `m ∈ S.M`.
-* uniqueness ↦ any other OFS `P'` on `Ins F G` whose classes map into `S.E` and `S.M` under
-  base projection satisfies `P' = P`.
+* uniqueness ↦ any other OFS `P'` on `CategoryTheory.Inserter F G` whose classes map into `S.E`
+  and `S.M` under the projection `f.hom` satisfies `P' = P`.
 
 **Deviations.** none recorded.
 -/
@@ -223,8 +223,8 @@ E^{-1}(\mathcal{M}'))$ that is preserved by $E$.
 
 **Reading.**
 * "$F(\E') \perp_! G(\M')$" ↦ `OrthogonalLE1 (F.map e) (G.map m)` for all `e ∈ S.E`, `m ∈ S.M`.
-* uniqueness ↦ any other OFS `P'` on `Equif η θ` whose classes map into `S.E` and `S.M` under
-  hom projection satisfies `P' = P`.
+* uniqueness ↦ any other OFS `P'` on `CategoryTheory.Equifier η θ` whose classes map into `S.E`
+  and `S.M` under the projection `f.hom` satisfies `P' = P`.
 
 **Deviations.** none recorded.
 -/

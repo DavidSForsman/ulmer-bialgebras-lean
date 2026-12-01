@@ -19,7 +19,7 @@ The generic theorem needs `C` cartesian monoidal, finitely complete, with reflex
 preserved by the product in each variable.  For `C = CommComon A` these come from `A` as follows:
 
 * **cartesian monoidal**: from `A` symmetric monoidal, by Fox's theorem
-  (`UlmerBialgebras.CommComon.instCartesianMonoidalCategory`);
+  (`UlmerBialgebras.CommComon.cartesianMonoidalCategory`);
 * **finite limits**: from `HasCoreflexiveEqualizers A` and
   `TensorPreservesCoreflexiveEqualizers A` (`InternalGroups.hasFiniteLimits_commComon`);
 * **reflexive coequalizers**: from `HasReflexiveCoequalizers A`

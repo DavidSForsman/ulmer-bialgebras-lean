@@ -1,5 +1,5 @@
 name = "UlmerBialgebrasFormalization"
-defaultTargets = ["Foundations", "UlmerBialgebras", "Hopf", "InternalGroups", "AffineGroupSchemes", "Companion", "Palomar"]
+defaultTargets = ["Foundations", "UlmerBialgebras", "Hopf", "InternalGroups", "AffineGroupSchemes", "Palomar"]
 
 [[require]]
 name = "mathlib"
@@ -35,10 +35,6 @@ globs = ["InternalGroups", "InternalGroups.+"]
 [[lean_lib]]
 name = "AffineGroupSchemes"
 globs = ["AffineGroupSchemes", "AffineGroupSchemes.+"]
-
-[[lean_lib]]
-name = "Companion"
-globs = ["Companion", "Companion.+"]
 
 [[lean_lib]]
 name = "Palomar"

@@ -28,12 +28,10 @@ applying `a ⊗ b ↦ S a · b` to `Δ h - h ⊗ 1 ∈ H ⊗ I`.
 
 ## Main results
 
-* `HopfAlgebra.comul_comp_antipode_eq`: **the antipode of an arbitrary Hopf algebra is
-  an anti-morphism of coalgebras**, `Δ ∘ S = τ ∘ (S ⊗ S) ∘ Δ`.  (The project already had this for a
-  *commutative* `H`, in `Hopf/Basic/HopfAdjointCoaction.lean`; the one copy for any `H` is in
-  `Hopf/Basic/Convolution.lean`.  The proof does not use commutativity,
-  and the cocommutative Hopf algebras of Newman's theorem — group algebras, for instance — are not
-  commutative.)
+* `HopfAlgebra.comul_comp_antipode_eq` (in `Hopf/Basic/Convolution.lean`): **the antipode of an
+  arbitrary Hopf algebra is an anti-morphism of coalgebras**, `Δ ∘ S = τ ∘ (S ⊗ S) ∘ Δ`. It does
+  not assume commutativity; the cocommutative Hopf algebras of Newman's theorem (group algebras,
+  for instance) are not commutative.
 * `HopfAlgebra.comul_comp_antipode_of_isCocomm`: for a cocommutative `H`,
   `Δ ∘ S = (S ⊗ S) ∘ Δ`.
 * `HopfAlgebra.Cocommutative.antipode_sub_mem`: for a left ideal `I` and `h ∈ μ I`,

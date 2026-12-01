@@ -32,9 +32,10 @@ The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
   *Deviations* part, when present, lists where the Lean statement differs from the paper.
 * A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
   `references.bib` at the root of this repository.
-* Some other lemmas are also stated with `sorry`. They are properties that the definitions
-  need, such as the proof fields of a structure or the casts along `eqToHom`. They are not
-  results of this file. The solution file proves them as part of the definitions.
+* Some other lemmas are also stated, with `sorry` or with a proof. They are properties that
+  the definitions need, such as the proof fields of a structure or the casts along `eqToHom`.
+  They are not results of this file. The solution file proves them as part of the
+  definitions, and those are the proofs that Lean's Comparator checks.
 * Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
@@ -633,11 +634,12 @@ $f,f',g,g'$ are $A$-accessible. Then the following hold:
 * the (co)monadicity conclusions are formalized separately as `thm_7_7_monadic`.
 
 **Deviations.**
-- stronger: does not assume bi-density of $\A$ (CHALLENGE.md, *Same content, different form*).
+- stronger: does not assume that $A$ is bi-dense (docs/CHALLENGE.md, *Stronger than the paper*).
 - size: the (co)limit size `w₁` is independent of the accessibility size `w₀`; the
-  paper's single size is `w₁ = w₀` (CHALLENGE.md, *Size migration*).
+  paper's single size is `w₁ = w₀` (docs/CHALLENGE.md, *Size migration*).
 - stronger: holds in any strict 2-category; the paper's Section 7 assumes `K` PIE-complete, and
-  the statement takes the inserter and the equifier it uses as data (`B.ins`, `E`).
+  the statement takes the inserter and the equifier it uses as data (`B.ins`, `E`)
+  (docs/CHALLENGE.md, *Assumptions and generalizations*).
 -/
 theorem thm_7_7 (A : ObjectProperty Obj)
     (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)
@@ -674,7 +676,8 @@ $f,f',g,g'$ are $A$-accessible. Then the following hold:
 
 **Deviations.**
 - stronger: holds in any strict 2-category; the paper's Section 7 assumes `K` PIE-complete, and
-  the statement takes the inserter and the equifier it uses as data (`B.ins`, `E`).
+  the statement takes the inserter and the equifier it uses as data (`B.ins`, `E`)
+  (docs/CHALLENGE.md, *Assumptions and generalizations*).
 -/
 theorem thm_7_7_monadic (A : ObjectProperty Obj) (hA : IsBiDense A)
     (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β)

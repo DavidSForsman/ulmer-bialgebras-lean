@@ -306,10 +306,11 @@ extensions along morphisms in $\A$. If $g$ is an $A$-right adjoint, then $g$ is 
 
 **Reading.**
 * standing bi-density hypothesis ↦ `hA : IsBiDense A`.
-* "$\A$-right adjoint" ↦ `IsARightAdjoint A g`.
-* "$d$ has and $g$ preserves right Kan extensions along $\A$" ↦
-  `HasTerminal (Bicategory.RightExtension k e)` and `PreservesRightKan k e g` for all morphisms `k`
-  in `A`.
+* "$A$-right adjoint" ↦ `IsARightAdjoint A g`: each $\K(a, g)$, $a \in A$, is a right adjoint
+  (Definition 7.2).
+* "$d$ has and $g$ preserves all right Kan extensions along morphisms in $\A$" ↦
+  `HasTerminal (Bicategory.RightExtension k e)` and `PreservesRightKan k e g` for all `k : i ⟶ x`
+  with `A i` and `A x` (the morphisms of $\A$, the full sub-2-category spanned by $A$).
 * "$g$ is a right adjoint" ↦ `∃ f : c ⟶ d, Nonempty (Bicategory.Adjunction f g)`.
 
 **Deviations.**

@@ -276,7 +276,7 @@ lemma rTensorQuot_adBar (hI : IsNormalHopfIdeal k I) {u : H} (hu : u ∈ I) :
   rw [adBarAlgHom_apply, show (Algebra.TensorProduct.comm k H H) (adAlgHom k H u)
       = (TensorProduct.comm k H H) (adAlgHom k H u) from rfl, rTensorQuot_comm, h, map_zero]
 
-/-- Applying `Gstar` to an element of `H ⊗ I` lands again in `H ⊗ I`. -/
+/-- Applying `GstarMap` to an element of `H ⊗ I` lands again in `H ⊗ I`. -/
 lemma lTensorQuot_GstarMap (hI : IsNormalHopfIdeal k I)
     (s : H ⊗[k] (I.restrictScalars k)) :
     lTensorQuot I (GstarMap k H (LinearMap.lTensor H (I.restrictScalars k).subtype s)) = 0 := by
@@ -286,7 +286,7 @@ lemma lTensorQuot_GstarMap (hI : IsNormalHopfIdeal k I)
     rw [lTensorQuot_adStar I hI u.2, mul_zero]
   | add p q hp hq => simp only [map_add, hp, hq, add_zero]
 
-/-- Applying `Gbar` to an element of `I ⊗ H` lands again in `I ⊗ H`. -/
+/-- Applying `GbarMap` to an element of `I ⊗ H` lands again in `I ⊗ H`. -/
 lemma rTensorQuot_GbarMap (hI : IsNormalHopfIdeal k I)
     (s : (I.restrictScalars k) ⊗[k] H) :
     rTensorQuot I (GbarMap k H (LinearMap.rTensor H (I.restrictScalars k).subtype s)) = 0 := by

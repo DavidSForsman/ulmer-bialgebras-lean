@@ -31,8 +31,9 @@ These identities are exactly what makes Takeuchi's Lemma 4.4 work.
 
 ## Main results
 
-* `HopfAlgebra.comul_comp_antipode`: the antipode is an anti-morphism of coalgebras,
-  `Δ ∘ S = SR ⋆ SL` in the convolution monoid (Sweedler form: `comul_antipode_apply`).
+* `HopfAlgebra.comul_comp_antipode` (in `Hopf/Basic/Convolution.lean`): the antipode is an
+  anti-morphism of coalgebras, `Δ ∘ S = SR ⋆ SL` in the convolution monoid (Sweedler form:
+  `comul_antipode_apply`).
 * `HopfAlgebra.adAlgHom`: the adjoint coaction `x ↦ ∑ x₍₁₎ S(x₍₃₎) ⊗ x₍₂₎`, as an algebra
   map `H →ₐ[k] H ⊗[k] H`.
 * `HopfAlgebra.adAlgHom_eq_conv`: `ad = L ⋆ R ⋆ SL` in the convolution monoid.

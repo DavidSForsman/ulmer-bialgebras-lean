@@ -1,4 +1,11 @@
-"""Print the axioms used by every theorem in `comparator.all.json` (or `comparator.json`), verify `permitted_axioms` equals the fixed standard set, and print a summary.
+"""Print the axioms used by every theorem of the checker configs (`comparator.json`, the paper,
+and `UlmerBialgebras/Extras/comparator.json`, the result beyond it), verify that each
+`permitted_axioms` is the fixed standard set, and print a summary.
+
+The configs themselves are checked too: no name may be listed twice (a statement dropped from a
+config could hide behind a repeated name, since the count would stay the same), and a config of
+the release at its usual path must name its usual modules (`PINNED_MODULES`), so that the
+Comparator compares the statements with the proofs and not with something else.
 
 Usage: python3 scripts/check_axioms.py [--config PATH] [--check-config-only]
   (from the repository root, after `lake build`)
@@ -6,6 +13,13 @@ Usage: python3 scripts/check_axioms.py [--config PATH] [--check-config-only]
 import argparse, json, os, re, subprocess, sys, tempfile
 
 EXPECTED_PERMITTED_AXIOMS = frozenset({"propext", "Quot.sound", "Classical.choice"})
+CONFIGS = ["comparator.json", "UlmerBialgebras/Extras/comparator.json"]
+# the challenge and solution modules of the release's checker configs, by path
+PINNED_MODULES = {
+    "comparator.json": ("UlmerBialgebras.Statements", "UlmerBialgebras.Proofs"),
+    os.path.join("UlmerBialgebras", "Extras", "comparator.json"):
+        ("UlmerBialgebras.Extras.Statements", "UlmerBialgebras.Extras.Proofs"),
+}
 
 
 def validate_permitted_axioms(cfg):
@@ -22,36 +36,68 @@ def validate_permitted_axioms(cfg):
     return None
 
 
-def config_names(path):
-    """The checked names of the comparator config at `path` (by default `comparator.all.json`,
-    else `comparator.json`), or None after printing why its `permitted_axioms` are invalid."""
-    cmp_path = path or ("comparator.all.json" if os.path.exists("comparator.all.json")
-                        else "comparator.json")
-    cfg = json.load(open(cmp_path, encoding="utf-8"))
-    err = validate_permitted_axioms(cfg)
-    if err:
-        print(err, file=sys.stderr)
+def validate_modules(path, cfg):
+    """Return an error string if the config at `path`, one of the release's (`PINNED_MODULES`),
+    names other modules than its usual ones, else None."""
+    want = PINNED_MODULES.get(os.path.normpath(os.path.relpath(path)))
+    got = (cfg.get("challenge_module"), cfg.get("solution_module"))
+    if want is None or got == want:
         return None
-    return cfg["theorem_names"]
+    return (f"INVALID modules: challenge_module {got[0]!r} and solution_module {got[1]!r}, "
+            f"expected {want[0]!r} and {want[1]!r}")
+
+
+def duplicates(names):
+    """The names listed more than once."""
+    seen, dupes = set(), []
+    for n in names:
+        if n in seen and n not in dupes:
+            dupes.append(n)
+        seen.add(n)
+    return dupes
+
+
+def config_names(paths):
+    """The solution modules and the checked names of the comparator configs at `paths`, or None
+    after printing why a config's `permitted_axioms` or modules are invalid."""
+    modules, names = [], []
+    for path in paths:
+        cfg = json.load(open(path, encoding="utf-8"))
+        err = validate_permitted_axioms(cfg) or validate_modules(path, cfg)
+        if err:
+            print(f"{path}: {err}", file=sys.stderr)
+            return None
+        if cfg["solution_module"] not in modules:
+            modules.append(cfg["solution_module"])
+        names += cfg["theorem_names"]
+    return modules, names
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--config", help="path to comparator.json")
+    ap.add_argument("--config", action="append",
+                    help="path to a comparator config (repeatable; default: all of them)")
     ap.add_argument("--check-config-only", action="store_true",
                     help="validate permitted_axioms without invoking Lean")
     args = ap.parse_args(argv)
 
-    names = config_names(args.config)
-    if names is None:
+    found = config_names(args.config or CONFIGS)
+    if found is None:
         return 1
+    modules, names = found
 
+    dupes = duplicates(names)
+    for n in dupes:
+        print(f"DUPLICATE CHECKED NAME: {n} (listed more than once)", file=sys.stderr)
+    if dupes:
+        return 1
     if args.check_config_only:
         print(f"permitted_axioms OK: {sorted(EXPECTED_PERMITTED_AXIOMS)}")
         return 0
 
     allowed = set(EXPECTED_PERMITTED_AXIOMS)
-    src = "import UlmerBialgebras.Proofs\n\n" + "".join(f"#print axioms {n}\n" for n in names)
+    src = ("".join(f"import {m}\n" for m in modules) + "\n"
+           + "".join(f"#print axioms {n}\n" for n in names))
     with tempfile.NamedTemporaryFile("w", suffix=".lean", dir=".", delete=False) as f:
         f.write(src)
         path = f.name

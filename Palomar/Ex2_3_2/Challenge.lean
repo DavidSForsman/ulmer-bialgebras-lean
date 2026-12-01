@@ -117,32 +117,53 @@ open CategoryTheory Limits
 
 section AccPIE
 
-/-- **Example 2.3 (2)** ([forsman2026syntactic]; [MakkaiPare1989AccessibleCategories], [LPC]),
-products: a small product of accessible categories is accessible, and the projections are accessible
-functors.
+/-- **Example 2.3 (2), products** ([forsman2026syntactic], §2; [MakkaiPare1989AccessibleCategories],
+[LPC]).
+
+```latex
+\item The $2$-category $\ACC$ of accessible categories, accessible functors and natural
+transformations is closed under the PIE limits of $\CAT$ \cite{MakkaiPare1989AccessibleCategories,
+LPC}.
+```
 
 **Reading.**
+* "closed under the PIE limits of $\CAT$", products ↦ a small product of accessible categories is
+  accessible, and the projections are accessible functors.
 * "accessible functor" (in the paper's sense: between accessible categories) ↦
   `Functor.IsAccessible.{w}` plus `IsAccessibleCategory.{w}` on its domain and codomain;
   Mathlib's predicate does not include the latter.
+
+**Deviations.**
+- scope: part (2) is formalized for the ordinary `ACC` case only; its `V-ACC` case, which the paper
+  cites ([LACK2023107196], Theorems 5.5 and 5.9), is not formalized (docs/CHALLENGE.md, *Parts left
+  out*).
 -/
 theorem ex_2_3_2_prod {ι : Type w} (C : ι → Type u) [∀ i, Category.{v} (C i)]
     [∀ i, IsAccessibleCategory.{w} (C i)] :
     IsAccessibleCategory.{w} (∀ i, C i) ∧
       ∀ i, Functor.IsAccessible.{w} (Pi.eval C i) := sorry
 
-/-- **Example 2.3 (2)** ([forsman2026syntactic]; [MakkaiPare1989AccessibleCategories], [LPC]),
-products, universal property in `ACC`: the functor into a product induced by accessible functors is
-accessible. The paper's accessible functors go between accessible categories; this statement
-does not assume that the `C i` and `X` are accessible, which the proof does not use.
+/-- **Example 2.3 (2), products, universal property in `ACC`** ([forsman2026syntactic], §2;
+[MakkaiPare1989AccessibleCategories], [LPC]).
+
+```latex
+\item The $2$-category $\ACC$ of accessible categories, accessible functors and natural
+transformations is closed under the PIE limits of $\CAT$ \cite{MakkaiPare1989AccessibleCategories,
+LPC}.
+```
 
 **Reading.**
+* "closed under the PIE limits of $\CAT$", universal property of products in $\ACC$ ↦ the functor
+  `Functor.pi' g` into a product induced by accessible functors `g i : X ⥤ C i` is accessible.
 * "accessible functor" (in the paper's sense: between accessible categories) ↦
   `Functor.IsAccessible.{w}`, without `IsAccessibleCategory.{w}` on its domain and codomain: the
-  statement holds without it.
+  statement holds without it, and the proof does not use it.
 
 **Deviations.**
 - stronger: does not assume that the `C i` and `X` are accessible.
+- scope: part (2) is formalized for the ordinary `ACC` case only; its `V-ACC` case, which the paper
+  cites ([LACK2023107196], Theorems 5.5 and 5.9), is not formalized (docs/CHALLENGE.md, *Parts left
+  out*).
 -/
 theorem ex_2_3_2_prod_lift {ι : Type w} (C : ι → Type u) [∀ i, Category.{v} (C i)]
     {X : Type u''} [Category.{v''} X] (g : ∀ i, X ⥤ C i) [∀ i, Functor.IsAccessible.{w} (g i)] :
@@ -150,15 +171,27 @@ theorem ex_2_3_2_prod_lift {ι : Type w} (C : ι → Type u) [∀ i, Category.{v
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
-/-- **Example 2.3 (2)** ([forsman2026syntactic]; [MakkaiPare1989AccessibleCategories], [LPC]),
-inserters: the inserter of two accessible functors between accessible categories is accessible, its
-forgetful functor is accessible, and the functor into it induced by an accessible functor is
-accessible.
+/-- **Example 2.3 (2), inserters** ([forsman2026syntactic], §2;
+[MakkaiPare1989AccessibleCategories], [LPC]).
+
+```latex
+\item The $2$-category $\ACC$ of accessible categories, accessible functors and natural
+transformations is closed under the PIE limits of $\CAT$ \cite{MakkaiPare1989AccessibleCategories,
+LPC}.
+```
 
 **Reading.**
+* "closed under the PIE limits of $\CAT$", inserters ↦ the inserter of two accessible functors
+  between accessible categories is accessible, its forgetful functor is accessible, and the functor
+  into it induced by an accessible functor is accessible.
 * "accessible functor" (in the paper's sense: between accessible categories) ↦
   `Functor.IsAccessible.{w}` plus `IsAccessibleCategory.{w}` on its domain and codomain;
   Mathlib's predicate does not include the latter.
+
+**Deviations.**
+- scope: part (2) is formalized for the ordinary `ACC` case only; its `V-ACC` case, which the paper
+  cites ([LACK2023107196], Theorems 5.5 and 5.9), is not formalized (docs/CHALLENGE.md, *Parts left
+  out*).
 -/
 theorem ex_2_3_2_ins [IsAccessibleCategory.{w} C] [IsAccessibleCategory.{w} D]
     (F G : C ⥤ D) [Functor.IsAccessible.{w} F] [Functor.IsAccessible.{w} G] :
@@ -168,15 +201,28 @@ theorem ex_2_3_2_ins [IsAccessibleCategory.{w} C] [IsAccessibleCategory.{w} D]
         (α : h ⋙ F ⟶ h ⋙ G), Functor.IsAccessible.{w} h →
           Functor.IsAccessible.{w} (CategoryTheory.Inserter.lift h α) := sorry
 
-/-- **Example 2.3 (2)** ([forsman2026syntactic]; [MakkaiPare1989AccessibleCategories], [LPC]),
-equifiers: the equifier of two natural transformations between accessible functors between
-accessible categories is accessible, its forgetful functor is accessible, and the functor into it
-induced by an accessible functor is accessible.
+/-- **Example 2.3 (2), equifiers** ([forsman2026syntactic], §2;
+[MakkaiPare1989AccessibleCategories], [LPC]).
+
+```latex
+\item The $2$-category $\ACC$ of accessible categories, accessible functors and natural
+transformations is closed under the PIE limits of $\CAT$ \cite{MakkaiPare1989AccessibleCategories,
+LPC}.
+```
 
 **Reading.**
+* "closed under the PIE limits of $\CAT$", equifiers ↦ the equifier of two natural
+  transformations between accessible functors between accessible categories is accessible, its
+  forgetful functor is accessible, and the functor into it induced by an accessible functor is
+  accessible.
 * "accessible functor" (in the paper's sense: between accessible categories) ↦
   `Functor.IsAccessible.{w}` plus `IsAccessibleCategory.{w}` on its domain and codomain;
   Mathlib's predicate does not include the latter.
+
+**Deviations.**
+- scope: part (2) is formalized for the ordinary `ACC` case only; its `V-ACC` case, which the paper
+  cites ([LACK2023107196], Theorems 5.5 and 5.9), is not formalized (docs/CHALLENGE.md, *Parts left
+  out*).
 -/
 theorem ex_2_3_2_equif [IsAccessibleCategory.{w} C] [IsAccessibleCategory.{w} D]
     {F G : C ⥤ D} [Functor.IsAccessible.{w} F] [Functor.IsAccessible.{w} G] (η θ : F ⟶ G) :

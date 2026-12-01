@@ -19,13 +19,10 @@ used throughout Sections 4–7: for a parallel pair of functors `F, G : C ⥤ D`
 Products are Mathlib's product of categories `∀ i, C i` with the projections
 `CategoryTheory.Pi.eval`.
 
-`Ins F G` is the same category as Mathlib's inserter `CategoryTheory.Inserter F G`
-(`Mathlib/CategoryTheory/Inserter/Basic.lean`), up to a strict isomorphism of categories that
-carries the forgetful functor and the universal 2-cell of each to those of the other.
-
-We record the basic structural facts (faithfulness, fullness of the equifier inclusion,
-and the strict lifting properties of objects and morphisms) which encode that these
-categories really are the strict 2-dimensional limits in `CAT`.
+`Ins F G` and `Equif η θ` are abbreviations of Mathlib's `CategoryTheory.Inserter F G` and
+`CategoryTheory.Equifier η θ`. This file gives them an API under the project's names (`Ins.pt`,
+`Ins.cell`, `Ins.Hom.base`, `Ins.Hom.w`, `Ins.homMk`, `Ins.forget`, …), each an alias of Mathlib's,
+and puts the same field names on `CategoryTheory.Inserter` itself.
 
 ## Main definitions
 
@@ -81,8 +78,8 @@ abbrev cell (x : Ins F G) : F.obj x.pt ⟶ G.obj x.pt := x.hom
 /-- The morphisms of the inserter. -/
 abbrev Hom (x y : Ins F G) := x ⟶ y
 
-/-- A morphism from one of the underlying objects compatible with the structure morphisms, with
-the old orientation of the square (`Inserter.Hom.mk` takes it reversed). -/
+/-- A morphism from one of the underlying objects compatible with the structure morphisms, given
+by the square `x.cell ≫ G.map base = F.map base ≫ y.cell` (`Inserter.Hom.mk` takes it reversed). -/
 abbrev homMk {x y : Ins F G} (base : x.pt ⟶ y.pt)
     (w : x.cell ≫ G.map base = F.map base ≫ y.cell) : x ⟶ y :=
   ⟨base, w.symm⟩
@@ -105,7 +102,7 @@ lemma Hom.w {x y : Ins F G} (f : x ⟶ y) : x.cell ≫ G.map f.hom = F.map f.hom
 lemma hom_ext {x y : Ins F G} {f g : x ⟶ y} (h : f.hom = g.hom) : f = g :=
   CategoryTheory.Inserter.hom_ext h
 
-/-- Deprecated alias of `CategoryTheory.Inserter.hom_ext`. -/
+/-- Alias of `CategoryTheory.Inserter.hom_ext`. -/
 lemma Hom.ext {x y : Ins F G} {f g : x ⟶ y} (h : f.hom = g.hom) : f = g :=
   hom_ext h
 
@@ -147,8 +144,8 @@ end Ins
 
 end UlmerBialgebras
 
-/-! The old field names, on Mathlib's inserter itself, so that the field notation `x.pt`, `x.cell`,
-`f.base` and `f.w` keeps working where Lean sees `CategoryTheory.Inserter`. -/
+/-! The field names of `Ins`, on Mathlib's inserter itself, so that the field notation `x.pt`,
+`x.cell`, `f.base` and `f.w` works where Lean sees `CategoryTheory.Inserter`. -/
 
 namespace CategoryTheory.Inserter
 

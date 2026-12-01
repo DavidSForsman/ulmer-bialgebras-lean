@@ -32,9 +32,10 @@ The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
   *Deviations* part, when present, lists where the Lean statement differs from the paper.
 * A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
   `references.bib` at the root of this repository.
-* Some other lemmas are also stated with `sorry`. They are properties that the definitions
-  need, such as the proof fields of a structure or the casts along `eqToHom`. They are not
-  results of this file. The solution file proves them as part of the definitions.
+* Some other lemmas are also stated, with `sorry` or with a proof. They are properties that
+  the definitions need, such as the proof fields of a structure or the casts along `eqToHom`.
+  They are not results of this file. The solution file proves them as part of the
+  definitions, and those are the proofs that Lean's Comparator checks.
 * Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
@@ -240,6 +241,131 @@ def translateEquation (F : LangMorphism L₁ L₂) (φ : L₁.Equation) : L₂.E
     F.translate φ.rhs⟩
 end LangMorphism
 end UlmerBialgebras.Paper.MSLanguage
+end
+
+/-! ## The symbols of groups, and the theory of groups over the cartesian 2-signature -/
+
+section
+
+namespace UlmerBialgebras.Paper.Cart
+
+open CategoryTheory
+
+/-! ### The multi-sorted theory of groups -/
+
+/-- The function symbols of the theory of groups at a sort. -/
+inductive GrpFn | mul | one | inv
+  deriving DecidableEq
+
+/-- The equations of the theory of groups at a sort. -/
+inductive GrpEqn | assoc | mulOne | oneMul | invMul | mulInv
+  deriving DecidableEq
+end UlmerBialgebras.Paper.Cart
+end
+
+/-! ## The translation of many-sorted equational theories to `Σ_Cart`, and the theory of groups -/
+
+section
+universe v u s
+
+namespace UlmerBialgebras.Paper
+
+open CategoryTheory Limits Cart
+
+open MSLanguage
+
+/-! ### The theory of groups -/
+
+section Grp
+
+variable (S : Type u)
+
+/-- The **language of groups** in each sort of `S`: for each `s`, a binary `mul`, a constant
+`one` and a unary `inv`, all of sort `s`. -/
+def grpLanguage : MSLanguage where
+  Sorts := S
+  Functions := S × GrpFn
+  arity := fun | (_, .mul) => 2 | (_, .one) => 0 | (_, .inv) => 1
+  argSorts f _ := f.1
+  resSort f := f.1
+
+variable {S}
+
+/-- `x * y` at the sort `s`. -/
+abbrev grpMul {n : ℕ} {Γ : Fin n → S} (s : S) (x y : (grpLanguage S).Term Γ s) :
+    (grpLanguage S).Term Γ s :=
+  .func (L := grpLanguage S) (s, .mul) ![x, y]
+
+/-- `1` at the sort `s`. -/
+abbrev grpOne {n : ℕ} {Γ : Fin n → S} (s : S) : (grpLanguage S).Term Γ s :=
+  .func (L := grpLanguage S) (s, .one) (fun j => (j : Fin 0).elim0)
+
+/-- `x⁻¹` at the sort `s`. -/
+abbrev grpInv {n : ℕ} {Γ : Fin n → S} (s : S) (x : (grpLanguage S).Term Γ s) :
+    (grpLanguage S).Term Γ s :=
+  .func (L := grpLanguage S) (s, .inv) ![x]
+
+/-- The variable `xᵢ` of the context `Fin n → S` constant at `s`. -/
+abbrev grpVar {n : ℕ} (s : S) (i : Fin n) : (grpLanguage S).Term (fun _ : Fin n => s) s :=
+  .var (L := grpLanguage S) i
+
+variable (S)
+
+/-- `1 ≠ 0` in `ℕ`, named. `grpEquation` uses it as a local instance for its variables in
+`Fin 1`, so that its value names this proof, and not one that Lean generates and shares with
+other definitions: a copy of these definitions in one file (a Palomar entry) could not reproduce
+that sharing. -/
+theorem grpEquation_neZero_one : NeZero 1 := sorry
+attribute [local instance high] grpEquation_neZero_one in
+/-- The group axioms at a sort `s`, as equations: `(x * y) * z = x * (y * z)`, `x * 1 = x`,
+`1 * x = x`, `x⁻¹ * x = 1`, `x * x⁻¹ = 1`. -/
+def grpEquation : S × GrpEqn → (grpLanguage S).Equation
+  | (s, .assoc) => ⟨3, fun _ => s, s,
+      grpMul s (grpMul s (grpVar s 0) (grpVar s 1)) (grpVar s 2),
+      grpMul s (grpVar s 0) (grpMul s (grpVar s 1) (grpVar s 2))⟩
+  | (s, .mulOne) => ⟨1, fun _ => s, s, grpMul s (grpVar s 0) (grpOne s), grpVar s 0⟩
+  | (s, .oneMul) => ⟨1, fun _ => s, s, grpMul s (grpOne s) (grpVar s 0), grpVar s 0⟩
+  | (s, .invMul) => ⟨1, fun _ => s, s, grpMul s (grpInv s (grpVar s 0)) (grpVar s 0), grpOne s⟩
+  | (s, .mulInv) => ⟨1, fun _ => s, s, grpMul s (grpVar s 0) (grpInv s (grpVar s 0)), grpOne s⟩
+
+/-- **The equational theory of groups** in each sort of `S` [ARV, Ch. 1 and 14]. -/
+def grpEqTheory : (grpLanguage S).Theory := Set.range (grpEquation S)
+end Grp
+end UlmerBialgebras.Paper
+end
+
+/-! ## The language of groups with further function symbols -/
+
+section
+universe u₁
+
+/-! ### The language of groups with further function symbols -/
+
+namespace UlmerBialgebras.Paper.UniversalAlgebra
+
+open Cart MSLanguage
+
+variable (S : Type u₁) (Fn' : Type u₁) (arity' : Fn' → ℕ) (argSorts' : ∀ f, Fin (arity' f) → S)
+  (resSort' : Fn' → S)
+
+/-- **The language of groups in each sort of `S`, with further function symbols `Fn'`**, with
+their given arities, argument sorts and result sorts. -/
+def grpExtLanguage : MSLanguage.{u₁, u₁} where
+  Sorts := S
+  Functions := (S × GrpFn) ⊕ Fn'
+  arity := Sum.elim (grpLanguage S).arity arity'
+  argSorts := fun f => match f with
+    | .inl f => (grpLanguage S).argSorts f
+    | .inr f => argSorts' f
+  resSort := Sum.elim (grpLanguage S).resSort resSort'
+
+/-- The inclusion of the language of groups into `grpExtLanguage`: the identity on sorts, and each
+group symbol to itself. -/
+def grpInl : LangMorphism (grpLanguage S) (grpExtLanguage S Fn' arity' argSorts' resSort') where
+  sortMap s := s
+  funMap f := .func (L := grpExtLanguage S Fn' arity' argSorts' resSort') (.inl f)
+    (fun i => .var i)
+end UlmerBialgebras.Paper.UniversalAlgebra
 end
 
 /-! The files of the formalization that the following sections come from do not import
@@ -494,13 +620,6 @@ end CommComon
 end UlmerBialgebras
 end
 
-section
-universe u v
-end
-
-section
-end
-
 /-! ## Commutative von Neumann regular rings, and localization -/
 
 section
@@ -522,106 +641,7 @@ end
 (Mathlib), so it is switched back on. -/
 attribute [instance 1000] CategoryTheory.ReflQuiver.toQuiver
 
-section
-end
-
-/-! ## The theory of groups over the cartesian 2-signature (for Corollary 6.11) -/
-
-section
-universe u₁
-
-namespace UlmerBialgebras.Paper.Cart
-
-open CategoryTheory
-
-/-! ### The multi-sorted theory of groups -/
-
-/-- The function symbols of the theory of groups at a sort. -/
-inductive GrpFn | mul | one | inv
-  deriving DecidableEq
-
-/-- The equations of the theory of groups at a sort. -/
-inductive GrpEqn | assoc | mulOne | oneMul | invMul | mulInv
-  deriving DecidableEq
-end UlmerBialgebras.Paper.Cart
-end
-
-/-! ## The translation of many-sorted equational theories to `Σ_Cart`, and the theory of groups -/
-
-section
--- Each `match` below keeps its own auxiliary definition, as in the library that the
--- solution imports. Without this option, Lean would reuse an equal one from earlier
--- in this file, and the elaborated declarations would differ from the library's.
-set_option bootstrap.genMatcherCode false
-universe v u s
-
-namespace UlmerBialgebras.Paper
-
-open CategoryTheory Limits Cart
-
-open MSLanguage
-
-/-! ### The theory of groups -/
-
-section Grp
-
-variable (S : Type u)
-
-/-- The **language of groups** in each sort of `S`: for each `s`, a binary `mul`, a constant
-`one` and a unary `inv`, all of sort `s`. -/
-def grpLanguage : MSLanguage where
-  Sorts := S
-  Functions := S × GrpFn
-  arity := fun | (_, .mul) => 2 | (_, .one) => 0 | (_, .inv) => 1
-  argSorts f _ := f.1
-  resSort f := f.1
-
-variable {S}
-
-/-- `x * y` at the sort `s`. -/
-abbrev grpMul {n : ℕ} {Γ : Fin n → S} (s : S) (x y : (grpLanguage S).Term Γ s) :
-    (grpLanguage S).Term Γ s :=
-  .func (L := grpLanguage S) (s, .mul) ![x, y]
-
-/-- `1` at the sort `s`. -/
-abbrev grpOne {n : ℕ} {Γ : Fin n → S} (s : S) : (grpLanguage S).Term Γ s :=
-  .func (L := grpLanguage S) (s, .one) (fun j => (j : Fin 0).elim0)
-
-/-- `x⁻¹` at the sort `s`. -/
-abbrev grpInv {n : ℕ} {Γ : Fin n → S} (s : S) (x : (grpLanguage S).Term Γ s) :
-    (grpLanguage S).Term Γ s :=
-  .func (L := grpLanguage S) (s, .inv) ![x]
-
-/-- The variable `xᵢ` of the context `Fin n → S` constant at `s`. -/
-abbrev grpVar {n : ℕ} (s : S) (i : Fin n) : (grpLanguage S).Term (fun _ : Fin n => s) s :=
-  .var (L := grpLanguage S) i
-
-variable (S)
-
-/-- `1 ≠ 0` in `ℕ`, named. `grpEquation` uses it as a local instance for its variables in
-`Fin 1`, so that its value names this proof, and not one that Lean generates and shares with
-other definitions: a copy of these definitions in one file (a Palomar entry) could not reproduce
-that sharing. -/
-theorem grpEquation_neZero_one : NeZero 1 := sorry
-attribute [local instance high] grpEquation_neZero_one in
-/-- The group axioms at a sort `s`, as equations: `(x * y) * z = x * (y * z)`, `x * 1 = x`,
-`1 * x = x`, `x⁻¹ * x = 1`, `x * x⁻¹ = 1`. -/
-def grpEquation : S × GrpEqn → (grpLanguage S).Equation
-  | (s, .assoc) => ⟨3, fun _ => s, s,
-      grpMul s (grpMul s (grpVar s 0) (grpVar s 1)) (grpVar s 2),
-      grpMul s (grpVar s 0) (grpMul s (grpVar s 1) (grpVar s 2))⟩
-  | (s, .mulOne) => ⟨1, fun _ => s, s, grpMul s (grpVar s 0) (grpOne s), grpVar s 0⟩
-  | (s, .oneMul) => ⟨1, fun _ => s, s, grpMul s (grpOne s) (grpVar s 0), grpVar s 0⟩
-  | (s, .invMul) => ⟨1, fun _ => s, s, grpMul s (grpInv s (grpVar s 0)) (grpVar s 0), grpOne s⟩
-  | (s, .mulInv) => ⟨1, fun _ => s, s, grpMul s (grpVar s 0) (grpInv s (grpVar s 0)), grpOne s⟩
-
-/-- **The equational theory of groups** in each sort of `S` [ARV, Ch. 1 and 14]. -/
-def grpEqTheory : (grpLanguage S).Theory := Set.range (grpEquation S)
-end Grp
-end UlmerBialgebras.Paper
-end
-
-/-! ## Challenge definitions for Corollary 6.11 -/
+/-! ## Corollary 6.11: definitions -/
 
 section
 universe v u
@@ -637,40 +657,6 @@ instance symmetricCategoryOp {C : Type u} [Category.{v} C] [MonoidalCategory C]
   toBraidedCategory := inferInstance
   symmetry X Y := Quiver.Hom.unop_inj (SymmetricCategory.symmetry X.unop Y.unop)
 end UlmerBialgebras
-end
-
-/-! ## The language of groups with further function symbols -/
-
-section
-universe u₁
-
-/-! ### The language of groups with further function symbols -/
-
-namespace UlmerBialgebras.Paper.UniversalAlgebra
-
-open Cart MSLanguage
-
-variable (S : Type u₁) (Fn' : Type u₁) (arity' : Fn' → ℕ) (argSorts' : ∀ f, Fin (arity' f) → S)
-  (resSort' : Fn' → S)
-
-/-- **The language of groups in each sort of `S`, with further function symbols `Fn'`**, with
-their given arities, argument sorts and result sorts. -/
-def grpExtLanguage : MSLanguage.{u₁, u₁} where
-  Sorts := S
-  Functions := (S × GrpFn) ⊕ Fn'
-  arity := Sum.elim (grpLanguage S).arity arity'
-  argSorts := fun f => match f with
-    | .inl f => (grpLanguage S).argSorts f
-    | .inr f => argSorts' f
-  resSort := Sum.elim (grpLanguage S).resSort resSort'
-
-/-- The inclusion of the language of groups into `grpExtLanguage`: the identity on sorts, and each
-group symbol to itself. -/
-def grpInl : LangMorphism (grpLanguage S) (grpExtLanguage S Fn' arity' argSorts' resSort') where
-  sortMap s := s
-  funMap f := .func (L := grpExtLanguage S Fn' arity' argSorts' resSort') (.inl f)
-    (fun i => .var i)
-end UlmerBialgebras.Paper.UniversalAlgebra
 end
 
 /-! ## The statements: Section 6 -/
@@ -691,7 +677,8 @@ extending the theory of groups in each sort $s\in S$. Then $(\Comon_A^\coc)^T$ i
 ```
 
 **Reading.**
-* "commutative regular ring $R$" ↦ `[CommRing R] (hR : IsVonNeumannRegularRing R)`.
+* "commutative regular ring $R$" ↦ `[CommRing R] (hR : IsVonNeumannRegularRing R)`: "regular" is
+  read as von Neumann regular.
 * "$T$ a multi-sorted theory of universal algebra extending the theory of groups in each sort" ↦
   an equational theory `T : (grpExtLanguage S Fn' arity' argSorts' resSort').Theory`, over the
   language of groups in each sort of `S` with further function symbols `Fn'`, containing the
@@ -702,8 +689,8 @@ extending the theory of groups in each sort $s\in S$. Then $(\Comon_A^\coc)^T$ i
 * "exact" ↦ `CategoryTheory.BarrExact`.
 
 **Deviations.**
-- stronger: also proves the case the paper cites from Gran, Sterck and Vercruysse: Hopf_k^coc is
-  Barr-exact for every field k (CHALLENGE.md, *Stronger than the paper*).
+- reading: "commutative regular ring" as von Neumann regular (`IsVonNeumannRegularRing`), the
+  sense in which the paper uses "regular ring".
 -/
 theorem modelCat_barrExact_moduleCat {S Fn' : Type u₁} {arity' : Fn' → ℕ}
     {argSorts' : ∀ f, Fin (arity' f) → S} {resSort' : Fn' → S}

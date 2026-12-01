@@ -28,8 +28,8 @@ route has been removed: the category of cocommutative comonoids is in general no
 it is not exact, and the correspondence between subobjects and quotients has to be obtained by
 *descent* instead, through the effective coset relations of
 `InternalGroups/GrpObjSubgroupCorrespondence.lean`.
-This file is used by `UlmerBialgebras/Paper/Sec3DefsLoc.lean`,
-`UlmerBialgebras/Paper/Sec6DefsLoc.lean`.
+Its results are used by `UlmerBialgebras/Sec6/StatementsHopf.lean` and
+`UlmerBialgebras/Sec6/Lemmas/LocModuleCat.lean`.
 
 ## Main results
 

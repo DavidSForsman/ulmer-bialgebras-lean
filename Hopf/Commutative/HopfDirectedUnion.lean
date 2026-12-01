@@ -23,7 +23,8 @@ generated case:
 
 * `HopfAlgebra.Commutative.exists_fg_square`: the pair of finitely generated sub-Hopf algebras;
 * `HopfAlgebra.Commutative.faithfullyFlat_of_injective_algClosed`: Takeuchi's Theorem 3.1 over an
-  algebraically closed field (using Cartier's theorem in characteristic zero).
+  algebraically closed field, given `HopfAlgebra.Commutative.CharZeroReduced` (Cartier's theorem,
+  proved in `Hopf/CharZero/Reduced.lean`).
 
 ## References
 

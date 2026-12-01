@@ -8,7 +8,7 @@ meta import InternalGroups.GrpObjSubgroupCorrespondence
 meta import InternalGroups.GrpObjSubgroupCorrespondenceExactCocomm
 meta import InternalGroups.GrpObjSubgroupCorrespondenceStabilizer
 meta import InternalGroups.GrpRegularStabilizer
-meta import UlmerBialgebras.Proofs.Sec6.HopfCocExactness
+meta import UlmerBialgebras.Sec6.Lemmas.CocommHopfExactField
 
 /-!
 # The axioms of the announced theorems
@@ -33,7 +33,7 @@ build`: `lake env lean scripts/check_announced.lean`.
 #print axioms InternalGroups.forall_biIdealMap_bijective_iff_monos_are_stabilizers
 #print axioms InternalGroups.isBarrExact_grp_commComon
 #print axioms InternalGroups.isBarrExact_grp_commComon_of_biIdeal
-#print axioms UlmerBialgebras.CocommComon.isBarrExact_grp_of_field
+#print axioms InternalGroups.isBarrExact_cocommHopf_of_field
 #print axioms InternalGroups.galoisConnection_quot_stab
 #print axioms InternalGroups.isEffectiveCoset_of_stab_quot_le
 
@@ -54,7 +54,7 @@ open Lean in
     `InternalGroups.forall_biIdealMap_bijective_iff_monos_are_stabilizers,
     `InternalGroups.isBarrExact_grp_commComon,
     `InternalGroups.isBarrExact_grp_commComon_of_biIdeal,
-    `UlmerBialgebras.CocommComon.isBarrExact_grp_of_field,
+    `InternalGroups.isBarrExact_cocommHopf_of_field,
     `InternalGroups.galoisConnection_quot_stab,
     `InternalGroups.isEffectiveCoset_of_stab_quot_le]
   let allowed : Array Name := #[``propext, ``Quot.sound, ``Classical.choice]

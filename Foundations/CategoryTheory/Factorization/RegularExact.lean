@@ -35,9 +35,10 @@ result.
 
 * `UlmerBialgebras.IsEquivRel.map` — an internal equivalence relation is preserved by any functor
   preserving finite limits;
-* `UlmerBialgebras.regular_of_faithful` — a criterion for regularity of a category equipped
-  with a faithful, finite-limit-preserving functor to a regular category and a compatible
-  orthogonal factorization system;
+* `UlmerBialgebras.regular_of_faithful` (in
+  `Foundations/CategoryTheory/Factorization/RegularMathlib.lean`) — a criterion for regularity of a
+  category equipped with a faithful, finite-limit-preserving functor to a regular category and a
+  compatible orthogonal factorization system;
 * `UlmerBialgebras.isKernelPair_of_map` — reflection of kernel pairs.
 
 ## References

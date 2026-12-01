@@ -56,12 +56,6 @@ lemma OFS.orthogonal_of_strongEpi_of_mono {A B c d : 𝒞} (e : A ⟶ B) (m : c 
   rintro k ⟨-, k2⟩
   rw [← cancel_mono m, k2, sq.fac_right]
 
-/-- In a category with pullbacks, a regular epimorphism is a strong epimorphism.  This is
-Mathlib's instance, found by `infer_instance` from `Mathlib.CategoryTheory.RegularCategory.Basic`;
-the former thirty-line direct proof is no longer needed. -/
-theorem strongEpi_of_isRegularEpi {X Y : 𝒞} {f : X ⟶ Y} [IsRegularEpi f] : StrongEpi f :=
-  inferInstance
-
 /-- A morphism left orthogonal to all monomorphisms is an epimorphism (in a category with
 equalizers). -/
 lemma OFS.epi_of_leftOrth_monomorphisms [HasEqualizers 𝒞] {X Y : 𝒞} {e : X ⟶ Y}
@@ -83,7 +77,7 @@ instance isExtremalEpi_of_isRegularEpi {X Y : 𝒞} {f : X ⟶ Y} [IsRegularEpi 
 /-- A regular epimorphism is orthogonal to every monomorphism. -/
 lemma OFS.orthogonal_of_isRegularEpi_of_mono {A B c d : 𝒞} (e : A ⟶ B) (m : c ⟶ d)
     [IsRegularEpi e] [Mono m] : Orthogonal e m := by
-  have : StrongEpi e := strongEpi_of_isRegularEpi
+  have : StrongEpi e := inferInstance
   exact OFS.orthogonal_of_strongEpi_of_mono e m
 
 /-! ## Extremal epimorphisms in a regular category -/

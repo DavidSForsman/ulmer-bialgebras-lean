@@ -7,10 +7,10 @@ public import Hopf.Commutative.AugSpan
 /-!
 # Takeuchi's theorem, without hypotheses
 
-The results of `Hopf/Commutative/FaithfulFlatnessCharZero.lean` were stated relative to the explicit
-hypothesis `HopfAlgebra.Commutative.CharZeroReduced` (Cartier's theorem, which is not in Mathlib).
-That hypothesis is now a theorem, `HopfAlgebra.CharZero.charZeroReduced_holds`, proved in
-`Hopf/CharZero/Reduced.lean`, so all of them become unconditional:
+The results of `Hopf/Commutative/FaithfulFlatnessCharZero.lean` take as a hypothesis
+`HopfAlgebra.Commutative.CharZeroReduced` (Cartier's theorem, which is not in Mathlib). This
+hypothesis is the theorem `HopfAlgebra.CharZero.charZeroReduced_holds` of
+`Hopf/CharZero/Reduced.lean`, so this file states them without it:
 
 * `HopfAlgebra.Commutative.injectiveIsFaithfullyFlat_holds`: **Takeuchi's Theorem 3.1**, in the form
   `HopfAlgebra.InjectiveIsFaithfullyFlat` — an injective morphism of commutative Hopf algebras over
@@ -20,8 +20,8 @@ That hypothesis is now a theorem, `HopfAlgebra.CharZero.charZeroReduced_holds`, 
 * `HopfAlgebra.Commutative.faithfullyFlat_subHopfAlgebra`: the formulation of Takeuchi's paper — a
   commutative Hopf algebra is faithfully flat over each of its sub-Hopf algebras.
 
-The consequence for affine group schemes, `AffineGroupSchemes.coexact_commHopfAlgCat_unconditional`,
-is in `AffineGroupSchemes/CoexactUnconditional.lean`.
+The consequence for affine group schemes, that `(CommHopfAlgCat k)ᵒᵖ` is Barr-exact, is
+`AffineGroupSchemes.isBarrExact_commHopfAlgCat_op` (`AffineGroupSchemes/CoexactTheorem.lean`).
 
 ## Main results
 

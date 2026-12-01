@@ -1,8 +1,8 @@
 # Hopf
 
-Hopf algebras over a field.
+Hopf algebras over a field. Most of it is the supporting results that the paper's proofs use (Section 6); a few modules serve the results beyond the paper (`UlmerBialgebras/Extras/`).
 
-Paper sections: 6. [Read the paper](../paper/paper.pdf).
+The paper's proofs use it in Section 6 ([`paper/paper.pdf`](../paper/paper.pdf)).
 
 References in the [bibliography](../references.bib): [Newman1975], [Takeuchi1972].
 
@@ -12,7 +12,7 @@ References in the [bibliography](../references.bib): [Newman1975], [Takeuchi1972
 - [Morphisms of Hopf algebras commute with the antipodes](Basic/AntipodeBialgHom.lean)
 - [The antipode of a commutative Hopf algebra is involutive](Basic/AntipodeInvolutive.lean)
 - [The fundamental theorem of coalgebras](Basic/CoalgebraLocallyFinite.lean)
-- [Products of Sweedler representations](Basic/CoalgebraReprMul.lean)
+- [The counit law for Sweedler representations](Basic/CoalgebraReprMul.lean)
 - [Right comodules over a coalgebra](Basic/Comodule.lean)
 - [The dual of a finite-dimensional comodule](Basic/ComoduleDual.lean)
 - [The exterior algebra of a comodule](Basic/ComoduleExteriorPower.lean)
@@ -50,11 +50,14 @@ References in the [bibliography](../references.bib): [Newman1975], [Takeuchi1972
 - [The coinvariants and the bi-ideals under a scalar extension](Cocommutative/CoinvBaseChange.lean)
 - [Newman's `μ` lands in sub-bialgebras](Cocommutative/CoinvSubcoalgebra.lean)
 - [Commutative, and commutative and cocommutative, Hopf monoids](Cocommutative/CommCocommHopf.lean)
+- [Cocommutative coalgebras over a field form a cartesian closed category](Cocommutative/CommComonCartesianClosed.lean)
 - [The product of cocommutative comonoids preserves reflexive coequalizers](Cocommutative/CommComonTensor.lean)
 - [Coreflexive equalizers of (cocommutative) comonoid objects are created in the base](Cocommutative/ComonCoreflexiveEq.lean)
 - [Coreflexive equalizers and the tensor product](Cocommutative/CoreflexiveTensor.lean)
 - [Newman's correspondence, layer 1: the formal part](Cocommutative/Correspondence/Formal.lean)
+- [Newman's correspondence for left ideals that are coideals](Cocommutative/Correspondence/LeftCoideal.lean)
 - [Newman's correspondence, layer 3: assembly over an arbitrary field](Cocommutative/Correspondence/Main.lean)
+- [Newman's correspondence as an order isomorphism](Cocommutative/Correspondence/MainExtra.lean)
 - [Newman's correspondence, layer 2: structure of pointed cocommutative Hopf algebras](Cocommutative/Correspondence/Structure.lean)
 - [Descent for Newman's correspondence: `μ (τ K) = K`](Cocommutative/Descent.lean)
 - [Reduction of Newman's descent input to a pointed Hopf algebra over an algebraically closed field](Cocommutative/DescentAlgClosure.lean)
@@ -112,6 +115,7 @@ References in the [bibliography](../references.bib): [Newman1975], [Takeuchi1972
 - [Takeuchi's ideal `N(V, W)` for a line `W = k v`](Commutative/LineIdeal.lean)
 - [Takeuchi's descent step: from `A ⊆ H` and `K/A⁺K ⊆ H/A⁺H` to `K ⊆ H`](Commutative/MixedDescent.lean)
 - [Takeuchi's ideal `N(V, W)` and Lemma 4.12](Commutative/NIdeal.lean)
+- [Takeuchi's correspondence](Commutative/NormalHopfIdealCorrespondence.lean)
 - [Translation by a point, and conjugation of a character](Commutative/PointConjugation.lean)
 - [Density of the points: Takeuchi's Lemmas 3.5 and 3.6](Commutative/PointDensity.lean)
 - [Takeuchi's Lemma 3.5: translates by points span all translates](Commutative/PointSpan.lean)
@@ -141,6 +145,7 @@ References in the [bibliography](../references.bib): [Newman1975], [Takeuchi1972
 - [Commutators drop the filtration degree](Coradical/WedgeComm.lean)
 - [The wedge powers form a coalgebra filtration](Coradical/WedgeComul.lean)
 - [Wedge powers and multiplication in a bialgebra](Coradical/WedgeMul.lean)
+- [The commutative Hopf algebra of convolution units of a coalgebra](Embed/UnitsHopf.lean)
 - [The associated graded Hopf algebra of a filtered Hopf algebra](Graded/AssocGraded.lean)
 - [The coalgebra structure on the associated graded object](Graded/AssocGradedCoalg.lean)
 - [The associated graded Hopf algebra](Graded/AssocGradedHopf.lean)

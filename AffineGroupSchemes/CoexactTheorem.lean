@@ -1,12 +1,12 @@
 module
 
-public import AffineGroupSchemes.CoexactUnconditional
+public import AffineGroupSchemes.CoexactOfCoeffective
 public import Hopf.Commutative.AugSpanUnconditional
 
 /-!
 # Coexactness of the category of commutative Hopf algebras
 
-`AffineGroupSchemes/CoexactUnconditional.lean` reduces Forsman's Theorem 3.15 to the
+`AffineGroupSchemes/CoexactOfCoeffective.lean` reduces Forsman's Theorem 3.15 to the
 surjectivity half of Takeuchi's Theorem 4.3, and
 `Hopf/Commutative/AugSpanUnconditional.lean` proves the latter for every field.
 Combining the two (`HopfAlgebra.Commutative.normalHopfIdealEqAugSpan_holds`, Takeuchi's

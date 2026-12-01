@@ -32,8 +32,9 @@ public import InternalGroups.SubMonQuotGalois
 /-!
 # InternalGroups
 
-The library `InternalGroups`: internal groups `Grp C`, the supporting results that the paper's
-proofs use (Section 6).
+Internal groups `Grp C` in a cartesian monoidal category `C`: subgroups, stabilizers, cosets, and
+the exactness of `Grp C` (Section 6). The author has announced some of these results (the README,
+*Announced results*).
 
 ## References
 

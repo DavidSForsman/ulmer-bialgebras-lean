@@ -1,13 +1,19 @@
 module
 
-public import UlmerBialgebras.Proofs
+public import UlmerBialgebras.Sec6.ProofsThm6_6
 
 /-!
 # The solution of the Palomar entry for Theorem 6.6
 
-This file imports `UlmerBialgebras.Proofs`, which proves every checked statement of the library,
-these among them. Lean's Comparator checks that it proves exactly the statements of
-`Palomar/Thm6_6/Challenge.lean`. The paper map of the repository,
-<https://github.com/DavidSForsman/ulmer-bialgebras-lean>, names the file that holds each result's
-proof.
+The statements of `Palomar/Thm6_6/Challenge.lean` are proved in the library of this repository,
+under the same names; this file imports the modules that prove them. Lean's Comparator checks that
+it proves exactly the statements of the challenge (`Palomar/Thm6_6/comparator.json`).
+`Palomar/Thm6_6/README.md` links each proof.
+
+## The results
+
+* `UlmerBialgebras.Paper.thm_6_6_1`: `UlmerBialgebras/Sec6/ProofsThm6_6.lean`, line 35
+* `UlmerBialgebras.Paper.thm_6_6_2`: `UlmerBialgebras/Sec6/ProofsThm6_6.lean`, line 59
+* `UlmerBialgebras.Paper.thm_6_6_3`: `UlmerBialgebras/Sec6/ProofsThm6_6.lean`, line 119
+* `UlmerBialgebras.Paper.thm_6_6_3_coeq`: `UlmerBialgebras/Sec6/ProofsThm6_6.lean`, line 178
 -/

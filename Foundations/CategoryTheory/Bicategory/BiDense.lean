@@ -36,9 +36,9 @@ functor of (iii) is the action of the Yoneda pseudofunctor on hom-categories fol
 whiskering with `F.op` (`CategoryTheory.Pseudofunctor.restrictedYonedaFunctor`).
 
 This is HK's notion for a *pseudofunctor*. The paper's Definition 7.1
-([forsman2026syntactic], `UlmerBialgebras.Paper.IsBiDense` in `UlmerBialgebras/Paper/Sec7Defs.lean`)
+([forsman2026syntactic], `UlmerBialgebras.Paper.IsBiDense` in `UlmerBialgebras/Sec7/Defs.lean`)
 is the corresponding notion for a *class of objects* of a strict 2-category; the two are compared in
-`UlmerBialgebras/Paper/Sec7Variant.lean`.
+`UlmerBialgebras/Sec7/StatementsVariant.lean`.
 
 ## Main definitions
 

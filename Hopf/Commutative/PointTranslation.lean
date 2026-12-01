@@ -22,8 +22,9 @@ point, an algebra automorphism of `K`.
 
 ## Main definitions
 
-* `Coalgebra.Comodule.transl u`: the operator `u ⇀ -` on a comodule;
-* `Coalgebra.Comodule.convFun v u`: the convolution product of two functionals;
+* `Coalgebra.Comodule.transl u`, `Coalgebra.Comodule.convFun v u` (in
+  `Hopf/Basic/ComoduleTransl.lean`): the operator `u ⇀ -` on a comodule, and the convolution
+  product of two functionals;
 * `HopfAlgebra.Commutative.translAlgHom w`: the translation of a bialgebra by an algebra map
   `w : K →ₐ[k] k`, as an algebra endomorphism of `K`;
 * `HopfAlgebra.Commutative.translAlgEquiv`: the same, as an algebra automorphism, for `K` a Hopf
@@ -31,8 +32,8 @@ point, an algebra automorphism of `K`.
 
 ## Main results
 
-* `Coalgebra.Comodule.transl_transl`: `v ⇀ (u ⇀ m) = (v ⋆ u) ⇀ m`;
-* `Coalgebra.Comodule.transl_counit`: `ε ⇀ m = m`;
+* `Coalgebra.Comodule.transl_transl`, `Coalgebra.Comodule.transl_counit` (in
+  `Hopf/Basic/ComoduleTransl.lean`): `v ⇀ (u ⇀ m) = (v ⋆ u) ⇀ m` and `ε ⇀ m = m`;
 * `HopfAlgebra.Commutative.convFun_comp_antipode_left`,
   `HopfAlgebra.Commutative.convFun_comp_antipode_right`: for an algebra map `u` on a Hopf algebra,
   `u ∘ S` is a two-sided convolution inverse of `u`;

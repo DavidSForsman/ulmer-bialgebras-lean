@@ -9,9 +9,9 @@ project:
     Bialgebras': 2-categorical syntax for algebraic and coalgebraic structures, enriched
     categories of models, lifting of limits and colimits, monadicity, orthogonal factorization
     systems, and bi-dense subcategories in 2-categories with PIE limits.
-    It also proves Takeuchi's and Newman's correspondences between the sub-Hopf algebras and
-    the quotients of commutative and cocommutative Hopf algebras over a field, which the proof
-    of Corollary 6.11 uses.
+    Beyond the paper, it also proves Takeuchi's and Newman's correspondences between the
+    sub-Hopf algebras and the quotients of commutative and cocommutative Hopf algebras over a
+    field (proved, not checked by the Comparator).
   authors:
     - "David Forsman"
   license: "Apache-2.0"
@@ -28,7 +28,7 @@ sources:
       - "David Forsman"
     id: "arXiv:2607.19587"
     type: "paper"
-    location: "Sections 2–7 and the appendices, including the main theorems and their applications"
+    location: "Sections 2–7 and Appendix A, including the main theorems and their applications"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     author_endorsement: "participated"
@@ -40,10 +40,10 @@ sources:
     location: "Theorem 3.1 (faithful flatness) and Theorem 4.3 (the correspondence)"
     relationship: "formalizes"
     note: >-
-      Manuscripta Math. 7 (1972), 251-270. Formalized as the checked statements
+      Manuscripta Math. 7 (1972), 251-270. Formalized beyond the paper as
       UlmerBialgebras.Paper.comm_hopf_faithfully_flat and
-      UlmerBialgebras.Paper.comm_hopf_sub_hopf_correspondence. Corollary 6.11 uses them for affine
-      group schemes over a field.
+      UlmerBialgebras.Paper.comm_hopf_sub_hopf_correspondence
+      (UlmerBialgebras/Extras/HopfCorrespondences.lean): proved, not checked by the Comparator.
     author_endorsement: ""
   - title: "A correspondence between bi-ideals and sub-Hopf algebras in cocommutative Hopf algebras"
     authors:
@@ -53,9 +53,9 @@ sources:
     location: "the correspondence theorem"
     relationship: "formalizes"
     note: >-
-      J. Algebra 36 (1975), 1-15. Formalized as the checked statement
-      UlmerBialgebras.Paper.cocomm_hopf_sub_hopf_correspondence. Corollary 6.11 uses it for
-      cocommutative Hopf algebras over a field.
+      J. Algebra 36 (1975), 1-15. Formalized beyond the paper as
+      UlmerBialgebras.Paper.cocomm_hopf_sub_hopf_correspondence
+      (UlmerBialgebras/Extras/HopfCorrespondences.lean): proved, not checked by the Comparator.
     author_endorsement: ""
   - title: "On the semi-abelianness of affine group schemes"
     id: "arXiv:2602.21060"
@@ -70,15 +70,14 @@ sources:
 
 status:
   scope: >-
-    125 checked statements (124 for the paper's numbered results,
-    1 others).
+    125 checked statements (124 for the paper's results,
+    1 beyond the paper).
   sorry_count: 0  # Proofs only. Statement files intentionally use sorry.
   sorry_in_definitions: 0
   axioms: []
 
 verification:
-  # The facts of a verification travel with the tag. The toolchain and Mathlib are filled by
-  # release_build.py. The remaining fields are filled after the phase 3 checks.
+  # The versions and kernels with which this release was verified.
   # The Comparator runs the bundled `nanoda` kernel (`enable_nanoda: true` in its configs);
   # `con-ron` is run by hand on the Palomar entries.
   lean: "leanprover/lean4:v4.36.0"
@@ -89,7 +88,7 @@ verification:
     - "Lean's kernel (leanprover/lean4:v4.36.0)"
     - "nanoda (the toolchain's `nanoda_bin`; run by the Comparator, `enable_nanoda: true`; 0.4.17, revision 4c544ed4099c8227f07d5de77ad1e69fb0740a27)"
     - "con-ron (the toolchain's `con-ron`; run by hand on the Palomar entries; 0.1.0, revision cb54c9a4e5f604a678b0230f96b8358b9fd73c82)"
-  build_minutes: "10.70"
+  build_minutes: "11.69"
 
 automation:
   # Palomar: one entry per method used (manual, copilot, agent, autonomous, other).
@@ -97,7 +96,7 @@ automation:
     - method: "agent"
       models:
         - "Claude (Anthropic)"
-        - "ChatGPT (OpenAI)"
+        - "Codex (OpenAI)"
         - "Antigravity (Google)"
         - "DeepSeek"
         - "Aristotle (Harmonic)"
@@ -111,164 +110,184 @@ automation:
 
 fidelity:
   divergences: >-
-    Every known divergence from the paper is listed in CHALLENGE.md ("How the statements
+    Every known divergence from the paper is listed in docs/CHALLENGE.md ("How the statements
     compare with the paper") and in the Fidelity column of docs/PAPER_MAP.md.
 
 review:
   status: >-
-    The author reviewed every definition and every statement against the paper: all 125 checked statements (the 37 statements of the 15 main results, and 88 more) and the definitions they are stated with, the paper's numbered definitions among them. `docs/STATE.yml` records the approval statement by statement: an entry with checked statements is `approved: true` when the author approved all of them; an entry for one of the paper's definitions has no checked statement of its own.
+    The author reviewed every definition and every statement against the paper: all 125 checked statements (the 37 statements of the 15 main results, and 88 more) and the definitions they are stated with, the paper's numbered definitions among them. `docs/STATE.yml` records the review entry by entry: an entry is `approved: true` when the author approved all its statements, and an entry formalized as definitions only is approved with the paper's definitions (its `approval_basis`).
   reviewers:
     - "David Forsman"
   notes: >-
-    scripts/check_axioms.py and Lean's Comparator (comparator.all.json) check that
-    UlmerBialgebras.Proofs proves exactly the statements of UlmerBialgebras.Paper with the standard
-    axioms.
+    scripts/check_axioms.py and Lean's Comparator (comparator.json) check that
+    UlmerBialgebras.Proofs proves exactly the statements of UlmerBialgebras.Statements with the standard
+    axioms; UlmerBialgebras/Extras/comparator.json does the same for the result beyond the paper.
 
 alignment:
   namespace: "UlmerBialgebras"
-  # Each part of the paper's theorems at its statement module.
+  # Each statement of the 15 main results (the README's table) at its statement module.
   statements:
+    - source: "Example 2.3 (2)"
+      lean: "UlmerBialgebras.Paper.ex_2_3_2_prod"
+      module: "UlmerBialgebras.Sec2.Statements"
+      status: "proved"
+    - source: "Example 2.3 (2)"
+      lean: "UlmerBialgebras.Paper.ex_2_3_2_prod_lift"
+      module: "UlmerBialgebras.Sec2.Statements"
+      status: "proved"
+    - source: "Example 2.3 (2)"
+      lean: "UlmerBialgebras.Paper.ex_2_3_2_ins"
+      module: "UlmerBialgebras.Sec2.Statements"
+      status: "proved"
+    - source: "Example 2.3 (2)"
+      lean: "UlmerBialgebras.Paper.ex_2_3_2_equif"
+      module: "UlmerBialgebras.Sec2.Statements"
+      status: "proved"
     - source: "Theorem 3.22"
       lean: "UlmerBialgebras.Paper.thm_3_22"
-      module: "UlmerBialgebras.Paper.Sec3"
+      module: "UlmerBialgebras.Sec3.Statements"
       status: "proved"
       note: "Induced Functor of Algebras Theorem"
     - source: "Theorem 4.7"
       lean: "UlmerBialgebras.Paper.thm_4_7_1_preserves"
-      module: "UlmerBialgebras.Paper.Sec4"
+      module: "UlmerBialgebras.Sec4.Statements"
       status: "proved"
       note: "Lifting Kan Extensions Along PIE Limits"
     - source: "Theorem 4.7"
       lean: "UlmerBialgebras.Paper.thm_4_7_1_creates"
-      module: "UlmerBialgebras.Paper.Sec4"
+      module: "UlmerBialgebras.Sec4.Statements"
       status: "proved"
       note: "Lifting Kan Extensions Along PIE Limits"
     - source: "Theorem 4.7"
       lean: "UlmerBialgebras.Paper.thm_4_7_1_quotient"
-      module: "UlmerBialgebras.Paper.Sec4"
+      module: "UlmerBialgebras.Sec4.Statements"
       status: "proved"
       note: "Lifting Kan Extensions Along PIE Limits"
     - source: "Theorem 4.7"
       lean: "UlmerBialgebras.Paper.thm_4_7_2_left"
-      module: "UlmerBialgebras.Paper.Sec4"
+      module: "UlmerBialgebras.Sec4.Statements"
       status: "proved"
       note: "Lifting Kan Extensions Along PIE Limits"
     - source: "Theorem 4.7"
       lean: "UlmerBialgebras.Paper.thm_4_7_2_right"
-      module: "UlmerBialgebras.Paper.Sec4"
+      module: "UlmerBialgebras.Sec4.Statements"
       status: "proved"
       note: "Lifting Kan Extensions Along PIE Limits"
     - source: "Theorem 4.7"
       lean: "UlmerBialgebras.Paper.thm_4_7_3_left"
-      module: "UlmerBialgebras.Paper.Sec4"
+      module: "UlmerBialgebras.Sec4.Statements"
       status: "proved"
       note: "Lifting Kan Extensions Along PIE Limits"
     - source: "Theorem 4.7"
       lean: "UlmerBialgebras.Paper.thm_4_7_3_right"
-      module: "UlmerBialgebras.Paper.Sec4"
+      module: "UlmerBialgebras.Sec4.Statements"
       status: "proved"
       note: "Lifting Kan Extensions Along PIE Limits"
     - source: "Theorem 4.19"
       lean: "UlmerBialgebras.Paper.thm_4_19"
-      module: "UlmerBialgebras.Paper.Sec4"
+      module: "UlmerBialgebras.Sec4.Statements"
       status: "proved"
     - source: "Theorem 5.5"
       lean: "UlmerBialgebras.Paper.thm_5_5_1"
-      module: "UlmerBialgebras.Paper.Sec5"
+      module: "UlmerBialgebras.Sec5.Statements"
       status: "proved"
     - source: "Theorem 5.5"
       lean: "UlmerBialgebras.Paper.thm_5_5_2"
-      module: "UlmerBialgebras.Paper.Sec5"
+      module: "UlmerBialgebras.Sec5.Statements"
       status: "proved"
     - source: "Theorem 5.7"
       lean: "UlmerBialgebras.Paper.thm_5_7"
-      module: "UlmerBialgebras.Paper.Sec5"
+      module: "UlmerBialgebras.Sec5.Statements"
       status: "proved"
     - source: "Theorem 5.10"
       lean: "UlmerBialgebras.Paper.thm_5_10_1"
-      module: "UlmerBialgebras.Paper.Sec5"
+      module: "UlmerBialgebras.Sec5.Statements"
       status: "proved"
       note: "Accessible Adjoint Functor Theorem"
     - source: "Theorem 5.10"
       lean: "UlmerBialgebras.Paper.thm_5_10_2"
-      module: "UlmerBialgebras.Paper.Sec5"
+      module: "UlmerBialgebras.Sec5.Statements"
       status: "proved"
       note: "Accessible Adjoint Functor Theorem"
     - source: "Theorem 5.10"
       lean: "UlmerBialgebras.Paper.thm_5_10_2_cardinal"
-      module: "UlmerBialgebras.Paper.Sec5"
+      module: "UlmerBialgebras.Sec5.Statements"
       status: "proved"
       note: "Accessible Adjoint Functor Theorem"
     - source: "Theorem 5.11"
       lean: "UlmerBialgebras.Paper.thm_5_11"
-      module: "UlmerBialgebras.Paper.Sec5"
+      module: "UlmerBialgebras.Sec5.Statements"
       status: "proved"
     - source: "Theorem 5.11"
       lean: "UlmerBialgebras.Paper.thm_5_11_1_cardinal"
-      module: "UlmerBialgebras.Paper.Sec5"
+      module: "UlmerBialgebras.Sec5.Statements"
       status: "proved"
     - source: "Theorem 5.11"
       lean: "UlmerBialgebras.Paper.thm_5_11_acc_cardinal"
-      module: "UlmerBialgebras.Paper.Sec5"
+      module: "UlmerBialgebras.Sec5.Statements"
       status: "proved"
     - source: "Theorem 6.3"
       lean: "UlmerBialgebras.Paper.thm_6_3_1"
-      module: "UlmerBialgebras.Paper.Sec6"
+      module: "UlmerBialgebras.Sec6.Statements"
       status: "proved"
       note: "Lifting OFS Along PIE Limits"
     - source: "Theorem 6.3"
       lean: "UlmerBialgebras.Paper.thm_6_3_2"
-      module: "UlmerBialgebras.Paper.Sec6"
+      module: "UlmerBialgebras.Sec6.Statements"
       status: "proved"
       note: "Lifting OFS Along PIE Limits"
     - source: "Theorem 6.3"
       lean: "UlmerBialgebras.Paper.thm_6_3_3"
-      module: "UlmerBialgebras.Paper.Sec6"
+      module: "UlmerBialgebras.Sec6.Statements"
       status: "proved"
       note: "Lifting OFS Along PIE Limits"
     - source: "Theorem 6.6"
       lean: "UlmerBialgebras.Paper.thm_6_6_1"
-      module: "UlmerBialgebras.Paper.Sec6"
+      module: "UlmerBialgebras.Sec6.Statements"
       status: "proved"
     - source: "Theorem 6.6"
       lean: "UlmerBialgebras.Paper.thm_6_6_2"
-      module: "UlmerBialgebras.Paper.Sec6"
+      module: "UlmerBialgebras.Sec6.Statements"
       status: "proved"
     - source: "Theorem 6.6"
       lean: "UlmerBialgebras.Paper.thm_6_6_3"
-      module: "UlmerBialgebras.Paper.Sec6"
+      module: "UlmerBialgebras.Sec6.Statements"
       status: "proved"
     - source: "Theorem 6.6"
       lean: "UlmerBialgebras.Paper.thm_6_6_3_coeq"
-      module: "UlmerBialgebras.Paper.Sec6"
+      module: "UlmerBialgebras.Sec6.Statements"
+      status: "proved"
+    - source: "Corollary 6.11"
+      lean: "UlmerBialgebras.Paper.UniversalAlgebra.modelCat_barrExact_moduleCat"
+      module: "UlmerBialgebras.Sec6.StatementsHopf"
       status: "proved"
     - source: "Theorem 7.4"
       lean: "UlmerBialgebras.Paper.thm_7_4"
-      module: "UlmerBialgebras.Paper.Sec7"
+      module: "UlmerBialgebras.Sec7.Statements"
       status: "proved"
     - source: "Theorem 7.6"
       lean: "UlmerBialgebras.Paper.thm_7_6"
-      module: "UlmerBialgebras.Paper.Sec7"
+      module: "UlmerBialgebras.Sec7.Statements"
       status: "proved"
     - source: "Theorem 7.6"
       lean: "UlmerBialgebras.Paper.thm_7_6_monadic"
-      module: "UlmerBialgebras.Paper.Sec7"
+      module: "UlmerBialgebras.Sec7.Statements"
       status: "proved"
     - source: "Theorem 7.7"
       lean: "UlmerBialgebras.Paper.thm_7_7"
-      module: "UlmerBialgebras.Paper.Sec7"
+      module: "UlmerBialgebras.Sec7.Statements"
       status: "proved"
     - source: "Theorem 7.7"
       lean: "UlmerBialgebras.Paper.thm_7_7_monadic"
-      module: "UlmerBialgebras.Paper.Sec7"
+      module: "UlmerBialgebras.Sec7.Statements"
       status: "proved"
     - source: "Theorem A.5"
       lean: "UlmerBialgebras.Paper.appendix_biDense"
-      module: "UlmerBialgebras.Paper.Appendix"
+      module: "UlmerBialgebras.AppendixA.Statements"
       status: "proved"
       note: "Bi-Density of 𝒜 in V-CAT"
     - source: "Theorem A.5"
       lean: "UlmerBialgebras.Paper.appendix_linear_biDense"
-      module: "UlmerBialgebras.Paper.AppendixA3A5"
+      module: "UlmerBialgebras.AppendixA.StatementsA3A5"
       status: "proved"
       note: "Bi-Density of 𝒜 in V-CAT"

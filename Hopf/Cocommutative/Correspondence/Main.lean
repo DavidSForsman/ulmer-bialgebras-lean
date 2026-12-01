@@ -25,9 +25,9 @@ pointed, and
 
 * `HopfAlgebra.Cocommutative.Correspondence.coinv_tau_eq`: `μ (τ K) = K`;
 * `HopfAlgebra.Cocommutative.Correspondence.tau_coinv_eq`: `τ (μ I) = I`;
-* `HopfAlgebra.Cocommutative.Correspondence.tauEquiv`,
-  `HopfAlgebra.Cocommutative.Correspondence.tauOrderIso`: **Newman's correspondence** as an
-  equivalence and an order isomorphism;
+* `HopfAlgebra.Cocommutative.Correspondence.tauEquiv`: **Newman's correspondence** as an
+  equivalence (as an order isomorphism: `HopfAlgebra.Cocommutative.Correspondence.tauOrderIso`, in
+  `Hopf/Cocommutative/Correspondence/MainExtra.lean`);
 * `HopfAlgebra.Cocommutative.Correspondence.exists_unique_subHopf`: every left bi-ideal is `H K⁺`
   for exactly one sub-Hopf algebra `K`.
 

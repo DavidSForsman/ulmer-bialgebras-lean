@@ -1,13 +1,16 @@
 module
 
-public import UlmerBialgebras.Proofs
+public import UlmerBialgebras.Sec5.ProofsViaSec7
 
 /-!
 # The solution of the Palomar entry for Theorem 5.11
 
-This file imports `UlmerBialgebras.Proofs`, which proves every checked statement of the library,
-these among them. Lean's Comparator checks that it proves exactly the statements of
-`Palomar/Thm5_11/Challenge.lean`. The paper map of the repository,
-<https://github.com/DavidSForsman/ulmer-bialgebras-lean>, names the file that holds each result's
-proof.
+The statements of `Palomar/Thm5_11/Challenge.lean` are proved in the library of this repository,
+under the same names; this file imports the modules that prove them. Lean's Comparator checks that
+it proves exactly the statements of the challenge (`Palomar/Thm5_11/comparator.json`).
+`Palomar/Thm5_11/README.md` links each proof.
+
+## The results
+
+* `UlmerBialgebras.Paper.thm_5_11`: `UlmerBialgebras/Sec5/ProofsViaSec7.lean`, line 63
 -/

@@ -15,7 +15,8 @@ quotient Hopf algebra `L = K / A⁺K` has *nilpotent* augmentation ideal: every 
 `x^(pʳ) ∈ A⁺K`, so `L⁺` is a nil ideal of the noetherian ring `L`, hence nilpotent.
 
 * `HopfAlgebra.Commutative.exists_augmentationIdeal_quotAug_pow_eq_bot`: the general statement, for
-  any Hopf subalgebra `A ⊆ B` such that every element of `B⁺` has a power in `A⁺B`;
+  any Hopf subalgebra `A ⊆ B` with `B / A⁺B` noetherian such that every element of `B⁺` has a
+  power that is `0` or lies in `A⁺B`;
 * `HopfAlgebra.Commutative.exists_frobQuot_augmentationIdeal_pow_eq_bot`: the case `A = K^(pʳ)`.
 
 ## Main results

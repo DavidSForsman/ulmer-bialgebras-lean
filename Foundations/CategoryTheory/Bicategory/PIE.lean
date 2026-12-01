@@ -12,8 +12,9 @@ Strict products, inserters and equifiers in a strict 2-category, following Defin
 of *A Syntactic Approach to Ulmer's Bialgebras*.  Each notion is given by its explicit
 universal property on 1-cells **and** on 2-cells.
 
-Index types of products are taken to be small (`Type`), matching the paper's convention
-that a PIE-complete 2-category has *small* products.
+Index types of products live in any universe (`Product {ι : Type s}`,
+`HasChosenProductsOfSize.{s}`); `PIEComplete.{s}` asks for products indexed by `Type s`, the
+paper's *small* products.
 
 ## Main definitions
 

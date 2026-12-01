@@ -21,10 +21,8 @@ coalgebras to bialgebras and Hopf algebras, establishing the compatibility of co
   comonoid object structure on its underlying module if and only if it is cocommutative.
 * `CategoryTheory.BialgCat.instCommComonObj`: instance providing
   `IsCommComonObj (ModuleCat.of R B)` for cocommutative `B : BialgCat R`.
-* `CategoryTheory.BialgCat.instIsCocomm`: theorem deducing `Coalgebra.IsCocomm R B` from
+* `CategoryTheory.BialgCat.isCocomm_of_isCommComonObj`: deduces `Coalgebra.IsCocomm R B` from
   `IsCommComonObj (ModuleCat.of R B)`.
-* `CategoryTheory.BialgCat.isCommComonObj_toBimon_iff`: the comonoid object
-  `((toBimon R).obj B).X.X` is commutative if and only if `B` is cocommutative.
 * `CategoryTheory.BialgCat.ofBimon_isCocomm_iff`: the bialgebra `(ofBimon R).obj M` is
   cocommutative if and only if `M.X.X` is commutative.
 * `CategoryTheory.BialgCat.toCommComonObj`: bundles a cocommutative `B : BialgCat R` into a
@@ -35,10 +33,8 @@ coalgebras to bialgebras and Hopf algebras, establishing the compatibility of co
   comonoid object structure on its underlying module if and only if it is cocommutative.
 * `CategoryTheory.HopfAlgCat.instCommComonObj`: instance providing
   `IsCommComonObj (ModuleCat.of R H)` for cocommutative `H : HopfAlgCat R`.
-* `CategoryTheory.HopfAlgCat.instIsCocomm`: theorem deducing `Coalgebra.IsCocomm R H` from
+* `CategoryTheory.HopfAlgCat.isCocomm_of_isCommComonObj`: deduces `Coalgebra.IsCocomm R H` from
   `IsCommComonObj (ModuleCat.of R H)`.
-* `CategoryTheory.HopfAlgCat.isCommComonObj_toHopf_iff`: the comonoid object
-  `((toHopf R).obj H).X` is commutative if and only if `H` is cocommutative.
 * `CategoryTheory.HopfAlgCat.ofHopf_isCocomm_iff`: the Hopf algebra `(ofHopf R).obj M` is
   cocommutative if and only if `M.X` is commutative.
 * `CategoryTheory.HopfAlgCat.toCommComonObj`: bundles a cocommutative `H : HopfAlgCat R` into a
@@ -75,15 +71,9 @@ instance instCommComonObj (B : BialgCat R) [Coalgebra.IsCocomm R B] :
   (isCommComonObj_iff_isCocomm B).mpr ‹_›
 
 /-- A bialgebra whose underlying module is a commutative comonoid object is cocommutative. -/
-theorem instIsCocomm (B : BialgCat R) [IsCommComonObj (ModuleCat.of R B)] :
+theorem isCocomm_of_isCommComonObj (B : BialgCat R) [IsCommComonObj (ModuleCat.of R B)] :
     Coalgebra.IsCocomm R B :=
   (isCommComonObj_iff_isCocomm B).mp ‹_›
-
-/-- The bimonoid object corresponding to an `R`-bialgebra under `toBimon` has a commutative comonoid
-object structure if and only if the bialgebra is cocommutative. -/
-theorem isCommComonObj_toBimon_iff (B : BialgCat R) :
-    IsCommComonObj ((toBimon R).obj B).X.X ↔ Coalgebra.IsCocomm R B :=
-  isCommComonObj_iff_isCocomm B
 
 /-- A bimonoid object in `ModuleCat R` corresponds to a cocommutative `R`-bialgebra under
 `ofBimon` if and only if its underlying comonoid object is commutative. -/
@@ -135,15 +125,9 @@ instance instCommComonObj (H : HopfAlgCat R) [Coalgebra.IsCocomm R H] :
   (isCommComonObj_iff_isCocomm H).mpr ‹_›
 
 /-- A Hopf algebra whose underlying module is a commutative comonoid object is cocommutative. -/
-theorem instIsCocomm (H : HopfAlgCat R) [IsCommComonObj (ModuleCat.of R H)] :
+theorem isCocomm_of_isCommComonObj (H : HopfAlgCat R) [IsCommComonObj (ModuleCat.of R H)] :
     Coalgebra.IsCocomm R H :=
   (isCommComonObj_iff_isCocomm H).mp ‹_›
-
-/-- The Hopf monoid object corresponding to an `R`-Hopf algebra under `toHopf` has a commutative
-comonoid object structure if and only if the Hopf algebra is cocommutative. -/
-theorem isCommComonObj_toHopf_iff (H : HopfAlgCat R) :
-    IsCommComonObj ((toHopf R).obj H).X ↔ Coalgebra.IsCocomm R H :=
-  isCommComonObj_iff_isCocomm H
 
 /-- A Hopf monoid object in `ModuleCat R` corresponds to a cocommutative `R`-Hopf algebra under
 `ofHopf` if and only if its underlying comonoid object is commutative. -/

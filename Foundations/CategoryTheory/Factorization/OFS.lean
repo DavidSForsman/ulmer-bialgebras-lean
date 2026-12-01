@@ -263,7 +263,7 @@ lemma OFS.ext' {S₁ S₂ : OFS C} (hE : S₁.E = S₂.E) (hM : S₁.M = S₂.M)
 
 /-- Two orthogonal factorization systems with `E₁ ⊆ E₂` and `M₁ ⊆ M₂` coincide.  This is the
 uniqueness principle used in all parts of Theorem 6.3 and of its representable form
-(`Representable.lean`). -/
+(`UlmerBialgebras/Sec6/Factorization/Representable.lean`). -/
 lemma OFS.ext_of_le {S₁ S₂ : OFS C} (hE : S₁.E ≤ S₂.E) (hM : S₁.M ≤ S₂.M) : S₁ = S₂ := by
   have hM' : S₂.M ≤ S₁.M := by
     intro x y m hm

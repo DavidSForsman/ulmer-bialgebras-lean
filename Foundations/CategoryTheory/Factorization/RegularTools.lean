@@ -10,8 +10,6 @@ generalized elements in a regular category (`CategoryTheory.Regular`).
 
 ## Main results
 
-* `UlmerBialgebras.extremalEpi_epi` — in a category with equalizers, an extremal epimorphism is an
-  epimorphism;
 * `CategoryTheory.Regular.exists_cover` — every generalized element of the codomain of an
   extremal epimorphism lifts along it after precomposition with another extremal epimorphism
   (a *cover*);
@@ -33,19 +31,6 @@ namespace UlmerBialgebras
 open CategoryTheory Limits
 
 variable {C : Type u} [Category.{v} C]
-
-/-- A morphism left orthogonal to all monomorphisms is an epimorphism, as soon as
-equalizers exist. -/
-lemma extremalEpi_epi [HasEqualizers C] {X Y : C} {f : X ⟶ Y} (hf : extremalEpi C f) : Epi f := by
-  constructor
-  intro Z g h hgh
-  have hmono : (MorphismProperty.monomorphisms C) (equalizer.ι g h) := by
-    rw [MorphismProperty.monomorphisms.iff]; infer_instance
-  obtain ⟨k, ⟨-, k2⟩, -⟩ := hf (equalizer.ι g h) hmono (equalizer.lift f hgh) (𝟙 Y)
-    (by rw [equalizer.lift_ι, Category.comp_id])
-  calc g = (k ≫ equalizer.ι g h) ≫ g := by rw [k2, Category.id_comp]
-    _ = (k ≫ equalizer.ι g h) ≫ h := by rw [Category.assoc, Category.assoc, equalizer.condition]
-    _ = h := by rw [k2, Category.id_comp]
 
 /-- The class of extremal epimorphisms contains the isomorphisms. -/
 lemma extremalEpi_of_isIso {X Y : C} (f : X ⟶ Y) [IsIso f] : extremalEpi C f :=

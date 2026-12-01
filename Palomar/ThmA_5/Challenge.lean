@@ -29,9 +29,10 @@ The numbering is that of the arXiv version of the paper, arXiv:2607.19587v2.
   *Deviations* part, when present, lists where the Lean statement differs from the paper.
 * A key in brackets, such as [forsman2026syntactic] or [LPC], is a key of the file
   `references.bib` at the root of this repository.
-* Some other lemmas are also stated with `sorry`. They are properties that the definitions
-  need, such as the proof fields of a structure or the casts along `eqToHom`. They are not
-  results of this file. The solution file proves them as part of the definitions.
+* Some other lemmas are also stated, with `sorry` or with a proof. They are properties that
+  the definitions need, such as the proof fields of a structure or the casts along `eqToHom`.
+  They are not results of this file. The solution file proves them as part of the
+  definitions, and those are the proofs that Lean's Comparator checks.
 * Every notion that this file uses but does not define comes from Mathlib.
 
 ## Notation and Lean conventions
@@ -619,6 +620,92 @@ def arrowVCat : VCat.{w, v, u₁} V := VCat.of (ForgetEnrichment V (ArrowObj.{w,
 end UlmerBialgebras
 end
 
+/-! ## The carrier of the linear three-object enriched category -/
+
+section
+universe w v u
+
+namespace UlmerBialgebras.Paper.Appendix
+
+open CategoryTheory MonoidalCategory
+
+variable {V : Type v} [Category.{w} V] [MonoidalCategory V]
+
+/-- The three vertices of a labelled linear graph. -/
+inductive ThreeObj (Z : MonoidalInitial V) (x y : V) : Type u where
+  | zero | one | two
+
+namespace ThreeObj
+
+variable (Z : MonoidalInitial V) (x y : V)
+
+/-- Hom-objects of `𝟑_{x,y}`: `I` on the diagonal, `x` for `0 → 1`, `y` for `1 → 2`,
+`x ⊗ y` for `0 → 2`, and the initial object `Z.zero` for the backward pairs. -/
+def hom : ThreeObj.{w, v, u} Z x y → ThreeObj.{w, v, u} Z x y → V
+  | .zero, .zero => 𝟙_ V
+  | .zero, .one => x
+  | .zero, .two => x ⊗ y
+  | .one, .zero => Z.zero
+  | .one, .one => 𝟙_ V
+  | .one, .two => y
+  | .two, .zero => Z.zero
+  | .two, .one => Z.zero
+  | .two, .two => 𝟙_ V
+
+/-- Identities of `𝟑_{x,y}`: the identity of `I` at each object. -/
+def eid : ∀ a : ThreeObj.{w, v, u} Z x y, 𝟙_ V ⟶ hom Z x y a a
+  | .zero => 𝟙 _
+  | .one => 𝟙 _
+  | .two => 𝟙 _
+
+/-- Composition `Hom(a,b) ⊗ Hom(b,c) → Hom(a,c)` of `𝟑_{x,y}`: unitors where one factor is
+`I`, the identity `x ⊗ y → x ⊗ y` for `0 → 1 → 2`, and the unique map out of an initial tensor
+otherwise. -/
+def ecomp : ∀ a b c : ThreeObj.{w, v, u} Z x y,
+    hom Z x y a b ⊗ hom Z x y b c ⟶ hom Z x y a c
+  | .zero, .zero, .zero => (λ_ (𝟙_ V)).hom
+  | .zero, .zero, .one => (λ_ x).hom
+  | .zero, .zero, .two => (λ_ (x ⊗ y)).hom
+  | .zero, .one, .one => (ρ_ x).hom
+  | .zero, .one, .two => 𝟙 _
+  | .zero, .two, .two => (ρ_ (x ⊗ y)).hom
+  | .one, .one, .one => (λ_ (𝟙_ V)).hom
+  | .one, .one, .two => (λ_ y).hom
+  | .one, .two, .two => (ρ_ y).hom
+  | .two, .two, .two => (λ_ (𝟙_ V)).hom
+  | .one, .zero, _ => (Z.zeroTensor _).to _
+  | .two, .zero, _ => (Z.zeroTensor _).to _
+  | .two, .one, _ => (Z.zeroTensor _).to _
+  | _, .one, .zero => (Z.tensorZero _).to _
+  | _, .two, .zero => (Z.tensorZero _).to _
+  | _, .two, .one => (Z.tensorZero _).to _
+
+/-- The left unit law of `ecomp Z x y`: the `V`-category axiom `id_comp`. -/
+theorem ecomp_id_comp (a b : ThreeObj.{w, v, u} Z x y) :
+    (λ_ (hom Z x y a b)).inv ≫ eid Z x y a ▷ hom Z x y a b ≫ ecomp Z x y a a b = 𝟙 _ := sorry
+
+/-- The right unit law of `ecomp Z x y`: the `V`-category axiom `comp_id`. -/
+theorem ecomp_comp_id (a b : ThreeObj.{w, v, u} Z x y) :
+    (ρ_ (hom Z x y a b)).inv ≫ hom Z x y a b ◁ eid Z x y b ≫ ecomp Z x y a b b = 𝟙 _ := sorry
+
+/-- The associativity of `ecomp Z x y`: the `V`-category axiom `assoc`. -/
+theorem ecomp_assoc (a b c d : ThreeObj.{w, v, u} Z x y) :
+    (α_ (hom Z x y a b) (hom Z x y b c) (hom Z x y c d)).inv ≫ ecomp Z x y a b c ▷ hom Z x y c d ≫
+        ecomp Z x y a c d =
+      hom Z x y a b ◁ ecomp Z x y b c d ≫ ecomp Z x y a b d := sorry
+
+/-- The `V`-category structure on `ThreeObj Z x y` given by `hom`, `eid` and `ecomp`. -/
+instance : EnrichedCategory V (ThreeObj.{w, v, u} Z x y) where
+  Hom := hom Z x y
+  id := eid Z x y
+  comp := ecomp Z x y
+  id_comp := ecomp_id_comp Z x y
+  comp_id := ecomp_comp_id Z x y
+  assoc := ecomp_assoc Z x y
+end ThreeObj
+end UlmerBialgebras.Paper.Appendix
+end
+
 /-! The files that the following sections come from import `CategoryTheory.ReflQuiver.toQuiver`
 (Mathlib), so it is switched back on. -/
 attribute [instance 1000] CategoryTheory.ReflQuiver.toQuiver
@@ -785,92 +872,6 @@ end BiDense
 end UlmerBialgebras.Paper
 end
 
-/-! ## The carrier of the linear three-object enriched category -/
-
-section
-universe w v u
-
-namespace UlmerBialgebras.Paper.Appendix
-
-open CategoryTheory MonoidalCategory
-
-variable {V : Type v} [Category.{w} V] [MonoidalCategory V]
-
-/-- The three vertices of a labelled linear graph. -/
-inductive ThreeObj (Z : MonoidalInitial V) (x y : V) : Type u where
-  | zero | one | two
-
-namespace ThreeObj
-
-variable (Z : MonoidalInitial V) (x y : V)
-
-/-- Hom-objects of `𝟑_{x,y}`: `I` on the diagonal, `x` for `0 → 1`, `y` for `1 → 2`,
-`x ⊗ y` for `0 → 2`, and the initial object `Z.zero` for the backward pairs. -/
-def hom : ThreeObj.{w, v, u} Z x y → ThreeObj.{w, v, u} Z x y → V
-  | .zero, .zero => 𝟙_ V
-  | .zero, .one => x
-  | .zero, .two => x ⊗ y
-  | .one, .zero => Z.zero
-  | .one, .one => 𝟙_ V
-  | .one, .two => y
-  | .two, .zero => Z.zero
-  | .two, .one => Z.zero
-  | .two, .two => 𝟙_ V
-
-/-- Identities of `𝟑_{x,y}`: the identity of `I` at each object. -/
-def eid : ∀ a : ThreeObj.{w, v, u} Z x y, 𝟙_ V ⟶ hom Z x y a a
-  | .zero => 𝟙 _
-  | .one => 𝟙 _
-  | .two => 𝟙 _
-
-/-- Composition `Hom(a,b) ⊗ Hom(b,c) → Hom(a,c)` of `𝟑_{x,y}`: unitors where one factor is
-`I`, the identity `x ⊗ y → x ⊗ y` for `0 → 1 → 2`, and the unique map out of an initial tensor
-otherwise. -/
-def ecomp : ∀ a b c : ThreeObj.{w, v, u} Z x y,
-    hom Z x y a b ⊗ hom Z x y b c ⟶ hom Z x y a c
-  | .zero, .zero, .zero => (λ_ (𝟙_ V)).hom
-  | .zero, .zero, .one => (λ_ x).hom
-  | .zero, .zero, .two => (λ_ (x ⊗ y)).hom
-  | .zero, .one, .one => (ρ_ x).hom
-  | .zero, .one, .two => 𝟙 _
-  | .zero, .two, .two => (ρ_ (x ⊗ y)).hom
-  | .one, .one, .one => (λ_ (𝟙_ V)).hom
-  | .one, .one, .two => (λ_ y).hom
-  | .one, .two, .two => (ρ_ y).hom
-  | .two, .two, .two => (λ_ (𝟙_ V)).hom
-  | .one, .zero, _ => (Z.zeroTensor _).to _
-  | .two, .zero, _ => (Z.zeroTensor _).to _
-  | .two, .one, _ => (Z.zeroTensor _).to _
-  | _, .one, .zero => (Z.tensorZero _).to _
-  | _, .two, .zero => (Z.tensorZero _).to _
-  | _, .two, .one => (Z.tensorZero _).to _
-
-/-- The left unit law of `ecomp Z x y`: the `V`-category axiom `id_comp`. -/
-theorem ecomp_id_comp (a b : ThreeObj.{w, v, u} Z x y) :
-    (λ_ (hom Z x y a b)).inv ≫ eid Z x y a ▷ hom Z x y a b ≫ ecomp Z x y a a b = 𝟙 _ := sorry
-
-/-- The right unit law of `ecomp Z x y`: the `V`-category axiom `comp_id`. -/
-theorem ecomp_comp_id (a b : ThreeObj.{w, v, u} Z x y) :
-    (ρ_ (hom Z x y a b)).inv ≫ hom Z x y a b ◁ eid Z x y b ≫ ecomp Z x y a b b = 𝟙 _ := sorry
-
-/-- The associativity of `ecomp Z x y`: the `V`-category axiom `assoc`. -/
-theorem ecomp_assoc (a b c d : ThreeObj.{w, v, u} Z x y) :
-    (α_ (hom Z x y a b) (hom Z x y b c) (hom Z x y c d)).inv ≫ ecomp Z x y a b c ▷ hom Z x y c d ≫
-        ecomp Z x y a c d =
-      hom Z x y a b ◁ ecomp Z x y b c d ≫ ecomp Z x y a b d := sorry
-
-/-- The `V`-category structure on `ThreeObj Z x y` given by `hom`, `eid` and `ecomp`. -/
-instance : EnrichedCategory V (ThreeObj.{w, v, u} Z x y) where
-  Hom := hom Z x y
-  id := eid Z x y
-  comp := ecomp Z x y
-  id_comp := ecomp_id_comp Z x y
-  comp_id := ecomp_comp_id Z x y
-  assoc := ecomp_assoc Z x y
-end ThreeObj
-end UlmerBialgebras.Paper.Appendix
-end
-
 /-! ## The linear three-object enriched category -/
 
 section
@@ -884,7 +885,7 @@ variable {V : Type v} [Category.{w} V] [MonoidalCategory V]
 
 /-- The free enriched category on a composable pair of labelled edges (the linear `V`-category
 `𝟑_{x,y}` of Definition A.4 of [forsman2026syntactic], via Lemma A.3), in the library's tensor
-order `x ⊗ y` (cf. `paperThreeVCat` in `UlmerBialgebras/Paper/AppendixDefsReverse.lean` for the
+order `x ⊗ y` (cf. `paperThreeVCat` in `UlmerBialgebras/AppendixA/DefsReverse.lean` for the
 paper's
 `y ⊗ x`). -/
 def threeVCat (Z : MonoidalInitial V) (x y : V) : VCat.{w, v, u} V :=

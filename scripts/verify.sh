@@ -6,27 +6,33 @@
 #   scripts/verify.sh --all       and the "More checks": the compiled types, the announced
 #                                 theorems, and the Comparator on every Palomar entry
 #   scripts/verify.sh --no-cache  skip `lake exe cache get` (Mathlib's compiled files are there)
+#   scripts/verify.sh --no-comparator  skip Lean's Comparator (on purpose: see below)
 #
-# The Comparator needs `bubblewrap`, which exists only on Linux (README, step 4). Without it, the
-# script says that the Comparator was not run; it does not count that as a pass.
-# The script ends with one line per check and exits 1 if any check failed.
+# The script ends with one line per check. It exits 1 if a check failed, 3 if none failed but a
+# check could not run, and 0 if every check ran and passed. The Comparator needs `bubblewrap`,
+# which exists only on Linux (README, step 4): without it, the Comparator does not run, and the
+# script exits 3, not 0. With `--no-comparator`, it skips the Comparator and can exit 0.
 set -uo pipefail
 ALL=0
 CACHE=1
+COMPARATOR=1
 for a in "$@"; do
   case "$a" in
     --all) ALL=1 ;;
     --no-cache) CACHE=0 ;;
-    *) echo "usage: scripts/verify.sh [--all] [--no-cache]"; exit 2 ;;
+    --no-comparator) COMPARATOR=0 ;;
+    *) echo "usage: scripts/verify.sh [--all] [--no-cache] [--no-comparator]"; exit 2 ;;
   esac
 done
 cd "$(dirname "$0")/.." || exit 2
 LOG=$(mktemp -d)
 SUMMARY=()
 FAILED=0
-report() {  # report <check> <ok|FAILED|not run> [<reason>]
+NOT_RUN=0
+report() {  # report <check> <ok|FAILED|not run|skipped> [<reason>]
   SUMMARY+=("$1: $2${3:+ ($3)}")
   [ "$2" = FAILED ] && FAILED=1
+  [ "$2" = "not run" ] && NOT_RUN=1
   return 0
 }
 run() {  # run <check> <log> <command...>: run it, keep its output, report a failure
@@ -54,16 +60,22 @@ if run "Build" build.log lake build; then
     expect "Axioms" axioms.log "125 proved, 0 open (sorry), 0 with other axioms, of 125"
   fi
   # 4. Run Lean's Comparator.
-  if command -v bwrap > /dev/null 2>&1; then
+  if [ "$COMPARATOR" = 0 ]; then
+    report "Comparator" skipped "--no-comparator"
+  elif command -v bwrap > /dev/null 2>&1; then
     export PATH="$(lean --print-prefix)/bin:$PATH"
-    if run "Comparator" comparator.log lake comparator --config comparator.all.json; then
-      if grep -qF "Lean default kernel accepts the solution" "$LOG/comparator.log" \
-          && grep -qF "Your solution is okay!" "$LOG/comparator.log"; then
-        report "Comparator" ok
-      else
-        report "Comparator" FAILED "no verdict line; see $LOG/comparator.log"
+    for cfg in comparator.json UlmerBialgebras/Extras/comparator.json; do
+      check="Comparator ($cfg)"
+      log="comparator-$(echo "$cfg" | tr / -).log"
+      if run "$check" "$log" lake comparator --config "$cfg"; then
+        if grep -qF "Lean default kernel accepts the solution" "$LOG/$log" \
+            && grep -qF "Your solution is okay!" "$LOG/$log"; then
+          report "$check" ok
+        else
+          report "$check" FAILED "no verdict line; see $LOG/$log"
+        fi
       fi
-    fi
+    done
   else
     report "Comparator" "not run" "bubblewrap is not installed; see README.md, step 4"
   fi
@@ -73,8 +85,10 @@ if run "Build" build.log lake build; then
       && report "Compiled types" ok
     run "Announced theorems" announced.log lake env lean scripts/check_announced.lean \
       && report "Announced theorems" ok
-    if command -v bwrap > /dev/null 2>&1; then
-      for cfg in palomar/*/comparator.json; do
+    if [ "$COMPARATOR" = 0 ]; then
+      report "Palomar entries" skipped "--no-comparator"
+    elif command -v bwrap > /dev/null 2>&1; then
+      for cfg in Palomar/*/comparator.json; do
         [ -e "$cfg" ] || continue
         id=$(basename "$(dirname "$cfg")")
         if run "Palomar $id" "palomar-$id.log" lake comparator --config "$cfg"; then
@@ -90,4 +104,11 @@ fi
 echo
 echo "== Summary (logs in $LOG)"
 printf '%s\n' "${SUMMARY[@]}"
-exit "$FAILED"
+if [ "$FAILED" = 1 ]; then
+  exit 1
+fi
+if [ "$NOT_RUN" = 1 ]; then
+  echo "Not every check ran (exit status 3); scripts/verify.sh --no-comparator skips the Comparator."
+  exit 3
+fi
+exit 0

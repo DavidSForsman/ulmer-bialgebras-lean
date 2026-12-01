@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Palomar.Cor6_11.Challenge",
+  "solution_module": "Palomar.Cor6_11.Solution",
+  "theorem_names": [
+    "UlmerBialgebras.Paper.UniversalAlgebra.modelCat_barrExact_moduleCat",
+    "UlmerBialgebras.CocommComon.isComonHom_fst",
+    "UlmerBialgebras.CocommComon.isComonHom_lift",
+    "UlmerBialgebras.Paper.grpEquation_neZero_one",
+    "UlmerBialgebras.CocommComon.lift_fst",
+    "UlmerBialgebras.CocommComon.lift_snd",
+    "UlmerBialgebras.CocommComon.comul_tensor\u03bc",
+    "UlmerBialgebras.CocommComon.hom_ext"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

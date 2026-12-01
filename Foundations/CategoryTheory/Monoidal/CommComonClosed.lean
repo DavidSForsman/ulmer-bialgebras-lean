@@ -24,7 +24,8 @@ with a fixed cocommutative comonoid is conjugate along `forgetV` to tensoring in
 
 ## Main results
 
-* `UlmerBialgebras.ComonObj.ofIso`, `UlmerBialgebras.CommComon.ofIso` — transport of a
+* `UlmerBialgebras.ComonObj.ofIso` (in `Foundations/CategoryTheory/Monoidal/ComonTransport.lean`),
+  `UlmerBialgebras.CommComon.ofIso` — transport of a
   (cocommutative) comonoid structure along an isomorphism, and `CommComon.isoOfIso`, the
   isomorphism to the transported comonoid;
 * `UlmerBialgebras.monoidalClosedOfPreservesColimitsOfSeparating` — a monoidal category with all

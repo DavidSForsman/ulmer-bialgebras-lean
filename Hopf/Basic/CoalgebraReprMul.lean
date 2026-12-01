@@ -3,14 +3,12 @@ module
 public import Mathlib.RingTheory.Bialgebra.TensorProduct
 
 /-!
-# Products of Sweedler representations
+# The counit law for Sweedler representations
 
-Auxiliary Sweedler-calculus lemmas used in the proof of Takeuchi's faithful flatness theorem.
-
-* `Coalgebra.Repr.mul`: from representations `Δx = ∑ xᵢ' ⊗ xᵢ''` and `Δy = ∑ yⱼ' ⊗ yⱼ''` in a
-  bialgebra one gets the representation `Δ(xy) = ∑ xᵢ'yⱼ' ⊗ xᵢ''yⱼ''` (now in Mathlib, re-exported
-  through the import);
-* `Coalgebra.sum_smul_counit`: the counit law in the form `∑ ε(xᵢ'') • xᵢ' = x`.
+A Sweedler-calculus lemma used in the proof of Takeuchi's faithful flatness theorem: the counit law
+in the form `∑ ε(xᵢ'') • xᵢ' = x`. The products of representations, `Coalgebra.Repr.mul`
+(`Δ(xy) = ∑ xᵢ'yⱼ' ⊗ xᵢ''yⱼ''`), are Mathlib's, in `Mathlib.RingTheory.Bialgebra.TensorProduct`,
+which this file imports.
 
 ## Main results
 
@@ -30,9 +28,6 @@ namespace Coalgebra
 open _root_.TensorProduct
 
 variable {R A : Type*} [CommSemiring R] [Semiring A] [Bialgebra R A]
-
--- `Coalgebra.Repr.mul` (with the `@[simps]` lemmas `mul_index`, `mul_left`, `mul_right`) is now
--- provided by Mathlib in `Mathlib.RingTheory.Bialgebra.TensorProduct`; an own copy would clash.
 
 variable {a : A}
 

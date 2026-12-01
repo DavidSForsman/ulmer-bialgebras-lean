@@ -1,13 +1,22 @@
 module
 
-public import UlmerBialgebras.Proofs
+public import UlmerBialgebras.Sec4.Proofs
 
 /-!
 # The solution of the Palomar entry for Theorem 4.7
 
-This file imports `UlmerBialgebras.Proofs`, which proves every checked statement of the library,
-these among them. Lean's Comparator checks that it proves exactly the statements of
-`Palomar/Thm4_7/Challenge.lean`. The paper map of the repository,
-<https://github.com/DavidSForsman/ulmer-bialgebras-lean>, names the file that holds each result's
-proof.
+The statements of `Palomar/Thm4_7/Challenge.lean` are proved in the library of this repository,
+under the same names; this file imports the modules that prove them. Lean's Comparator checks that
+it proves exactly the statements of the challenge (`Palomar/Thm4_7/comparator.json`).
+`Palomar/Thm4_7/README.md` links each proof.
+
+## The results
+
+* `UlmerBialgebras.Paper.thm_4_7_1_creates`: `UlmerBialgebras/Sec4/Proofs.lean`, line 126
+* `UlmerBialgebras.Paper.thm_4_7_1_preserves`: `UlmerBialgebras/Sec4/Proofs.lean`, line 119
+* `UlmerBialgebras.Paper.thm_4_7_1_quotient`: `UlmerBialgebras/Sec4/Proofs.lean`, line 138
+* `UlmerBialgebras.Paper.thm_4_7_2_left`: `UlmerBialgebras/Sec4/Proofs.lean`, line 160
+* `UlmerBialgebras.Paper.thm_4_7_2_right`: `UlmerBialgebras/Sec4/Proofs.lean`, line 169
+* `UlmerBialgebras.Paper.thm_4_7_3_left`: `UlmerBialgebras/Sec4/Proofs.lean`, line 180
+* `UlmerBialgebras.Paper.thm_4_7_3_right`: `UlmerBialgebras/Sec4/Proofs.lean`, line 190
 -/

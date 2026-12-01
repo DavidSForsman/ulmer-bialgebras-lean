@@ -18,7 +18,7 @@ manuscripta math. **7** (1972)) reduces his ideal `N(V, W)` to the ideal of a *l
 `N(⋀ⁿ V, ⋀ⁿ W)`.  The substantial half of that statement is proved here: if the line `k · ω` is a
 subcomodule of `⋀ V` modulo an ideal `J`, then `W` is a subcomodule of `V` modulo `J`.
 
-The proof is the one sketched by HopfAlgebra.Commutative. Since the coaction of the exterior algebra
+The proof is the one sketched by Takeuchi. Since the coaction of the exterior algebra
 is an algebra homomorphism `Λρ`, the hypothesis says `Λρ_J(ω) = ω ⊗ ρ` for some `ρ` in `H/J`, and
 the multiplicative contraction of `TensorLine` shows that `ρ` is a unit. For each basis
 vector `wᵢ` we have `ι(wᵢ) · ω = 0` in `⋀ V`, hence `Λρ_J(ι wᵢ) · (ω ⊗ ρ) = 0`, and cancelling the

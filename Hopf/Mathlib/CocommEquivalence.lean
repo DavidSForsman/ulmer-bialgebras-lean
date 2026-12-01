@@ -19,10 +19,8 @@ The extensions to `BialgCat R` and `HopfAlgCat R` live in
   comonoid object structure on its underlying module if and only if it is cocommutative.
 * `CategoryTheory.CoalgCat.instCommComonObj`: instance providing
   `IsCommComonObj (ModuleCat.of R C)` for cocommutative `C : CoalgCat R`.
-* `CategoryTheory.CoalgCat.instIsCocomm`: theorem deducing `Coalgebra.IsCocomm R C` from
+* `CategoryTheory.CoalgCat.isCocomm_of_isCommComonObj`: deduces `Coalgebra.IsCocomm R C` from
   `IsCommComonObj (ModuleCat.of R C)`.
-* `CategoryTheory.CoalgCat.isCommComonObj_toComon_iff`: the comonoid object `(toComon R).obj C`
-  is commutative if and only if `C` is cocommutative.
 * `CategoryTheory.CoalgCat.ofComon_isCocomm_iff`: the coalgebra `(ofComon R).obj M` is
   cocommutative if and only if `M.X` is commutative.
 * `CategoryTheory.CoalgCat.toCommComonObj`: bundles a cocommutative `C : CoalgCat R` into a
@@ -69,15 +67,9 @@ instance instCommComonObj (C : CoalgCat R) [Coalgebra.IsCocomm R C] :
   (isCommComonObj_iff_isCocomm C).mpr ‹_›
 
 /-- A coalgebra whose underlying module is a commutative comonoid object is cocommutative. -/
-theorem instIsCocomm (C : CoalgCat R) [IsCommComonObj (ModuleCat.of R C)] :
+theorem isCocomm_of_isCommComonObj (C : CoalgCat R) [IsCommComonObj (ModuleCat.of R C)] :
     Coalgebra.IsCocomm R C :=
   (isCommComonObj_iff_isCocomm C).mp ‹_›
-
-/-- The comonoid object corresponding to an `R`-coalgebra under `toComon` has a commutative
-comonoid object structure if and only if the coalgebra is cocommutative. -/
-theorem isCommComonObj_toComon_iff (C : CoalgCat R) :
-    IsCommComonObj ((CoalgCat.toComon R).obj C).X ↔ Coalgebra.IsCocomm R C :=
-  isCommComonObj_iff_isCocomm C
 
 /-- A comonoid object in `ModuleCat R` corresponds to a cocommutative `R`-coalgebra under
 `ofComon` if and only if it is commutative. -/

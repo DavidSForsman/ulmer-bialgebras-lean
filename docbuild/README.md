@@ -9,7 +9,13 @@ from this folder:
 
 ```sh
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update doc-gen4
-lake build +UlmerBialgebras.Paper:docs +UlmerBialgebras.Proofs:docs
+lake build +UlmerBialgebras.Statements:docs +UlmerBialgebras.Proofs:docs \
+  +UlmerBialgebras.Implicit:docs +UlmerBialgebras.Extras:docs \
+  +UlmerBialgebras.Extras.Statements:docs +AffineGroupSchemes:docs \
+  +Hopf:docs +InternalGroups:docs \
+  +Foundations.CategoryTheory.Bicategory.BiDensity:docs +Foundations.CategoryTheory.Bicategory.BiDensityComp:docs \
+  +Foundations.CategoryTheory.Bicategory.StrictYoneda:docs +Foundations.CategoryTheory.Factorization.OrthogonalLifting:docs \
+  +Foundations.CategoryTheory.Monoidal.Closed.Enrichment:docs +Foundations.RingTheory.NonRegularMono:docs
 python3 -m http.server --directory .lake/build/doc
 ```
 

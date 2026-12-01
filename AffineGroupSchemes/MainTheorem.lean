@@ -9,7 +9,7 @@ public import Foundations.CategoryTheory.Factorization.ExactCategory
 public import Foundations.CategoryTheory.Grp.ProtomodularGrp
 
 /-!
-# The main theorem of the paper
+# The main theorem of *On the Semi-Abelianness of Affine Group Schemes*
 
 This file records the statements of the main results of
 
@@ -21,13 +21,13 @@ the form in which the paper proves it, from two cited inputs carried here as exp
 * `HopfAlgebra.InjectiveIsFaithfullyFlat` — Takeuchi's theorem (Theorem 3.9 of the paper): every
   injective morphism of commutative Hopf `k`-algebras is faithfully flat. It gives coregularity
   (Theorem 3.12, `AffineGroupSchemes.CommHopfAlgCat.regular_op` in
-  `AffineGroupSchemes/HopfCoregular.lean`). It is now *proved*, in
+  `AffineGroupSchemes/HopfCoregular.lean`). It is proved in
   `Hopf/Commutative/FaithfulFlatnessUnconditional.lean`
   (`HopfAlgebra.Commutative.injectiveIsFaithfullyFlat_holds`);
 * `AffineGroupSchemes.CoeffectiveEquivalenceRelations` — the effectivity of internal equivalence
   relations of affine group schemes, which the paper deduces from Takeuchi's characterisation of
   normal Hopf ideals (Theorem 3.14) together with the cited categorical criterion Theorem 2.3(2). It
-  is now derived from Takeuchi's Theorem 4.3 in `AffineGroupSchemes/CoexactEffective.lean`, and
+  is derived from Takeuchi's Theorem 4.3 in `AffineGroupSchemes/CoexactEffective.lean`, and
   Theorem 3.15 is restated without hypotheses in `AffineGroupSchemes/CoexactTheorem.lean`.
 
 The theorem itself is `AffineGroupSchemes.coexact_commHopfAlgCat` below.

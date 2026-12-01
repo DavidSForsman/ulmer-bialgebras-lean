@@ -1,76 +1,44 @@
+# For each numbered item of the paper, and for the result beyond it: its checked statements, how
+# they compare with the paper, and the author's approval.
+#
+# id, kind, title  the item, with the paper's title (empty when the paper gives none);
+#                  `Extra.<name>` is the result beyond the paper
+# parts            its checked statements (in comparator.json and
+#                  UlmerBialgebras/Extras/comparator.json)
+# fidelity         how they compare with the paper: exact, stronger, weaker, different or scope
+#                  (docs/PAPER_MAP.md, "How to read a row")
+# deviations       the recorded differences from the paper, one to a line, and notes on them;
+#                  a `size:` line is a note on sizes and universes, not a difference
+# scope            `partial` when part of the item is not formalized
+# issue            true when a deviation is a known issue (docs/PAPER_MAP.md, "Known issues")
+# approved         whether the author approved the item: all its checked statements, or, for an
+#                  item formalized as definitions only, its definitions
+# approval_basis   the basis of the approval of an item formalized as definitions only
+
 - id: '2.1'
-  uid: ulmer:v2:2.1
   kind: Definition
   title: PIE Limits in a 2-Category
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: false
-  clean: false
-  state: definition
-  status: proved
-  proof_route: null
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion in Mathlib: it has no 2-limits or weighted limits'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '2.2'
-  uid: ulmer:v2:2.2
   kind: Remark
   title: PIE Limits in CAT
   parts:
   - rem_2_2_prod
   - rem_2_2_ins
   - rem_2_2_equif
-  stmt_hash:
-    rem_2_2_prod: '7002775789551506623'
-    rem_2_2_ins: '16589714466602256373'
-    rem_2_2_equif: '2781712745431826411'
-  cone_hash:
-    rem_2_2_prod: '14117707336826630482'
-    rem_2_2_ins: '6287330968314007238'
-    rem_2_2_equif: '5523174882343802313'
-  approved_hash:
-    rem_2_2_ins: '16589714466602256373'
-    rem_2_2_equif: '2781712745431826411'
-    rem_2_2_prod: '7002775789551506623'
-  approved_cone_hash:
-    rem_2_2_ins: '6287330968314007238'
-    rem_2_2_equif: '5523174882343802313'
-    rem_2_2_prod: '14117707336826630482'
-  approved_cone_note:
-    rem_2_2_ins: approved by the author
-    rem_2_2_equif: approved by the author
-    rem_2_2_prod: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: false
-  clean: false
-  state: approved
-  status: proved
-  proof_route: null
-  deviations: ''
-  issue: false
   fidelity: exact
+  deviations: ''
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '2.3'
-  uid: ulmer:v2:2.3
   kind: Example
   title: ''
   parts:
@@ -79,688 +47,231 @@
   - ex_2_3_2_prod_lift
   - ex_2_3_2_ins
   - ex_2_3_2_equif
-  stmt_hash:
-    ex_2_3_1: '10963670932736637579'
-    ex_2_3_2_prod: '14892720643621928239'
-    ex_2_3_2_prod_lift: '8986046491089996673'
-    ex_2_3_2_ins: '17731544280721137668'
-    ex_2_3_2_equif: '5104279067362550402'
-  cone_hash:
-    ex_2_3_1: '6212370377303470340'
-    ex_2_3_2_prod: '11379957711681006692'
-    ex_2_3_2_prod_lift: '17842883964288100634'
-    ex_2_3_2_ins: '9561543588295216761'
-    ex_2_3_2_equif: '15376561810629379802'
-  approved_hash:
-    ex_2_3_1: '10963670932736637579'
-    ex_2_3_2_prod: '14892720643621928239'
-    ex_2_3_2_prod_lift: '8986046491089996673'
-    ex_2_3_2_ins: '17731544280721137668'
-    ex_2_3_2_equif: '5104279067362550402'
-  approved_cone_hash:
-    ex_2_3_1: '6212370377303470340'
-    ex_2_3_2_prod: '11379957711681006692'
-    ex_2_3_2_prod_lift: '17842883964288100634'
-    ex_2_3_2_ins: '9561543588295216761'
-    ex_2_3_2_equif: '15376561810629379802'
-  approved_cone_note:
-    ex_2_3_1: approved by the author
-    ex_2_3_2_prod: approved by the author
-    ex_2_3_2_prod_lift: approved by the author
-    ex_2_3_2_ins: approved by the author
-    ex_2_3_2_equif: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: false
-  clean: false
-  state: approved
-  status: proved
-  proof_route: null
+  fidelity: stronger, scope
   deviations: 'part (2) is formalized for the ordinary ACC case only; its V-ACC case
     is cited, not formalized (author decision)
 
     stronger: the induced functor into a product (ex_2_3_2_prod_lift) is accessible
     without assuming that the C i and X are accessible'
-  issue: false
-  fidelity: stronger, scope
   scope: partial
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '3.1'
-  uid: ulmer:v2:3.1
   kind: Definition
   title: Bialgebraic Data and Their Bialgebras
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '3.2'
-  uid: ulmer:v2:3.2
   kind: Remark
   title: ''
   parts:
   - rem_3_2_adj
   - rem_3_2_rel
-  stmt_hash:
-    rem_3_2_adj: '6930135374450837476'
-    rem_3_2_rel: '15000698149898978460'
-  cone_hash:
-    rem_3_2_adj: '13605733575145770488'
-    rem_3_2_rel: '14758000281465990820'
-  approved_hash:
-    rem_3_2_adj: '6930135374450837476'
-    rem_3_2_rel: '15000698149898978460'
-  approved_cone_hash:
-    rem_3_2_adj: '13605733575145770488'
-    rem_3_2_rel: '14758000281465990820'
-  approved_cone_note:
-    rem_3_2_adj: approved by the author
-    rem_3_2_rel: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; both adjoint and relative-adjoint forms formalized
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '3.3'
-  uid: ulmer:v2:3.3
   kind: Definition
   title: The 2-Signature Sigma
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own; Mathlib''s FirstOrder.Language
-      is single-sorted'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '3.4'
-  uid: ulmer:v2:3.4
   kind: Example
   title: ''
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: false
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: formalized as data, no separate statement
+  fidelity: stronger
   deviations: 'Σ_A is defined for any bicategory A (the paper: a small 2-category);
     it needs no chosen products'
-  issue: true
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: true
+  approved: true
+  approval_basis: Author approval of the paper's definitions.
 - id: '3.5'
-  uid: ulmer:v2:3.5
   kind: Definition
   title: The 1-Signature sigma
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '3.6'
-  uid: ulmer:v2:3.6
   kind: Definition
   title: The Term Graph
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own; the closest is Quiver.Path,
-      with no comparison stated'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '3.7'
-  uid: ulmer:v2:3.7
   kind: Definition
   title: Arity, Coarity, and Bialgebraic Theories
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '3.8'
-  uid: ulmer:v2:3.8
   kind: Definition
   title: Sigma-Models
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own; compared only in examples
-      (MonEx.comparison to Mon C, fieldEquiv to FieldCat)'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '3.9'
-  uid: ulmer:v2:3.9
   kind: Example
   title: ''
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: false
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's example
+  fidelity: stronger
   deviations: 'stronger: M_F is also defined for a pseudofunctor out of any bicategory
     (the paper: a strict 2-functor out of a small 2-category)'
-  issue: false
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: Author approval of the paper's definitions.
 - id: '3.10'
-  uid: ulmer:v2:3.10
   kind: Definition
   title: Lax, Oplax, and Strong Morphisms
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '3.11'
-  uid: ulmer:v2:3.11
   kind: Proposition
   title: ''
   parts:
   - prop_3_11_lax
   - prop_3_11_strong
   - prop_3_11_oplax
-  stmt_hash:
-    prop_3_11_lax: '1094711751004370381'
-    prop_3_11_strong: '2368068249875061350'
-    prop_3_11_oplax: '7249691149352611246'
-  cone_hash:
-    prop_3_11_lax: '4007658379868064388'
-    prop_3_11_strong: '10319513766982574616'
-    prop_3_11_oplax: '17810418485283321976'
-  approved_hash:
-    prop_3_11_lax: '1094711751004370381'
-    prop_3_11_strong: '2368068249875061350'
-    prop_3_11_oplax: '7249691149352611246'
-  approved_cone_hash:
-    prop_3_11_lax: '4007658379868064388'
-    prop_3_11_strong: '10319513766982574616'
-    prop_3_11_oplax: '17810418485283321976'
-  approved_cone_note:
-    prop_3_11_lax: approved by the author
-    prop_3_11_strong: approved by the author
-    prop_3_11_oplax: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '3.12'
-  uid: ulmer:v2:3.12
   kind: Example
   title: ''
   parts:
   - ex_3_12_lax_bicat
   - ex_3_12_oplax_bicat
-  stmt_hash:
-    ex_3_12_lax_bicat: '8326027691763166115'
-    ex_3_12_oplax_bicat: '6518718024149271701'
-  cone_hash:
-    ex_3_12_lax_bicat: '7603876210656917929'
-    ex_3_12_oplax_bicat: '13898909401242827367'
-  approved_hash:
-    ex_3_12_lax_bicat: '8326027691763166115'
-    ex_3_12_oplax_bicat: '6518718024149271701'
-  approved_cone_hash:
-    ex_3_12_lax_bicat: '7603876210656917929'
-    ex_3_12_oplax_bicat: '13898909401242827367'
-  approved_cone_note:
-    ex_3_12_lax_bicat: approved by the author
-    ex_3_12_oplax_bicat: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: equivalences with transformation categories proved; +gap
+  fidelity: stronger
   deviations: 'stronger: ex_3_12_lax_bicat and ex_3_12_oplax_bicat state it for pseudofunctors
     out of any bicategory (the paper: strict 2-functors), in Mathlib''s notions only
     (the author)'
-  issue: false
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '3.13'
-  uid: ulmer:v2:3.13
   kind: Definition
   title: The Object of Operations M^sigma
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '3.14'
-  uid: ulmer:v2:3.14
   kind: Definition
   title: Path Evaluation and the Object of Bialgebras M^T
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '3.15'
-  uid: ulmer:v2:3.15
   kind: Proposition
   title: ''
   parts:
   - prop_3_15
-  stmt_hash:
-    prop_3_15: '11870761913006822720'
-  cone_hash:
-    prop_3_15: '10958596940022682764'
-  approved_hash:
-    prop_3_15: '11870761913006822720'
-  approved_cone_hash:
-    prop_3_15: '10958596940022682764'
-  approved_cone_note:
-    prop_3_15: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '3.16'
-  uid: ulmer:v2:3.16
   kind: Definition
   title: ''
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '3.17'
-  uid: ulmer:v2:3.17
   kind: Remark
   title: ''
   parts:
   - rem_3_17_unique
   - rem_3_17_exists
   - rem_3_17_em
-  stmt_hash:
-    rem_3_17_unique: '11441260570697403044'
-    rem_3_17_exists: '7776364909884500088'
-    rem_3_17_em: '16099130755693447707'
-  cone_hash:
-    rem_3_17_unique: '15153348824319456220'
-    rem_3_17_exists: '11762591339630641184'
-    rem_3_17_em: '13626127242058471704'
-  approved_hash:
-    rem_3_17_unique: '11441260570697403044'
-    rem_3_17_exists: '7776364909884500088'
-    rem_3_17_em: '16099130755693447707'
-  approved_cone_hash:
-    rem_3_17_unique: '15153348824319456220'
-    rem_3_17_exists: '11762591339630641184'
-    rem_3_17_em: '13626127242058471704'
-  approved_cone_note:
-    rem_3_17_unique: approved by the author
-    rem_3_17_exists: approved by the author
-    rem_3_17_em: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: regrouped
-    note: proved via PIE universal properties directly, not via 2-Yoneda lemma; +gap
+  fidelity: stronger
   deviations: 'stronger: rem_3_17_em takes the monad data (t, m, e) without the monad
     laws, which it does not need; the paper''s case, a monad in Mathlib''s sense ([MonObj
-    t]), is the test rem_3_17_em_monObj'
-  issue: true
-  fidelity: stronger
+    t]), is rem_3_17_em applied to the multiplication and unit of `[MonObj t]`'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: true
+  approved: true
+  approval_basis: null
 - id: '3.18'
-  uid: ulmer:v2:3.18
   kind: Lemma
   title: ''
   parts:
   - lem_3_18_1
   - lem_3_18_2
-  stmt_hash:
-    lem_3_18_1: '1159926866366326284'
-    lem_3_18_2: '3664270648744845115'
-  cone_hash:
-    lem_3_18_1: '8334657061505499022'
-    lem_3_18_2: '6023990124876441791'
-  approved_hash:
-    lem_3_18_1: '1159926866366326284'
-    lem_3_18_2: '3664270648744845115'
-  approved_cone_hash:
-    lem_3_18_1: '8334657061505499022'
-    lem_3_18_2: '6023990124876441791'
-  approved_cone_note:
-    lem_3_18_2: approved by the author
-    lem_3_18_1: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: 'stronger: for any substitution `sub : V → Trm wty` between arbitrary
-    contexts, at any environment `ρ`; the paper evaluates at `M_0` (lem_3_18_2)'
-  issue: false
   fidelity: stronger
+  deviations: 'stronger: for any substitution `sub : V → Trm wty` between arbitrary
+    contexts, at any environment `ρ`, in any bicategory; the paper evaluates at `M_0`
+    in a strict 2-category (lem_3_18_1, lem_3_18_2); lem_3_18_1 states (3.2) in environment
+    form, `M.interp ρ (t.subst sub) = M.interp (fun v => M.interp ρ (sub v)) t`, which
+    gives the paper''s composite form in a strict 2-category by `PreModel.interp_lift`
+    (proved, not checked)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '3.19'
-  uid: ulmer:v2:3.19
   kind: Examples
   title: Examples of 2-Signatures
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: false
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definitions
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: Author approval of the paper's definitions.
 - id: '3.20'
-  uid: ulmer:v2:3.20
   kind: Examples
   title: ''
   parts:
@@ -773,437 +284,131 @@
   - ex_3_20_4_mnd
   - ex_3_20_4_mon
   - ex_3_20_4_smon
-  stmt_hash:
-    ex_3_20_1: '12251856053576698459'
-    ex_3_20_1_magma: '13138366158139850846'
-    ex_3_20_1_iff: '16256488449539563000'
-    ex_3_20_3: '8911719979741845986'
-    ex_3_20_2: '18166094530890932649'
-    ex_3_20_4_algebraic: '6942793731026759260'
-    ex_3_20_4_mnd: '1416199946130498390'
-    ex_3_20_4_mon: '2566694028385952811'
-    ex_3_20_4_smon: '7532421823904479260'
-  cone_hash:
-    ex_3_20_1: '267828737068621418'
-    ex_3_20_1_magma: '11240190584997880308'
-    ex_3_20_1_iff: '406094297996821724'
-    ex_3_20_3: '5487777344023727162'
-    ex_3_20_2: '15315014994794410887'
-    ex_3_20_4_algebraic: '17112531837904415820'
-    ex_3_20_4_mnd: '927396387177518132'
-    ex_3_20_4_mon: '893800275163684535'
-    ex_3_20_4_smon: '15623143499548801054'
-  approved_hash:
-    ex_3_20_1: '12251856053576698459'
-    ex_3_20_1_magma: '13138366158139850846'
-    ex_3_20_1_iff: '16256488449539563000'
-    ex_3_20_3: '8911719979741845986'
-    ex_3_20_2: '18166094530890932649'
-    ex_3_20_4_algebraic: '6942793731026759260'
-    ex_3_20_4_mnd: '1416199946130498390'
-    ex_3_20_4_mon: '2566694028385952811'
-    ex_3_20_4_smon: '7532421823904479260'
-  approved_cone_hash:
-    ex_3_20_1: '267828737068621418'
-    ex_3_20_1_magma: '11240190584997880308'
-    ex_3_20_1_iff: '406094297996821724'
-    ex_3_20_3: '5487777344023727162'
-    ex_3_20_2: '15315014994794410887'
-    ex_3_20_4_algebraic: '17112531837904415820'
-    ex_3_20_4_mnd: '927396387177518132'
-    ex_3_20_4_mon: '893800275163684535'
-    ex_3_20_4_smon: '15623143499548801054'
-  approved_cone_note:
-    ex_3_20_2: approved by the author
-    ex_3_20_4_mon: approved by the author
-    ex_3_20_4_smon: approved by the author
-    ex_3_20_1: approved by the author
-    ex_3_20_1_magma: approved by the author
-    ex_3_20_1_iff: approved by the author
-    ex_3_20_3: approved by the author
-    ex_3_20_4_mnd: approved by the author
-    ex_3_20_4_algebraic: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: iso of categories for 3.20(1); +gap
+  fidelity: stronger, scope
   deviations: '(2): assumes only a braided monoidal category (the paper: symmetric);
-    (1), (3), (4): exact, as the paper'
+    (1), (3): exact, as the paper
+
+    scope: the remark of (4) that T_Lax generalizes lax limits of strict 2-functors
+    to the cartesian setting is not formalized; ex_3_20_4_algebraic states that T_Lax
+    is algebraic, which holds by construction, as in the paper'
+  scope: partial
   issue: true
-  fidelity: stronger
-  scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  approved: true
+  approval_basis: null
 - id: '3.21'
-  uid: ulmer:v2:3.21
   kind: Lemma
   title: ''
   parts:
   - lem_3_21_1
   - lem_3_21_2
-  stmt_hash:
-    lem_3_21_1: '10846597454704858147'
-    lem_3_21_2: '4084630047421512249'
-  cone_hash:
-    lem_3_21_1: '432899935837758276'
-    lem_3_21_2: '2020016427830263391'
-  approved_hash:
-    lem_3_21_1: '10846597454704858147'
-    lem_3_21_2: '4084630047421512249'
-  approved_cone_hash:
-    lem_3_21_1: '432899935837758276'
-    lem_3_21_2: '2020016427830263391'
-  approved_cone_note:
-    lem_3_21_1: approved by the author
-    lem_3_21_2: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '3.22'
-  uid: ulmer:v2:3.22
   kind: Theorem
   title: Induced Functor of Algebras Theorem
   parts:
   - thm_3_22
-  stmt_hash:
-    thm_3_22: '13030190662953455496'
-  cone_hash:
-    thm_3_22: '4100668796957371583'
-  approved_hash:
-    thm_3_22: '13030190662953455496'
-  approved_cone_hash:
-    thm_3_22: '4100668796957371583'
-  approved_cone_note:
-    thm_3_22: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '3.23'
-  uid: ulmer:v2:3.23
   kind: Corollary
   title: ''
   parts:
   - cor_3_23_1
   - cor_3_23_2
   - cor_3_23_3
-  stmt_hash:
-    cor_3_23_1: '18294626892173725729'
-    cor_3_23_2: '11835599702128339920'
-    cor_3_23_3: '17687859266783551474'
-  cone_hash:
-    cor_3_23_1: '681417114288727473'
-    cor_3_23_2: '18153467920062377384'
-    cor_3_23_3: '14878005277666833389'
-  approved_hash:
-    cor_3_23_1: '18294626892173725729'
-    cor_3_23_2: '11835599702128339920'
-    cor_3_23_3: '17687859266783551474'
-  approved_cone_hash:
-    cor_3_23_1: '681417114288727473'
-    cor_3_23_2: '18153467920062377384'
-    cor_3_23_3: '14878005277666833389'
-  approved_cone_note:
-    cor_3_23_1: approved by the author
-    cor_3_23_2: approved by the author
-    cor_3_23_3: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; part (2) proved by duality
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '3.24'
-  uid: ulmer:v2:3.24
   kind: Corollary
   title: ''
   parts:
   - cor_3_24
-  stmt_hash:
-    cor_3_24: '15349972716416647123'
-  cone_hash:
-    cor_3_24: '1594409006891321701'
-  approved_hash:
-    cor_3_24: '15349972716416647123'
-  approved_cone_hash:
-    cor_3_24: '1594409006891321701'
-  approved_cone_note:
-    cor_3_24: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: Corollary 3.23 (1) for the lax morphism of Σ_Mon-models, read through Example
-      3.20 (1); C and D are lifted to a common size
-  deviations: 'size: holds for categories in any universes (CHALLENGE.md, *Size migration*)'
-  issue: false
   fidelity: exact
+  deviations: 'size: holds for categories in any universes (docs/CHALLENGE.md, *Size migration*)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.1'
-  uid: ulmer:v2:4.1
   kind: Definition
   title: ''
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: bridged
-    canonical: CategoryTheory.Limits.IsSubterminal (and its dual on the opposite category)
-    lemma: Subterminal is an abbrev of IsSubterminal; subterminal_iff_isSubterminal,
-      quotientInitial_iff (UlmerBialgebras/Kan/SubterminalMathlib.lean)
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '4.2'
-  uid: ulmer:v2:4.2
   kind: Definition
   title: Kan Extensions
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: bridged
-    canonical: CategoryTheory.Bicategory.LeftExtension, RightExtension, LeftExtension.IsKan
-    lemma: LeftExt and RightExt are abbrevs of the Mathlib types; LeftExt.bicatEquiv,
-      LeftExt.isInitial_iff_isKan, RightExt.bicatEquiv, RightExt.isTerminal_iff_isKan
-      (`Solution/Support/LeftExtensionBicat.lean`, `Solution/Support/RightExtensionBicat.lean`)
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '4.3'
-  uid: ulmer:v2:4.3
   kind: Definition
   title: ''
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'partial: preservation is compared with Mathlib''s PreservesColimit of the
-      empty diagram (preservesInitial_iff, preservesTerminal_iff); nothing for reflection
-      or creation, and Mathlib''s creation is up to isomorphism, not strict'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '4.4'
-  uid: ulmer:v2:4.4
   kind: Definition
   title: Preservation and Strict Creation of Kan Extensions
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'partial: Mathlib has no preservation of Kan extensions in a bicategory;
-      push is Mathlib''s whisker (LeftExt.toBicat_push), and absolute Kan extensions
-      are compared (LeftExt.isAbsoluteLeftKan_iff, RightExt.isAbsoluteRightKan_iff)'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '4.5'
-  uid: ulmer:v2:4.5
   kind: Remark
   title: ''
   parts:
   - rem_4_5
-  stmt_hash:
-    rem_4_5: '10273650841812428894'
-  cone_hash:
-    rem_4_5: '12854913899491094662'
-  approved_hash:
-    rem_4_5: '10273650841812428894'
-  approved_cone_hash:
-    rem_4_5: '12854913899491094662'
-  approved_cone_note:
-    rem_4_5: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: ''
-  issue: false
-  fidelity: null
+  fidelity: stronger
+  deviations: 'stronger: holds in any bicategory, not only in a strict 2-category
+    (rem_4_5)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.6'
-  uid: ulmer:v2:4.6
   kind: Lemma
   title: ''
   parts:
   - lem_4_6_1
   - lem_4_6_2
   - lem_4_6_3
-  stmt_hash:
-    lem_4_6_1: '4550757549925171498'
-    lem_4_6_2: '16942551312599460816'
-    lem_4_6_3: '3029551945106449328'
-  cone_hash:
-    lem_4_6_1: '3028172294752770463'
-    lem_4_6_2: '17720424591028849005'
-    lem_4_6_3: '15162107042422791570'
-  approved_hash:
-    lem_4_6_1: '4550757549925171498'
-    lem_4_6_2: '16942551312599460816'
-    lem_4_6_3: '3029551945106449328'
-  approved_cone_hash:
-    lem_4_6_1: '3028172294752770463'
-    lem_4_6_2: '17720424591028849005'
-    lem_4_6_3: '15162107042422791570'
-  approved_cone_note:
-    lem_4_6_1: approved by the author
-    lem_4_6_3: approved by the author
-    lem_4_6_2: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; 2-categorical fullness bookkeeping; +gap
-  deviations: ''
-  issue: false
-  fidelity: null
+  fidelity: stronger
+  deviations: 'stronger: holds in any bicategory, not only in a strict 2-category
+    (lem_4_6_1, lem_4_6_2, lem_4_6_3)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.7'
-  uid: ulmer:v2:4.7
   kind: Theorem
   title: Lifting Kan Extensions Along PIE Limits
   parts:
@@ -1214,513 +419,153 @@
   - thm_4_7_2_right
   - thm_4_7_3_left
   - thm_4_7_3_right
-  stmt_hash:
-    thm_4_7_1_preserves: '7981257087418572762'
-    thm_4_7_1_creates: '3260693443518925782'
-    thm_4_7_1_quotient: '7841993774147597001'
-    thm_4_7_2_left: '15451677187861859806'
-    thm_4_7_2_right: '15847185940229279129'
-    thm_4_7_3_left: '3898489336988101857'
-    thm_4_7_3_right: '11812338112781405919'
-  cone_hash:
-    thm_4_7_1_preserves: '2777266724604902245'
-    thm_4_7_1_creates: '13342262551619308273'
-    thm_4_7_1_quotient: '16991684112209958258'
-    thm_4_7_2_left: '16052305526068285942'
-    thm_4_7_2_right: '14238377999474959999'
-    thm_4_7_3_left: '15197660709044102867'
-    thm_4_7_3_right: '8174346893370300637'
-  approved_hash:
-    thm_4_7_1_preserves: '7981257087418572762'
-    thm_4_7_1_creates: '3260693443518925782'
-    thm_4_7_1_quotient: '7841993774147597001'
-    thm_4_7_2_left: '15451677187861859806'
-    thm_4_7_2_right: '15847185940229279129'
-    thm_4_7_3_left: '3898489336988101857'
-    thm_4_7_3_right: '11812338112781405919'
-  approved_cone_hash:
-    thm_4_7_1_preserves: '2777266724604902245'
-    thm_4_7_1_creates: '13342262551619308273'
-    thm_4_7_1_quotient: '16991684112209958258'
-    thm_4_7_2_left: '16052305526068285942'
-    thm_4_7_2_right: '14238377999474959999'
-    thm_4_7_3_left: '15197660709044102867'
-    thm_4_7_3_right: '8174346893370300637'
-  approved_cone_note:
-    thm_4_7_1_preserves: approved by the author
-    thm_4_7_1_creates: approved by the author
-    thm_4_7_1_quotient: approved by the author
-    thm_4_7_2_left: approved by the author
-    thm_4_7_2_right: approved by the author
-    thm_4_7_3_left: approved by the author
-    thm_4_7_3_right: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; right halves proved by duality
+  fidelity: stronger
   deviations: 'stronger: holds in any bicategory, not only in a strict 2-category;
     the right halves go through the 2-cell dual of any bicategory'
-  issue: false
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.8'
-  uid: ulmer:v2:4.8
   kind: Corollary
   title: ''
   parts:
   - cor_4_8_left
   - cor_4_8_right
-  stmt_hash:
-    cor_4_8_left: '3797474659300280673'
-    cor_4_8_right: '12619116627799174309'
-  cone_hash:
-    cor_4_8_left: '15301250650854542996'
-    cor_4_8_right: '5064058294126076251'
-  approved_hash:
-    cor_4_8_left: '3797474659300280673'
-    cor_4_8_right: '12619116627799174309'
-  approved_cone_hash:
-    cor_4_8_left: '15301250650854542996'
-    cor_4_8_right: '5064058294126076251'
-  approved_cone_note:
-    cor_4_8_left: approved by the author
-    cor_4_8_right: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; right half proved by duality
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.9'
-  uid: ulmer:v2:4.9
   kind: Definition
   title: relatively algebraic and coalgebraic data
-  parts:
-  - def_4_9_algebraic_datum
-  - def_4_9_coalgebraic_datum
-  - def_4_9_theories
-  stmt_hash:
-    def_4_9_algebraic_datum: '17177347530573917537'
-    def_4_9_coalgebraic_datum: '3811926008433003090'
-    def_4_9_theories: '8173261976216516105'
-  cone_hash:
-    def_4_9_algebraic_datum: '1587646859975731987'
-    def_4_9_coalgebraic_datum: '11754974154734546390'
-    def_4_9_theories: '11138382558438857040'
-  approved_hash:
-    def_4_9_algebraic_datum: '17177347530573917537'
-    def_4_9_coalgebraic_datum: '3811926008433003090'
-    def_4_9_theories: '8173261976216516105'
-  approved_cone_hash:
-    def_4_9_algebraic_datum: '1587646859975731987'
-    def_4_9_coalgebraic_datum: '11754974154734546390'
-    def_4_9_theories: '11138382558438857040'
-  approved_cone_note:
-    def_4_9_coalgebraic_datum: approved by the author
-    def_4_9_theories: approved by the author
-    def_4_9_algebraic_datum: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; 'their subterminality' interpreted as 4.8's hypotheses
+  parts: []
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '4.10'
-  uid: ulmer:v2:4.10
   kind: Corollary
   title: ''
   parts:
   - cor_4_10
-  stmt_hash:
-    cor_4_10: '17569570738246043515'
-  cone_hash:
-    cor_4_10: '12821401881311688873'
-  approved_hash:
-    cor_4_10: '17569570738246043515'
-  approved_cone_hash:
-    cor_4_10: '12821401881311688873'
-  approved_cone_note:
-    cor_4_10: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.11'
-  uid: ulmer:v2:4.11
   kind: Corollary
   title: ''
   parts:
   - cor_4_11_left
   - cor_4_11_right
-  - rem_4_11
-  stmt_hash:
-    cor_4_11_left: '8503190436581721784'
-    cor_4_11_right: '16378568022399072832'
-    rem_4_11: '10711181255372302024'
-  cone_hash:
-    cor_4_11_left: '10701470738740187264'
-    cor_4_11_right: '11318273667947648246'
-    rem_4_11: '17755367611985479487'
-  approved_hash:
-    cor_4_11_left: '8503190436581721784'
-    cor_4_11_right: '16378568022399072832'
-    rem_4_11: '10711181255372302024'
-  approved_cone_hash:
-    cor_4_11_left: '10701470738740187264'
-    cor_4_11_right: '11318273667947648246'
-    rem_4_11: '17755367611985479487'
-  approved_cone_note:
-    rem_4_11: approved by the author
-    cor_4_11_left: approved by the author
-    cor_4_11_right: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper (Prop 3.15 + Cor 4.8); transport along E.pt/E.e; +gap
+  - after_4_11_creates
+  - after_4_11_theories
+  - after_4_11_algebraic_datum
+  - after_4_11_coalgebraic_datum
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.12'
-  uid: ulmer:v2:4.12
   kind: Corollary
   title: ''
   parts:
   - cor_4_12
   - cor_4_12_right
-  stmt_hash:
-    cor_4_12: '12303277735371660168'
-    cor_4_12_right: '14311399999294018307'
-  cone_hash:
-    cor_4_12: '2923661027313100260'
-    cor_4_12_right: '6919909210462082630'
-  approved_hash:
-    cor_4_12: '12303277735371660168'
-    cor_4_12_right: '14311399999294018307'
-  approved_cone_hash:
-    cor_4_12: '2923661027313100260'
-    cor_4_12_right: '6919909210462082630'
-  approved_cone_note:
-    cor_4_12_right: approved by the author
-    cor_4_12: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; term induction verified; +gap
-  deviations: 'stronger: the right Kan form, which the paper does not state (CHALLENGE.md,
-    *Stronger than the paper*) (cor_4_12_right)'
-  issue: false
   fidelity: stronger
+  deviations: 'stronger: the right Kan form, which the paper does not state (docs/CHALLENGE.md,
+    *Refinements checked next to the paper''s statements*) (cor_4_12_right)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.13'
-  uid: ulmer:v2:4.13
   kind: Corollary
   title: ''
   parts:
   - cor_4_13
-  stmt_hash:
-    cor_4_13: '14684697660958765384'
-  cone_hash:
-    cor_4_13: '3450321938357226370'
-  approved_hash:
-    cor_4_13: '14684697660958765384'
-  approved_cone_hash:
-    cor_4_13: '3450321938357226370'
-  approved_cone_note:
-    cor_4_13: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; monad datum constructed; +gap
-  deviations: ''
-  issue: false
   fidelity: exact
+  deviations: ''
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.14'
-  uid: ulmer:v2:4.14
   kind: Corollary
   title: ''
   parts:
   - cor_4_14
-  stmt_hash:
-    cor_4_14: '11718234806484533592'
-  cone_hash:
-    cor_4_14: '9230146717020707607'
-  approved_hash:
-    cor_4_14: '11718234806484533592'
-  approved_cone_hash:
-    cor_4_14: '9230146717020707607'
-  approved_cone_note:
-    cor_4_14: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: ''
-  issue: false
   fidelity: exact
+  deviations: ''
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.15'
-  uid: ulmer:v2:4.15
   kind: Corollary
   title: ''
   parts:
   - cor_4_15
-  stmt_hash:
-    cor_4_15: '9553144525222728487'
-  cone_hash:
-    cor_4_15: '6577291213558283337'
-  approved_hash:
-    cor_4_15: '9553144525222728487'
-  approved_cone_hash:
-    cor_4_15: '6577291213558283337'
-  approved_cone_note:
-    cor_4_15: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: ''
-  issue: false
   fidelity: exact
+  deviations: ''
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.16'
-  uid: ulmer:v2:4.16
   kind: Lemma
   title: ''
   parts:
   - lem_4_16
-  stmt_hash:
-    lem_4_16: '13556116321756268304'
-  cone_hash:
-    lem_4_16: '13773424608364357761'
-  approved_hash:
-    lem_4_16: '13556116321756268304'
-  approved_cone_hash:
-    lem_4_16: '13773424608364357761'
-  approved_cone_note:
-    lem_4_16: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; Fubini and finality verified; +gap
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.17'
-  uid: ulmer:v2:4.17
   kind: Corollary
   title: ''
   parts:
   - cor_4_17
-  stmt_hash:
-    cor_4_17: '7466684497085658842'
-  cone_hash:
-    cor_4_17: '3894855933942025582'
-  approved_hash:
-    cor_4_17: '7466684497085658842'
-  approved_cone_hash:
-    cor_4_17: '3894855933942025582'
-  approved_cone_note:
-    cor_4_17: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: ''
-  issue: false
   fidelity: exact
+  deviations: ''
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.18'
-  uid: ulmer:v2:4.18
   kind: Corollary
   title: ''
   parts:
   - cor_4_18
-  stmt_hash:
-    cor_4_18: '2446720879647534984'
-  cone_hash:
-    cor_4_18: '15987194466309205395'
-  approved_hash:
-    cor_4_18: '2446720879647534984'
-  approved_cone_hash:
-    cor_4_18: '15987194466309205395'
-  approved_cone_note:
-    cor_4_18: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; sifted-diagram construction; +gap
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.19'
-  uid: ulmer:v2:4.19
   kind: Theorem
   title: ''
   parts:
   - thm_4_19
-  stmt_hash:
-    thm_4_19: '916233446722462977'
-  cone_hash:
-    thm_4_19: '5745207884463576851'
-  approved_hash:
-    thm_4_19: '916233446722462977'
-  approved_cone_hash:
-    thm_4_19: '5745207884463576851'
-  approved_cone_note:
-    thm_4_19: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: ''
-  issue: false
   fidelity: exact
+  deviations: ''
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '4.20'
-  uid: ulmer:v2:4.20
   kind: Example
   title: ''
   parts:
@@ -1733,762 +578,245 @@
   - ex_4_20_2_vect
   - ex_4_20_general
   - ex_4_20_general_2
-  stmt_hash:
-    ex_4_20_1_coeq: '1592058831332006218'
-    ex_4_20_1_eq: '9606652509332123121'
-    ex_4_20_2_pushout: '570774373987888985'
-    ex_4_20_2_pullback: '14319795052543638520'
-    ex_4_20_3: '5198876197494601733'
-    ex_4_20_3_small: '8390593341786465018'
-    ex_4_20_2_vect: '10056628716179829391'
-    ex_4_20_general: '16072181792854147058'
-    ex_4_20_general_2: '2995361673589061449'
-  cone_hash:
-    ex_4_20_1_coeq: '17620309385574085677'
-    ex_4_20_1_eq: '2782434584339410206'
-    ex_4_20_2_pushout: '12776663720423339685'
-    ex_4_20_2_pullback: '15295547265519648987'
-    ex_4_20_3: '7276538038778869273'
-    ex_4_20_3_small: '7864864376841189648'
-    ex_4_20_2_vect: '11609285081360767246'
-    ex_4_20_general: '17470410383198250595'
-    ex_4_20_general_2: '16409363665918680862'
-  approved_hash:
-    ex_4_20_1_coeq: '1592058831332006218'
-    ex_4_20_1_eq: '9606652509332123121'
-    ex_4_20_2_pushout: '570774373987888985'
-    ex_4_20_2_pullback: '14319795052543638520'
-    ex_4_20_3: '5198876197494601733'
-    ex_4_20_3_small: '8390593341786465018'
-    ex_4_20_2_vect: '10056628716179829391'
-    ex_4_20_general: '16072181792854147058'
-    ex_4_20_general_2: '2995361673589061449'
-  approved_cone_hash:
-    ex_4_20_1_coeq: '17620309385574085677'
-    ex_4_20_1_eq: '2782434584339410206'
-    ex_4_20_2_pushout: '12776663720423339685'
-    ex_4_20_2_pullback: '15295547265519648987'
-    ex_4_20_3: '7276538038778869273'
-    ex_4_20_3_small: '7864864376841189648'
-    ex_4_20_2_vect: '11609285081360767246'
-    ex_4_20_general: '17470410383198250595'
-    ex_4_20_general_2: '16409363665918680862'
-  approved_cone_note:
-    ex_4_20_2_vect: approved by the author
-    ex_4_20_3_small: approved by the author
-    ex_4_20_3: approved by the author
-    ex_4_20_2_pullback: approved by the author
-    ex_4_20_2_pushout: approved by the author
-    ex_4_20_1_eq: approved by the author
-    ex_4_20_1_coeq: approved by the author
-    ex_4_20_general: approved by the author
-    ex_4_20_general_2: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper for clauses 1-3; clause 4 is prose
+  fidelity: stronger, different
   deviations: 'stronger: each statement assumes only the part of the paper''s hypotheses
     it needs (braided, not symmetric; no completeness or cocompleteness; closedness
-    only where ⊗ must preserve colimits) (CHALLENGE.md, *Stronger than the paper*)
+    only where ⊗ must preserve colimits) (docs/CHALLENGE.md, *Stronger than the paper*)
 
     size: the statements over C take [Category.{v} C], and ex_4_20_general and ex_4_20_general_2
     take models in Cat.{v, u}, with the chosen products, inserters and equifiers of
     Cat.{v, u} as instance arguments; the library gives them when the object universe
-    is at least the morphism universe (`catInserter`, `catEquifier`) (CHALLENGE.md,
+    is at least the morphism universe (`catInserter`, `catEquifier`) (docs/CHALLENGE.md,
     *Size migration*)
 
     different: ex_4_20_3_small gives creation in Mathlib''s sense, up to isomorphism,
     for filtered shapes of other sizes (the author)'
-  issue: true
-  fidelity: stronger, different
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: true
+  approved: true
+  approval_basis: null
 - id: '4.21'
-  uid: ulmer:v2:4.21
   kind: Corollary
   title: ''
   parts:
   - cor_4_21
-  stmt_hash:
-    cor_4_21: '6743134800542040000'
-  cone_hash:
-    cor_4_21: '17819940741002521611'
-  approved_hash:
-    cor_4_21: '6743134800542040000'
-  approved_cone_hash:
-    cor_4_21: '17819940741002521611'
-  approved_cone_note:
-    cor_4_21: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '5.1'
-  uid: ulmer:v2:5.1
   kind: Definition
   title: ''
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: bridged
-    canonical: CategoryTheory.MonadicRightAdjoint, ComonadicLeftAdjoint (for K = CAT)
-    lemma: CatTwo.isMonadic2_iff, CatTwo.isComonadic2_iff (`Solution/CatTwoBridge.lean`)
-    note: the case K = CAT; the general 2-categorical notion has no canonical counterpart
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '5.2'
-  uid: ulmer:v2:5.2
   kind: Lemma
   title: ''
   parts:
   - lem_5_2
-  stmt_hash:
-    lem_5_2: '13350550182238768183'
-  cone_hash:
-    lem_5_2: '16806093643844194857'
-  approved_hash:
-    lem_5_2: '13350550182238768183'
-  approved_cone_hash:
-    lem_5_2: '16806093643844194857'
-  approved_cone_note:
-    lem_5_2: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: 'stronger: holds in any bicategory, not only in a strict 2-category
-    (CHALLENGE.md, *Many statements are more general than the paper''s*) (lem_5_2)'
-  issue: false
   fidelity: stronger
+  deviations: 'stronger: holds in any bicategory, not only in a strict 2-category
+    (docs/CHALLENGE.md, *Assumptions and generalizations*) (lem_5_2)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '5.3'
-  uid: ulmer:v2:5.3
   kind: Corollary
   title: ''
   parts:
   - cor_5_3
   - cor_5_3_bialg
-  stmt_hash:
-    cor_5_3: '6684538362514009250'
-    cor_5_3_bialg: '5561871359813282148'
-  cone_hash:
-    cor_5_3: '1024175910844747334'
-    cor_5_3_bialg: '10127621169266216718'
-  approved_hash:
-    cor_5_3: '6684538362514009250'
-    cor_5_3_bialg: '5561871359813282148'
-  approved_cone_hash:
-    cor_5_3: '1024175910844747334'
-    cor_5_3_bialg: '10127621169266216718'
-  approved_cone_note:
-    cor_5_3: approved by the author
-    cor_5_3_bialg: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; comonadic half proved by duality
-  deviations: 'stronger: holds in any bicategory, not only in a strict 2-category
-    (CHALLENGE.md, *Many statements are more general than the paper''s*) (cor_5_3);
-    stronger: holds in any strict 2-category without chosen inserters or equifiers
-    (CHALLENGE.md, *Stronger than the paper*) (cor_5_3_bialg)'
-  issue: false
   fidelity: stronger
+  deviations: 'stronger: holds in any bicategory, not only in a strict 2-category
+    (docs/CHALLENGE.md, *Assumptions and generalizations*) (cor_5_3); stronger: holds in
+    any strict 2-category without chosen inserters or equifiers (docs/CHALLENGE.md, *Stronger
+    than the paper*) (cor_5_3_bialg)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '5.4'
-  uid: ulmer:v2:5.4
   kind: Definition
   title: ''
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: it is stated directly with Mathlib''s HasColimitsOfShape
-      on ordinals, with no lemma about it'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '5.5'
-  uid: ulmer:v2:5.5
   kind: Theorem
   title: ''
   parts:
   - thm_5_5_1
   - thm_5_5_2
-  stmt_hash:
-    thm_5_5_1: '8517513901339508830'
-    thm_5_5_2: '10773531950545238178'
-  cone_hash:
-    thm_5_5_1: '12896860387055864455'
-    thm_5_5_2: '18280473568755835407'
-  approved_hash:
-    thm_5_5_1: '8517513901339508830'
-    thm_5_5_2: '10773531950545238178'
-  approved_cone_hash:
-    thm_5_5_1: '12896860387055864455'
-    thm_5_5_2: '18280473568755835407'
-  approved_cone_note:
-    thm_5_5_1: approved by the author
-    thm_5_5_2: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; Adámek constructions filled in; +gap
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '5.6'
-  uid: ulmer:v2:5.6
   kind: Lemma
   title: ''
   parts:
   - lem_5_6
   - lem_5_6_iso
-  stmt_hash:
-    lem_5_6: '7233155855061742645'
-    lem_5_6_iso: '7591410478539927859'
-  cone_hash:
-    lem_5_6: '14786087407707233956'
-    lem_5_6_iso: '12293726418932266133'
-  approved_hash:
-    lem_5_6: '7233155855061742645'
-    lem_5_6_iso: '7591410478539927859'
-  approved_cone_hash:
-    lem_5_6: '14786087407707233956'
-    lem_5_6_iso: '12293726418932266133'
-  approved_cone_note:
-    lem_5_6: approved by the author
-    lem_5_6_iso: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; pushout endofunctor constructed; +gap
-  deviations: ''
-  issue: false
-  fidelity: null
+  fidelity: stronger
+  deviations: 'stronger: holds in any bicategory, not only in a strict 2-category
+    (lem_5_6, lem_5_6_iso)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '5.7'
-  uid: ulmer:v2:5.7
   kind: Theorem
   title: ''
   parts:
   - thm_5_7
-  stmt_hash:
-    thm_5_7: '3898485368307042369'
-  cone_hash:
-    thm_5_7: '866581936052982378'
-  approved_hash:
-    thm_5_7: '3898485368307042369'
-  approved_cone_hash:
-    thm_5_7: '866581936052982378'
-  approved_cone_note:
-    thm_5_7: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: false
-  clean: false
-  state: approved
-  status: proved
-  proof_route:
-    verdict: follows
-    note: via Thm 5.5 and Lem 5.6; concrete inserter/equifier proof and CAT comparison
-  deviations: 'size: stated with objects and morphisms in independent universes (CHALLENGE.md,
-    *Size migration*)'
-  issue: false
   fidelity: exact
+  deviations: 'size: stated with objects and morphisms in independent universes (docs/CHALLENGE.md,
+    *Size migration*)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '5.8'
-  uid: ulmer:v2:5.8
   kind: Corollary
   title: ''
   parts:
   - cor_5_8
-  stmt_hash:
-    cor_5_8: '7755433002040522996'
-  cone_hash:
-    cor_5_8: '12837827666069961319'
-  approved_hash:
-    cor_5_8: '7755433002040522996'
-  approved_cone_hash:
-    cor_5_8: '12837827666069961319'
-  approved_cone_note:
-    cor_5_8: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; adjunction chain expanded; +gap
+  fidelity: exact
   deviations: 'size: stated in Cat.{v, u}, for signatures in any universes, with the
     size bounds compared after Cardinal.lift, and with the products, inserters and
-    equifiers of Cat.{v, u} as instance arguments (CHALLENGE.md, *Size migration*)'
-  issue: true
-  fidelity: exact
+    equifiers of Cat.{v, u} as instance arguments (docs/CHALLENGE.md, *Size migration*)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '5.9'
-  uid: ulmer:v2:5.9
   kind: Corollary
   title: ''
   parts:
   - modelCat_monadic
   - modelCat_strictlyCreates
   - cor_5_9_small
-  stmt_hash:
-    modelCat_monadic: '13518518874990238032'
-    modelCat_strictlyCreates: '17031878312778262913'
-    cor_5_9_small: '6073118126701433280'
-  cone_hash:
-    modelCat_monadic: '3223705269385850640'
-    modelCat_strictlyCreates: '16227615715932344388'
-    cor_5_9_small: '9789165975258981467'
-  approved_hash:
-    modelCat_monadic: '13518518874990238032'
-    modelCat_strictlyCreates: '17031878312778262913'
-    cor_5_9_small: '6073118126701433280'
-  approved_cone_hash:
-    modelCat_monadic: '3223705269385850640'
-    modelCat_strictlyCreates: '16227615715932344388'
-    cor_5_9_small: '9789165975258981467'
-  approved_cone_note:
-    cor_5_9_small: approved by the author
-    modelCat_monadic: approved by the author
-    modelCat_strictlyCreates: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: 'size: takes any [Category.{v} C], so it applies to Set = Type v, with
-    the products, inserters and equifiers of Cat.{v, u} as instance arguments (CHALLENGE.md,
-    *Size migration*)
+  fidelity: stronger, different
+  deviations: 'size: cor_5_9_small takes any [Category.{v} C], so it applies to Set
+    = Type v, with the products, inserters and equifiers of Cat.{v, u} as instance
+    arguments; modelCat_monadic and modelCat_strictlyCreates take C : Type (max s
+    v w) with [Category.{max s v} C] (docs/CHALLENGE.md, *Size migration*)
 
-    stronger: the creation clause of cor_5_9 bounds only the objects of the sifted
-    shape I, with hom-sets of any size; the paper''s countable shapes also bound the
-    morphisms
+    stronger: the creation clause of modelCat_strictlyCreates bounds only the objects
+    of the sifted shape I, with hom-sets of any size; the paper''s countable shapes
+    also bound the morphisms
 
     different: creation in Mathlib''s sense, up to isomorphism (the author) (cor_5_9_small)'
-  issue: true
-  fidelity: stronger, different
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: true
+  approved: true
+  approval_basis: null
 - id: '5.10'
-  uid: ulmer:v2:5.10
   kind: Theorem
   title: Accessible Adjoint Functor Theorem
   parts:
   - thm_5_10_1
   - thm_5_10_2
   - thm_5_10_2_cardinal
-  stmt_hash:
-    thm_5_10_1: '3028469851626301028'
-    thm_5_10_2: '3075875073969069181'
-    thm_5_10_2_cardinal: '1470311778483428751'
-  cone_hash:
-    thm_5_10_1: '3824070192739375460'
-    thm_5_10_2: '5107667191344616082'
-    thm_5_10_2_cardinal: '11257263000994513776'
-  approved_hash:
-    thm_5_10_1: '3028469851626301028'
-    thm_5_10_2: '3075875073969069181'
-    thm_5_10_2_cardinal: '1470311778483428751'
-  approved_cone_hash:
-    thm_5_10_1: '3824070192739375460'
-    thm_5_10_2: '5107667191344616082'
-    thm_5_10_2_cardinal: '11257263000994513776'
-  approved_cone_note:
-    thm_5_10_1: approved by the author
-    thm_5_10_2: approved by the author
-    thm_5_10_2_cardinal: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: 'stronger: left adjoint preserves $\kappa''''$-presentable objects at
-    the accessibility rank of $F$ (CHALLENGE.md, *Refinements checked next to the
-    paper''s statements*) (thm_5_10_2_cardinal)'
-  issue: false
   fidelity: stronger
+  deviations: 'stronger: left adjoint preserves $\kappa''''$-presentable objects at
+    the accessibility rank of $F$ (docs/CHALLENGE.md, *Refinements checked next to the
+    paper''s statements*) (thm_5_10_2_cardinal)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '5.11'
-  uid: ulmer:v2:5.11
   kind: Theorem
   title: ''
   parts:
   - thm_5_11
   - thm_5_11_1_cardinal
   - thm_5_11_acc_cardinal
-  stmt_hash:
-    thm_5_11: '7305845465824534937'
-    thm_5_11_1_cardinal: '11545118756891117549'
-    thm_5_11_acc_cardinal: '3510753367519970838'
-  cone_hash:
-    thm_5_11: '13257958001756364585'
-    thm_5_11_1_cardinal: '12613459404383714185'
-    thm_5_11_acc_cardinal: '635134461348313012'
-  approved_hash:
-    thm_5_11: '7305845465824534937'
-    thm_5_11_1_cardinal: '11545118756891117549'
-    thm_5_11_acc_cardinal: '3510753367519970838'
-  approved_cone_hash:
-    thm_5_11: '13257958001756364585'
-    thm_5_11_1_cardinal: '12613459404383714185'
-    thm_5_11_acc_cardinal: '635134461348313012'
-  approved_cone_note:
-    thm_5_11: approved by the author
-    thm_5_11_1_cardinal: approved by the author
-    thm_5_11_acc_cardinal: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: regrouped
-    note: 'kept: the case K = CAT, A = {1} of the sharpened Theorem 7.7, whose proof
-      is the paper''s argument for 5.11 taken hom-wise: U_B accessible by the closure
-      of ACC under inserters and equifiers, Bialg(B) complete (cocomplete) by creation,
-      then the adjoint functor theorem. The paper cites that closure ([LPC] 2.72,
-      2.76); here it is proved (Makkai-Pare generation, UlmerBialgebras/Basic/AccessibleInserter.lean,
-      AccessibleEquifier.lean, AccClosure.lean); +gap'
-  deviations: 'stronger: stated at one fixed regular cardinal $\kappa$ (CHALLENGE.md,
+  fidelity: stronger, different
+  deviations: 'stronger: stated at one fixed regular cardinal $\kappa$ (docs/CHALLENGE.md,
     *Refinements checked next to the paper''s statements*) (thm_5_11_1_cardinal)
 
     different: the accessibility clause at explicit cardinals $\kappa \triangleleft
     \kappa'' \triangleleft \kappa''''$, under the extra hypothesis that $F$ and $F''$
-    preserve $\kappa$-presentable objects (CHALLENGE.md, *Refinements checked next
+    preserve $\kappa$-presentable objects (docs/CHALLENGE.md, *Refinements checked next
     to the paper''s statements*) (thm_5_11_acc_cardinal; the author)'
-  issue: false
-  fidelity: stronger, different
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '6.1'
-  uid: ulmer:v2:6.1
   kind: Definition
   title: Orthogonal Factorization System
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: definition match
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'partial: orthogonality is Mathlib''s HasLiftingProperty plus uniqueness
-      of lifts (orthogonal_iff_hasLiftingProperty); the classes are only included
-      in rlp and llp (rightOrth_le_rlp, leftOrth_le_llp), and no lemma takes an OFS
-      to an IsWeakFactorizationSystem'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '6.2'
-  uid: ulmer:v2:6.2
   kind: Remark
   title: ''
   parts:
   - rem_6_2
-  stmt_hash:
-    rem_6_2: '13613459249793292607'
-  cone_hash:
-    rem_6_2: '4290948806126165655'
-  approved_hash:
-    rem_6_2: '13613459249793292607'
-  approved_cone_hash:
-    rem_6_2: '4290948806126165655'
-  approved_cone_note:
-    rem_6_2: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the cited argument (Riehl, Lemma 11.2.3)
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '6.3'
-  uid: ulmer:v2:6.3
   kind: Theorem
   title: Lifting OFS Along PIE Limits
   parts:
   - thm_6_3_1
   - thm_6_3_2
   - thm_6_3_3
-  stmt_hash:
-    thm_6_3_1: '9586460095024606055'
-    thm_6_3_2: '17872468405234507107'
-    thm_6_3_3: '8036973998253363784'
-  cone_hash:
-    thm_6_3_1: '12967530841092370190'
-    thm_6_3_2: '7259747737844458267'
-    thm_6_3_3: '14796467855032320399'
-  approved_hash:
-    thm_6_3_1: '9586460095024606055'
-    thm_6_3_2: '17872468405234507107'
-    thm_6_3_3: '8036973998253363784'
-  approved_cone_hash:
-    thm_6_3_1: '12967530841092370190'
-    thm_6_3_2: '7259747737844458267'
-    thm_6_3_3: '14796467855032320399'
-  approved_cone_note:
-    thm_6_3_1: approved by the author
-    thm_6_3_2: approved by the author
-    thm_6_3_3: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '6.4'
-  uid: ulmer:v2:6.4
   kind: Definition
   title: ''
   parts:
   - def_6_4_regular
   - def_6_4_exact
-  stmt_hash:
-    def_6_4_regular: '17815786422146389598'
-    def_6_4_exact: '820631339530618195'
-  cone_hash:
-    def_6_4_regular: '8966138956162001607'
-    def_6_4_exact: '8931801764429644145'
-  approved_hash:
-    def_6_4_regular: '17815786422146389598'
-    def_6_4_exact: '820631339530618195'
-  approved_cone_hash:
-    def_6_4_regular: '8966138956162001607'
-    def_6_4_exact: '8931801764429644145'
-  approved_cone_note:
-    def_6_4_regular: approved by the author
-    def_6_4_exact: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: definition bridge
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: bridged
-    canonical: CategoryTheory.Regular, CategoryTheory.IsEquivalenceRelation; BarrExact
-      (Foundations, in Mathlib's style)
-    lemma: Regular.of_ofs, BarrExact.of_effective, isEquivRel_iff_isEquivalenceRelation
-      (Foundations/CategoryTheory/Factorization/RegularMathlib.lean); def_6_4_regular,
-      def_6_4_exact
-  approval_basis: Author approval of the paper's definitions.
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '6.5'
-  uid: ulmer:v2:6.5
   kind: Lemma
   title: ''
   parts:
   - lem_6_5
-  stmt_hash:
-    lem_6_5: '5246074437936172419'
-  cone_hash:
-    lem_6_5: '16444013869521493402'
-  approved_hash:
-    lem_6_5: '5246074437936172419'
-  approved_cone_hash:
-    lem_6_5: '16444013869521493402'
-  approved_cone_note:
-    lem_6_5: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; the step 'extremal epis are regular' needed an explicit
-      proof (gap filled)
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '6.6'
-  uid: ulmer:v2:6.6
   kind: Theorem
   title: ''
   parts:
@@ -2496,728 +824,244 @@
   - thm_6_6_2
   - thm_6_6_3
   - thm_6_6_3_coeq
-  stmt_hash:
-    thm_6_6_1: '4271000516680022708'
-    thm_6_6_2: '1755246439954730326'
-    thm_6_6_3: '15840821594899268791'
-    thm_6_6_3_coeq: '11699575435578974921'
-  cone_hash:
-    thm_6_6_1: '12301896817685793958'
-    thm_6_6_2: '13228976930834690258'
-    thm_6_6_3: '499119718255365951'
-    thm_6_6_3_coeq: '6067244293726928956'
-  approved_hash:
-    thm_6_6_1: '4271000516680022708'
-    thm_6_6_2: '1755246439954730326'
-    thm_6_6_3: '15840821594899268791'
-    thm_6_6_3_coeq: '11699575435578974921'
-  approved_cone_hash:
-    thm_6_6_1: '12301896817685793958'
-    thm_6_6_2: '13228976930834690258'
-    thm_6_6_3: '499119718255365951'
-    thm_6_6_3_coeq: '6067244293726928956'
-  approved_cone_note:
-    thm_6_6_1: approved by the author
-    thm_6_6_2: approved by the author
-    thm_6_6_3: approved by the author
-    thm_6_6_3_coeq: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: 'size: stated in `Cat.{v, max u v}`, with objects and morphisms in independent
-    universes (CHALLENGE.md, *Size migration*)
-
-    stronger: omits the hypothesis that $\BialgB$ has a terminal object (CHALLENGE.md,
-    *Stronger than the paper*) (thm_6_6_3_coeq)'
-  issue: false
   fidelity: stronger
+  deviations: 'size: stated in `Cat.{v, max u v}`, with objects and morphisms in independent
+    universes (docs/CHALLENGE.md, *Size migration*)
+
+    stronger: omits the hypothesis that $\BialgB$ has a terminal object (docs/CHALLENGE.md,
+    *Stronger than the paper*) (thm_6_6_3_coeq)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '6.7'
-  uid: ulmer:v2:6.7
   kind: Corollary
   title: ''
   parts:
   - cor_6_7
-  stmt_hash:
-    cor_6_7: '6921151458028423769'
-  cone_hash:
-    cor_6_7: '3808847724277809205'
-  approved_hash:
-    cor_6_7: '6921151458028423769'
-  approved_cone_hash:
-    cor_6_7: '3808847724277809205'
-  approved_cone_note:
-    cor_6_7: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: 'size: stated in `Cat.{v, max u v}`, with objects and morphisms in independent
-    universes (CHALLENGE.md, *Size migration*)'
-  issue: false
   fidelity: exact
+  deviations: 'size: stated in `Cat.{v, max u v}`, with objects and morphisms in independent
+    universes (docs/CHALLENGE.md, *Size migration*)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '6.8'
-  uid: ulmer:v2:6.8
   kind: Corollary
   title: ''
   parts:
   - cor_6_8
-  stmt_hash:
-    cor_6_8: '10339442751032967771'
-  cone_hash:
-    cor_6_8: '7447063715625789370'
-  approved_hash:
-    cor_6_8: '10339442751032967771'
-  approved_cone_hash:
-    cor_6_8: '7447063715625789370'
-  approved_cone_note:
-    cor_6_8: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
-  deviations: 'size: stated in `Cat.{v, max u v}`, with objects and morphisms in independent
-    universes (CHALLENGE.md, *Size migration*)'
-  issue: false
   fidelity: exact
+  deviations: 'size: stated in `Cat.{v, max u v}`, with objects and morphisms in independent
+    universes (docs/CHALLENGE.md, *Size migration*)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '6.9'
-  uid: ulmer:v2:6.9
   kind: Corollary
   title: ''
   parts:
   - cor_6_9
-  stmt_hash:
-    cor_6_9: '16616419856120015527'
-  cone_hash:
-    cor_6_9: '5092560286014835520'
-  approved_hash:
-    cor_6_9: '16616419856120015527'
-  approved_cone_hash:
-    cor_6_9: '5092560286014835520'
-  approved_cone_note:
-    cor_6_9: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: applies Corollary 6.8 to M^{T₂} → M^{T₁} over the identity of M₀; +gap
+  fidelity: stronger
   deviations: 'size: stated in `Cat.{v, max u v}`, with objects and morphisms in independent
-    universes, so it applies to ModuleCat R (CHALLENGE.md, *Size migration*); the
+    universes, so it applies to ModuleCat R (docs/CHALLENGE.md, *Size migration*); the
     reflexive pairs that `M(B)` preserves componentwise are of the shape `WalkingReflexivePair`
 
     stronger: the maps of symbols and equations of the sub-signature need not be injective'
-  issue: true
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '6.10'
-  uid: ulmer:v2:6.10
   kind: Lemma
   title: ''
   parts:
   - lem_6_10
-  stmt_hash:
-    lem_6_10: '13299044657589514144'
-  cone_hash:
-    lem_6_10: '11699465174231708655'
-  approved_hash:
-    lem_6_10: '13299044657589514144'
-  approved_cone_hash:
-    lem_6_10: '11699465174231708655'
-  approved_cone_note:
-    lem_6_10: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's proof
+  fidelity: stronger
   deviations: 'stronger: every family of lifts of the localizations has the stated
-    properties, not only the induced one (CHALLENGE.md, *Stronger than the paper*)
+    properties, not only the induced one (docs/CHALLENGE.md, *Stronger than the paper*)
 
     reading: ''regular ring'' as von Neumann regular (IsVonNeumannRegularRing), forced
     by the conclusion that each R_α is a field; the author: a regular ring is a von
     Neumann regular ring'
-  issue: false
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '6.11'
-  uid: ulmer:v2:6.11
   kind: Corollary
   title: ''
   parts:
   - modelCat_barrExact_moduleCat
-  stmt_hash:
-    modelCat_barrExact_moduleCat: '3751407919308465021'
-  cone_hash:
-    modelCat_barrExact_moduleCat: '3325302714403136763'
-  approved_hash:
-    modelCat_barrExact_moduleCat: '3751407919308465021'
-  approved_cone_hash:
-    modelCat_barrExact_moduleCat: '3325302714403136763'
-  approved_cone_note:
-    modelCat_barrExact_moduleCat: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: Hopf algebras as `Mod_R^{T}` over `Σ_SMon`, localized by Lemma 6.10 through
-      Theorem 3.22, as in the paper.
-  deviations: 'stronger: the reduction step of the proof (modelCat_barrExact_reduction)
-    takes any symmetric monoidal A, with reflexive coequalizers preserved by Z ⊗ -
-    only (so, by the symmetry, by - ⊗ Z), and the Barr-exactness of Hopf_k^coc that
-    the paper cites is proved
-
-    reading: "commutative regular ring" as von Neumann regular (`IsVonNeumannRegularRing`);
+  fidelity: exact
+  deviations: 'reading: "commutative regular ring" as von Neumann regular (`IsVonNeumannRegularRing`);
     the author: a regular ring is a von Neumann regular ring'
-  issue: true
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: true
+  approved: true
+  approval_basis: null
 - id: '7.1'
-  uid: ulmer:v2:7.1
   kind: Definition
   title: ''
   parts:
   - yoneda_biDense
   - isBiDense_iff_isBiDense_fullSubBicatι
-  stmt_hash:
-    yoneda_biDense: '5681135955332837568'
-    isBiDense_iff_isBiDense_fullSubBicatι: '15461191486532479224'
-  cone_hash:
-    yoneda_biDense: '15843005502754696408'
-    isBiDense_iff_isBiDense_fullSubBicatι: '5895850225453376275'
-  approved_hash:
-    yoneda_biDense: '5681135955332837568'
-    isBiDense_iff_isBiDense_fullSubBicatι: '15461191486532479224'
-  approved_cone_hash:
-    yoneda_biDense: '15843005502754696408'
-    isBiDense_iff_isBiDense_fullSubBicatι: '5895850225453376275'
-  approved_cone_note:
-    yoneda_biDense: approved by the author
-    isBiDense_iff_isBiDense_fullSubBicatι: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; equivalence of categories split into cell + hom
-  deviations: ''
-  issue: false
-  fidelity: null
+  fidelity: stronger
+  deviations: 'stronger: holds in any bicategory, not only in a strict 2-category
+    (yoneda_biDense, isBiDense_iff_isBiDense_fullSubBicatι)'
   scope: null
-  open: ''
-  bridge:
-    state: bridged
-    canonical: Pseudofunctor.IsBiDense (Hofstra–Karvonen; Foundations/CategoryTheory/Bicategory/BiDense.lean)
-    lemma: isBiDense_iff_isBiDense_fullSubBicatι (`Solution/Sec7Variant.lean`)
-  approval_basis: Author approval of the paper's definitions.
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '7.2'
-  uid: ulmer:v2:7.2
   kind: Definition
   title: A Properties
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper; scheme and instantiations formalized
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: bridged
-    canonical: Mathlib's completeness, accessibility, continuity and adjoints on each
-      hom-category K(a, c)
-    lemma: 'defined by those notions; for K = CAT and A = {1}: isARightAdjoint_one_iff,
-      isALeftAdjoint_one_iff, isAComplete_one_iff, isACocomplete_one_iff, isAContinuous_one_iff,
-      isACocontinuous_one_iff (`Solution/CatTwoBridge.lean`), isAAccessibleObj_one_iff,
-      isAAccessibleMor''_one_iff (`Solution/CatAccessibleMonadicity.lean`)'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '7.3'
-  uid: ulmer:v2:7.3
   kind: Definition
-  title: A-local presentability
+  title: 𝒜-local presentability
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: follows the paper's definition
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'partial: no lemma states IsLeftALocPres {1} c ↔ IsLocallyPresentable c
-      for K = CAT; the pieces exist (CatAccessibleMonadicity.lean) and one direction
-      (IsAccessibleCategory.isLocallyPresentable_of_hasColimits)'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: '7.4'
-  uid: ulmer:v2:7.4
   kind: Theorem
   title: ''
   parts:
   - thm_7_4
-  stmt_hash:
-    thm_7_4: '18443954270837318144'
-  cone_hash:
-    thm_7_4: '4762821063802948827'
-  approved_hash:
-    thm_7_4: '18443954270837318144'
-  approved_cone_hash:
-    thm_7_4: '4762821063802948827'
-  approved_cone_note:
-    thm_7_4: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: four hom-set bijections identify precomposition with the canonical oplax
-      comparison (leftMateHomEquiv_apply); doctrinal adjunction assembles the family,
-      then bi-density lifts it
+  fidelity: stronger
   deviations: 'stronger: holds in any bicategory; the paper''s Section 7 assumes K
     a PIE-complete 2-category, which the proof does not use'
-  issue: false
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '7.5'
-  uid: ulmer:v2:7.5
   kind: Corollary
   title: ''
   parts:
   - cor_7_5
-  stmt_hash:
-    cor_7_5: '4677126756521501252'
-  cone_hash:
-    cor_7_5: '5852702853091223374'
-  approved_hash:
-    cor_7_5: '4677126756521501252'
-  approved_cone_hash:
-    cor_7_5: '5852702853091223374'
-  approved_cone_note:
-    cor_7_5: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: regrouped
-    note: instances unpacked; both cases explicit
+  fidelity: stronger
   deviations: 'stronger: holds in any bicategory with a bi-dense class `A`; the paper''s
     Section 7 assumes `K` a PIE-complete 2-category (cor_7_5)'
-  issue: false
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '7.6'
-  uid: ulmer:v2:7.6
   kind: Theorem
   title: ''
   parts:
   - thm_7_6
   - thm_7_6_monadic
-  stmt_hash:
-    thm_7_6: '3552849098232888298'
-    thm_7_6_monadic: '11445950215664069689'
-  cone_hash:
-    thm_7_6: '17649824824113371538'
-    thm_7_6_monadic: '14298478487721547543'
-  approved_hash:
-    thm_7_6: '3552849098232888298'
-    thm_7_6_monadic: '11445950215664069689'
-  approved_cone_hash:
-    thm_7_6: '17649824824113371538'
-    thm_7_6_monadic: '14298478487721547543'
-  approved_cone_note:
-    thm_7_6: approved by the author
-    thm_7_6_monadic: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: Theorem 5.5(1)-(2) supplies the local inserter/equifier adjunctions; Theorem
-      7.4 lifts them, then the bialgebraic monadicity criterion applies. Kan extensions
-      use Lemma 5.6
+  fidelity: stronger
   deviations: 'stronger: does not assume bi-density of $\A$ or right Kan extensions
-    (CHALLENGE.md, *Same content, different form*) (thm_7_6)
+    (docs/CHALLENGE.md, *Same content, different form*) (thm_7_6)
 
     stronger: does not assume K PIE-complete; the inserter and equifier needed are
     taken as data (thm_7_6, thm_7_6_monadic)'
-  issue: false
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: '7.7'
-  uid: ulmer:v2:7.7
   kind: Theorem
   title: ''
   parts:
   - thm_7_7
   - thm_7_7_monadic
-  stmt_hash:
-    thm_7_7: '2222211878724889287'
-    thm_7_7_monadic: '2982714206598175036'
-  cone_hash:
-    thm_7_7: '6103557326187635067'
-    thm_7_7_monadic: '10561095147008025406'
-  approved_hash:
-    thm_7_7: '2222211878724889287'
-    thm_7_7_monadic: '2982714206598175036'
-  approved_cone_hash:
-    thm_7_7: '6103557326187635067'
-    thm_7_7_monadic: '10561095147008025406'
-  approved_cone_note:
-    thm_7_7: approved by the author
-    thm_7_7_monadic: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: regrouped
-    note: both branches proved (paper proves one); +gap
-  deviations: 'stronger: does not assume bi-density of $\A$ (CHALLENGE.md, *Same content,
+  fidelity: stronger
+  deviations: 'stronger: does not assume bi-density of $\A$ (docs/CHALLENGE.md, *Same content,
     different form*) (thm_7_7)
 
     size: the (co)limit size `w₁` is independent of the accessibility size `w₀`; the
-    paper''s single size is `w₁ = w₀` (CHALLENGE.md, *Size migration*) (thm_7_7)
+    paper''s single size is `w₁ = w₀` (docs/CHALLENGE.md, *Size migration*) (thm_7_7)
 
     stronger: does not assume K PIE-complete; the inserter and equifier needed are
     taken as data (thm_7_7, thm_7_7_monadic)'
-  issue: false
-  fidelity: stronger
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: A.1
-  uid: ulmer:v2:A.1
   kind: Definition
   title: ''
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: definition match
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'partial: a directed graph is Mathlib''s Quiver, its paths Quiver.Path;
-      IsForest has no canonical counterpart (SimpleGraph.IsAcyclic is undirected,
-      Quiver.Arborescence is a rooted tree)'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: A.2
-  uid: ulmer:v2:A.2
   kind: Definition
   title: ''
   parts: []
-  stmt_hash: {}
-  cone_hash: {}
-  approved_hash: {}
-  approved_cone_hash: {}
-  approved_cone_note: {}
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: definition
-  status: proved
-  proof_route:
-    verdict: follows
-    note: G_ℓ not materialized as a graph; hom-objects defined directly
+  fidelity: exact
   deviations: ''
-  issue: false
-  fidelity: null
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own'
+  issue: false
+  approved: true
   approval_basis: Author approval of the paper's definitions.
 - id: A.3
-  uid: ulmer:v2:A.3
   kind: Lemma
   title: ''
   parts:
   - lem_A_3
   - appendix_arrow_classification
   - appendix_three_classification
-  stmt_hash:
-    lem_A_3: '6691490191902952110'
-    appendix_arrow_classification: '7608292774029150015'
-    appendix_three_classification: '4832169708128539115'
-  cone_hash:
-    lem_A_3: '6958724195268139604'
-    appendix_arrow_classification: '12147777537878788374'
-    appendix_three_classification: '7795466488852481454'
-  approved_hash:
-    lem_A_3: '6691490191902952110'
-    appendix_arrow_classification: '7608292774029150015'
-    appendix_three_classification: '4832169708128539115'
-  approved_cone_hash:
-    lem_A_3: '6958724195268139604'
-    appendix_arrow_classification: '12147777537878788374'
-    appendix_three_classification: '7795466488852481454'
-  approved_cone_note:
-    lem_A_3: approved by the author
-    appendix_arrow_classification: approved by the author
-    appendix_three_classification: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: regrouped
-    note: constructed explicitly instead of citing Wolff; universal property proved;
-      +gap
-  deviations: ''
-  issue: false
-  fidelity: null
+  fidelity: exact
+  deviations: 'size: the universal property is stated against the V-categories whose
+    objects live in the universe of the forest''s vertices (docs/CHALLENGE.md, *Size migration*)
+    (lem_A_3)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: A.4
-  uid: ulmer:v2:A.4
   kind: Definition
   title: ''
   parts:
   - def_A_4_isForest
-  stmt_hash:
-    def_A_4_isForest: '8313255099499186830'
-  cone_hash:
-    def_A_4_isForest: '1363507503843034238'
-  approved_hash:
-    def_A_4_isForest: '8313255099499186830'
-  approved_cone_hash:
-    def_A_4_isForest: '1363507503843034238'
-  approved_cone_note:
-    def_A_4_isForest: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: follows
-    note: forest property proved (paper asserts it)
-  deviations: 'stronger: also covers the linear graph with n = 0 (CHALLENGE.md, *Stronger
-    than the paper*)'
-  issue: false
   fidelity: stronger
+  deviations: 'stronger: also covers the linear graph with n = 0 (docs/CHALLENGE.md, *Stronger
+    than the paper*)'
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: 'no canonical notion: a notion of the paper''s own'
-  approval_basis: Author approval of the paper's definitions.
+  issue: false
+  approved: true
+  approval_basis: null
 - id: A.5
-  uid: ulmer:v2:A.5
   kind: Theorem
   title: Bi-Density of 𝒜 in V-CAT
   parts:
   - appendix_biDense
   - appendix_linear_biDense
-  stmt_hash:
-    appendix_biDense: '5751194212816077652'
-    appendix_linear_biDense: '6115783300002277688'
-  cone_hash:
-    appendix_biDense: '2082707608294661610'
-    appendix_linear_biDense: '16510008274013119268'
-  approved_hash:
-    appendix_biDense: '5751194212816077652'
-    appendix_linear_biDense: '6115783300002277688'
-  approved_cone_hash:
-    appendix_biDense: '2082707608294661610'
-    appendix_linear_biDense: '16510008274013119268'
-  approved_cone_note:
-    appendix_biDense: approved by the author
-    appendix_linear_biDense: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: true
-  clean: false
-  state: route
-  status: proved
-  proof_route:
-    verdict: regrouped
-    note: no strictification of Φ; reconstruction done on the pseudonatural family;
-      +gap
+  fidelity: exact
   deviations: 'size: appendix_biDense takes V-categories with objects in Type (max
     u w), at least the universe of the morphisms of V; appendix_linear_biDense states
     it for carriers in any universe'
-  issue: false
-  fidelity: exact
   scope: null
-  open: ''
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: false
+  approved: true
+  approval_basis: null
 - id: Extra.comm_cocomm_hopf_vnr_abelian_symmetric_monoidal_closed
-  uid: ulmer:v2:Extra.comm_cocomm_hopf_vnr_abelian_symmetric_monoidal_closed
   kind: Extra
   title: Hopf algebras over a von Neumann regular ring (addition beyond the paper)
   parts:
   - comm_cocomm_hopf_vnr_abelian_symmetric_monoidal_closed
-  stmt_hash:
-    comm_cocomm_hopf_vnr_abelian_symmetric_monoidal_closed: '16625556055807609095'
-  cone_hash:
-    comm_cocomm_hopf_vnr_abelian_symmetric_monoidal_closed: '16159284843531398695'
-  approved_hash:
-    comm_cocomm_hopf_vnr_abelian_symmetric_monoidal_closed: '16625556055807609095'
-  approved_cone_hash:
-    comm_cocomm_hopf_vnr_abelian_symmetric_monoidal_closed: '16159284843531398695'
-  approved_cone_note:
-    comm_cocomm_hopf_vnr_abelian_symmetric_monoidal_closed: approved by the author
-  stated: true
-  proved: true
-  approved: true
-  route: false
-  clean: false
-  state: approved
-  status: proved
-  proof_route: null
+  fidelity: exact
   deviations: null
-  issue: null
-  fidelity: null
   scope: null
-  open: null
-  bridge:
-    state: gap
-    note: no proved comparison with a canonical notion is recorded
+  issue: null
+  approved: true
+  approval_basis: null

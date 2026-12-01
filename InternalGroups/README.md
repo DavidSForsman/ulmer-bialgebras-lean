@@ -1,8 +1,8 @@
 # InternalGroups
 
-internal groups `Grp C`.
+Internal groups `Grp C` in a cartesian monoidal category `C`: subgroups, stabilizers, cosets, and the exactness of `Grp C` (Section 6). The author has announced some of these results (the README, *Announced results*).
 
-Paper sections: 6. [Read the paper](../paper/paper.pdf).
+The paper's proofs use it in Section 6 ([`paper/paper.pdf`](../paper/paper.pdf)).
 
 References in the [bibliography](../references.bib): [Newman1975].
 

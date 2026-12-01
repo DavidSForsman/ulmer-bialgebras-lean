@@ -11,7 +11,7 @@ Section 4 of
 
 extends the results of Section 3 from fields to commutative von Neumann regular (VNR) base rings.
 The arguments of Section 3 use the base to be a field only through *flatness*, and over a von
-Newman regular ring every module is flat.  To be able to state the generalizations in exactly
+Neumann regular ring every module is flat.  To be able to state the generalizations in exactly
 the same way as the field versions — so that the field case is literally an instance — this file
 packages von Neumann regularity of the base as a typeclass.
 

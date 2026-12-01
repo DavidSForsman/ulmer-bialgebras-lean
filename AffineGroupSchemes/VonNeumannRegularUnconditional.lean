@@ -6,10 +6,10 @@ public import Hopf.Commutative.FaithfulFlatnessUnconditional
 # Faithful flatness over von Neumann regular base rings, without hypotheses
 
 The results of `Hopf/Basic/HopfFaithfulFlatness.lean` — the extension of Takeuchi's theorem from
-fields to commutative von Neumann regular base rings — were stated relative to the explicit
-hypothesis `HopfAlgebra.InjectiveIsFaithfullyFlat` (Takeuchi's Theorem 3.1 over a field). That
-hypothesis is now a theorem, `HopfAlgebra.Commutative.injectiveIsFaithfullyFlat_holds`, so the main
-one becomes unconditional:
+fields to commutative von Neumann regular base rings — take as a hypothesis
+`HopfAlgebra.InjectiveIsFaithfullyFlat` (Takeuchi's Theorem 3.1 over a field). This hypothesis is
+the theorem `HopfAlgebra.Commutative.injectiveIsFaithfullyFlat_holds`, so this file states the main
+one without it:
 
 * `AffineGroupSchemes.faithfullyFlat_of_injective_of_isVonNeumannRegular_holds`: over a commutative
   von Neumann regular ring `R`, an injective morphism `f : A →ₐc[R] B` of commutative Hopf

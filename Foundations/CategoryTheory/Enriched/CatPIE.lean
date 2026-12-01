@@ -18,8 +18,8 @@ The apex is the category of families `∀ i, c i`, and the projections, lifts an
 ## Main results
 
 * `UlmerBialgebras.catProductOfVCat`: the product in `CAT` of a family indexed in universe `s`,
-  from the product in `V`-CAT. `UlmerBialgebras.catProduct` (`UlmerBialgebras/Models/CatPIE.lean`)
-  is this product.
+  from the product in `V`-CAT. `UlmerBialgebras.catProduct`
+  (`UlmerBialgebras/Sec3/Models/CatPIE.lean`) is this product.
 
 ## References
 

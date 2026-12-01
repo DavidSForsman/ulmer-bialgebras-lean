@@ -20,7 +20,7 @@ coequalizers of modules.  For `C = CommComon A`:
 
 * **cartesian monoidal**: available for any symmetric monoidal `A`, with the tensor product of
   `A` as categorical product (Fox's theorem), see
-  `UlmerBialgebras.CommComon.instCartesianMonoidalCategory`;
+  `UlmerBialgebras.CommComon.cartesianMonoidalCategory`;
 * **finite products**: `HasFiniteProducts (CommComon A)`, same file;
 * **reflexive coequalizers**: `CommComon A` has all the colimits that `A` has
   (`UlmerBialgebras.CommComon.hasColimitsOfShape`), computed on underlying objects;

@@ -24,7 +24,9 @@ jobs:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
 
+      # `shell: bash` (`-eo pipefail`): a failed download fails the step
       - name: Install elan
+        shell: bash
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/3cc76985a1becb3c03cd65c1c5007e6f186ae474/elan-init.sh \
             | sh -s -- -y --default-toolchain none
@@ -58,10 +60,12 @@ jobs:
       - name: Compiled types
         run: lake env lean scripts/check_compiled_types.lean
 
-      # Lean's Comparator (`lake comparator`, part of Lake) rebuilds the statements and the proofs
-      # (the two modules of comparator.all.json) in a bubblewrap sandbox and checks every theorem of
-      # comparator.all.json with the kernel. Ubuntu 24.04 runners forbid unprivileged user
-      # namespaces by default, which bwrap needs.
+      # Lean's Comparator (`lake comparator`, part of Lake) checks every theorem of
+      # comparator.json with the kernel, running its build of the statements and the proofs
+      # (the two modules of comparator.json) in a bubblewrap sandbox. Here that build finds the
+      # modules of the step Build, made outside the sandbox; the job `configs` checks the other
+      # configs on fresh runners. Ubuntu 24.04 runners forbid unprivileged user namespaces by
+      # default, which bwrap needs.
       - name: Comparator
         run: |
           sudo apt-get update
@@ -69,22 +73,41 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           prefix="$(lean --print-prefix)"  # apart from the export, so that a failure stops the step
           export PATH="$prefix/bin:$PATH"
-          lake comparator --config comparator.all.json
+          lake comparator --config comparator.json
 
-  palomar:
+  # The other checker configs, one job each: the result beyond the paper, and the Palomar entries.
+  configs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        entry: ["2.3.2", "3.22", "4.7", "4.19", "5.5", "5.7", "5.10", "5.11", "6.3", "6.6", "6.11", "7.4", "7.6", "7.7", "A.5"]
+        config:
+          - UlmerBialgebras/Extras/comparator.json
+          - Palomar/Ex2_3_2/comparator.json
+          - Palomar/Thm3_22/comparator.json
+          - Palomar/Thm4_7/comparator.json
+          - Palomar/Thm4_19/comparator.json
+          - Palomar/Thm5_5/comparator.json
+          - Palomar/Thm5_7/comparator.json
+          - Palomar/Thm5_10/comparator.json
+          - Palomar/Thm5_11/comparator.json
+          - Palomar/Thm6_3/comparator.json
+          - Palomar/Thm6_6/comparator.json
+          - Palomar/Cor6_11/comparator.json
+          - Palomar/Thm7_4/comparator.json
+          - Palomar/Thm7_6/comparator.json
+          - Palomar/Thm7_7/comparator.json
+          - Palomar/ThmA_5/comparator.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
 
+      # `shell: bash` (`-eo pipefail`): a failed download fails the step
       - name: Install elan
+        shell: bash
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/3cc76985a1becb3c03cd65c1c5007e6f186ae474/elan-init.sh \
             | sh -s -- -y --default-toolchain none
@@ -93,11 +116,11 @@ jobs:
       - name: Mathlib's prebuilt files
         run: lake exe cache get
 
-      - name: Comparator on palomar/${{ matrix.entry }}/comparator.json
+      - name: Comparator on ${{ matrix.config }}
         run: |
           sudo apt-get update
           sudo apt-get install -y bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           prefix="$(lean --print-prefix)"  # apart from the export, so that a failure stops the step
           export PATH="$prefix/bin:$PATH"
-          lake comparator --config "palomar/${{ matrix.entry }}/comparator.json"
+          lake comparator --config "${{ matrix.config }}"

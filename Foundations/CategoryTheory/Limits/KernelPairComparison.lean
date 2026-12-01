@@ -79,12 +79,6 @@ theorem isIso_of_isExtremalEpi_of_mono {X Y : 𝒞} {f : X ⟶ Y} (hf : Extremal
     IsIso f :=
   hf.isIso (𝟙 X) f (Category.id_comp f)
 
-/-- A split epimorphism is an extremal epimorphism. -/
-theorem isExtremalEpi_of_isSplitEpi {X Y : 𝒞} (f : X ⟶ Y) [IsSplitEpi f] : ExtremalEpi f where
-  isIso {Z} e m fac hm := by
-    have : IsSplitEpi m := ⟨⟨section_ f ≫ e, by rw [Category.assoc, fac, IsSplitEpi.id]⟩⟩
-    exact isIso_of_mono_of_isSplitEpi m
-
 /-- A right factor of an extremal epimorphism is an extremal epimorphism. -/
 theorem isExtremalEpi_of_comp {X Y Z : 𝒞} (h : X ⟶ Y) (c : Y ⟶ Z)
     (hc : ExtremalEpi (h ≫ c)) : ExtremalEpi c where
@@ -347,7 +341,7 @@ theorem isIso_comparison_of_isIso [HasPullbacks 𝒞] (hstab : StablyExtremalEpi
   have : Mono c := mono_comparison_of_mono hf hg hw₁ hw₂ hc₁ hc₂ hP₁ hcc₁ hcc₂ inferInstance
   have hext : ExtremalEpi c :=
     isExtremalEpi_comparison_of_isExtremalEpi hsq hf hg hw₁ hw₂ hP hc₁ hc₂ hP₁ hcc₁ hcc₂ hφ₁ hφ₂
-      hstab (isExtremalEpi_of_isSplitEpi c₁)
+      hstab (inferInstance : ExtremalEpi c₁)
   exact isIso_of_isExtremalEpi_of_mono hext
 
 end KernelPairComparison

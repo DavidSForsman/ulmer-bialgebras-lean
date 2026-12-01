@@ -291,21 +291,6 @@ end
 (Mathlib), so it is switched back on. -/
 attribute [instance 1000] CategoryTheory.ReflQuiver.toQuiver
 
-/-! ## Colimits as left Kan extensions along `I → 1` -/
-
-section
-universe v u
-
-namespace UlmerBialgebras
-
-open CategoryTheory Limits
-
-/-- The unique functor from a category to the terminal category. -/
-def toOne (I : Cat.{v, u}) : I ⟶ One.{v, u} :=
-  (Functor.const I).obj One.star |>.toCatHom
-end UlmerBialgebras
-end
-
 /-! ## Section 3: bialgebraic data and relative left adjoints -/
 
 section
@@ -355,6 +340,21 @@ abbrev BialgDatum.uB (B : BialgDatum (Obj := Obj)) (E : Equifier B.α B.β) : E.
   E.e ≫ B.ins.u
 end TwoCat
 end UlmerBialgebras.Paper
+end
+
+/-! ## Colimits as left Kan extensions along `I → 1` -/
+
+section
+universe v u
+
+namespace UlmerBialgebras
+
+open CategoryTheory Limits
+
+/-- The unique functor from a category to the terminal category. -/
+def toOne (I : Cat.{v, u}) : I ⟶ One.{v, u} :=
+  (Functor.const I).obj One.star |>.toCatHom
+end UlmerBialgebras
 end
 
 /-! ## Section 5: supplementary definitions -/
@@ -419,7 +419,7 @@ OFS on $\BialgB$ preserved by $U_\B\colon \BialgB\to \C$.
   preimages of `S.E` and `S.M` under `B.uB E`; any OFS `P'` with classes sent into them equals `P`.
 
 **Deviations.**
-- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (docs/CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_1 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     (S : OFS (B.c : Type (max u v)))
@@ -465,7 +465,7 @@ $U$ strictly creating pullbacks and preserving regular epimorphisms.
   forgetful functor `B.uB E`.
 
 **Deviations.**
-- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (docs/CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_2 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     (S : OFS (B.c : Type (max u v))) [Regular (B.c : Type (max u v))]
@@ -506,7 +506,7 @@ pairs.
 * strict creation of coequalizers of kernel pairs is formalized in `thm_6_6_3_coeq`.
 
 **Deviations.**
-- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- size: in `Cat.{v, max u v}`, independent universes (docs/CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_3 (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     [BarrExact (B.c : Type (max u v))] (hterm : HasTerminal (E.pt : Type (max u v)))
@@ -539,9 +539,9 @@ pairs.
 * omits the terminal object hypothesis: the creation clause holds without assuming `HasTerminal`.
 
 **Deviations.**
-- stronger: omits the hypothesis that $\BialgB$ has a terminal object (CHALLENGE.md, *Stronger than
-  the paper*).
-- size: in `Cat.{v, max u v}`, independent universes (CHALLENGE.md, *Size migration*).
+- stronger: omits the hypothesis that $\BialgB$ has a terminal object (docs/CHALLENGE.md, *Stronger
+  than the paper*).
+- size: in `Cat.{v, max u v}`, independent universes (docs/CHALLENGE.md, *Size migration*).
 -/
 theorem thm_6_6_3_coeq (B : BialgDatum (Obj := Cat.{v, max u v})) (E : Equifier B.α B.β)
     [BarrExact (B.c : Type (max u v))]
