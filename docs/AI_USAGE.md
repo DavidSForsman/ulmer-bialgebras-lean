@@ -64,4 +64,4 @@ Mathlib `v4.36.0 (fc4f59e577feb1a4956671bc04ac18aaaf8cd842)`.
   outside the sandbox; the other configs are checked on fresh runners. Before release, the
   Palomar entries were also checked by hand with the independent `con-ron` kernel.
 
-This release was exported from commit `1ead5917b88663c4e6bf24e1bfb71166e0f0db89` of the development repository.
+This release was exported from commit `1e8df3487b2f157355fc99ec74340dd63645f93e` of the development repository.

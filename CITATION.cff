@@ -10,7 +10,7 @@ authors:
 license: Apache-2.0
 doi: "10.5281/zenodo.24483240"
 repository-code: "https://github.com/DavidSForsman/ulmer-bialgebras-lean"
-version: "v1.2.0"
+version: "v1.2.1"
 date-released: "2026-12-01"
 keywords:
   - Lean 4
